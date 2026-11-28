@@ -1179,7 +1179,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 240; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 241; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2093,8 +2093,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=240"></script>
-<script src="physics.js?v=240"></script>
+<script src="maps.js?v=241"></script>
+<script src="physics.js?v=241"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -6247,7 +6247,7 @@ function delTarget(side, pull) {
   for (const q of w.btns) if (!q.gone && !q.mm && q.to && q.to.length === 1 && w.doors[q.to[0]] && !w.doors[q.to[0]].gone && !w.doors[q.to[0]].mm) offer(q.x * TS, q.y * TS - 22, (q.x + 1) * TS, q.y * TS + 4, ['g', w.doors[q.to[0]].uid >>> 0], 'gate');   // (a button gate's button)
   for (const q of (w.pwrs || [])) if (!q.gone) offer(q.x - 24, q.y - 24, q.x + 24, q.y + 24, ['pwr', q.tx, q.ty], q.t ? 'flower bouquet' : 'sushi');
   { const mb = myBase(); if (mb) offer(mb.cx - 24, mb.cy - 40, mb.cx + 24, mb.cy + 26, ['base', mb.tx, mb.ty], 'base'); }
-  for (const gm of (w.games || [])) if (!gm.b || gm.own === myTag()) offer(gm.tx * TS - 8, gm.y1 * TS - 3.4 * TS, (gm.tx + 1) * TS + 8, gm.y1 * TS, ['mg', gm.tx, gm.ty], ({ soc: 'soccer field', sht: 'shoot-out', tgt: 'target practice', gem: 'gem dash', tag: 'bomb tag' })[gm.k]);   // (v238: a mini game, by the marker in its middle: one of the map's, or your own)   // (only your own base: its glowing centre)
+  for (const gm of (w.games || [])) if (!gm.b || gm.own === myTag()) offer(gm.x0 * TS, gm.y0 * TS, gm.x1 * TS, gm.y1 * TS, ['mg', gm.tx, gm.ty], ({ soc: 'soccer field', sht: 'shoot-out', tgt: 'target practice', gem: 'gem dash', tag: 'bomb tag' })[gm.k]);   // (v238: a mini game, by the marker in its middle: one of the map's, or your own)   // (only your own base: its glowing centre)
   for (const c of S.map.checkpoints) if (c[0] > -1000) offer((c[0] + 0.5) * TS - 22, c[1] * TS - 66, (c[0] + 0.5) * TS + 22, c[1] * TS, ['c', c[0], c[1]], 'flag');
   { const fx = Math.floor((b.x + s * (R + 6)) / TS), rows = [Math.floor(b.y / TS), Math.floor((b.y + R + 4) / TS)];   // a ground spring set into the ground just ahead
     for (const r of rows) for (const tx of [fx, fx + s]) if (P.tile(w, tx, r) === 6) offer(tx * TS, r * TS, (tx + 1) * TS, (r + 1) * TS, null, 'ground spring', { tl: { tx, r } }); }
@@ -6395,7 +6395,7 @@ function computeGhost() {
     else if (g.it.misc) { sp = flatSpot(g.side, g.it.misc === 'see', g.it.misc === 'see' ? 2 : 1, false, g.it.big ? 4 : 2); if (sp) { g.mtx = sp.tx; g.mgr = sp.gr; g.mside = sp.side; cx = (sp.tx + 1) * TS; cy = sp.gr * TS - (g.it.misc === 'see' ? 46 : 4); } }
     else { sp = gateSpot(g.side, g.it.gate); if (sp) { g.gtx = sp.tx; g.ggr = sp.gr; g.gh = sp.h; cx = (sp.tx + 0.5) * TS; cy = (sp.gr - sp.h / 2) * TS; } }
     g.ok = !!sp; g.sb = false;
-    if (sp && !(g.del && g.del.q && g.del.q[0] === 'base') && (startBlock(cx, cy) || (g.it.misc === 'spr' && startBlock(cx, g.mr0 * TS)) || (g.stage === 2 && g.it.gate && startBlock((sp.tx + 1) * TS, sp.row * TS)))) { g.ok = false; g.sb = true; }
+    if (sp && !(g.del && g.del.q && (g.del.q[0] === 'base' || g.del.q[0] === 'mg')) && (startBlock(cx, cy) || (g.it.misc === 'spr' && startBlock(cx, g.mr0 * TS)) || (g.stage === 2 && g.it.gate && startBlock((sp.tx + 1) * TS, sp.row * TS)))) { g.ok = false; g.sb = true; }
     if (sp && g.ok && !g.del && portalClash(g, sp, cx)) { g.ok = false; g.pc = true; } else g.pc = false;
     g.pb = false;
     if (sp && g.ok && !(g.it.misc === 'ter' && g.del)) {   // nobody can be built on or inside (not even somebody else's ball)
@@ -10003,9 +10003,11 @@ function mgEvents(list) {
 }
 function mgPop(g, t) { if (S.b && !(S.dead > 0) && !S.away && P.inGame(g, S.b.x, S.b.y)) notice(t + ' Next game in ' + Math.round(P.MG.PAUSE_MS / 1000) + ' seconds', ''); }   // (a pop-up for everybody in that game, unless pop-ups are off: the game itself always shows it)
 function mgUpdate(ev) {   // in a game played alone there is no server: the same rules run here
-  mgSync(); const w = S.world; if (!w || w.follow || online || !mgC.G.length) return;
+  mgSync(); const w = S.world;
+  if (ev && ev.down && online && S.b && mgC.G.some(s => s.k === 'tgt' && P.inGame(s.g, S.b.x, S.b.y))) wsSend({ t: 'mgj' });   // (v241: came down in target practice: tell the server straight away, so every landing fires)
+  if (!w || w.follow || online || !mgC.G.length) return;
   if (!mgC.M) mgC.M = P.mgNew(w);
-  const pl = S.dead > 0 || S.away || !S.b ? [] : [{ id: -1, x: S.b.x, y: S.b.y, vx: S.b.vx, land: !!(ev && ev.landed), name: settings.name || '' }], out = [];
+  const pl = S.dead > 0 || S.away || !S.b ? [] : [{ id: -1, x: S.b.x, y: S.b.y, vx: S.b.vx, land: !!(ev && ev.down), name: settings.name || '' }], out = [];
   P.mgStep(mgC.M, w, pl, nowMs(), out, mgC.caps || (mgC.caps = new Map())); if (out.length) mgEvents(out);
 }
 function mgScore(id) { for (const s of mgC.G) if (s.k !== 'soc' && s.sc.has(id)) return { n: s.sc.get(id), s }; return null; }
@@ -10126,7 +10128,7 @@ function drawGamesFront(camL, camT, vw, vh, nowT) {   // the parts you can touch
       ctx.fillStyle = '#1c1820'; for (let k = -P.MG.SH_W / 2 - 20; k < P.MG.SH_W / 2; k += 18) { ctx.beginPath(); ctx.moveTo(k, P.MG.SH_H / 2); ctx.lineTo(k + 9, P.MG.SH_H / 2); ctx.lineTo(k + 20, -P.MG.SH_H / 2); ctx.lineTo(k + 11, -P.MG.SH_H / 2); ctx.fill(); }
       ctx.restore(); ctx.save(); ctx.translate(sh.x, sh.y); mgRR(-P.MG.SH_W / 2, -P.MG.SH_H / 2, P.MG.SH_W, P.MG.SH_H, 5); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
     }
-    mgSign(s.k, X0, X1, Y0, s.k === 'sht' ? Y0 - 6 : Y0);
+    mgSign(s.k, X0, X1, Y0, s.k === 'sht' || s.k === 'tag' ? Y0 - 6 : Y0);
     if (g.tx !== undefined) mgMarker(s.k, (g.tx + 0.5) * TS, s.k === 'sht' && S.world.grid[(g.y1 - 4) * S.world.W + g.tx] === 1 ? g.y1 * TS - 5 * TS : mgMy(g.y1), nowT, 0.92, true);   // (its marker, with its name over it; over the shoot-out's ledge when it has one)
     if (s.k !== 'soc' && s.pz && now < s.pz) {   // (somebody won: the game stops to say so)
       const mx = (X0 + X1) / 2, y = Y1 - 5.8 * TS, f = (s.pz - now) / P.MG.PAUSE_MS;
@@ -10167,7 +10169,7 @@ function mgItem(it, now) {   // gem dash's coin (spinning gold) or diamond (ever
   ctx.restore();
 }
 function mgTagSign(s, X0, X1, Y0, Y1, now) {   // bomb tag's board: waiting, the countdown to the start, then who has the bomb and how long their bar has left
-  const t = s.tag, mx = (X0 + X1) / 2, y = Y0 + 1.1 * TS; let txt = '', sub = '';
+  const t = s.tag, mx = (X0 + X1) / 2, y = Y1 - 7.2 * TS; let txt = '', sub = '';
   if (s.pz && now < s.pz) return;
   if (t.st === 0) { txt = 'Bomb tag'; sub = 'Needs 2 players inside to start'; }
   else if (t.st === 1) { txt = 'Starting in ' + Math.max(1, Math.ceil((t.cd - now) / 1000)); sub = 'Get ready to run!'; }

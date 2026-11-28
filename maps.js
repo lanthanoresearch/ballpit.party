@@ -1926,7 +1926,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     { let h = (idx * 2246822519 + 3266489917) >>> 0; const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
       const want = ['soc', 'sht', 'tgt', 'gem', 'tag']; for (let i = want.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = want[i]; want[i] = want[j]; want[j] = t; }   // (v240: the kinds in this level's own order)
       const rn = rnd(), howMany = rn < 0.3 ? 0 : rn < 0.75 ? 1 : 2;   // (most levels have one or two games, some none: a find, not on every corner)
-      const SZ = { soc: [30, 38, 9, 10], sht: [22, 30, 13, 14], tgt: [18, 26, 8, 9], gem: [22, 30, 9, 10], tag: [24, 32, 9, 10] }, games = [];
+      const SZ = { soc: [30, 38, 9, 10], sht: [22, 30, 13, 14], tgt: [18, 26, 8, 9], gem: [22, 30, 9, 10], tag: [30, 38, 11, 12] }, games = [];
       if (howMany) {
         const g8 = new Uint8Array(W * H); for (const r of rects) for (let yy = Math.max(0, r[1]); yy < Math.min(H, r[1] + r[3]); yy++) g8.fill(r[4], yy * W + Math.max(0, r[0]), yy * W + Math.min(W, r[0] + r[2]));
         const G8 = (x, y) => (x < 0 || x >= W || y < 0 || y >= H) ? 0 : g8[y * W + x], air = new Uint16Array(W * H);   // (air: how many open blocks are right above each block)

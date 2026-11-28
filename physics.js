@@ -825,11 +825,11 @@
     const L = (g.x0 + 2.5) * TS, Rr = (g.x1 - 2.5) * TS, m = (L + Rr) / 2, a = (Rr - L) / 2, sp = 0.9 + mgR(g, 7) * 0.6;
     return { x: m + a * Math.sin(t / 1000 * sp + g.seed) * (0.75 + 0.25 * Math.sin(t / 2300 + g.seed * 3)), y: (g.y1 - 4.6) * TS };
   }
-  const MG = { SHOT_MS: 500, BUL_V: 640, BUL_R: 5, PJ_V: 400, PJ_R: 7, PJ_CD: 650, TGT_R: 0.5 * TS, SH_W: 3.2 * TS, SH_H: 0.32 * TS, WIN: 3, PAUSE_MS: 10000, GOAL_W: 3, GOAL_H: 3,
+  const MG = { SHOT_MS: 500, BUL_V: 640, BUL_R: 5, PJ_V: 400, PJ_R: 7, PJ_CD: 350, TGT_R: 0.5 * TS, SH_W: 3.2 * TS, SH_H: 0.32 * TS, WIN: 3, PAUSE_MS: 10000, GOAL_W: 3, GOAL_H: 3,
     BALL_R: 24, BALL_M: 0.3, GEM_WIN: 5, COIN_H: 60, GEM_H: 4, TAG_MS: 15000, TAG_BACK: 1000, TAG_CD: 3000 };
   /* (v238) which mini games a world really has: the map's own, unless something was built or changed inside one (a world saved before there were mini games keeps
      everything it had, and that game is simply not there), and the ones players built (['mg', column, row, kind, builder]: its marker, in the middle just above the floor) */
-  const MGK = ['soc', 'sht', 'tgt', 'gem', 'tag'], MGSZ = { soc: [28, 9], sht: [24, 13], tgt: [20, 9], gem: [24, 9], tag: [26, 9] };
+  const MGK = ['soc', 'sht', 'tgt', 'gem', 'tag'], MGSZ = { soc: [24, 8], sht: [20, 13], tgt: [18, 8], gem: [20, 8], tag: [30, 11] };   // (v241: a bit smaller, so they fit in more places)
   function mgRect(k, tx, ty) { const z = MGSZ[k]; if (!z) return null; const x0 = tx - (z[0] >> 1), y1 = ty + 2; return { k, x0, x1: x0 + z[0], y0: y1 - z[1], y1, tx, ty, bx: tx }; }
   function recHit(g, kind, q) {   // does this one thing built lie in (or on the floor of) this game's area?
     const X0 = g.x0, X1 = g.x1, Y0 = g.y0 - 2, Y1 = g.y1 + 1, box = (a, b, c, d) => a < X1 && c > X0 && b < Y1 && d > Y0;
@@ -885,10 +885,13 @@
       plat(mid, g.y1 - 4, 3); plat(mid + (r(30) < 0.5 ? -4 : 4), g.y1 - 8, 4);   // (a ledge in the middle, high enough to roll under, and one way up for the big jump)
     } else if (g.k === 'gem') {   // (platforms at two heights, so the coins can be up high too)
       const xs = [0.17, 0.38, 0.62, 0.83]; xs.forEach((f, i) => plat(g.x0 + Math.round(aw * f), g.y1 - (i % 2 ? 6 : 3) - (r(i) < 0.3 ? 1 : 0), 3));
-    } else if (g.k === 'tag') {   // (somewhere to run, climb and hide: blocks, steps and high platforms)
+    } else if (g.k === 'tag') {   // (boxed in with a roof: the way in and out is a window up each wall, so you jump in and jump out; inside, blocks, steps and platforms to run round)
+      for (let x = g.x0; x < g.x1; x++) out.push([x, g.y0]);
+      for (const x of [g.x0, g.x1 - 1]) for (let y = g.y0 + 1; y < g.y1; y++) if (y < g.y1 - 5 || y > g.y1 - 3) out.push([x, y]);
       blk(g.x0 + Math.round(aw * 0.22) - 1, g.y1 - 2, 2, 2); blk(g.x0 + Math.round(aw * 0.78) - 1, g.y1 - 2, 2, 2);
-      plat(g.x0 + 3, g.y1 - 4, 2); plat(g.x1 - 3, g.y1 - 4, 2);
+      plat(g.x0 + 3, g.y1 - 4, 3); plat(g.x1 - 4, g.y1 - 4, 3);
       plat(g.x0 + Math.round(aw * 0.36), g.y1 - 6, 3); plat(g.x0 + Math.round(aw * 0.64), g.y1 - 6, 3);
+      plat(g.x0 + Math.round(aw * 0.14), g.y1 - 8, 3); plat(g.x0 + Math.round(aw * 0.86), g.y1 - 8, 3); plat(mid, g.y1 - 9, 4);
     }
     const seen = new Set(); return out.filter(([x, y]) => { const k = x * 4096 + y; if (seen.has(k)) return false; seen.add(k); return x >= g.x0 && x < g.x1 && y >= g.y0 && y < g.y1; });
   }
@@ -904,7 +907,10 @@
     const old = w.games || [], ch = [];
     if (old.length === list.length && old.every((g, i) => mgKey(g) === mgKey(list[i]))) return ch;
     const nk = new Set(list.map(mgKey)), ok = new Set(old.map(mgKey));
-    const bars = (g, v) => { for (const [x, y] of mgParts(g)) { if (x < 0 || x >= w.W || y < 0 || y >= w.H) continue; const i = y * w.W + x; if (v ? w.grid[i] === 0 : w.grid[i] === 1) { w.grid[i] = v ? 1 : 0; ch.push([x, y]); } }
+    const bars = (g, v) => {
+      if (v) { g.fill = []; for (let x = g.x0; x < g.x1; x++) { const i = g.y1 * w.W + x; if (g.y1 < w.H && w.grid[i] === 0) { w.grid[i] = 1; g.fill.push(i); ch.push([x, g.y1]); } } }   // (v241: small gaps in its floor, filled in)
+      else if (g.fill) for (const i of g.fill) if (w.grid[i] === 1) { w.grid[i] = 0; ch.push([i % w.W, Math.floor(i / w.W)]); }
+      for (const [x, y] of mgParts(g)) { if (x < 0 || x >= w.W || y < 0 || y >= w.H) continue; const i = y * w.W + x; if (v ? w.grid[i] === 0 : w.grid[i] === 1) { w.grid[i] = v ? 1 : 0; ch.push([x, y]); } }
       if (!v) wakeAround(w, g.x0 * TS - 8, (g.y0 - 1) * TS, g.x1 * TS + 8, g.y1 * TS + 8); };
     for (const g of old) if (!nk.has(mgKey(g))) {
       bars(g, false); const k = mgKey(g);
@@ -930,12 +936,13 @@
     const g = mgRect(k, tx, ty), res = { why: '', bad: [], pts: [] }, no = (why) => { if (!res.why) res.why = why; return !all; };
     if (!g) { res.why = 'bad'; return res; }
     if (g.x0 < 3 || g.x1 > w.W - 3 || g.y0 < 3 || g.y1 >= w.H - 1) { res.why = 'edge'; return res; }
-    for (let x = g.x0; x < g.x1; x++) { const t = tile(w, x, g.y1); if (t !== 1 && t !== 3) { res.bad.push([x, g.y1]); if (no('flat')) return res; } }
+    { let gaps = 0, run = 0, worst = 0; const gx = [];   // (the floor: dirt or ice, with at most a few small gaps, which the game fills in; never lava or water)
+      for (let x = g.x0; x < g.x1; x++) { const t = tile(w, x, g.y1); if (t === 1 || t === 3) { run = 0; continue; } if (t !== 0) { res.bad.push([x, g.y1]); if (no('flat')) return res; continue; } gaps++; run++; worst = Math.max(worst, run); gx.push([x, g.y1]); }
+      if (gaps > Math.floor((g.x1 - g.x0) * 0.3) || worst > 4) { for (const q of gx) res.bad.push(q); if (no('flat')) return res; } else res.fill = gx; }
     for (let y = g.y0; y < g.y1; y++) for (let x = g.x0; x < g.x1; x++) if (tile(w, x, y) !== 0) { res.bad.push([x, y]); if (no('room')) return res; }
     if ((w.games || []).some(o => mgNear(o, g))) { if (no('game')) return res; }
     const A0 = g.x0 * TS, A1 = g.x1 * TS, B0 = (g.y0 - 2) * TS, B1 = (g.y1 + 1) * TS, inA = (x, y) => x > A0 && x < A1 && y > B0 && y < B1, at = (x, y) => { res.pts.push([x, y]); return no('thing'); };
     for (const z of noBuild(w)) { const nx = Math.max(A0, Math.min(A1, z.cx)), ny = Math.max(B0, Math.min(B1, z.cy)); if ((nx - z.cx) ** 2 + (ny - z.cy) ** 2 < z.r * z.r) { res.pts.push([nx, ny]); if (no('zone')) return res; } }
-    for (const d of w.dyn) if (!(d.burn > 0) && !d.gone && inA(d.x, d.y) && at(d.x, d.y)) return res;
     for (const o of w.doors) if (!o.gone && o.x + o.w > g.x0 && o.x < g.x1 && o.y + o.h > g.y0 - 2 && o.y < g.y1 + 1 && at((o.x + 0.5) * TS, (o.y + o.h / 2) * TS)) return res;
     for (const o of w.plates.concat(w.btns)) if (!o.gone && inA((o.x + 0.5) * TS, (o.y - 0.5) * TS) && at((o.x + 0.5) * TS, (o.y - 0.5) * TS)) return res;
     for (const o of w.see) if (!o.gone && inA(Math.max(A0 + 1, Math.min(A1 - 1, o.cx)), o.cy) && o.cx + o.hl > A0 && o.cx - o.hl < A1 && at(Math.max(A0 + 1, Math.min(A1 - 1, o.cx)), o.cy)) return res;
@@ -1006,7 +1013,7 @@
         else if (now - s.hs > 200) {
           const hp = ins.find(p => p.id === s.h);
           if (hp) for (const p of ins) { if (p.id === s.h || !s.bars.has(p.id) || (s.nb && s.nb.from === p.id && now - s.nb.at < MG.TAG_BACK)) continue;
-            if ((p.x - hp.x) ** 2 + (p.y - hp.y) ** 2 < (2 * R + 8) ** 2) { s.bars.set(s.h, s.bars.get(s.h) - (now - s.hs)); out.push({ k: 'pass', i: s.i, from: s.h, to: p.id }); s.nb = { from: s.h, at: now }; s.h = p.id; s.hs = now; ch = true; break; } }
+            if ((p.x - hp.x) ** 2 + (p.y - hp.y) ** 2 < (2 * R + 2) ** 2) { s.bars.set(s.h, s.bars.get(s.h) - (now - s.hs)); out.push({ k: 'pass', i: s.i, from: s.h, to: p.id }); s.nb = { from: s.h, at: now }; s.h = p.id; s.hs = now; ch = true; break; } }   // (v241: really touching)
         }
         if (ch) out.push(mgState(s));
         continue;
@@ -1351,7 +1358,7 @@
   const ACC = 1800;   // about 0.15 s to top speed: crisp, but a very short tap still only moves you a few pixels
   const SJ_MUL = 1.42, JM_FILL = 0.345, JM_DRAIN = 7, JM_GRACE = 0.13, JM_HOLD = 0.2;   // the tall jump is about twice as high (height grows with speed squared). Two quick jumps fill the meter; it waits half a second at full
   const BOOST_T = 1.6, BOOST_V = MAXV * 2;   // seconds of steady rolling to fill the ring, and the boosted top speed (double)
-  const ev = { lava: false, jumped: false, landed: false, bounced: false, splat: false, boosted: false, superJump: false, pad: false, portal: false };
+  const ev = { lava: false, jumped: false, landed: false, down: false, bounced: false, splat: false, boosted: false, superJump: false, pad: false, portal: false };
 
   /* ---------- floor boosters: a strip set into the ground that throws whatever rolls over it ---------- */
   const PAD_V = MAXV * 2.1;
@@ -1383,7 +1390,7 @@
   // ax: -1/0/1, jheld: jump button held. Set b.jbuf = 0.12 on a jump press.
   function step(b, w, ax, jheld, dt) {
     b.inVx = ax * (b.boost ? BOOST_V : MAXV); b.pressing = false; b.pushing = false;   // (how fast you are trying to go: when a shared crate holds you back, the server is told this, and pushes it for you)
-    ev.lava = false; ev.jumped = false; ev.landed = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false;
+    ev.lava = false; ev.jumped = false; ev.landed = false; ev.down = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false;
     const tx = Math.floor(b.x / TS), ty = Math.floor(b.y / TS);
     const water = tile(w, tx, ty) === 5;
     b.water = water;
@@ -1483,6 +1490,7 @@
       b.vx = tx + V * ux; b.vy = ty + V * uy; b.bnc = false; b.launched = true; b.ground = false; b.coyote = 0; ev.bounced = true;
     }
     if (!wasGround && b.ground && preVy > 380 && !wet) ev.landed = true;
+    if (!wasGround && b.ground && preVy > 120) ev.down = true;   // (v241: came down on something, even from a small hop: for target practice)
     return ev;
   }
 
@@ -2128,7 +2136,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 240, gameAt, inGame, tgtAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 241, gameAt, inGame, tgtAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
