@@ -57,7 +57,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 241;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 242;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -563,7 +563,7 @@ const server = http.createServer((req, res) => {
     const q = (req.url.split('ball=')[1] || '').split(',').map(Number), out = [];
     for (const r of rooms.values()) { if (!r.world || !r.mg) continue; const w = r.world;
       if (q.length >= 2 && q.every(Number.isFinite)) { const s = r.mg.find(s => s.k === 'soc'), d = s && w.dyn.find(o => o.sb === s.i && !o.gone); if (d) { d.x = q[0]; d.y = q[1]; d.vx = q[2] || 0; d.vy = q[3] || 0; d.nap = false; d.sleep = false; d.st = 0; d.tpT = w.tick || 0; } }
-      out.push({ id: r.id, priv: r.priv ? 1 : 0, games: (w.games || []).map(g => [g.k, g.x0, g.y0, g.x1, g.y1, g.tx, g.ty, g.b ? 1 : 0]), st: r.mg.map(s => s.k === 'soc' ? { L: s.L, R: s.R, ball: s.d ? [Math.round(s.d.x), Math.round(s.d.y), s.d.gone ? 1 : 0] : null } : { sc: [...s.sc], pz: s.pz, shots: s.shots.length, item: s.item, st: s.st, h: s.h, bars: [...s.bars] }) }); }
+      out.push({ id: r.id, priv: r.priv ? 1 : 0, games: (w.games || []).map(g => [g.k, g.x0, g.y0, g.x1, g.y1, g.tx, g.ty, g.b ? 1 : 0]), st: r.mg.map(s => s.k === 'soc' ? { st: s.st, L: s.L, R: s.R, ball: s.d ? [Math.round(s.d.x), Math.round(s.d.y), s.d.gone ? 1 : 0] : null } : { sc: [...s.sc], pz: s.pz, shots: s.shots.length, item: s.item, st: s.st, h: s.h, bars: [...s.bars], lv: [...s.lives] }) }); }
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
   }
   if (TEST_HOOKS && url === '/__t/bud') { testBud = +(req.url.split('n=')[1] || 0) || 0; res.writeHead(200); return res.end('{}'); }
@@ -1023,6 +1023,8 @@ function topScored(L, cap) {   // the cap highest scores, highest first (picked 
 
 const okProp = q => (Array.isArray(q) && q.length === 3 && (q[0] | 0) >= 0 && (q[0] | 0) <= 7 && Number.isFinite(q[1]) && Number.isFinite(q[2]) ? [q[0] | 0, Math.round(q[1]), Math.round(q[2])] : null);
 const okGate = q => (Array.isArray(q) && q.length === 5 && q.every(Number.isFinite) && P.gateOkH(Math.round(q[2])) ? q.map(Math.round) : null);
+const MG_CODE = 'devgames';   // (v242: the code that unlocks the Games tab: building and taking away mini games)
+const mgDevOf = p => !!(p.mgDev || p.admin);
 const okMisc = q => Array.isArray(q) && q.length === 5 && q[0] === 'mg' && q.slice(1).every(Number.isFinite) && P.MGK[q[3]] ? ['mg', Math.round(q[1]), Math.round(q[2]), q[3] | 0, q[4] >>> 0]   // (v238: a mini game somebody built, with its builder's number)
   : Array.isArray(q) && q.length === 4 && q[0] === 'base' && q.slice(1).every(Number.isFinite) ? ['base', Math.round(q[1]), Math.round(q[2]), q[3] >>> 0]   // (a base, with its owner's number: it must come with the world, or nobody but the host would see it)
   : Array.isArray(q) && q.length === 5 && q[0] === 'rope' && q.slice(1).every(Number.isFinite) ? ['rope', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])]
@@ -1620,8 +1622,8 @@ wss.on('connection', (ws, req) => {
       if (!addOk(p)) return;
       if (m.g[0] === 'mg') {   // (v238) a mini game: one of each kind for each player, on wide flat ground with room above, nothing in the way
         const B = bstate(r), w = roomWorld(r), k = Math.round(m.g[3]), e = ['mg', Math.round(m.g[1]), Math.round(m.g[2]), k, p.otag >>> 0];
-        const bad = !p.otag || !P.MGK[k] || !w || B.misc.some(x => x[0] === 'mg' && (x[3] | 0) === k && (x[4] >>> 0) === (p.otag >>> 0)) || P.mgFits(w, P.MGK[k], e[1], e[2], B, B.cps);
-        if (bad) { p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }
+        const bad = !mgDevOf(p) ? 'dev' : !p.otag || !P.MGK[k] || !w ? 'bad' : P.mgFits(w, P.MGK[k], e[1], e[2], B, B.cps);   // (v242: only with the games code; then as many as fit)
+        if (bad) { send(p, { t: 'mgno', why: bad }); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }
         B.misc.push(e); owAdd(B, 'm', e, p.otag >>> 0); broadcast(r, { t: 'pobj', g: e, o: p.otag >>> 0 }, p); (r.mown || (r.mown = new Map())).set(mkey(e), p.otag >>> 0); worldsDirty = true; return;
       }
       if (m.g[0] === 'tl') {   // one record per tile: a newer change replaces the older one, and -1 means the tile is back the way the map made it, so there is nothing to keep
@@ -1665,6 +1667,8 @@ wss.on('connection', (ws, req) => {
       }
       if (e[0] === 'por' || e[0] === 'pad' || e[0] === 'base' || e[0] === 'pwr') { const B = bstate(r); owDiff(B, () => P.addCancel(B, e[0], e[1], e[2])); }
       bstate(r).misc.push(e); owAdd(bstate(r), 'm', e, p.otag >>> 0); worldAdd.misc(r, e); broadcast(r, { t: 'pobj', g: e, o: p.otag >>> 0 }, p); (r.mown || (r.mown = new Map())).set(mkey(e), p.otag >>> 0);
+    } else if (m.t === 'mgdev') {   // (v242) the games code: only with it can a player build or take away mini games. Everyone else just plays the map's own
+      const ok = String(m.c || '').trim().toLowerCase() === MG_CODE; if (ok) p.mgDev = true; send(p, { t: 'mgdev', ok: ok ? 1 : 0, q: m.q ? 1 : 0 });
     } else if (m.t === 'mgj') { p.mgLand = true;   // (v241: their device saw them come down on the floor: target practice fires, if they are on its floor and it has loaded)
     } else if (m.t === 'own') {   // a player's device says where the things it is pushing are: the server takes its word, unless somebody else is right there too
       const r = p.room; if (!r || !r.world || m.s !== rslot(r)) return;
@@ -1768,7 +1772,7 @@ wss.on('connection', (ws, req) => {
       const r = p.room, B = bstate(r); if (!B) return;
       const q = okDel(m.g); if (!q || !addOk(p)) return;
       if (q[0] === 'base') { const e = B.misc.find(x => x[0] === 'base' && x[1] === q[1] && x[2] === q[2]); if (!e || (e[3] >>> 0) !== (p.otag >>> 0)) return; }   // (only its owner can take a base away)
-      if (q[0] === 'mg') { const e = B.misc.find(x => x[0] === 'mg' && x[1] === q[1] && x[2] === q[2]); if (e ? (e[4] >>> 0) !== (p.otag >>> 0) && !p.admin : !(r.world && (r.world.games || []).some(g => !g.b && g.tx === q[1] && g.ty === q[2]))) return; }   // (v238: a mini game somebody built: only they take it away. One of the map's: anybody, like the map's other things)
+      if (q[0] === 'mg') { if (!mgDevOf(p)) return; const e = B.misc.find(x => x[0] === 'mg' && x[1] === q[1] && x[2] === q[2]); if (!e && !(r.world && (r.world.games || []).some(g => !g.b && g.tx === q[1] && g.ty === q[2]))) return; }   // (v242: only someone with the games code takes a mini game away, the map's own or a built one)   // (v238: a mini game somebody built: only they take it away. One of the map's: anybody, like the map's other things)
       if (r.world && q[0] !== 'base' && q[0] !== 'mg') {   // nothing in somebody else's base can be deleted by anyone but them
         const w = r.world, T = P.TS; let at = null;
         if (q[0] === 'b') { const d = w.dynBy.get(q[1] >>> 0); if (d && (d.sb >= 0 || d.mgo)) return; if (d) at = [d.x, d.y]; }   // (v238: a game's ball or crates can never be deleted)

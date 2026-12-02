@@ -1179,7 +1179,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 241; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 242; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2093,8 +2093,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=241"></script>
-<script src="physics.js?v=241"></script>
+<script src="maps.js?v=242"></script>
+<script src="physics.js?v=242"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -5907,11 +5907,11 @@ const SHOP = [
   { cat: 'gadgets', id: 'spring0', max: 60, name: 'Spring', info: 'Bounces you high.', c: 100, g: 0, kind: 5 },
   { cat: 'gadgets', id: 'spring', max: 60, name: 'Super spring', info: 'Bounces you very high.', c: 200, g: 0, kind: 6 },
   { cat: 'travel', id: 'base', max: 1, base: true, name: 'Base', info: 'Your own safe zone. Only you can build in it.', c: 500, g: 5 },
-  { cat: 'games', id: 'mgsoc', max: 1, mgk: 'soc', name: 'Soccer field', info: 'Two goals, three lights each. Knock the bouncy ball in.', c: 10000, g: 100 },
-  { cat: 'games', id: 'mgsht', max: 1, mgk: 'sht', name: 'Shoot-out arena', info: 'Walled arena. Everyone inside shoots. First to 3 hits wins.', c: 10000, g: 100 },
-  { cat: 'games', id: 'mgtgt', max: 1, mgk: 'tgt', name: 'Target practice', info: 'Land a jump to fire at a dodging target. First to 3 wins.', c: 10000, g: 100 },
-  { cat: 'games', id: 'mggem', max: 1, mgk: 'gem', name: 'Gem dash', info: 'Grab the coins that pop up first. Every 10th is a diamond.', c: 10000, g: 100 },
-  { cat: 'games', id: 'mgtag', max: 1, mgk: 'tag', name: 'Bomb tag', info: 'Pass the bomb before your bar runs out. Last one left wins.', c: 10000, g: 100 },
+  { cat: 'games', id: 'mgsoc', mgk: 'soc', name: 'Soccer field', info: 'Two goals, three lights each. Knock the ball in.', c: 0, g: 0 },   // (v242: only with the games code, and then free)
+  { cat: 'games', id: 'mgsht', mgk: 'sht', name: 'Shoot-out arena', info: 'Two or more players, three lives each. Last one standing wins.', c: 0, g: 0 },
+  { cat: 'games', id: 'mgtgt', mgk: 'tgt', name: 'Target practice', info: 'Land a jump to fire at a dodging target. First to 3 wins.', c: 0, g: 0 },
+  { cat: 'games', id: 'mggem', mgk: 'gem', name: 'Gem dash', info: 'Grab what pops up first: mostly coins, sometimes a diamond.', c: 0, g: 0 },
+  { cat: 'games', id: 'mgtag', mgk: 'tag', name: 'Bomb tag', info: 'Two or more players. Pass the bomb before your bar runs out.', c: 0, g: 0 },
   { cat: 'travel', id: 'pw0', max: 40, pwr: 0, name: 'Sushi', info: 'Power-up: unlimited boost for a minute.', c: 750, g: 0 },
   { cat: 'travel', id: 'pw1', max: 40, pwr: 1, name: 'Flower bouquet', info: 'Power-up: extra tall jumps for a minute.', c: 750, g: 0 },
   { cat: 'travel', id: 'flag', max: 1, name: 'Checkpoint flag', info: 'Saves your spot. One at a time.', c: 400, g: 5 },
@@ -5935,6 +5935,7 @@ const SHOP = [
   { cat: 'coins', id: 'dig', name: 'Delete', info: 'Removes what is in front of you.', c: 200, g: 0, misc: 'ter', ter: 'dig' },
   { cat: 'terrain', id: 'water', max: 600, name: 'Water', info: 'Turns lava into rock, ice into water.', c: 150, g: 7, misc: 'ter', ter: 'water' }
 ];
+let mgDevOn = false; try { mgDevOn = localStorage.getItem('ballrun4_mgdev') === '1'; } catch (e) {}   // (v242: the games code was typed on this device: the Games tab shows, and mini games can be built and taken away)
 const SHOP_TABS = [['blocks', 'Blocks'], ['gadgets', 'Gadgets'], ['travel', 'Special'], ['games', 'Games'], ['terrain', 'Terrain'], ['coins', 'More']];   // (v240: the mini games have a tab of their own)
 let shopTab = 'blocks';
 const shopIcon = id => {
@@ -5942,11 +5943,11 @@ const shopIcon = id => {
   if (id === 'coins') return '<svg viewBox="0 0 40 40"><circle cx="15" cy="26" r="9" fill="#ffd23d" ' + st + '/><circle cx="25" cy="17" r="9" fill="#ffd23d" ' + st + '/><circle cx="25" cy="17" r="4.500" fill="none" stroke="#a06400" stroke-width="1.800"/></svg>';
   if (id === 'spring') return '<svg viewBox="0 0 40 40"><rect x="9" y="31" width="22" height="5" rx="1.500" fill="#7a3dd6" ' + st + '/><path d="M12 31L28 26L12 21L28 16" fill="none" ' + st + '/><rect x="7" y="9" width="26" height="6" rx="1.500" fill="#ffd23d" ' + st + '/></svg>';
   if (id === 'spring0') return '<svg viewBox="0 0 40 40"><rect x="9" y="31" width="22" height="5" rx="1.500" fill="#3fa66b" ' + st + '/><path d="M12 31L28 26L12 21L28 16" fill="none" ' + st + '/><rect x="7" y="9" width="26" height="6" rx="1.500" fill="#ff6a8a" ' + st + '/></svg>';
-  if (id === 'mgsoc') return '<svg viewBox="0 0 40 40"><path d="M5 33V14H13M35 33V14H27" fill="none" stroke="#fff" ' + st.replace('#16100c', '#5fd36d') + '/><circle cx="20" cy="26" r="7" fill="#fff" ' + st + '/><path d="M20 22L23 25L22 29H18L17 25Z" fill="#16100c"/><circle cx="9" cy="8" r="2.5" fill="#ffd23d"/><circle cx="31" cy="8" r="2.5" fill="#ffd23d"/></svg>';
-  if (id === 'mgsht') return '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#ff6b6b" stroke-width="3"/><path d="M20 3V12M20 28V37M3 20H12M28 20H37" stroke="#ff6b6b" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#fff" ' + st + '/></svg>';
-  if (id === 'mgtgt') return '<svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="11" rx="5.5" fill="#fff" ' + st + '/><rect x="10" y="10" width="20" height="5" rx="2.5" fill="#ff5a5a"/><path d="M20 34V24M15 28L20 23L25 28" fill="none" stroke="#ffb938" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="21" r="2.5" fill="#ffe9a8"/></svg>';
-  if (id === 'mggem') return '<svg viewBox="0 0 40 40"><path d="M8 15L14 7H26L32 15L20 34Z" fill="#7ff0ff" ' + st + '/><path d="M14 7L20 15L26 7M8 15H32M20 15V34" fill="none" stroke="#1c6f8a" stroke-width="1.6"/><circle cx="32" cy="30" r="5" fill="#ffc233" ' + st + '/></svg>';
-  if (id === 'mgtag') return '<svg viewBox="0 0 40 40"><circle cx="18" cy="24" r="11" fill="#1c1820" stroke="#fff" stroke-width="2"/><circle cx="14" cy="20" r="3" fill="rgba(255,255,255,.4)"/><rect x="15" y="9" width="6" height="5" fill="#5b5566"/><path d="M18 9Q24 3 29 6" fill="none" stroke="#c9a26b" stroke-width="2.4"/><circle cx="30" cy="6" r="4" fill="#ffd23d"/><circle cx="30" cy="6" r="2" fill="#ff5a2a"/></svg>';
+  if (id === 'mgsoc') return '<svg viewBox="0 0 40 40"><defs><clipPath id="icSoc"><circle cx="20" cy="20" r="14"/></clipPath></defs><circle cx="20" cy="20" r="14" fill="#fbfbfb"/><g clip-path="url(#icSoc)" fill="#1d1a22"><path d="M20 14.5L25.2 18.3L23.2 24.4H16.8L14.8 18.3Z"/><path d="M20 14.5V8M25.2 18.3L31.4 16.3M23.2 24.4L27 29.7M16.8 24.4L13 29.7M14.8 18.3L8.6 16.3" stroke="#1d1a22" stroke-width="1.6"/><circle cx="20" cy="4" r="5"/><circle cx="35" cy="15" r="5"/><circle cx="29.5" cy="33" r="5"/><circle cx="10.5" cy="33" r="5"/><circle cx="5" cy="15" r="5"/></g><circle cx="15" cy="13" r="2.6" fill="rgba(255,255,255,.7)"/><circle cx="20" cy="20" r="14" fill="none" ' + st + '/></svg>';
+  if (id === 'mgsht') return '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="none" stroke="#16100c" stroke-width="6"/><circle cx="20" cy="20" r="11" fill="none" stroke="#ff5b5b" stroke-width="3"/><path d="M20 4V12M20 28V36M4 20H12M28 20H36" stroke="#16100c" stroke-width="5.5" stroke-linecap="round"/><path d="M20 4V12M20 28V36M4 20H12M28 20H36" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="3.2" fill="#ff5b5b" ' + st + '/></svg>';
+  if (id === 'mgtgt') return '<svg viewBox="0 0 40 40"><path d="M12 36L17 26M28 36L23 26" fill="none" stroke="#16100c" stroke-width="5" stroke-linecap="round"/><path d="M12 36L17 26M28 36L23 26" fill="none" stroke="#b98146" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="17" r="14" fill="#fff" ' + st + '/><circle cx="20" cy="17" r="10.5" fill="#ff4f5e"/><circle cx="20" cy="17" r="7" fill="#fff"/><circle cx="20" cy="17" r="3.6" fill="#ff4f5e"/><circle cx="20" cy="17" r="14" fill="none" ' + st + '/></svg>';
+  if (id === 'mggem') return '<svg viewBox="0 0 40 40"><defs><radialGradient id="icWisp"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#f2fbff"/><stop offset=".6" stop-color="#c9ecff" stop-opacity=".55"/><stop offset="1" stop-color="#c9ecff" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="20" r="17" fill="url(#icWisp)"/><path d="M20 7Q21.6 18.4 33 20Q21.6 21.6 20 33Q18.4 21.6 7 20Q18.4 18.4 20 7Z" fill="#fff"/><circle cx="20" cy="20" r="4.5" fill="#fff"/><circle cx="30.5" cy="9.5" r="1.6" fill="#fff"/><circle cx="9" cy="30" r="1.2" fill="#fff"/></svg>';
+  if (id === 'mgtag') return '<svg viewBox="0 0 40 40"><path d="M23 11Q25 5 31 7" fill="none" stroke="#16100c" stroke-width="4.5" stroke-linecap="round"/><path d="M23 11Q25 5 31 7" fill="none" stroke="#d8b07a" stroke-width="2" stroke-linecap="round"/><rect x="17" y="9.5" width="9" height="6" rx="1.5" transform="rotate(20 21.5 12.5)" fill="#5b5566" ' + st + '/><circle cx="18" cy="25" r="12" fill="#2a2430" ' + st + '/><circle cx="13.5" cy="20.5" r="3" fill="rgba(255,255,255,.45)"/><path d="M32 3L33.3 6.2L36.5 5.5L34.4 8L36.5 10.5L33.3 9.8L32 13L30.7 9.8L27.5 10.5L29.6 8L27.5 5.5L30.7 6.2Z" fill="#ffd23d" stroke="#16100c" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   if (id === 'base') return '<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="15" fill="rgba(127,240,255,.18)" stroke="#7ff0ff" stroke-width="2.200" stroke-dasharray="4 3"/><path d="M20 4V30" stroke="#7ff0ff" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M14 30L20 18L26 30Z" fill="#ffd23d" ' + st + '/></svg>';
   if (id === 'pw0') return '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="25" rx="14" ry="8" fill="#fff" ' + st + '/><path d="M7 22Q20 8 33 22Q20 18 7 22Z" fill="#ff8a6a" ' + st + '/><rect x="17" y="15" width="6" height="18" fill="#24303a" ' + st + '/></svg>';
   if (id === 'pw1') return '<svg viewBox="0 0 40 40"><path d="M20 36L14 18M20 36V16M20 36L26 18" fill="none" stroke="#3c9b4a" stroke-width="2.600" stroke-linecap="round"/><circle cx="13" cy="15" r="5.500" fill="#ff7ab8" ' + st + '/><circle cx="27" cy="15" r="5.500" fill="#ffd23d" ' + st + '/><circle cx="20" cy="10" r="5.500" fill="#b98cff" ' + st + '/><path d="M13 34H27L24 28H16Z" fill="#fff3d6" ' + st + '/></svg>';
@@ -5979,7 +5980,8 @@ function shopRender() {
   { let n = $('shopMod'); if (!n) { n = el('div', 'amnote shopmod', 'A game admin turned off building for you.'); n.id = 'shopMod'; $('shopList').parentNode.insertBefore(n, $('shopList')); } n.classList.toggle('hide', modBuildOk()); }   // (an admin stopped this player building)
   const T = $('shopTabs'); T.innerHTML = '';
   if (shopTab === 'gates') shopTab = 'gadgets';
-  SHOP_TABS.forEach(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.className = id === shopTab ? 'on' : ''; b.onclick = () => { shopTab = id; sfx('ui'); shopRender(); const l = $('shopList'); l.scrollTop = 0; }; T.appendChild(b); });
+  if (shopTab === 'games' && !mgDevOn) shopTab = 'blocks';
+  SHOP_TABS.filter(([id]) => id !== 'games' || mgDevOn).forEach(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.className = id === shopTab ? 'on' : ''; b.onclick = () => { shopTab = id; sfx('ui'); shopRender(); const l = $('shopList'); l.scrollTop = 0; }; T.appendChild(b); });
   $('shopKeep').classList.remove('hide'); $('setKeep').checked = !!settings.terrKeep;
   const L = $('shopList'); L.innerHTML = ''; L.classList.toggle('dense', shopTab === 'terrain');   // (five terrain cards: names and prices only on a narrow phone, so the card never has to scroll)
   SHOP.filter(it => it.cat === shopTab && !(it.give && unlimitedNow())).forEach(it => {   // (nothing to trade for when coins never run out)
@@ -6094,8 +6096,8 @@ $('chatClose').onclick = () => toggleChat(false);
 const ownCount = it => ownTally()[it.id] | 0;   // how many of this you have built on this map, counted from who built what (what others built does not count; leaving and coming back changes nothing)
 let noCaps = false; try { noCaps = localStorage.getItem('ballrun4_nocap') === '1'; } catch (e) {}   // (the code "unlimitedpower": no building limits at all, on this device)
 const capsOff = () => (noCaps || perkB) && !cheatsOff();   // (the code "unlimitedpower", or no building limits given for good by a game admin)
-const atLimit = it => it.base ? !!myBase() : it.mgk ? ownCount(it) >= 1 : !capsOff() && !!it.max && ownCount(it) >= it.max;
-const limitNote = it => it.base ? 'You already have a base. Delete its glowing centre to put it somewhere else' : it.mgk ? 'You already built one. Delete the marker in its middle to build it somewhere else' : it.ter === 'dig' ? 'You have deleted the most you can on this map (' + it.max + ')' : it.portal ? 'You have both portal pairs. Delete one to move it' : it.id === 'flag' ? 'You already have a checkpoint flag. Delete it to put one somewhere else' : 'You have built the most ' + it.name + ' you can on this map (' + it.max + ')';   // every item has its own limit: using up one never uses up another
+const atLimit = it => it.base ? !!myBase() : it.mgk ? !mgDevOn : !capsOff() && !!it.max && ownCount(it) >= it.max;
+const limitNote = it => it.base ? 'You already have a base. Delete its glowing centre to put it somewhere else' : it.mgk ? 'Mini games can only be built with the games code' : it.ter === 'dig' ? 'You have deleted the most you can on this map (' + it.max + ')' : it.portal ? 'You have both portal pairs. Delete one to move it' : it.id === 'flag' ? 'You already have a checkpoint flag. Delete it to put one somewhere else' : 'You have built the most ' + it.name + ' you can on this map (' + it.max + ')';   // every item has its own limit: using up one never uses up another
 /* ----- building: a bought item becomes a see-through "ghost" next to you. It follows you (right of you when you move right, left when you move left) until you tap Place. ----- */
 // 'placing' (declared early) = { it, side, tx, ty (where it would go), dx, dy (where the ghost is drawn), ok }
 const pullNow = () => ({ down: !!(tin.down || (settings.keys.down || []).some(c => keysDown.has(c))), up: !!(inp.jump || tin.jump || keysDown.has('ArrowUp') || keysDown.has('KeyW')) });   // what you are pulling on the controls
@@ -6247,7 +6249,7 @@ function delTarget(side, pull) {
   for (const q of w.btns) if (!q.gone && !q.mm && q.to && q.to.length === 1 && w.doors[q.to[0]] && !w.doors[q.to[0]].gone && !w.doors[q.to[0]].mm) offer(q.x * TS, q.y * TS - 22, (q.x + 1) * TS, q.y * TS + 4, ['g', w.doors[q.to[0]].uid >>> 0], 'gate');   // (a button gate's button)
   for (const q of (w.pwrs || [])) if (!q.gone) offer(q.x - 24, q.y - 24, q.x + 24, q.y + 24, ['pwr', q.tx, q.ty], q.t ? 'flower bouquet' : 'sushi');
   { const mb = myBase(); if (mb) offer(mb.cx - 24, mb.cy - 40, mb.cx + 24, mb.cy + 26, ['base', mb.tx, mb.ty], 'base'); }
-  for (const gm of (w.games || [])) if (!gm.b || gm.own === myTag()) offer(gm.x0 * TS, gm.y0 * TS, gm.x1 * TS, gm.y1 * TS, ['mg', gm.tx, gm.ty], ({ soc: 'soccer field', sht: 'shoot-out', tgt: 'target practice', gem: 'gem dash', tag: 'bomb tag' })[gm.k]);   // (v238: a mini game, by the marker in its middle: one of the map's, or your own)   // (only your own base: its glowing centre)
+  if (mgDevOn) for (const gm of (w.games || [])) offer(gm.x0 * TS, gm.y0 * TS, gm.x1 * TS, gm.y1 * TS, ['mg', gm.tx, gm.ty], ({ soc: 'soccer field', sht: 'shoot-out', tgt: 'target practice', gem: 'gem dash', tag: 'bomb tag' })[gm.k]);   // (v238: a mini game, by the marker in its middle: one of the map's, or your own)   // (only your own base: its glowing centre)
   for (const c of S.map.checkpoints) if (c[0] > -1000) offer((c[0] + 0.5) * TS - 22, c[1] * TS - 66, (c[0] + 0.5) * TS + 22, c[1] * TS, ['c', c[0], c[1]], 'flag');
   { const fx = Math.floor((b.x + s * (R + 6)) / TS), rows = [Math.floor(b.y / TS), Math.floor((b.y + R + 4) / TS)];   // a ground spring set into the ground just ahead
     for (const r of rows) for (const tx of [fx, fx + s]) if (P.tile(w, tx, r) === 6) offer(tx * TS, r * TS, (tx + 1) * TS, (r + 1) * TS, null, 'ground spring', { tl: { tx, r } }); }
@@ -6616,7 +6618,7 @@ function finishPlacing() {
     } else { addBook(q[0], q[1], q[2]); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; }
     if (q[0] !== 'tl') { burst((q[1] + 1) * TS, q[2] * TS - 10, ['#fff', '#ffd23d'], 12, 140, 60); ring((q[1] + 1) * TS, q[2] * TS - 6, '#fff', 4, 40, 0.4); }
   } else if (it.mgk) {   // (v238) a mini game: its marker, in the middle just above the floor
-    const q = ['mg', g.mtx, g.mty, P.MGK.indexOf(it.mgk), myTag()]; S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready'); mgSync();
+    const q = ['mg', g.mtx, g.mty, P.MGK.indexOf(it.mgk), myTag()]; S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready'); mgSync(); mgC.pend = { at: Date.now(), c: it.c || 0, g: it.g || 0, name: it.name };   // (v242: kept until the server says yes or no)
     burst((g.mtx + 0.5) * TS, (g.mty + 0.5) * TS, [MGCOL[it.mgk], '#fff', '#ffd23d'], 30, 260, 80); notice(it.name + ' built. Delete the marker in its middle to take it away', '');
   } else if (it.base) {
     const q = ['base', g.btx, g.bty, myTag()]; addBook('base', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready');
@@ -8620,6 +8622,10 @@ const CODE_LIST = [
 function codesRender() { const L = $('csList'); L.textContent = ''; for (const [c, t, d] of CODE_LIST) { const r = el('div', 'csrow'); r.appendChild(el('code', '', c)); const w = el('div'); w.appendChild(el('b', '', t)); w.appendChild(el('span', '', d)); r.appendChild(w); L.appendChild(r); } }
 function submitCode() {
   const v = $('cdIn').value.trim().toLowerCase();
+  if (v === 'devgames') {   // (v242) the games code: the Games tab, for building and taking away mini games. Typed again, it locks them again. The server checks it too
+    mgDevOn = !mgDevOn; try { if (mgDevOn) localStorage.setItem('ballrun4_mgdev', '1'); else localStorage.removeItem('ballrun4_mgdev'); } catch (e) {}
+    if (mgDevOn && ws && ws.readyState === 1) wsSend({ t: 'mgdev', c: v });
+    sfx('big'); closeCode(); notice(mgDevOn ? 'Games unlocked: build and take away mini games from the Games tab' : 'Games locked again', ''); try { shopRender(); } catch (e) {} return; }
   if (v === 'codes') { closeCode(); codesRender(); $('codesModal').classList.remove('hide'); sfx('ready'); return; }   // (only shows the list of codes)
   const known = v === 'themaker#1' || v === 'maker' || v === 'zeros' || v === 'unlimitedpower';
   if (!known) { const raw = $('cdIn').value.trim(); if (!tryKey(raw)) codeBad(v); return; }   // (not one of the codes: perhaps the server's key, for dev tools)
@@ -8958,9 +8964,13 @@ function onMsg(m) {
   switch (m.t) {
     case 'dr': applyDoors(m); return;
     case 'mg': mgEvents(m.e); return;   // (v238: the mini games)
+    case 'mgdev': if (!m.ok && !m.q) notice('The server did not take the games code', 'warn'); return;
+    case 'mgno': { const pd = mgC.pend; mgC.pend = null; if (pd && Date.now() - pd.at < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); wDirty = true; }   // (v242: the server said no: what it cost comes back, and why)
+      notice('Could not build ' + (pd ? pd.name : 'that') + ' there: ' + ({ dev: 'only with the games code', flat: 'the floor is not flat enough', room: 'something is in the way of the walls', game: 'too close to another game', zone: 'too close to the start, the finish or a base', thing: 'something is in the way', edge: 'too near the edge of the map', one: 'you already have one' }[m.why] || 'it does not fit') + '. You got your coins back', ''); return; }
     case 'update': forceUpdate(); return;   // the server only lets people with the same version in
     case 'welcome':
       srvOk();
+      if (mgDevOn && !m.lobby) setTimeout(() => wsSend({ t: 'mgdev', c: 'devgames', q: 1 }), 300);   // (v242: the games code, again for this server)
       if (Number.isFinite(m.v) && m.v !== srvGameV) { srvGameV = m.v; try { devRender(); } catch (e) {} }   // (the server's version: Dev tools says when it is not this game's)
       pickTaken = new Map(Array.isArray(m.taken) ? m.taken : []); pickPend.clear(); if (Number.isFinite(m.now)) clockOff = m.now - Date.now(); pickTaken.forEach((t, k) => pickMem(k, t));
       { let u = null; try { u = JSON.parse(localStorage.getItem('ballrun4_use') || 'null'); } catch (e) {} if (u && u.m) setTimeout(() => wsSend({ t: 'use', u }), 600); }   // (the server's monthly counts, kept here in case it restarted and forgot them)
@@ -9808,6 +9818,31 @@ function drawBoost(b) {   // the boost ring above your ball: fills while you rol
   }
   ctx.restore();
 }
+/* (v242) the waypoint: tap the big map to set one, tap again to take it away. It belongs to this map only */
+const wpOn = () => !!(S.wp && S.map && S.wp[2] === S.slot);
+function wpPin(g, x, y, k) {   // a little teal map pin
+  g.save(); g.translate(x, y); g.scale(k, k);
+  g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-3, -6, -9, -10, -9, -17); g.arc(0, -17, 9, Math.PI, 0); g.bezierCurveTo(9, -10, 3, -6, 0, 0); g.closePath();
+  g.fillStyle = '#2fe0c8'; g.strokeStyle = '#16100c'; g.lineWidth = 2.2; g.fill(); g.stroke();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -17, 3.6, 0, TAU); g.fill(); g.restore();
+}
+function drawWaypoint(camL, camT, vw, vh, sc) {
+  if (!wpOn()) return;
+  const fx = S.wp[0], fy = S.wp[1], p = (S.t * 0.8) % 1;
+  ctx.save();
+  ctx.lineWidth = 3; for (let k = 0; k < 2; k++) { const q = (p + k / 2) % 1; ctx.strokeStyle = 'rgba(47,224,200,' + (1 - q) * 0.7 + ')'; ctx.beginPath(); ctx.arc(fx, fy, 14 + q * 70, 0, TAU); ctx.stroke(); }
+  wpPin(ctx, fx, fy, 1.6 + Math.sin(S.t * 3) * 0.08);
+  const vx = camL + vw / 2, vy = camT + vh / 2, dx = fx - vx, dy = fy - vy;
+  if (Math.abs(dx) > vw / 2 - 30 || Math.abs(dy) > vh / 2 - 30) {
+    const k = Math.min((vw / 2 - 46) / (Math.abs(dx) || 1), (vh / 2 - 46) / (Math.abs(dy) || 1)), ax = vx + dx * k, ay = vy + dy * k, a = Math.atan2(dy, dx), z = 1 / Math.max(0.5, sc);
+    ctx.translate(ax, ay); ctx.rotate(a); ctx.scale(z, z);
+    ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-12, -17); ctx.lineTo(-5, 0); ctx.lineTo(-12, 17); ctx.closePath();
+    ctx.fillStyle = '#2fe0c8'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.fill(); ctx.stroke();
+    ctx.rotate(-a); ctx.font = '15px ' + FONT; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
+    const tt = ft(fx - S.b.x, fy - S.b.y) + 'b', ty = Math.sin(a) > 0.2 ? -26 : 32; ctx.strokeText(tt, 0, ty); ctx.fillStyle = '#bffcf2'; ctx.fillText(tt, 0, ty);
+  }
+  ctx.restore();
+}
 function drawBeacon(camL, camT, vw, vh, sc) {   // every 30 minutes, for 15 seconds: shows where the finish is
   const f = S.map.flag, fx = f[0] * TS + 30, fy = f[1] * TS - 100, p = (S.t * 1.2) % 1;
   ctx.save();
@@ -9906,6 +9941,7 @@ function drawDyn(camL, camT, vw, vh) {
   ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.lineJoin = 'round';
   for (let i = 0; i < L.length; i++) {
     const d = L[i]; if (d.burn > 0 || d.x < camL - 80 || d.x > camL + vw + 80 || d.y < camT - 80 || d.y > camT + vh + 80) continue;
+    if (d.mgo) { mgObjArt(d); continue; }   // (v242: a game's own crate or ball: in the game's colours, never mistaken for a toy)
     if (nearMe(d.x, d.y)) {   // sounds: pushing and landing
       if (d.touch && Math.abs(d.vx) > 40 && d.gr) sfx('push');
       if (d._pv > 280 && d.vy < d._pv - 220) sfx('thud');
@@ -9953,7 +9989,9 @@ function mgSync() {   // which games this world has (the map's, unless something
   const v = w ? w.gamesV | 0 : -1; if (mgC.w === w && mgC.v === v) return; mgC.w = w; mgC.v = v; mgC.M = null;
   if (w) { w.mgSkip = new Set(); w.mgFlr = new Set(); for (const g of w.games || []) { for (const [x, y] of P.mgParts(g)) w.mgSkip.add(y * w.W + x); for (let x = g.x0; x < g.x1; x++) w.mgFlr.add(g.y1 * w.W + x); for (const [x, y] of P.mgParts(g)) w.mgFlr.add(y * w.W + x); } }
   const gs = (w && w.games) || [], sn = mgC.snap && Date.now() - mgC.snapAt < 8000 && mgC.snap.length === gs.length ? mgC.snap : null;   // (what the server said on arrival: for the world that comes with it)
-  mgC.G = gs.map((g, i) => { const s = { g, k: g.k, L: 0, R: 0, win: null, sc: new Map(), shots: [], pz: 0, wn: '', fl: new Map(), item: null, tag: { st: 0, cd: 0, h: -1, hs: 0, bars: new Map() } }, q = sn && sn[i];
+  mgC.G = gs.map((g, i) => { const s = { g, k: g.k, L: 0, R: 0, win: null, sc: new Map(), shots: [], pz: 0, wn: '', fl: new Map(), item: null, lives: new Map(), tag: { st: 0, cd: 0, h: -1, hs: 0, bars: new Map() } }, q = sn && sn[i];
+    if (q && !Array.isArray(q)) { s.tag = { st: q.st | 0, cd: +q.cd || 0, h: q.h, hs: +q.hs || 0, bars: new Map(q.b || []) }; s.lives = new Map(q.lv || []); s.L = q.L | 0; s.R = q.R | 0; s.sc = new Map(q.sc || []); s.pz = +q.pz || 0; s.wn = String(q.wn || ''); s.wid = q.wid;
+      if (g.k === 'soc' && s.pz > nowMs()) s.win = { side: q.ws | 0, until: s.pz }; if (Array.isArray(q.item)) s.item = { x: +q.item[0], y: +q.item[1], v: q.item[2], n: q.item[3] | 0, t: nowMs() }; q = null; }
     if (q && g.k === 'soc') { s.L = q[0] | 0; s.R = q[1] | 0; if (q[2] > nowMs()) s.win = { side: q[3] | 0, until: +q[2] }; } else if (q && Array.isArray(q[0])) { s.sc = new Map(q[0]); s.pz = +q[1] || 0; s.wn = String(q[2] || '');
       if (g.k === 'gem' && Array.isArray(q[3])) s.item = { x: +q[3][0], y: +q[3][1], v: q[3][2], n: q[3][3] | 0, t: nowMs() };
       if (g.k === 'tag' && q.length >= 8) s.tag = { st: q[3] | 0, cd: +q[4], h: q[5], hs: +q[6], bars: new Map(q[7] || []) }; }
@@ -9972,7 +10010,7 @@ function mgEvents(list) {
     if (e.k === 'goal' || e.k === 'swin') {
       const gx = e.side ? (g.x1 - 1.5) * TS : (g.x0 + 1.5) * TS, gy = (g.y1 - 1.5) * TS;
       if (e.k === 'goal') { s.L = e.L | 0; s.R = e.R | 0; if (near) { sfx('goal'); burst(gx, gy, [MGCOL.soc, '#fff', '#ffd23d'], 22, 260, 120); } }
-      else { s.win = { side: e.side | 0, until: now + P.MG.PAUSE_MS }; s.L = s.R = 0; mgPop(g, 'Victory! Three in the ' + (e.side ? 'right' : 'left') + ' goal.'); if (near) { sfx('finish'); burst(gx, gy, [MGCOL.soc, '#fff', '#ffd23d', '#ff6bd6'], 40, 340, 80); ring(gx, gy, '#ffd23d', 10, 120, 0.6); } }
+      else { s.win = { side: e.side | 0, until: now + P.MG.PAUSE_MS }; s.L = s.R = 0; mgPop(g, 'Victory for the ' + (e.side ? 'right' : 'left') + ' side!'); if (near) { sfx('finish'); burst(gx, gy, [MGCOL.soc, '#fff', '#ffd23d', '#ff6bd6'], 40, 340, 80); ring(gx, gy, '#ffd23d', 10, 120, 0.6); } }
     } else if (e.k === 'srs') { s.L = e.L | 0; s.R = e.R | 0; if (e.z) s.win = null; }
     else if (e.k === 'bul' || e.k === 'pj') {
       s.shots.push({ n: e.b, id: e.id, x: e.x, y: e.y, vx: e.k === 'bul' ? e.vx : 0, vy: e.k === 'pj' ? -P.MG.PJ_V : 0, t: e.t });
@@ -9981,19 +10019,20 @@ function mgEvents(list) {
     } else if (e.k === 'hit' || e.k === 'thit' || e.k === 'x') {
       const j = s.shots.findIndex(b => b.n === e.b), b = j >= 0 ? s.shots[j] : null; if (j >= 0) s.shots.splice(j, 1);
       if (e.k === 'x') { if (e.sh && b && near) { const sh = P.shieldAt(g, now); burst(b.x, sh.y + P.MG.SH_H / 2, ['#ffd23d', '#fff'], 8, 140, 260); } continue; }
-      s.sc.set(e.id, e.n | 0);
+      if (e.k === 'hit') s.lives.set(e.v, e.lv | 0); else s.sc.set(e.id, e.n | 0);
       if (e.k === 'hit') { const v = mgPos(e.v); if (v && near) { burst(v.x, v.y, [MGCOL.sht, '#fff', v.c || '#fff'], 14, 220, 200); ring(v.x, v.y, '#fff', 6, 34, 0.3); } if (near) sfx(e.id === myId || e.v === myId || !online ? 'hit' : 'hit2'); }
       else { const tg = P.tgtAt(g, now); if (near) { burst(tg.x, tg.y, [MGCOL.tgt, '#fff', '#ff5a5a'], 18, 240, 150); ring(tg.x, tg.y, '#fff', 8, 46, 0.35); sfx(e.id === myId || !online ? 'hit' : 'hit2'); } }
     } else if (e.k === 'sc') s.sc = new Map(e.s || []);
-    else if (e.k === 'win') { s.pz = now + P.MG.PAUSE_MS; s.wn = String(e.name || ''); s.shots.length = 0; mgPop(g, (e.id === myId || !online ? 'You win' : (s.wn ? censor(s.wn) : 'Somebody') + ' wins') + ' ' + ({ sht: 'the shoot-out!', tgt: 'target practice!', gem: 'gem dash!', tag: 'bomb tag!' })[s.k]); if (near) { sfx('finish'); const p = mgPos(e.id); if (p) burst(p.x, p.y, ['#ffd23d', '#fff', MGCOL[s.k]], 36, 320, 60); } }
-    else if (e.k === 'rs') { s.sc.clear(); s.pz = 0; s.wn = ''; s.win = null; s.item = null; }
+    else if (e.k === 'win') { s.pz = now + P.MG.PAUSE_MS; s.wid = e.id; s.wn = String(e.name || ''); s.shots.length = 0; mgPop(g, (e.id === myId || !online ? 'You win' : (s.wn ? censor(s.wn) : 'Somebody') + ' wins') + ' ' + ({ sht: 'the shoot-out!', tgt: 'target practice!', gem: 'gem dash!', tag: 'bomb tag!' })[s.k]); if (near) { sfx('finish'); const p = mgPos(e.id); if (p) burst(p.x, p.y, ['#ffd23d', '#fff', MGCOL[s.k]], 36, 320, 60); } }
+    else if (e.k === 'rs') { s.sc.clear(); s.pz = 0; s.wn = ''; s.win = null; s.item = null; s.lives.clear(); s.L = s.R = 0; }
     else if (e.k === 'gs') { s.item = { x: e.x, y: e.y, v: e.v, n: e.n, t: now }; if (near) { burst(e.x, e.y, [e.v === 'g' ? '#7ff0ff' : '#ffd23d', '#fff'], 10, 140, 0); sfx('pop'); } }   // (gem dash: a coin, or a diamond, pops up)
     else if (e.k === 'gx') s.item = null;
     else if (e.k === 'gp') {   // (somebody got it: a score, and for them a real coin or diamond, up to so many an hour)
       s.item = null; s.sc.set(e.id, e.n | 0); const mine = e.id === myId || !online;
-      if (near) { burst(e.x, e.y, e.v === 'g' ? ['#7ff0ff', '#43d6ff', '#fff'] : ['#ffd23d', '#ffb020', '#fff'], mine ? 22 : 12, 240, 120); if (mine || e.v === 'g') sfx(e.v === 'g' ? 'gem' : 'coin'); }
+      if (near) { burst(e.x, e.y, ({ g: ['#7ff0ff', '#43d6ff', '#fff'], s: ['#ff8a6b', '#fff', '#1f3a2a'], f: ['#ff7ac8', '#ffd23d', '#fff'] })[e.v] || ['#ffd23d', '#ffb020', '#fff'], mine ? 22 : 12, 240, 120); if (mine || e.v === 'g') sfx(e.v === 'g' ? 'gem' : e.v === 'c' ? 'coin' : 'pop'); }
       if (mine && e.rw) { if (e.v === 'g') wallet.g++; else wallet.c++; saveWallet(); wDirty = true; }
-    } else if (e.k === 'tag') s.tag = { st: e.st | 0, cd: +e.cd, h: e.h, hs: +e.hs, bars: new Map(e.b || []) };   // (bomb tag: who has the bomb, everybody's bar)
+    } else if (e.k === 'st') { s.tag = { st: e.st | 0, cd: +e.cd, h: e.h, hs: +e.hs, bars: new Map(e.b || []) }; s.lives = new Map(e.lv || []); }   // (v242: where the round is: waiting, counting down, playing; bomb tag's bars; the shoot-out's lives)
+    else if (e.k === 'out') { const p = mgPos(e.id); s.lives.set(e.id, 0); if (p && near) { burst(p.x, p.y, ['#ff6b6b', '#fff', '#1c1820'], 26, 300, 160); sfx('boom'); } if (e.id === myId && online) notice('Out of lives: you are watching till the next game', ''); }
     else if (e.k === 'pass') { const p = mgPos(e.to); if (p && near) { burst(p.x, p.y - 10, ['#ff8a3d', '#ffd23d', '#fff'], 12, 200, 100); sfx(e.to === myId || e.from === myId ? 'pass' : 'pass2'); } }
     else if (e.k === 'boom') {   // (a bar ran out: boom, that player is out of this round)
       const p = mgPos(e.id); if (p && near) { burst(p.x, p.y, ['#ff8a3d', '#ffd23d', '#ff4f3d', '#1c1820', '#fff'], 44, 420, 160); ring(p.x, p.y, '#ff8a3d', 14, 110, 0.5); sfx('boom'); }
@@ -10021,9 +10060,13 @@ function mgBomb(x, y, sc, now, low) {   // the bomb: black, with a fizzing fuse 
 function mgDots(id, x, top) {   // over a player's head while they are in a game: a dot for each point; in bomb tag, their bar (and the bomb, on whoever has it)
   if (!mgC.G.length) return; const p = id === myId || id === -1 ? (S.b && { x: S.b.x, y: S.b.y }) : mgPos(id); if (!p) return;
   const s = mgIn(p.x, p.y); if (!s) return; const me = online ? id : -1, c = MGCOL[s.k], y = top - 8, now = nowMs();
+  if (s.pz && now < s.pz && s.wid === me) { mgCrown(x, y - 14, now); return; }
   if (s.k === 'tag') { const t = s.tag; if (t.st !== 2 || !t.bars.has(me)) return; const full = P.MG.TAG_MS, left = Math.max(0, t.bars.get(me) - (t.h === me ? now - t.hs : 0)), f = left / full, bw = 40;
     mgRR(x - bw / 2 - 2, y - 5, bw + 4, 10, 5); ctx.fillStyle = 'rgba(20,16,30,.85)'; ctx.fill(); mgRR(x - bw / 2, y - 3, bw * f, 6, 3); ctx.fillStyle = f > 0.5 ? '#5fd36d' : f > 0.25 ? '#ffd23d' : '#ff4f3d'; ctx.fill();
     if (t.h === me) { mgBomb(x, y - 24, 1.1, now, f < 0.25); ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(now / 90); ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, R + 7, 0, 7); ctx.stroke(); ctx.restore(); }
+    return; }
+  if (s.k === 'sht') { if (!s.lives.has(me)) return; const n = s.lives.get(me), y2 = top - 9;   // (the shoot-out: hearts, one for each life left)
+    for (let k = 0; k < P.MG.LIVES; k++) { const hx = x + (k - (P.MG.LIVES - 1) / 2) * 15; ctx.save(); ctx.translate(hx, y2); ctx.beginPath(); ctx.moveTo(0, 5); ctx.bezierCurveTo(-9, -2, -5, -9, 0, -4); ctx.bezierCurveTo(5, -9, 9, -2, 0, 5); ctx.fillStyle = k < n ? '#ff4f5e' : 'rgba(0,0,0,.3)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = k < n ? 'rgba(20,14,30,.8)' : 'rgba(255,255,255,.6)'; ctx.stroke(); ctx.restore(); }
     return; }
   const W = MGWIN(s.k), n = Math.min(W, s.sc.get(me) || 0);
   for (let k = 0; k < W; k++) { const cx = x + (k - (W - 1) / 2) * 13; ctx.beginPath(); ctx.arc(cx, y, 4.6, 0, 7); if (k < n) { ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.stroke(); } else { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke(); } }
@@ -10047,7 +10090,7 @@ function drawGamesBack(camL, camT, vw, vh) {   // behind the ground: a soft ligh
   mgSync(); if (!mgC.G.length) return;
   for (const s of mgC.G) { const g = s.g, X0 = g.x0 * TS, X1 = g.x1 * TS, Y0 = g.y0 * TS, Y1 = g.y1 * TS, c = MGCOL[s.k];
     if (X1 < camL - 40 || X0 > camL + vw + 40 || Y1 < camT - 40 || Y0 > camT + vh + 80) continue;
-    ctx.save(); mgGlow(X0, X1, Y0, Y1, c, 0.26);
+    ctx.save(); mgGlow(X0, X1, Y0, Y1, c, 0.14);
     ctx.beginPath(); ctx.rect(X0, Y0, X1 - X0, Y1 - Y0); ctx.clip();
     if (s.k === 'soc') {   // (mown stripes, the halfway line and the centre circle)
       for (let x = g.x0; x < g.x1; x += 2) { if (((x - g.x0) >> 1) % 2) continue; const gr = ctx.createLinearGradient(0, Y1, 0, Y1 - 3 * TS); gr.addColorStop(0, 'rgba(255,255,255,.09)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(x * TS, Y1 - 3 * TS, 2 * TS, 3 * TS); }
@@ -10080,8 +10123,7 @@ function drawGamesFront(camL, camT, vw, vh, nowT) {   // the parts you can touch
   for (const s of mgC.G) { const g = s.g, X0 = g.x0 * TS, X1 = g.x1 * TS, Y0 = g.y0 * TS, Y1 = g.y1 * TS, c = MGCOL[s.k];
     if (X1 < camL - 60 || X0 > camL + vw + 60 || Y1 < camT - 60 || Y0 - 60 > camT + vh) continue;
     ctx.save(); ctx.setLineDash([]);
-    if (s.k !== 'sht') { ctx.globalAlpha = 0.35; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash([3, 9]); ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X1, Y0); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;   // (the top edge, faint; the shoot-out has its walls and roof)
-      mgPost(X0, Y0, X1, Y1, c, nowT, s.k); mgPost(X1, Y0, X0, Y1, c, nowT, s.k); }
+    mgPartArt(s, g, c);   // (v242: every game's walls, roof and blocks in its own style)
     if (s.k === 'soc') {
       { ctx.save(); const top = Y1 - 2;   // (turf over the floor: a green layer, mown in stripes, with blades of grass)
         for (let x = g.x0; x < g.x1; x++) { ctx.fillStyle = ((x - g.x0) >> 1) % 2 ? '#4fbf52' : '#5ccc5e'; ctx.fillRect(x * TS, top, TS + 0.5, 11); }
@@ -10090,24 +10132,19 @@ function drawGamesFront(camL, camT, vw, vh, nowT) {   // the parts you can touch
         ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(X0 + 2.5 * TS, top + 3, 3, 4); ctx.fillRect(X1 - 2.5 * TS - 3, top + 3, 3, 4); ctx.restore(); }
       const win = s.win && now < s.win.until ? s.win : null; if (s.win && !win) s.win = null;
       for (const side of [0, 1]) {   // (each goal: a roof net and a back net you can stand on, a white frame, the net inside, and three lights)
-        const gx0 = side ? X1 - P.MG.GOAL_W * TS : X0, gx1 = gx0 + P.MG.GOAL_W * TS, top = Y1 - (P.MG.GOAL_H + 1) * TS, bar = Y1 - P.MG.GOAL_H * TS, bx0 = side ? gx1 - TS : gx0, mouth = side ? gx0 : gx1;
-        mgNet(Math.min(gx0, gx1), bar, P.MG.GOAL_W * TS, Y1 - bar, 0.7);
-        mgNet(gx0, top, gx1 - gx0, TS, 1.4); mgNet(bx0, bar, TS, Y1 - bar, 1.4);
+        const gx0 = side ? X1 - P.MG.GOAL_W * TS : X0 + TS, gx1 = gx0 + (P.MG.GOAL_W - 1) * TS, top = Y1 - (P.MG.GOAL_H + 2) * TS, bar = Y1 - P.MG.GOAL_H * TS, mouth = side ? gx0 : gx1, back = side ? gx1 : gx0;   // (v242: the net between the wall and the mouth, under a thick crossbar)
+        mgNet(gx0, bar, gx1 - gx0, Y1 - bar, 0.8); mgNet(gx0, top, gx1 - gx0, bar - top, 1.5);
         ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.lineWidth = 9; ctx.beginPath();
-        const ox = side ? gx1 - 4 : gx0 + 4; ctx.moveTo(mouth, Y1); ctx.lineTo(mouth, top + 4); ctx.lineTo(ox, top + 4); ctx.lineTo(ox, Y1); ctx.moveTo(mouth, bar); ctx.lineTo(side ? bx0 : bx0 + TS, bar); ctx.lineTo(side ? bx0 : bx0 + TS, Y1); ctx.stroke();
-        ctx.strokeStyle = '#fafafa'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.moveTo(back, top + 3); ctx.lineTo(mouth, top + 3); ctx.lineTo(mouth, Y1); ctx.moveTo(back, bar); ctx.lineTo(mouth, bar);
+        ctx.strokeStyle = '#fafafa'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(back, top + 3); ctx.lineTo(mouth, top + 3); ctx.lineTo(mouth, Y1); ctx.moveTo(back, bar); ctx.lineTo(mouth, bar); ctx.strokeStyle = '#fafafa'; ctx.lineWidth = 5; ctx.stroke();
         const lit = win ? (win.side === side ? (Math.floor(now / 400) % 2 ? 3 : 0) : 0) : side ? s.R : s.L, mx = (gx0 + gx1) / 2;   // (one more light for every goal; all three blink for a win)
         mgRR(mx - 46, top - 32, 92, 26, 13); ctx.fillStyle = 'rgba(20,16,30,.88)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
         for (let k = 0; k < 3; k++) { const lx = mx + (k - 1) * 28, ly = top - 19; ctx.beginPath(); ctx.arc(lx, ly, 8, 0, 7); ctx.fillStyle = '#2c2638'; ctx.fill();
           if (k < lit) { ctx.save(); ctx.shadowColor = '#ffd23d'; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(lx, ly, 7, 0, 7); ctx.fillStyle = '#ffd23d'; ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.arc(lx - 2, ly - 2, 2.2, 0, 7); ctx.fillStyle = '#fff6c8'; ctx.fill(); } }
       }
-      if (win) { const mx = (X0 + X1) / 2; ctx.font = 'bold 30px ' + FONT_SMOOTH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const t = 'Victory!', y = Y1 - 5.6 * TS + Math.sin(now / 120) * 3; ctx.strokeText(t, mx, y); ctx.fillStyle = '#ffd23d'; ctx.fillText(t, mx, y);
-        ctx.font = 'bold 15px ' + FONT_SMOOTH; ctx.lineWidth = 4; const t2 = 'Three in the ' + (win.side ? 'right' : 'left') + ' goal · next game in ' + Math.max(1, Math.ceil((win.until - now) / 1000)); ctx.strokeText(t2, mx, y + 28); ctx.fillStyle = '#fff'; ctx.fillText(t2, mx, y + 28); }
     } else if (s.k === 'sht' || s.k === 'gem' || s.k === 'tag') {
-      mgPartArt(s, g, c);
       if (s.k === 'gem' && s.item && !s.item.hid && S.b && online && (S.b.x - s.item.x) ** 2 + (S.b.y - s.item.y) ** 2 < (R + 15) ** 2) { s.item.hid = true; burst(s.item.x, s.item.y, ['#fff', s.item.v === 'g' ? '#7ff0ff' : '#ffd23d'], 8, 160, 0); }   // (touched it: it goes at once on your screen; the server says who really got it)
       if (s.k === 'gem' && s.item && !s.item.hid) mgItem(s.item, now);
-      if (s.k === 'tag') mgTagSign(s, X0, X1, Y0, Y1, now);
       ctx.fillStyle = mgA(c, 0.55); ctx.fillRect(X0, Y1 - 3, X1 - X0, 3);   // (a red line along the floor)
     } else if (s.k === 'tgt') {
       for (let x = g.x0; x < g.x1; x++) {   // (every block of the floor is a launcher: it fires when you come down on it from a jump)
@@ -10128,15 +10165,9 @@ function drawGamesFront(camL, camT, vw, vh, nowT) {   // the parts you can touch
       ctx.fillStyle = '#1c1820'; for (let k = -P.MG.SH_W / 2 - 20; k < P.MG.SH_W / 2; k += 18) { ctx.beginPath(); ctx.moveTo(k, P.MG.SH_H / 2); ctx.lineTo(k + 9, P.MG.SH_H / 2); ctx.lineTo(k + 20, -P.MG.SH_H / 2); ctx.lineTo(k + 11, -P.MG.SH_H / 2); ctx.fill(); }
       ctx.restore(); ctx.save(); ctx.translate(sh.x, sh.y); mgRR(-P.MG.SH_W / 2, -P.MG.SH_H / 2, P.MG.SH_W, P.MG.SH_H, 5); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
     }
-    mgSign(s.k, X0, X1, Y0, s.k === 'sht' || s.k === 'tag' ? Y0 - 6 : Y0);
-    if (g.tx !== undefined) mgMarker(s.k, (g.tx + 0.5) * TS, s.k === 'sht' && S.world.grid[(g.y1 - 4) * S.world.W + g.tx] === 1 ? g.y1 * TS - 5 * TS : mgMy(g.y1), nowT, 0.92, true);   // (its marker, with its name over it; over the shoot-out's ledge when it has one)
-    if (s.k !== 'soc' && s.pz && now < s.pz) {   // (somebody won: the game stops to say so)
-      const mx = (X0 + X1) / 2, y = Y1 - 5.8 * TS, f = (s.pz - now) / P.MG.PAUSE_MS;
-      ctx.font = 'bold 28px ' + FONT_SMOOTH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = (s.wn ? censor(s.wn) : 'Somebody') + ' wins!';
-      const bw = Math.max(ctx.measureText(t).width + 40, 220); mgRR(mx - bw / 2, y - 32, bw, 80, 16); ctx.fillStyle = 'rgba(20,16,30,.85)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.stroke();
-      ctx.fillStyle = '#ffd23d'; ctx.fillText(t, mx, y - 8); ctx.font = 'bold 14px ' + FONT_SMOOTH; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText('Next game in ' + Math.max(1, Math.ceil((s.pz - now) / 1000)), mx, y + 18);
-      ctx.fillStyle = 'rgba(255,255,255,.25)'; mgRR(mx - bw / 2 + 18, y + 34, bw - 36, 5, 3); ctx.fill(); ctx.fillStyle = c; mgRR(mx - bw / 2 + 18, y + 34, (bw - 36) * Math.max(0, f), 5, 3); ctx.fill();
-    } else if (s.k !== 'soc' && s.pz && now >= s.pz + 1500) { s.pz = 0; s.sc.clear(); }   // (in case the word that it starts again never came)
+    mgBoard(s, X0, X1, Y0, Y1, now);   // (v242: no words in an arena: a timer ring, players-needed pips, the winner's crown)
+    if (g.tx !== undefined && mgDevOn) mgMarker(s.k, (g.tx + 0.5) * TS, s.k === 'sht' && S.world.grid[(g.y1 - 4) * S.world.W + g.tx] === 1 ? g.y1 * TS - 5 * TS : mgMy(g.y1), nowT, 0.92, false);   // (its marker, with its name over it; over the shoot-out's ledge when it has one)
+    if (s.k !== 'soc' && s.pz && now >= s.pz + 1500) { s.pz = 0; s.sc.clear(); }   // (in case the word that it starts again never came)
     ctx.restore();
   }
 }
@@ -10147,15 +10178,20 @@ function mgSign(k, X0, X1, Y0) {   // each arena's name, big, on a sign over the
   mgRR(mx - tw / 2 + 4, y - 14, tw - 8, 10, 6); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill();
   ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.strokeText(t, mx, y + 1); ctx.fillStyle = '#fff'; ctx.fillText(t, mx, y + 1); ctx.restore();
 }
-const MGSTYLE = { sht: ['#434b5e', '#596379', '#2d3342', '#ffd23d'], gem: ['#4a3a72', '#6a56a0', '#2e2450', '#7ff0ff'], tag: ['#3a2c26', '#5a4236', '#241a16', '#ff8a3d'] };
-function mgPartArt(s, g, c) {   // the game's own solid parts: steel in the shoot-out, crystal stone in gem dash, striped crates in bomb tag (a bright edge where you can stand)
-  const w = S.world, st = MGSTYLE[s.k]; if (!w || !st) return; const pts = P.mgParts(g).filter(([x, y]) => w.grid[y * w.W + x] === 1), has = new Set(pts.map(([x, y]) => y * w.W + x));
-  for (const [x, y] of pts) { const px = x * TS, py = y * TS, upOpen = w.grid[(y - 1) * w.W + x] === 0;
-    ctx.fillStyle = st[0]; ctx.fillRect(px, py, TS + 0.5, TS + 0.5); ctx.fillStyle = st[1]; ctx.fillRect(px + 3, py + 3, TS - 6, TS - 6);
-    if (s.k === 'sht') { ctx.strokeStyle = 'rgba(20,14,30,.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(px + 3, py + 3, TS - 6, TS - 6); ctx.fillStyle = st[2]; for (const [a, b] of [[7, 7], [TS - 7, 7], [7, TS - 7], [TS - 7, TS - 7]]) { ctx.beginPath(); ctx.arc(px + a, py + b, 2, 0, 7); ctx.fill(); } }
-    else if (s.k === 'gem') { ctx.fillStyle = 'rgba(127,240,255,.5)'; ctx.beginPath(); ctx.moveTo(px + 8 + hsh(x, y, 7) * 14, py + TS - 6); ctx.lineTo(px + 14 + hsh(x, y, 7) * 14, py + 12); ctx.lineTo(px + 20 + hsh(x, y, 7) * 14, py + TS - 6); ctx.closePath(); ctx.fill(); }
-    else { ctx.save(); ctx.beginPath(); ctx.rect(px + 3, py + 3, TS - 6, TS - 6); ctx.clip(); ctx.fillStyle = 'rgba(255,138,61,.55)'; for (let k = -TS; k < TS; k += 14) { ctx.beginPath(); ctx.moveTo(px + k, py + TS); ctx.lineTo(px + k + 7, py + TS); ctx.lineTo(px + k + 7 + TS, py); ctx.lineTo(px + k + TS, py); ctx.fill(); } ctx.restore(); }
-    if (upOpen) { ctx.fillStyle = st[3]; ctx.fillRect(px, py, TS + 0.5, 5); if (s.k === 'sht') { ctx.save(); ctx.beginPath(); ctx.rect(px, py, TS + 0.5, 8); ctx.clip(); ctx.fillStyle = '#ffd23d'; ctx.fillRect(px, py, TS + 0.5, 8); ctx.fillStyle = '#1c1820'; for (let k = -8; k < TS; k += 12) { ctx.beginPath(); ctx.moveTo(px + k, py + 8); ctx.lineTo(px + k + 6, py + 8); ctx.lineTo(px + k + 14, py); ctx.lineTo(px + k + 8, py); ctx.fill(); } ctx.restore(); } }
+const MGSTYLE = { soc: ['#2c6a3a', '#3d8a4a', '#21492a', '#ffffff'], tgt: ['#6b4a2b', '#8a6238', '#4a321c', '#ffb938'], sht: ['#434b5e', '#596379', '#2d3342', '#ffd23d'], gem: ['#4a3a72', '#6a56a0', '#2e2450', '#7ff0ff'], tag: ['#3a2c26', '#5a4236', '#241a16', '#ff8a3d'] };
+function mgPartArt(s, g, c) {   // (v242) the game's own solid parts are built from the ground around them (the same earth and grass), with the game's touch on top: stone bricks, planks, steel rivets, crystals, a hazard band
+  const w = S.world, st = MGSTYLE[s.k]; if (!w || !st) return; const pts = P.mgParts(g).filter(([x, y]) => w.grid[y * w.W + x] === 1 && !(s.k === 'soc' && y >= g.y1 - 4 && x > g.x0 && x < g.x1 - 1)), has = new Set(pts.map(([x, y]) => y * w.W + x));
+  const tg = S.tg;
+  for (const [x, y] of pts) { const i = y * w.W + x, px = x * TS, py = y * TS, upOpen = w.grid[i - w.W] === 0, th = THEMES[tg ? tg[i] : 0] || THEMES[0];
+    ctx.fillStyle = th.solid; ctx.fillRect(px, py, TS + 0.5, TS + 0.5);
+    ctx.save(); ctx.globalAlpha = 0.5;
+    if (s.k === 'sht') { ctx.strokeStyle = st[2]; ctx.lineWidth = 1.5; ctx.strokeRect(px + 3, py + 3, TS - 6, TS - 6); ctx.fillStyle = st[2]; for (const [a, b] of [[7, 7], [TS - 7, 7], [7, TS - 7], [TS - 7, TS - 7]]) { ctx.beginPath(); ctx.arc(px + a, py + b, 2, 0, 7); ctx.fill(); } }   // (riveted plates)
+    else if (s.k === 'soc') { ctx.strokeStyle = 'rgba(30,20,12,.6)'; ctx.lineWidth = 1.5; const o = (y & 1) * TS / 2; ctx.beginPath(); ctx.moveTo(px, py + TS / 2); ctx.lineTo(px + TS, py + TS / 2); ctx.moveTo(px + o + TS / 4, py); ctx.lineTo(px + o + TS / 4, py + TS / 2); ctx.moveTo(px + TS - o - TS / 4, py + TS / 2); ctx.lineTo(px + TS - o - TS / 4, py + TS); ctx.stroke(); }   // (stadium brick)
+    else if (s.k === 'tgt') { ctx.strokeStyle = 'rgba(40,24,10,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + 2, py + 14); ctx.lineTo(px + TS - 2, py + 14); ctx.moveTo(px + 2, py + 27); ctx.lineTo(px + TS - 2, py + 27); ctx.stroke(); }   // (planks)
+    else if (s.k === 'gem') { ctx.globalAlpha = 0.65; ctx.fillStyle = hsh(x, y, 5) < 0.5 ? '#bdf6ff' : '#e2ccff'; const o = hsh(x, y, 7) * 14; ctx.beginPath(); ctx.moveTo(px + 8 + o, py + TS - 5); ctx.lineTo(px + 13 + o, py + 13); ctx.lineTo(px + 18 + o, py + TS - 5); ctx.closePath(); ctx.fill(); }   // (crystals growing in the rock)
+    else { ctx.beginPath(); ctx.rect(px, py, TS, TS); ctx.clip(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#1c1820'; for (let k = -TS; k < TS; k += 14) { ctx.beginPath(); ctx.moveTo(px + k, py + TS); ctx.lineTo(px + k + 7, py + TS); ctx.lineTo(px + k + 7 + TS, py); ctx.lineTo(px + k + TS, py); ctx.fill(); } }   // (soot streaks)
+    ctx.restore();
+    if (upOpen) { ctx.fillStyle = th.top; ctx.fillRect(px, py, TS + 0.5, 7); ctx.fillStyle = st[3]; ctx.fillRect(px, py + 7, TS + 0.5, 3); }   // (grass on top like any ground, over a thin band of the game's colour)
   }
   ctx.save(); ctx.beginPath(); for (const [x, y] of pts) { const i = y * w.W + x, px = x * TS, py = y * TS;   // (an ink outline round the outside of each piece, like the ground's)
     if (!has.has(i - w.W)) { ctx.moveTo(px, py); ctx.lineTo(px + TS, py); } if (!has.has(i + w.W)) { ctx.moveTo(px, py + TS); ctx.lineTo(px + TS, py + TS); } if (!has.has(i - 1)) { ctx.moveTo(px, py); ctx.lineTo(px, py + TS); } if (!has.has(i + 1)) { ctx.moveTo(px + TS, py); ctx.lineTo(px + TS, py + TS); } }
@@ -10163,21 +10199,34 @@ function mgPartArt(s, g, c) {   // the game's own solid parts: steel in the shoo
 }
 function mgItem(it, now) {   // gem dash's coin (spinning gold) or diamond (every tenth), bobbing and glowing
   const y = it.y + Math.sin(now / 260) * 3, sc = Math.min(1, (now - it.t) / 180); ctx.save(); ctx.translate(it.x, y); ctx.scale(sc, sc);
-  ctx.globalAlpha = 0.35 + 0.15 * Math.sin(now / 200); ctx.fillStyle = it.v === 'g' ? '#7ff0ff' : '#ffd23d'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
-  if (it.v === 'g') { ctx.fillStyle = '#7ff0ff'; ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(-7, -12); ctx.lineTo(7, -12); ctx.lineTo(13, -4); ctx.lineTo(0, 14); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#c8fbff'; ctx.beginPath(); ctx.moveTo(-7, -12); ctx.lineTo(0, -4); ctx.lineTo(7, -12); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(-7, -12); ctx.lineTo(7, -12); ctx.lineTo(13, -4); ctx.lineTo(0, 14); ctx.closePath(); ctx.stroke(); }
+  ctx.globalAlpha = 0.35 + 0.15 * Math.sin(now / 200); ctx.fillStyle = ({ g: '#7ff0ff', s: '#ff8a6b', f: '#ff7ac8' })[it.v] || '#ffd23d'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  if (it.v === 's') { ctx.beginPath(); ctx.arc(0, 0, 11, 0, TAU); ctx.fillStyle = '#1f3a2a'; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fillStyle = '#fbfbf6'; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 4, 0, TAU); ctx.fillStyle = '#ff8a6b'; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 11, 0, TAU); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke(); }   // (sushi)
+  else if (it.v === 'f') { ctx.rotate(now / 900); for (let k = 0; k < 5; k++) { ctx.save(); ctx.rotate(k * TAU / 5); ctx.beginPath(); ctx.ellipse(0, -7, 4.5, 7, 0, 0, TAU); ctx.fillStyle = '#ff7ac8'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); } ctx.beginPath(); ctx.arc(0, 0, 4, 0, TAU); ctx.fillStyle = '#ffd23d'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke(); }   // (a flower)
+  else if (it.v === 'g') { ctx.fillStyle = '#7ff0ff'; ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(-7, -12); ctx.lineTo(7, -12); ctx.lineTo(13, -4); ctx.lineTo(0, 14); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#c8fbff'; ctx.beginPath(); ctx.moveTo(-7, -12); ctx.lineTo(0, -4); ctx.lineTo(7, -12); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(-7, -12); ctx.lineTo(7, -12); ctx.lineTo(13, -4); ctx.lineTo(0, 14); ctx.closePath(); ctx.stroke(); }
   else { const sx = Math.max(0.15, Math.abs(Math.cos(now / 240))); ctx.scale(sx, 1); ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fillStyle = '#ffc233'; ctx.fill(); ctx.lineWidth = 2.4 / sx; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, 7); ctx.lineWidth = 1.6 / sx; ctx.strokeStyle = '#b07a10'; ctx.stroke(); }
   ctx.restore();
 }
-function mgTagSign(s, X0, X1, Y0, Y1, now) {   // bomb tag's board: waiting, the countdown to the start, then who has the bomb and how long their bar has left
-  const t = s.tag, mx = (X0 + X1) / 2, y = Y1 - 7.2 * TS; let txt = '', sub = '';
-  if (s.pz && now < s.pz) return;
-  if (t.st === 0) { txt = 'Bomb tag'; sub = 'Needs 2 players inside to start'; }
-  else if (t.st === 1) { txt = 'Starting in ' + Math.max(1, Math.ceil((t.cd - now) / 1000)); sub = 'Get ready to run!'; }
-  else { const nm = t.h === myId || (!online && t.h === -1) ? 'You have' : (others.get(t.h) ? censor(others.get(t.h).name || 'Somebody') : 'Somebody') + ' has'; const left = Math.max(0, (t.bars.get(t.h) || 0) - (now - t.hs)) / 1000; txt = nm + ' the bomb · ' + left.toFixed(1) + 's'; sub = t.bars.size + ' still in · touch someone to hand it over'; }
-  ctx.save(); ctx.font = 'bold 18px ' + FONT_SMOOTH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const bw = Math.max(ctx.measureText(txt).width, 180) + 60;
-  mgRR(mx - bw / 2, y - 22, bw, 50, 14); ctx.fillStyle = 'rgba(20,16,30,.85)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = MGCOL.tag; ctx.stroke();
-  if (t.st === 2) mgBomb(mx - bw / 2 + 24, y + 2, 0.9, now, (t.bars.get(t.h) || 0) - (now - t.hs) < 4000);
-  ctx.fillStyle = '#fff'; ctx.fillText(txt, mx + (t.st === 2 ? 10 : 0), y - 5); ctx.font = 'bold 12px ' + FONT_SMOOTH; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText(sub, mx + (t.st === 2 ? 10 : 0), y + 15); ctx.restore();
+function mgRing(x, y, r, f, c, now) {   // a big timer ring, like a gate button's: the coloured part runs down to nothing
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r + 7, 0, TAU); ctx.fillStyle = 'rgba(20,16,30,.78)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.lineCap = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, Math.min(1, f))); ctx.stroke(); ctx.restore();
+}
+function mgCrown(x, y, now) { const b = Math.sin(now / 160) * 3; ctx.save(); ctx.translate(x, y + b); ctx.beginPath(); ctx.moveTo(-14, 6); ctx.lineTo(-16, -8); ctx.lineTo(-7, -1); ctx.lineTo(0, -12); ctx.lineTo(7, -1); ctx.lineTo(16, -8); ctx.lineTo(14, 6); ctx.closePath(); ctx.fillStyle = '#ffd23d'; ctx.shadowColor = '#ffd23d'; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+function mgBoard(s, X0, X1, Y0, Y1, now) {   // what the arena shows instead of words: waiting (a pip for each player it needs, lit when they are in), the start countdown (a ring), the winner (a ring till the next game, confetti, a crown over them)
+  const t = s.tag, mx = (X0 + X1) / 2, my = Y0 + Math.min(2.6 * TS, (Y1 - Y0) * 0.32), c = MGCOL[s.k];
+  if (s.pz && now < s.pz || s.win) { const until = s.win ? s.win.until : s.pz; mgRing(mx, my, 30, (until - now) / P.MG.PAUSE_MS, '#ffd23d', now); mgCrown(mx, my, now);
+    if (Math.random() < 0.25) burst(X0 + Math.random() * (X1 - X0), Y0 + TS, ['#ffd23d', c, '#fff', '#ff6bd6'], 2, 80, 160); return; }
+  if (t.st === 1) { mgRing(mx, my, 30, (t.cd - now) / P.MG.TAG_CD, c, now); return; }
+  if (t.st === 0) { const need = s.k === 'sht' || s.k === 'tag' ? 2 : 1, have = mgCount(s.g);
+    for (let k = 0; k < need; k++) { const px = mx + (k - (need - 1) / 2) * 34; ctx.save(); ctx.beginPath(); ctx.arc(px, my, 12, 0, TAU); ctx.fillStyle = k < have ? c : 'rgba(20,16,30,.6)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = k < have ? INK : 'rgba(255,255,255,.7)'; ctx.setLineDash(k < have ? [] : [4, 4]); ctx.stroke(); ctx.restore(); } }
+}
+function mgCount(g) { let n = S.b && !(S.dead > 0) && P.inGame(g, S.b.x, S.b.y) ? 1 : 0; others.forEach(o => { if (o.seen && !o.dead && o.cx !== undefined && P.inGame(g, o.cx, o.cy)) n++; }); return n; }   // (players in it, as this screen sees them)
+function mgObjArt(d) {
+  const k = d.mgo.split(',')[0], c = MGCOL[k] || '#fff'; ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot || 0);
+  if (d.k === 'o' || d.r) { const r = d.r; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = '#2a2230'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = c; for (let a = 0; a < 6; a++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, a * TAU / 6, a * TAU / 6 + TAU / 12); ctx.closePath(); ctx.fill(); } ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.38, 0, TAU); ctx.fillStyle = '#2a2230'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c; ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke(); }
+  else { const hw = d.hw, hh = d.hh || d.hw; ctx.fillStyle = '#4a5266'; ctx.fillRect(-hw, -hh, hw * 2, hh * 2); ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.strokeRect(-hw + 4, -hh + 4, hw * 2 - 8, hh * 2 - 8); ctx.beginPath(); ctx.moveTo(-hw + 4, -hh + 4); ctx.lineTo(hw - 4, hh - 4); ctx.moveTo(hw - 4, -hh + 4); ctx.lineTo(-hw + 4, hh - 4); ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.strokeRect(-hw, -hh, hw * 2, hh * 2); }
+  ctx.restore();
 }
 function drawSoccerBall(x, y, r, rot, sq) {   // a real football: white, with black patches that turn as it rolls (squashed for a moment when it is squeezed)
   ctx.save(); ctx.translate(x, y); if (sq > 0.02) ctx.scale(1 + 0.35 * sq, 1 - 0.3 * sq); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = '#fbfbfb'; ctx.fill(); ctx.clip(); ctx.rotate(rot || 0);
@@ -10288,6 +10337,7 @@ function renderInner(dt, nowT) {
   drawTiles(camL, camT, vw, vh);
   drawSpawn(); drawCheckpoints(camL, camT, vw, vh); drawDeathMark(); drawFinishFlag(); drawGadgets(camL, camT, vw, vh, dt); drawCoins(camL, camT, vw, vh); drawPowers(camL, camT, vw, vh); drawDyn(camL, camT, vw, vh); drawGhost(dt, nowT);
   if (S.beaconOn && beaconOK()) drawBeacon(camL, camT, vw, vh, sc);
+  drawWaypoint(camL, camT, vw, vh, sc);
   drawTrack(camL, camT, vw, vh, sc);
   drawGamesFront(camL, camT, vw, vh, nowT);
   S.view = { l: camL, t: camT, w: vw, h: vh };
@@ -10415,6 +10465,13 @@ function drawMinimap() {
       g.strokeText(lt, lx, ly); g.fillText(lt, lx, ly);
     }
   }
+  if (wpOn()) {   // the waypoint: a pin if it is in view, otherwise a teal arrow on the edge
+    const fx = (S.wp[0] / TS - left) * ppt, fy = (S.wp[1] / TS - top) * ppt;
+    if (fx > 6 && fx < w - 6 && fy > 14 && fy < h - 2) wpPin(g, fx, fy, 0.7);
+    else { const a = Math.atan2(fy - h / 2, fx - w / 2), k = Math.min((w / 2 - 10) / (Math.abs(Math.cos(a)) || 1e-4), (h / 2 - 10) / (Math.abs(Math.sin(a)) || 1e-4));
+      g.save(); g.translate(w / 2 + Math.cos(a) * k, h / 2 + Math.sin(a) * k); g.rotate(a);
+      g.beginPath(); g.moveTo(8, 0); g.lineTo(-5, -6); g.lineTo(-2, 0); g.lineTo(-5, 6); g.closePath(); g.fillStyle = '#2fe0c8'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore(); }
+  }
   g.fillStyle = settings.color; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, h / 2, 4, 0, TAU); g.fill(); g.stroke();
 }
 function drawThings(g, X, Y, z, L, T, Rr, B) {   // toys and items, on both maps: crates, balls, springs, boosters, teeter-totters and portals
@@ -10422,8 +10479,6 @@ function drawThings(g, X, Y, z, L, T, Rr, B) {   // toys and items, on both maps
   for (const gm of w.games || []) {   // (v240) the mini games: their area in their own colour, an outline, and (zoomed in enough) their name, so they can be found
     if (gm.x1 < L - 2 || gm.x0 > Rr + 2 || gm.y1 < T - 2 || gm.y0 > B + 2) continue; const c = MGCOL[gm.k], x0 = X(gm.x0), x1 = X(gm.x1), y0 = Y(gm.y0), y1 = Y(gm.y1);
     g.fillStyle = mgA(c, 0.28); g.fillRect(x0, y0, x1 - x0, y1 - y0); g.strokeStyle = c; g.lineWidth = Math.max(1.2, z * 0.18); g.strokeRect(x0, y0, x1 - x0, y1 - y0);
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rr = Math.max(3.5, Math.min(9, z * 1.1)); g.beginPath(); g.arc(cx, cy, rr, 0, TAU); g.fillStyle = c; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#16100c'; g.stroke();
-    if (z >= 2.5) { g.font = 'bold ' + Math.round(Math.max(10, Math.min(14, z * 2.2))) + 'px ' + FONT_SMOOTH; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineWidth = 3; g.strokeStyle = 'rgba(20,16,30,.85)'; g.strokeText(MGNAME[gm.k], cx, y0 - 2); g.fillStyle = '#fff'; g.fillText(MGNAME[gm.k], cx, y0 - 2); }
   }
   const dyn = w.dyn;
   for (let i = 0; i < dyn.length; i++) {
@@ -10548,12 +10603,13 @@ function drawMinimapBig() {
       if (rr >= 3.5) drawPowerIcon(g, X(tx), Y(ty), ps[i][2], rr * 2, 0); else { g.fillStyle = ps[i][2] ? '#ff7ab8' : '#7ff0ff'; g.beginPath(); g.arc(X(tx), Y(ty), rr, 0, TAU); g.fill(); } } }
   drawLinksOnMap(g, X, Y, 9, true, false);
   const v = S.view; if (v) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5; g.strokeRect(X(v.l / TS), Y(v.t / TS), Math.max(6, v.w / TS * z), Math.max(6, v.h / TS * z)); }
+  if (wpOn()) wpPin(g, X(S.wp[0] / TS), Y(S.wp[1] / TS), 1.2);
   const bon = mapFin();
   if (bon) drawFinishIcon(g, X(m.flag[0]), Y(m.flag[1]), 1.5 + Math.min(1.5, z * 0.08), performance.now());
   const px = X(S.b.x / TS), py = Y(S.b.y / TS), pulse = 6 + Math.sin(performance.now() / 180) * 1.8;
   g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.fillStyle = settings.color; g.beginPath(); g.arc(px, py, pulse, 0, TAU); g.fill(); g.stroke();
   $('mmbigName').textContent = m.name;
-  $('mmbigNote').textContent = bon ? (privWorld() ? 'The gold flag is the finish.' : 'The beacon is on: the gold flag is the finish.') : 'Drag to look around. Scroll, pinch or use + and − to zoom.';
+  $('mmbigNote').textContent = bon ? (privWorld() ? 'The gold flag is the finish.' : 'The beacon is on: the gold flag is the finish.') : (wpOn() ? 'Tap the map again to take the waypoint away.' : 'Drag to look around. Tap to set a waypoint. Scroll, pinch or use + and − to zoom.');
 }
 function toggleMmBig(on) {
   mmBigOn = on; $('mmbig').classList.toggle('hide', !on);
@@ -10567,10 +10623,12 @@ $('mmFind').onclick = () => { mbFind(); drawMinimapBig(); };
 $('mmbig').addEventListener('pointerdown', e => { if (e.target === $('mmbig')) { e.preventDefault(); toggleMmBig(false); } });
 {
   const c = mbCanvas(), pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
-  c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (x) {} mb.ptr.set(e.pointerId, pos(e)); mb.pd = 0; c.classList.add('drag'); });
+  c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (x) {} const p0 = pos(e); mb.ptr.set(e.pointerId, p0); mb.pd = 0; c.classList.add('drag');
+    mb.tap = mb.ptr.size === 1 ? { id: e.pointerId, x: p0[0], y: p0[1], t: performance.now(), mv: 0 } : null; });
   c.addEventListener('pointermove', e => {
     if (!mb.ptr.has(e.pointerId)) return;
     const old = mb.ptr.get(e.pointerId), now = pos(e); mb.ptr.set(e.pointerId, now);
+    if (mb.tap && (mb.tap.id !== e.pointerId || mb.ptr.size > 1 || Math.hypot(now[0] - mb.tap.x, now[1] - mb.tap.y) > 10 * (c.width / Math.max(1, c.getBoundingClientRect().width)))) mb.tap = null;
     if (mb.ptr.size === 1) { mb.cx -= (now[0] - old[0]) / mb.z; mb.cy -= (now[1] - old[1]) / mb.z; mbClamp(); }
     else if (mb.ptr.size === 2) {
       const pts = [...mb.ptr.values()], d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
@@ -10579,7 +10637,13 @@ $('mmbig').addEventListener('pointerdown', e => { if (e.target === $('mmbig')) {
     }
     drawMinimapBig();
   });
-  const up = e => { mb.ptr.delete(e.pointerId); mb.pd = 0; if (!mb.ptr.size) c.classList.remove('drag'); };
+  const up = e => {   // (a tap, not a drag: sets a waypoint there, or takes the one there is away)
+    const tp = mb.tap; mb.tap = null;
+    if (e.type === 'pointerup' && tp && tp.id === e.pointerId && mb.ptr.size === 1 && performance.now() - tp.t < 600) {
+      if (S.wp) S.wp = null; else { const m = S.map; S.wp = [clamp(mb.cx + (tp.x - c.width / 2) / mb.z, 0, m.W) * TS, clamp(mb.cy + (tp.y - c.height / 2) / mb.z, 0, m.H) * TS, S.slot]; }
+      sfx('ui'); drawMinimapBig(); drawMinimap();
+    }
+    mb.ptr.delete(e.pointerId); mb.pd = 0; if (!mb.ptr.size) c.classList.remove('drag'); };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   c.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e); mbZoomAt(e.deltaY < 0 ? 1.25 : 0.8, p[0], p[1]); drawMinimapBig(); }, { passive: false });
 }
@@ -10692,7 +10756,7 @@ if (params && params.get('test')) window.__d = { mgC, mgInp: inp, mgP: P, lists:
     AU.ctx = oc; AU.mus = out; AU.song = sg; AU.style = kind; AU.melody = genMelody(sg, MOOD[kind]);
     try { let t = 0.05; for (let b = 0; b < bars; b++) { AU.bar = b; musicBar(t); t += songBeats(sg) * 60 / sg.bpm; } } finally { Object.assign(AU, keep); }
     const buf = await oc.startRendering(); return Array.from(buf.getChannelData(0));
-  }, maps: { soloMk: () => soloMk(), curMk: () => curMk(), keys: () => Object.keys(solo2) }, bugLog: () => bugLog, bugWs: o => bugWs(o), netFlags: (l, o) => { lobbyOn = l; online = o; return [lobbyOn, online]; }, tBuy: id => buyItem(SHOP.find(i => i.id === id)), copySnap: () => copySnap(), sharesIn: l => sharesIn(l), notice: t => notice(t, ''), dmToast: (p, n, t) => dmToast(p, n, t), chatAdd: (n, t) => chatAdd(n, t, ''), chatLogNow: () => (chatSwitch(), chatLog.map(m => m.txt)), placingId: () => placing && placing.it ? placing.it.id : null, lvFix: () => S.lvFix, joinParty: (h, n) => joinParty(h, n), tFinish: () => finishPlacing(), myBase: () => myBase(), delTarget: (s) => delTarget(s), delThing: q => delThing(q), ws: () => ws, delThing, botsL: () => bots, localAsk, loadMap, startHosting, stopHosting, liveLinks, pinShown, ghostSpot, terrainSpot, saveWorld, respawn, addMisc, gateSpot: (s, h) => gateSpot(s, h), openPause, openLevels, openProfile, openInvites, askConfirm, openCode, openNameModal, toggleShop, toggleChat, placing: () => placing, finishPlacing, cancelPlacing, scUse: i => scUse(i), scList: () => scList().map(it => it && it.id), scCan: i => scCan(scList()[i]), canShop: () => canShop(), wallet, saveWallet, purseV, SHOP, buyItem, toggleShop, lks: () => lks, dvb: () => ({ others: [...others.values()].map(o => ({ name: o.name, dv: o.dv | 0, pub: o.pub, color: o.color, x: o.cx || o.x, y: o.cy || o.y })), devShow: !!settings.devShow, shown: devShown(), devOn: devOn(), pills: devPillN, me: S.b ? { x: S.b.x, y: S.b.y } : null }), openProfile: p => openProfile(p), mutes: () => mutes, found: a => { lpFound = a; }, lpRender, S, settings, bots, others, P, fx, tin, inp, room: () => room, sfx, SFX, AU, auWake, MUSIC_INFO, showWorldPop, hudTick, drawMinimap, dayPhase, toggleMmBig, party: () => party, solo2: () => solo2, online: () => online, bld: { buy: id => buyItem(SHOP.find(q => q.id === id)), put: (k, x, y) => placeProp(k, [x, y]), fin: () => finishPlacing(), cancel: () => cancelPlacing(true), placing: () => !!placing, ok: () => placing ? { ok: placing.ok, why: placing.bwhy || '' } : null, count: id => ownCount(SHOP.find(q => q.id === id)), lim: id => atLimit(SHOP.find(q => q.id === id)), tally: () => ownTally(), tag: () => myTag(), book: () => bookOut(), n: () => [S.bought.length, S.boughtGates.length, S.boughtMisc.length, S.boughtCps.length, S.dels.length] }, gfxWipe: () => { sprites.forEach(s => { s.width = s.width; }); return sprites.size; }, gfxN: () => sprites.size, oth: () => [...others.values()].map(o => ({ x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), n: o.name, seen: !!o.seen, dead: !!o.dead })), meB: () => ({ x: Math.round(S.b.x), y: Math.round(S.b.y), dead: S.dead, away: S.away, spawnT: S.spawnT, mode: S.mode, gate: !document.getElementById("netGate").classList.contains("hide"), paused }) };
+  }, maps: { soloMk: () => soloMk(), curMk: () => curMk(), keys: () => Object.keys(solo2) }, bugLog: () => bugLog, bugWs: o => bugWs(o), netFlags: (l, o) => { lobbyOn = l; online = o; return [lobbyOn, online]; }, tBuy: id => buyItem(SHOP.find(i => i.id === id)), copySnap: () => copySnap(), sharesIn: l => sharesIn(l), notice: t => notice(t, ''), dmToast: (p, n, t) => dmToast(p, n, t), chatAdd: (n, t) => chatAdd(n, t, ''), chatLogNow: () => (chatSwitch(), chatLog.map(m => m.txt)), placingId: () => placing && placing.it ? placing.it.id : null, lvFix: () => S.lvFix, joinParty: (h, n) => joinParty(h, n), tFinish: () => finishPlacing(), myBase: () => myBase(), delTarget: (s) => delTarget(s), delThing: q => delThing(q), ws: () => ws, delThing, botsL: () => bots, localAsk, loadMap, startHosting, stopHosting, liveLinks, pinShown, ghostSpot, terrainSpot, saveWorld, respawn, addMisc, gateSpot: (s, h) => gateSpot(s, h), openPause, openLevels, openProfile, openInvites, askConfirm, openCode, openNameModal, toggleShop, toggleChat, placing: () => placing, finishPlacing, cancelPlacing, scUse: i => scUse(i), scList: () => scList().map(it => it && it.id), scCan: i => scCan(scList()[i]), canShop: () => canShop(), wallet, saveWallet, purseV, SHOP, buyItem, toggleShop, lks: () => lks, dvb: () => ({ others: [...others.values()].map(o => ({ name: o.name, dv: o.dv | 0, pub: o.pub, color: o.color, x: o.cx || o.x, y: o.cy || o.y })), devShow: !!settings.devShow, shown: devShown(), devOn: devOn(), pills: devPillN, me: S.b ? { x: S.b.x, y: S.b.y } : null }), openProfile: p => openProfile(p), mutes: () => mutes, found: a => { lpFound = a; }, lpRender, S, settings, bots, others, P, fx, tin, inp, room: () => room, sfx, SFX, AU, auWake, MUSIC_INFO, showWorldPop, hudTick, drawMinimap, dayPhase, toggleMmBig, party: () => party, solo2: () => solo2, online: () => online, code: v => { $('cdIn').value = v; submitCode(); return mgDevOn; }, mgDev: () => mgDevOn, bld: { buy: id => buyItem(SHOP.find(q => q.id === id)), put: (k, x, y) => placeProp(k, [x, y]), fin: () => finishPlacing(), cancel: () => cancelPlacing(true), placing: () => !!placing, ok: () => placing ? { ok: placing.ok, why: placing.bwhy || '' } : null, count: id => ownCount(SHOP.find(q => q.id === id)), lim: id => atLimit(SHOP.find(q => q.id === id)), tally: () => ownTally(), tag: () => myTag(), book: () => bookOut(), n: () => [S.bought.length, S.boughtGates.length, S.boughtMisc.length, S.boughtCps.length, S.dels.length] }, gfxWipe: () => { sprites.forEach(s => { s.width = s.width; }); return sprites.size; }, gfxN: () => sprites.size, oth: () => [...others.values()].map(o => ({ x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), n: o.name, seen: !!o.seen, dead: !!o.dead })), meB: () => ({ x: Math.round(S.b.x), y: Math.round(S.b.y), dead: S.dead, away: S.away, spawnT: S.spawnT, mode: S.mode, gate: !document.getElementById("netGate").classList.contains("hide"), paused }) };
 setNet(settings.mp ? 'offline' : 'solo');
 nameUI(); setInterval(nameUI, 20000);
 if ((resumeAfterUpdate() || (params && params.get('test') && settings.autoEnter)) && settings.name) enterGame(true); else showHome();
