@@ -140,6 +140,7 @@
     const qx = s.cx + u * c, qy = s.cy + u * sn, dx = o.x - qx, dy = o.y - qy, d2 = dx * dx + dy * dy;
     const below = rx * sn - ry * c < 0, mm = r + SEE_TH + (o.kin ? (o.ground && !below ? 20 : 4) : 0);   // (a player's point on the server, standing on the plank on their own screen, still weighs on it while the plank moves away under it)
     if (d2 >= mm * mm) return false;
+    s.idle = 0;   // (v244: something is touching it)
     let nx, ny;   // (which side of the plank it is on: the plank is solid from both sides)
     if (d2 < 0.0001) { nx = below ? -sn : sn; ny = below ? c : -c; } else { const d = Math.sqrt(d2); nx = dx / d; ny = dy / d; }
     const pen = mm - Math.sqrt(d2); if (!o.kin) { o.x += nx * pen; o.y += ny * pen; }
@@ -262,9 +263,12 @@
       if (Math.sign(h0) !== Math.sign(h1) && Math.abs(h0) > 2 && Math.abs((a0 + a1) / 2) < s.hl - 4) return true; }
     return false;
   }
+  const SEE_BAL = 7;   // (how firmly an empty plank comes back to level)
   function seeLimit(s) { if (s.ang > SEE_MAX) { s.ang = SEE_MAX; if (s.av > 0) s.av = 0; } if (s.ang < -SEE_MAX) { s.ang = -SEE_MAX; if (s.av < 0) s.av = 0; } }
   function turnSee(w, dt) {   // each plank turns as it was pushed this step (after the crates and balls on it were worked out, so it never swings into them)
-    for (let i = 0; i < w.see.length; i++) { const s = w.see[i]; if (s.gone || s.kin || (w.follow && !s.owned)) continue; s.av *= Math.max(0, 1 - 0.6 * dt); s.ang += s.av * dt; seeLimit(s); }
+    for (let i = 0; i < w.see.length; i++) { const s = w.see[i]; if (s.gone || s.kin || (w.follow && !s.owned)) continue;
+      s.idle = (s.idle || 0) + dt; if (s.idle > 0.35 && Math.abs(s.ang) > 0.002) { s.av += -s.ang * SEE_BAL * dt; s.av *= Math.max(0, 1 - 2.2 * dt); }   // (v244: nothing on it: it slowly swings back to level, like a balanced plank)
+      s.av *= Math.max(0, 1 - 0.6 * dt); s.ang += s.av * dt; seeLimit(s); }
   }
   function seeBody(b, w, wt) {   // the player (or a round toy) against every nearby plank
     let on = false;
@@ -827,7 +831,7 @@
     const L = (g.x0 + 2.5) * TS, Rr = (g.x1 - 2.5) * TS, m = (L + Rr) / 2, a = (Rr - L) / 2, sp = 0.9 + mgR(g, 7) * 0.6;
     return { x: m + a * Math.sin(t / 1000 * sp + g.seed) * (0.75 + 0.25 * Math.sin(t / 2300 + g.seed * 3)), y: (g.y1 - 4.6) * TS };
   }
-  const MG = { SHOT_MS: 500, BUL_V: 640, BUL_R: 5, PJ_V: 400, PJ_R: 7, PJ_CD: 350, TGT_R: 0.5 * TS, SH_W: 3.2 * TS, SH_H: 0.32 * TS, WIN: 3, PAUSE_MS: 10000, GOAL_W: 3, GOAL_H: 2, LIVES: 3, BALL_V: 700,
+  const MG = { SHOT_MS: 500, BUL_V: 640, BUL_R: 5, PJ_V: 400, PJ_R: 7, PJ_CD: 350, TGT_R: 0.5 * TS, SH_W: 3.2 * TS, SH_H: 0.32 * TS, WIN: 3, PAUSE_MS: 30000, GOAL_W: 3, GOAL_H: 2, LIVES: 3, BALL_V: 700,
     BALL_R: 22, BALL_M: 0.6, GEM_WIN: 5, COIN_H: 60, GEM_H: 4, TAG_MS: 15000, TAG_BACK: 1000, TAG_CD: 3000 };
   /* (v238) which mini games a world really has: the map's own, unless something was built or changed inside one (a world saved before there were mini games keeps
      everything it had, and that game is simply not there), and the ones players built (['mg', column, row, kind, builder]: its marker, in the middle just above the floor) */
@@ -902,8 +906,9 @@
   function mgObjs(g) {   // the things a game brings that move: crates in the shoot-out, big rolling balls in bomb tag ([kind, x, y]: where each one belongs)
     const aw = g.x1 - g.x0, mid = g.x0 + (aw >> 1);
     const solid = new Set(mgParts(g).map(([x, y]) => x * 4096 + y)), clear = (cx, n) => { for (let d = 0; d < 8; d++) for (const s of [1, -1]) { const x = cx + s * d; let ok = x - n >= g.x0 + 1 && x + n < g.x1 - 1; for (let k = -n; k <= n && ok; k++) for (let y = g.y1 - 3; y < g.y1; y++) if (solid.has((x + k) * 4096 + y)) ok = false; if (ok) return x; } return cx; };   // (v242: never inside a wall or a block)
-    if (g.k === 'sht') return [[0, (clear(mid - 2, 1) + 0.5) * TS, g.y1 * TS - propDims(0).half - 0.5], [0, (clear(mid + 3, 1) + 0.5) * TS, g.y1 * TS - propDims(0).half - 0.5]];
-    if (g.k === 'tag') return [[3, (clear(g.x0 + Math.round(aw * 0.12), 1) + 0.5) * TS, g.y1 * TS - propDims(3).half - 0.5], [3, (clear(g.x0 + Math.round(aw * 0.88), 1) + 0.5) * TS, g.y1 * TS - propDims(3).half - 0.5]];
+    const H = k => g.y1 * TS - propDims(k).half - 0.5, X = x => (x + 0.5) * TS, stack = (x, n) => { const out = []; for (let q = 0; q < n; q++) out.push([0, X(x), H(0) - q * (propDims(0).half * 2 + 0.5)]); return out; };   // (v244: crates stacked up, and balls to knock about; every game they go back where they started)
+    if (g.k === 'sht') { const a = clear(mid - 3, 1), b = clear(mid + 4, 1); return stack(a, 1).concat(stack(b, 1), [stack(a, 2)[1], stack(b, 2)[1]], [[2, X(clear(g.x0 + Math.round(aw * 0.22), 1)), H(2)], [2, X(clear(g.x0 + Math.round(aw * 0.78), 1)), H(2)]]); }
+    if (g.k === 'tag') { const c = clear(g.x0 + Math.round(aw * 0.22), 1); return [[3, X(clear(g.x0 + Math.round(aw * 0.1), 1)), H(3)], [3, X(clear(g.x0 + Math.round(aw * 0.9), 1)), H(3)]].concat(stack(c, 2), stack(clear(g.x0 + Math.round(aw * 0.78), 1), 1), [[2, X(clear(g.x0 + Math.round(aw * 0.3), 1)), H(2)]]); }
     return [];
   }
   const mgKey = g => g.k + ',' + g.x0 + ',' + g.y0 + ',' + g.x1 + ',' + g.y1 + ',' + (g.b ? 1 : 0);
@@ -973,7 +978,7 @@
     return out;
   }
   function mgNew(w) { return gamesOf(w).map((g, i) => ({ g, i, k: g.k, key: mgKey(g), L: 0, R: 0, lastIn: -1e15, rsAt: 0, sc: new Map(), fire: new Map(), face: new Map(), lj: new Map(), shots: [], pz: 0, wn: '', bid: 0, ws: 0,
-    item: null, next: 0, cnt: 0, spots: g.k === 'gem' ? mgSpots(w, g) : null, st: 0, cd: 0, bars: new Map(), lives: new Map(), h: -1, hs: 0, nb: null, dirty: false })); }
+    item: null, next: 0, cnt: 0, spots: mgSpots(w, g), drops: [], did: 0, kick: -1, st: 0, cd: 0, bars: new Map(), lives: new Map(), h: -1, hs: 0, nb: null, dirty: false })); }
   function mgHome(w, d) {   // a game's ball or crate back where it belongs, at once (every screen puts it there, never draws it flying back)
     const h = d.mgh; d.x = h ? h[0] : d.hx; d.y = h ? h[1] : d.hy; d.vx = d.vy = 0; d.av = 0; d.rot = 0; d.burn = 0; d.nap = false; d.sleep = false; d.rest = 0; d.st = 0; d.tpT = w.tick || 0; d.px = d.x; d.py = d.y; d.ownT = 0; d.mgHold = Date.now() + 700;
   }
@@ -992,11 +997,17 @@
       for (const d of w.dyn) if (d.mgo && d.mgo.startsWith(s.key + '#') && !d.gone && (d.burn > 0 || d.x < x0 || d.x > x1 || d.y < y0 || d.y > y1 + TS)) mgHome(w, d);   // (a crate or ball got out: back where it belongs)
       const ball = s.k === 'soc' ? (s.d && !s.d.gone && s.d.sb === s.i ? s.d : (s.d = w.dyn.find(o => o.sb === s.i && !o.gone))) : null;
       const reset = () => {   // (everything back to the start: no scores, nothing flying, the ball put away)
+        s.drops = []; s.kick = -1; for (const d of w.dyn) if (d.mgo && d.mgo.startsWith(s.key + '#') && !d.gone) mgHome(w, d);   // (v244: the crates and balls back where they started, every game)
         s.st = 0; s.cd = 0; s.sc.clear(); s.shots.length = 0; s.item = null; s.next = 0; s.bars.clear(); s.lives.clear(); s.h = -1; s.nb = null; s.L = s.R = 0; s.rsAt = 0; s.fire.clear(); s.lj.clear(); s.dirty = false;
         if (ball) mgHide(w, ball); out.push({ k: 'rs', i: s.i }, mgState(s));
       };
-      const win = (id, extra) => { const who = ins.find(p => p.id === id); s.wid = id; s.pz = now + MG.PAUSE_MS; s.shots.length = 0; s.item = null; s.wn = who && who.name || ''; if (ball) mgHide(w, ball); out.push(Object.assign({ k: 'win', i: s.i, id, name: s.wn }, extra || {})); };
-      if (s.pz) { if (ball) mgHide(w, ball); if (now < s.pz) continue; s.pz = 0; reset(); }   // (the winner's ten seconds: nothing happens, the countdown runs on whoever stays or goes)
+      const win = (id, extra) => { const who = ins.find(p => p.id === id); s.wid = id; s.pz = now + MG.PAUSE_MS; s.shots.length = 0; s.item = null; s.wn = who && who.name || ''; if (ball) mgHide(w, ball); out.push(Object.assign({ k: 'win', i: s.i, id, name: s.wn }, extra || {}));
+        if (s.spots && s.spots.length) { const n = 5 + Math.floor(Math.random() * 11); s.drops = []; for (let q = 0; q < n; q++) { const sp = s.spots[Math.floor(Math.random() * s.spots.length)]; s.drops.push({ n: ++s.did, x: Math.round(sp[0] + (Math.random() - 0.5) * 24), y: Math.round(sp[1] - Math.random() * 10) }); }   // (v244: a win showers 5 to 15 coins over the arena: anybody can grab them)
+          out.push({ k: 'drop', i: s.i, d: s.drops.map(o => [o.n, o.x, o.y]) }); } };
+      if (s.pz) { if (ball) mgHide(w, ball);
+        for (let j = s.drops.length - 1; j >= 0; j--) { const o = s.drops[j]; const p = pl.find(q => (q.x - o.x) ** 2 + (q.y - o.y) ** 2 < (R + 14) ** 2); if (!p) continue; s.drops.splice(j, 1);
+          let rw = 0; if (caps) { const c = mgCap(caps, p.tag || p.id, now); if (c.c < MG.COIN_H) { c.c++; rw = 1; } } out.push({ k: 'dg', i: s.i, n: o.n, id: p.id, rw, x: o.x, y: o.y }); }   // (anybody: a coin each, up to so many an hour)
+        if (now < s.pz) continue; s.pz = 0; reset(); }   // (the winner's ten seconds: nothing happens, the countdown runs on whoever stays or goes)
       if (s.st === 0) { if (s.dirty) reset(); if (ball) mgHide(w, ball); if (ins.length >= MG_NEED[s.k]) { s.st = 1; s.cd = now + MG.TAG_CD; out.push(mgState(s)); } continue; }
       if (s.st === 1) {
         if (ins.length < MG_NEED[s.k]) { s.st = 0; out.push(mgState(s)); continue; }
@@ -1011,13 +1022,14 @@
       if (!ins.length && now - s.lastIn > 1500) { reset(); continue; }   // (everybody left: it all starts over)
       if (s.k === 'soc') {
         if (!ball) continue;
+        for (const p of ins) if ((p.x - ball.x) ** 2 + (p.y - ball.y) ** 2 < (R + MG.BALL_R + 8) ** 2) s.kick = p.id;   // (v244: who touched the ball last: the one who scores the winning goal wears the crown)
         const sp = Math.hypot(ball.vx, ball.vy); if (sp > MG.BALL_V) { ball.vx *= MG.BALL_V / sp; ball.vy *= MG.BALL_V / sp; }   // (never so fast it could slip through a crossbar)
         if (s.rsAt) { if (now >= s.rsAt) { const hx = ball.mgh ? ball.mgh[0] : ball.hx, hy = ball.mgh ? ball.mgh[1] : ball.hy; if (ins.some(p => Math.hypot(p.x - hx, p.y - hy) < R + hf + 8)) s.rsAt = now + 300; else { s.rsAt = 0; mgHome(w, ball); } } continue; }   // (a goal: the ball sits in the net a moment, then goes back to the middle, when nobody is in the way)
         if (ball.burn > 0 || ball.x < x0 || ball.x > x1 || ball.y < y0 || ball.y > y1 || tile(w, Math.floor(ball.x / TS), Math.floor(ball.y / TS)) === 1) { mgHome(w, ball); out.push({ k: 'srs', i: s.i, L: s.L, R: s.R }); continue; }   // (out through a window: back to the middle, the game goes on)
         const inL = ball.x < x0 + MG.GOAL_W * TS - hf * 0.9, inR = ball.x > x1 - MG.GOAL_W * TS + hf * 0.9;   // (all the way into the net)
         if ((inL || inR) && ball.y > y1 - MG.GOAL_H * TS + hf * 0.4) {
           const side = inL ? 1 : 0; if (side) s.R++; else s.L++; s.rsAt = now + 1000;   // (in the left goal: a point for the right side, whose lights are over the right goal)
-          if (s.L >= MG.WIN || s.R >= MG.WIN) { s.ws = side; win(-1, { k: 'swin', side }); } else out.push({ k: 'goal', i: s.i, side, L: s.L, R: s.R });
+          if (s.L >= MG.WIN || s.R >= MG.WIN) { s.ws = side; win(ins.some(p => p.id === s.kick) ? s.kick : -1, { k: 'swin', side }); } else out.push({ k: 'goal', i: s.i, side, L: s.L, R: s.R });
         }
         continue;
       }
@@ -1081,19 +1093,19 @@
           { let hitT = false; for (let yy = bot; yy >= top - 0.1 && !hitT; yy -= 8) { const t = tile(w, Math.floor(b.x / TS), Math.floor(Math.max(top, yy - MG.PJ_R) / TS)); hitT = t === 1 || t === 3; } if (hitT) { s.shots.splice(j, 1); out.push({ k: 'x', i: s.i, b: b.n }); } }   // (v243: into a platform or the roof: gone, never through it)
         }
       } else if (s.k === 'gem') {   // gem dash: one coin at a time somewhere in the arena (every tenth a diamond); whoever touches it first has it, for real
-        if (!s.item) { if (!s.next) s.next = now + 800; if (now >= s.next && s.spots.length) { s.cnt++; const sp = s.spots[Math.floor(Math.random() * s.spots.length)], rv = Math.random(); s.item = { x: sp[0], y: sp[1], v: s.cnt % 12 === 0 ? 'g' : rv < 0.72 ? 'c' : rv < 0.86 ? 's' : 'f', n: s.cnt }; s.next = 0; out.push({ k: 'gs', i: s.i, x: s.item.x, y: s.item.y, v: s.item.v, n: s.item.n }); } continue; }
+        if (!s.item) { if (!s.next) s.next = now + 800; if (now >= s.next && s.spots.length) { s.cnt++; const sp = s.spots[Math.floor(Math.random() * s.spots.length)], rv = Math.random(); s.item = { x: sp[0], y: sp[1], v: s.cnt % 12 === 0 ? 'g' : rv < 0.62 ? 'c' : rv < 0.74 ? '5' : rv < 0.87 ? 's' : 'f', n: s.cnt }; s.next = 0; out.push({ k: 'gs', i: s.i, x: s.item.x, y: s.item.y, v: s.item.v, n: s.item.n }); } continue; }
         const it = s.item; let got = null; for (const p of ins) if ((p.x - it.x) ** 2 + (p.y - it.y) ** 2 < (R + 15) ** 2) { got = p; break; }
         if (!got) continue;
         s.item = null; s.next = now + 900 + Math.floor(Math.random() * 900);
         const n = (s.sc.get(got.id) || 0) + 1; s.sc.set(got.id, n);
-        let rw = 0; if (caps && (it.v === 'c' || it.v === 'g')) { const c = mgCap(caps, got.tag || got.id, now); if (it.v === 'g' ? c.g < MG.GEM_H : c.c < MG.COIN_H) { if (it.v === 'g') c.g++; else c.c++; rw = 1; } }   // (it really goes in your wallet, up to so much an hour: a game, not a mine)
+        let rw = 0; if (caps && (it.v === 'c' || it.v === '5' || it.v === 'g')) { const c = mgCap(caps, got.tag || got.id, now); if (it.v === 'g') { if (c.g < MG.GEM_H) { c.g++; rw = 1; } } else { const a = Math.min(it.v === '5' ? 5 : 1, MG.COIN_H - c.c); if (a > 0) { c.c += a; rw = a; } } }   // (rw: how many it really gave: a five-coin is worth 5)   // (it really goes in your wallet, up to so much an hour: a game, not a mine)
         out.push({ k: 'gp', i: s.i, id: got.id, v: it.v, n, rw, x: it.x, y: it.y });
         if (n >= MG.GEM_WIN) win(got.id);
       }
     }
   }
   function mgSolidOn(w, b, a, c) { for (let x = a; x <= c + 0.1; x += 8) { const t = tile(w, Math.floor(Math.min(x, c) / TS), Math.floor(b.y / TS)); if (t === 1 || t === 3) return true; } return false; }   // (a shot along a..c at its height: anything solid in the way?)
-  function mgSnap(M, now) { return M.map(s => ({ wid: s.pz > now ? s.wid : null, st: s.st, cd: s.cd, pz: s.pz > now ? s.pz : 0, wn: s.pz > now ? s.wn : '', ws: s.ws | 0, L: s.L, R: s.R, sc: [...s.sc], h: s.h, hs: s.hs, b: [...s.bars], lv: [...s.lives], item: s.item ? [s.item.x, s.item.y, s.item.v, s.item.n] : null })); }   // (for someone just arriving: the round, lights, scores, lives, the bomb and the coin; never what is flying)
+  function mgSnap(M, now) { return M.map(s => ({dr: s.pz > now ? s.drops.map(o => [o.n, o.x, o.y]) : [],  wid: s.pz > now ? s.wid : null, st: s.st, cd: s.cd, pz: s.pz > now ? s.pz : 0, wn: s.pz > now ? s.wn : '', ws: s.ws | 0, L: s.L, R: s.R, sc: [...s.sc], h: s.h, hs: s.hs, b: [...s.bars], lv: [...s.lives], item: s.item ? [s.item.x, s.item.y, s.item.v, s.item.n] : null })); }   // (for someone just arriving: the round, lights, scores, lives, the bomb and the coin; never what is flying)
   function zoneC(o, px, py, m, own) { const z = noBuild(o); for (let i = 0; i < z.length; i++) { const q = z[i]; if (own !== undefined && q.k === 'b' && (q.o >>> 0) === (own >>> 0)) continue; const dx = px - q.cx, dy = py - q.cy, rr = q.r + (m || 0); if (dx * dx + dy * dy <= rr * rr) return true; } return false; }   // (the circles only: what burns things)
   function zoneP(o, px, py, m, own) { if (mgIn0(o, px, py)) return true; const z = noBuild(o); for (let i = 0; i < z.length; i++) { const q = z[i]; if (own !== undefined && q.k === 'b' && (q.o >>> 0) === (own >>> 0)) continue; const dx = px - q.cx, dy = py - q.cy, rr = q.r + (m || 0); if (dx * dx + dy * dy <= rr * rr) return true; } return false; }   // (own: a player's own base does not count for them)
   function burnZone(w, d) {   // does this thing burn up where it is? Always in the circles at the start and the finish; in a player's base, anything that is not theirs (the server decides that in a shared world)
@@ -2159,7 +2171,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 243, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 245, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

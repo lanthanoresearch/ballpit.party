@@ -57,7 +57,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 243;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 245;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -84,9 +84,9 @@ const CPU_LIMIT = (() => { if (+process.env.CPU_LIMIT) return +process.env.CPU_L
   CPU_KNOWN = false; return process.env.RENDER ? 0.5 : Math.max(1, require('os').cpus().length); })();
 /* How many people can play at once, set for the worst case: everybody in every world has built everything they are allowed to and keeps running through it.
    Measured: one such world of 20 takes about three quarters of a processor core, two take a whole core and still run smoothly, three fall behind.
-   So: 40 players for each full core, but never fewer than 20 (on a small plan the server eases off as it fills up), and 20 in any one world. MAX_TOTAL and MAX_PLAYERS set them by hand. */
+   So: 40 players for each full core, but never fewer than 30 (v245; on a small plan the server eases off as it fills up), and 20 in any one world. MAX_TOTAL and MAX_PLAYERS set them by hand. */
 const CPU_EFF = Math.max(0.05, Math.min(1, CPU_LIMIT));   // (one game server only ever uses one core)
-const MAX_TOTAL = Math.max(2, parseInt(process.env.MAX_TOTAL, 10) || Math.max(20, Math.min(200, Math.round(CPU_EFF * 40))));   // (never fewer than 20: past what the processor can do at full quality, the server eases off step by step, see health)
+const MAX_TOTAL = Math.max(2, parseInt(process.env.MAX_TOTAL, 10) || Math.max(30, Math.min(200, Math.round(CPU_EFF * 40))));   // (never fewer than 30: past what the processor can do at full quality, the server eases off step by step, see health)
 const MAX_PLAYERS = MAX_PLAYERS_ENV ? Math.min(MAX_PLAYERS_ENV, MAX_TOTAL) : MAX_TOTAL;   // one public world for everybody: it holds everyone the server can take. Past that, people wait on the menu for a place (never a second world)
 const propShare = r => Math.floor(1600 / Math.max(20, r.players.size));   // crates, balls and springs every player in a world is always sure of: 80 each with up to 20 there, less when more share the world (it never holds more than 1600)
 const PAID = CPU_LIMIT > 0.15, HOURS_LIMIT = +process.env.INSTANCE_HOURS || (PAID ? Infinity : 750);   // (a paid server has no monthly hour limit)
@@ -2170,6 +2170,16 @@ setInterval(() => {
 
 function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} }
 function shutdown() { saveAll(); process.exit(0); }
+/* (v245) a safety net: an error in one message or one timer never takes the whole game down for everybody. It is written to the log and play goes on.
+   Only if errors keep coming (50 in a minute: something is truly broken) does the server save everything and restart itself cleanly (systemd starts it again at once) */
+let crashN = 0, crashAt = 0;
+function crashNet(kind, e) {
+  try { console.log('[' + kind + '] ' + (e && e.stack || e)); } catch (x) {}
+  const t = Date.now(); if (t - crashAt > 60000) { crashAt = t; crashN = 0; }
+  if (++crashN >= 50) { try { console.log('too many errors in a minute: saving and restarting'); shutdown(); } catch (x) { process.exit(1); } }
+}
+process.on('uncaughtException', e => crashNet('uncaught', e));
+process.on('unhandledRejection', e => crashNet('unhandled promise', e));
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
