@@ -816,20 +816,22 @@
   const mgInside = (w, x, y) => { const G = w.games; if (!G) return false; for (let i = 0; i < G.length; i++) { const g = G[i]; if (x > (g.x0 + 1) * TS && x < (g.x1 - 1) * TS && y > (g.y0 + 1) * TS && y < g.y1 * TS) return true; } return false; };   // (inside the walls)
   const inGame = (g, x, y) => x >= g.x0 * TS && x <= g.x1 * TS && y >= g.y0 * TS && y <= g.y1 * TS;   // (a player is in a game: their middle inside its edges)
   const mgR = (g, k) => { let h = (g.seed ^ Math.imul(k, 2654435761)) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  function tgtAt(g, t) {   // where target practice's target is at time t (ms, the server's clock): the same on every device. About once a second it heads somewhere new, its own way
-    const SEG = 850, s = Math.floor(t / SEG), f = (t - s * SEG) / SEG, L = (g.x0 + 2) * TS, Rr = (g.x1 - 2) * TS, r = k => mgR(g, k);
-    const xa = L + (Rr - L) * r(s * 3 - 3), xb = L + (Rr - L) * r(s * 3), sty = r(s * 3 + 1);
+  function tgtAt(g, t, t0) {   // where target practice's target is at time t (ms, the server's clock): the same on every device. About once a second it heads somewhere new, its own way.
+    // (v246) t0: when the game started. Before that (and at it) the target hangs still in the middle; from then on it moves, starting from there
+    t0 = +t0 || 0; const tt = Math.max(0, t - t0), amp = Math.min(1, tt / 700);
+    const SEG = 850, s = Math.floor(tt / SEG), f = (tt - s * SEG) / SEG, L = (g.x0 + 2) * TS, Rr = (g.x1 - 2) * TS, r = k => mgR(g, k);
+    const xa = s === 0 ? (L + Rr) / 2 : L + (Rr - L) * r(s * 3 - 3), xb = L + (Rr - L) * r(s * 3), sty = r(s * 3 + 1);
     let e = f * f * (3 - 2 * f);   // (smooth)
     if (sty < 0.22) e = Math.min(1, f / 0.22);   // (a sudden dash)
     else if (sty < 0.4) e = f < 0.5 ? 0 : Math.min(1, (f - 0.5) / 0.15);   // (waits, then darts)
     else if (sty < 0.58) e = f + Math.sin(f * Math.PI * 6) * 0.16 * (1 - f);   // (zigzags)
     else if (sty < 0.72) e = f < 0.6 ? -Math.sin(f / 0.6 * Math.PI) * 0.35 : (f - 0.6) / 0.4;   // (a feint the other way first)
-    const x = xa + (xb - xa) * e, y = (g.y0 + 1.4) * TS + Math.sin(t / 330 + g.seed) * TS * 0.45 + Math.sin(t / 910 + g.seed * 0.7) * TS * 0.25;   // (it bobs as well)
+    const x = xa + (xb - xa) * e, y = (g.y0 + 1.4) * TS + amp * (Math.sin(tt / 330) * TS * 0.45 + Math.sin(tt / 910) * TS * 0.25);   // (it bobs as well)
     return { x: Math.max(L, Math.min(Rr, x)), y };
   }
-  function shieldAt(g, t) {   // a shield that slides back and forth under the target and stops what it is in the way of
-    const L = (g.x0 + 2.5) * TS, Rr = (g.x1 - 2.5) * TS, m = (L + Rr) / 2, a = (Rr - L) / 2, sp = 0.9 + mgR(g, 7) * 0.6;
-    return { x: m + a * Math.sin(t / 1000 * sp + g.seed) * (0.75 + 0.25 * Math.sin(t / 2300 + g.seed * 3)), y: (g.y1 - 4.6) * TS };
+  function shieldAt(g, t, t0) {   // a shield that slides back and forth under the target and stops what it is in the way of (v246: still, in the middle, until the game starts)
+    const L = (g.x0 + 2.5) * TS, Rr = (g.x1 - 2.5) * TS, m = (L + Rr) / 2, a = (Rr - L) / 2, sp = 0.9 + mgR(g, 7) * 0.6, tt = Math.max(0, t - (+t0 || 0));
+    return { x: m + a * Math.sin(tt / 1000 * sp) * (0.75 + 0.25 * Math.sin(tt / 2300 + g.seed * 3)), y: (g.y1 - 4.6) * TS };
   }
   const MG = { SHOT_MS: 500, BUL_V: 640, BUL_R: 5, PJ_V: 400, PJ_R: 7, PJ_CD: 350, TGT_R: 0.5 * TS, SH_W: 3.2 * TS, SH_H: 0.32 * TS, WIN: 3, PAUSE_MS: 30000, GOAL_W: 3, GOAL_H: 2, LIVES: 3, BALL_V: 700,
     BALL_R: 22, BALL_M: 0.6, GEM_WIN: 5, COIN_H: 60, GEM_H: 4, TAG_MS: 15000, TAG_BACK: 1000, TAG_CD: 3000 };
@@ -973,8 +975,25 @@
   }
   const recInGames = (w, kind, q) => (w.games || []).some(g => recHit(g, kind, q));   // (anything new built in a game is turned away)
   /* (v238) the mini games' rules: the same on the server and in a game played alone. Nothing here ever moves a player or stops one: it only looks where they are */
+  /* (v246) the winner's fountain: from one spot in the middle of the floor, 5 to 15 coins (and now and then a diamond or two) spout up over half a second, a block or two high,
+     land, bounce once and then float just above the ground, as many as like in one spot. Every screen plays the same flight from these numbers */
+  const MGF_G = 1500, MGF_HOVER = 15;
+  function mgFountain(w, s, now) {
+    const g = s.g, cx = (g.x0 + g.x1) / 2 * TS, fy = g.y1 * TS, y0 = fy - MGF_HOVER, n = 5 + Math.floor(Math.random() * 11), nd = Math.random() < 0.35 ? (Math.random() < 0.3 ? 2 : 1) : 0, out = [];
+    const free = x => { const tx = Math.floor(x / TS); return tx > g.x0 && tx < g.x1 - 1 && tile(w, tx, g.y1 - 1) === 0; };
+    for (let q = 0; q < n + nd; q++) {
+      const h = TS * (1 + Math.random()), vy = -Math.sqrt(2 * MGF_G * h), t1 = 2 * -vy / MGF_G, t2 = 2 * (-vy * 0.32) / MGF_G, side = Math.random() < 0.5 ? -1 : 1;
+      let xf = cx + side * (20 + Math.random() * 5 * TS); xf = Math.max((g.x0 + 1.6) * TS, Math.min((g.x1 - 1.6) * TS, xf));
+      for (let k = 0; k < 40 && !free(xf); k++) xf += xf > cx ? -TS / 2 : TS / 2;   // (never inside a block of the game)
+      const dl = Math.round(q * 500 / (n + nd)), vx = (xf - cx) / (t1 + 0.6 * t2);
+      out.push({ n: ++s.did, v: q >= n ? 'g' : 'c', sx: Math.round(cx), sy: Math.round(y0), vx: Math.round(vx), vy: Math.round(vy), dl, x: Math.round(xf), y: Math.round(y0), land: now + dl + (t1 + t2) * 1000 });
+    }
+    return out;
+  }
+  const mgSig = G => hash32((G || []).map(mgKey).join(';')) >>> 0;   // (v246: which games, in which order: every mini game message carries it, so a screen that has a different list never applies one game's news to another)
+  const mgDropRec = o => [o.n, o.v, o.sx, o.sy, o.vx, o.vy, o.dl, o.x, o.y, Math.max(0, Math.round(o.land - Date.now()))];
   function mgSpots(w, g) {   // gem dash: where a coin can appear (open air, with something to stand on a short jump below)
-    const out = []; for (let y = g.y0 + 1; y < g.y1; y++) for (let x = g.x0 + 1; x < g.x1 - 1; x++) { if (tile(w, x, y) !== 0) continue; let st = 0; for (let k = 1; k <= 3 && !st; k++) { const t = tile(w, x, y + k); if (t === 1 || t === 3) st = k; } if (st) out.push([(x + 0.5) * TS, (y + 0.5) * TS]); }
+    const out = []; for (let y = g.y0 + 1; y < g.y1; y++) for (let x = g.x0 + 1; x < g.x1 - 1; x++) { if (tile(w, x, y) !== 0) continue; let st = 0; for (let k = 1; k <= 2 && !st; k++) { const t = tile(w, x, y + k); if (t === 1 || t === 3) st = k; } if (st) out.push([(x + 0.5) * TS, (y + 0.5) * TS]); }
     return out;
   }
   function mgNew(w) { return gamesOf(w).map((g, i) => ({ g, i, k: g.k, key: mgKey(g), L: 0, R: 0, lastIn: -1e15, rsAt: 0, sc: new Map(), fire: new Map(), face: new Map(), lj: new Map(), shots: [], pz: 0, wn: '', bid: 0, ws: 0,
@@ -1002,11 +1021,10 @@
         if (ball) mgHide(w, ball); out.push({ k: 'rs', i: s.i }, mgState(s));
       };
       const win = (id, extra) => { const who = ins.find(p => p.id === id); s.wid = id; s.pz = now + MG.PAUSE_MS; s.shots.length = 0; s.item = null; s.wn = who && who.name || ''; if (ball) mgHide(w, ball); out.push(Object.assign({ k: 'win', i: s.i, id, name: s.wn }, extra || {}));
-        if (s.spots && s.spots.length) { const n = 5 + Math.floor(Math.random() * 11); s.drops = []; for (let q = 0; q < n; q++) { const sp = s.spots[Math.floor(Math.random() * s.spots.length)]; s.drops.push({ n: ++s.did, x: Math.round(sp[0] + (Math.random() - 0.5) * 24), y: Math.round(sp[1] - Math.random() * 10) }); }   // (v244: a win showers 5 to 15 coins over the arena: anybody can grab them)
-          out.push({ k: 'drop', i: s.i, d: s.drops.map(o => [o.n, o.x, o.y]) }); } };
+        s.drops = mgFountain(w, s, now); out.push({ k: 'drop', i: s.i, d: s.drops.map(mgDropRec) }); };   // (v246: a win makes a fountain of coins (and maybe a diamond or two) for anybody to grab)
       if (s.pz) { if (ball) mgHide(w, ball);
-        for (let j = s.drops.length - 1; j >= 0; j--) { const o = s.drops[j]; const p = pl.find(q => (q.x - o.x) ** 2 + (q.y - o.y) ** 2 < (R + 14) ** 2); if (!p) continue; s.drops.splice(j, 1);
-          let rw = 0; if (caps) { const c = mgCap(caps, p.tag || p.id, now); if (c.c < MG.COIN_H) { c.c++; rw = 1; } } out.push({ k: 'dg', i: s.i, n: o.n, id: p.id, rw, x: o.x, y: o.y }); }   // (anybody: a coin each, up to so many an hour)
+        for (let j = s.drops.length - 1; j >= 0; j--) { const o = s.drops[j]; if (now < o.land) continue; const p = pl.find(q => (q.x - o.x) ** 2 + (q.y - o.y) ** 2 < (R + 14) ** 2); if (!p) continue; s.drops.splice(j, 1);   // (only once it has landed)
+          let rw = 0; if (caps) { const c = mgCap(caps, p.tag || p.id, now); if (o.v === 'g' ? c.g < MG.GEM_H : c.c < MG.COIN_H) { if (o.v === 'g') c.g++; else c.c++; rw = 1; } } out.push({ k: 'dg', i: s.i, n: o.n, id: p.id, rw, v: o.v, x: o.x, y: o.y }); }   // (anybody: a coin (or a diamond) each, up to so many an hour)
         if (now < s.pz) continue; s.pz = 0; reset(); }   // (the winner's ten seconds: nothing happens, the countdown runs on whoever stays or goes)
       if (s.st === 0) { if (s.dirty) reset(); if (ball) mgHide(w, ball); if (ins.length >= MG_NEED[s.k]) { s.st = 1; s.cd = now + MG.TAG_CD; out.push(mgState(s)); } continue; }
       if (s.st === 1) {
@@ -1083,7 +1101,7 @@
           s.lj.set(p.id, now); const bx = Math.max(g.x0 + 1, Math.min(g.x1 - 2, Math.floor(p.x / TS))), b = { n: ++s.bid, id: p.id, x: (bx + 0.5) * TS, y: y1 - 4, t: now, ly: y1 - 4 };
           s.shots.push(b); out.push({ k: 'pj', i: s.i, b: b.n, id: p.id, x: b.x, y: b.y, t: now });
         }
-        const tg = tgtAt(g, now), sh = shieldAt(g, now);
+        const tg = tgtAt(g, now, s.cd), sh = shieldAt(g, now, s.cd);
         for (let j = s.shots.length - 1; j >= 0; j--) {
           const b = s.shots[j], y = b.y - MG.PJ_V * (now - b.t) / 1000, top = Math.min(b.ly, y), bot = Math.max(b.ly, y); b.ly = y;
           if (Math.abs(b.x - sh.x) < MG.SH_W / 2 + MG.PJ_R && top < sh.y + MG.SH_H / 2 + MG.PJ_R && bot > sh.y - MG.SH_H / 2 - MG.PJ_R) { s.shots.splice(j, 1); out.push({ k: 'x', i: s.i, b: b.n, sh: 1 }); continue; }
@@ -1093,10 +1111,12 @@
           { let hitT = false; for (let yy = bot; yy >= top - 0.1 && !hitT; yy -= 8) { const t = tile(w, Math.floor(b.x / TS), Math.floor(Math.max(top, yy - MG.PJ_R) / TS)); hitT = t === 1 || t === 3; } if (hitT) { s.shots.splice(j, 1); out.push({ k: 'x', i: s.i, b: b.n }); } }   // (v243: into a platform or the roof: gone, never through it)
         }
       } else if (s.k === 'gem') {   // gem dash: one coin at a time somewhere in the arena (every tenth a diamond); whoever touches it first has it, for real
-        if (!s.item) { if (!s.next) s.next = now + 800; if (now >= s.next && s.spots.length) { s.cnt++; const sp = s.spots[Math.floor(Math.random() * s.spots.length)], rv = Math.random(); s.item = { x: sp[0], y: sp[1], v: s.cnt % 12 === 0 ? 'g' : rv < 0.62 ? 'c' : rv < 0.74 ? '5' : rv < 0.87 ? 's' : 'f', n: s.cnt }; s.next = 0; out.push({ k: 'gs', i: s.i, x: s.item.x, y: s.item.y, v: s.item.v, n: s.item.n }); } continue; }
+        if (s.item && now - (s.item.t || now) > 7000) { s.item = null; s.next = now; }   // (v246: nobody got it in 7 seconds (out of reach, or behind something): it moves at once, never a long wait)
+        if (!s.item) { if (!s.next) s.next = now + 600; if (now >= s.next && s.spots.length) { s.cnt++; const near = s.spots.filter(sp => ins.some(p => Math.abs(p.x - sp[0]) < 16 * TS && Math.abs(p.y - sp[1]) < 6 * TS)), pool = near.length && Math.random() < 0.7 ? near : s.spots;   // (mostly somewhere near a player)
+          const sp = pool[Math.floor(Math.random() * pool.length)], rv = Math.random(); s.item = { t: now, x: sp[0], y: sp[1], v: s.cnt % 12 === 0 ? 'g' : rv < 0.62 ? 'c' : rv < 0.74 ? '5' : rv < 0.87 ? 's' : 'f', n: s.cnt }; s.next = 0; out.push({ k: 'gs', i: s.i, x: s.item.x, y: s.item.y, v: s.item.v, n: s.item.n }); } continue; }
         const it = s.item; let got = null; for (const p of ins) if ((p.x - it.x) ** 2 + (p.y - it.y) ** 2 < (R + 15) ** 2) { got = p; break; }
         if (!got) continue;
-        s.item = null; s.next = now + 900 + Math.floor(Math.random() * 900);
+        s.item = null; s.next = now + 500 + Math.floor(Math.random() * 600);
         const n = (s.sc.get(got.id) || 0) + 1; s.sc.set(got.id, n);
         let rw = 0; if (caps && (it.v === 'c' || it.v === '5' || it.v === 'g')) { const c = mgCap(caps, got.tag || got.id, now); if (it.v === 'g') { if (c.g < MG.GEM_H) { c.g++; rw = 1; } } else { const a = Math.min(it.v === '5' ? 5 : 1, MG.COIN_H - c.c); if (a > 0) { c.c += a; rw = a; } } }   // (rw: how many it really gave: a five-coin is worth 5)   // (it really goes in your wallet, up to so much an hour: a game, not a mine)
         out.push({ k: 'gp', i: s.i, id: got.id, v: it.v, n, rw, x: it.x, y: it.y });
@@ -1105,7 +1125,7 @@
     }
   }
   function mgSolidOn(w, b, a, c) { for (let x = a; x <= c + 0.1; x += 8) { const t = tile(w, Math.floor(Math.min(x, c) / TS), Math.floor(b.y / TS)); if (t === 1 || t === 3) return true; } return false; }   // (a shot along a..c at its height: anything solid in the way?)
-  function mgSnap(M, now) { return M.map(s => ({dr: s.pz > now ? s.drops.map(o => [o.n, o.x, o.y]) : [],  wid: s.pz > now ? s.wid : null, st: s.st, cd: s.cd, pz: s.pz > now ? s.pz : 0, wn: s.pz > now ? s.wn : '', ws: s.ws | 0, L: s.L, R: s.R, sc: [...s.sc], h: s.h, hs: s.hs, b: [...s.bars], lv: [...s.lives], item: s.item ? [s.item.x, s.item.y, s.item.v, s.item.n] : null })); }   // (for someone just arriving: the round, lights, scores, lives, the bomb and the coin; never what is flying)
+  function mgSnap(M, now) { return M.map(s => ({dr: s.pz > now ? s.drops.map(mgDropRec) : [],  wid: s.pz > now ? s.wid : null, st: s.st, cd: s.cd, pz: s.pz > now ? s.pz : 0, wn: s.pz > now ? s.wn : '', ws: s.ws | 0, L: s.L, R: s.R, sc: [...s.sc], h: s.h, hs: s.hs, b: [...s.bars], lv: [...s.lives], item: s.item ? [s.item.x, s.item.y, s.item.v, s.item.n] : null })); }   // (for someone just arriving: the round, lights, scores, lives, the bomb and the coin; never what is flying)
   function zoneC(o, px, py, m, own) { const z = noBuild(o); for (let i = 0; i < z.length; i++) { const q = z[i]; if (own !== undefined && q.k === 'b' && (q.o >>> 0) === (own >>> 0)) continue; const dx = px - q.cx, dy = py - q.cy, rr = q.r + (m || 0); if (dx * dx + dy * dy <= rr * rr) return true; } return false; }   // (the circles only: what burns things)
   function zoneP(o, px, py, m, own) { if (mgIn0(o, px, py)) return true; const z = noBuild(o); for (let i = 0; i < z.length; i++) { const q = z[i]; if (own !== undefined && q.k === 'b' && (q.o >>> 0) === (own >>> 0)) continue; const dx = px - q.cx, dy = py - q.cy, rr = q.r + (m || 0); if (dx * dx + dy * dy <= rr * rr) return true; } return false; }   // (own: a player's own base does not count for them)
   function burnZone(w, d) {   // does this thing burn up where it is? Always in the circles at the start and the finish; in a player's base, anything that is not theirs (the server decides that in a shared world)
@@ -2171,7 +2191,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 245, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 246, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

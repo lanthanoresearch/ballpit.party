@@ -1179,7 +1179,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 245; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 246; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1634,6 +1634,9 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
         <div class="zrow"><button class="btn" id="zOut">−</button><input type="range" id="setZoom" min="0.25" max="2" step="0.05"><button class="btn" id="zIn">+</button></div>
         <div class="dep" data-dep="kb"><div><div class="small dim">Also: <kbd>-</kbd> <kbd>+</kbd> keys or the mouse wheel</div></div></div></div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Visual effects</b><small>Sparkles and bursts</small></span></span><input type="checkbox" id="setFx"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="crown"></span><span><b>Finish crowns</b><small>Gold, silver, bronze and rock crowns over everyone who has finished</small></span></span><input type="checkbox" id="setCrowns"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Frame mini games</b><small>Inside a mini game the view takes in the whole arena and its billboard</small></span></span><input type="checkbox" id="setMgCam"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Party power-ups</b><small>Only on your screen: flowers look like a little bag of white powder (coke), sushi like a mushroom (shroom)</small></span></span><input type="checkbox" id="setAltPow"><i></i></label>
       <h4><span data-ic="tag"></span> Names</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="tag"></span><span><b>Name tags</b><small>Names above players</small></span></span><input type="checkbox" id="setTags"><i></i></label>
       <div class="dep sub" data-dep="tags"><div><label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Show my own name</b><small>Your name over your own ball. Others still see it</small></span></span><input type="checkbox" id="setMyName"><i></i></label></div></div>
@@ -1664,9 +1667,6 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <h4><span data-ic="flag"></span> Finish and help</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="beacon"></span><span><b>Finish beacon</b><small>Every 30 minutes, for 15 seconds, an arrow points to the finish</small></span></span><input type="checkbox" id="setBeacon"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="flag"></span><span><b>Finish arrow in private worlds</b><small>On: an arrow on screen always points to the finish. Off: the finish only shows on the map</small></span></span><input type="checkbox" id="setFinArrow"><i></i></label>
-      <label class="sw2 ic2"><span class="ti"><span data-ic="crown"></span><span><b>Finish crowns</b><small>Gold, silver, bronze and rock crowns over everyone who has finished</small></span></span><input type="checkbox" id="setCrowns"><i></i></label>
-      <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Frame mini games</b><small>Inside a mini game the view takes in the whole arena and its billboard</small></span></span><input type="checkbox" id="setMgCam"><i></i></label>
-      <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Party power-ups</b><small>Only on your screen: flowers look like a little bag of white powder (coke), sushi like a mushroom (shroom)</small></span></span><input type="checkbox" id="setAltPow"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="down"></span><span><b>Warning sign</b><small>A sign pops up over your ball near lava, edges and long falls</small></span></span><input type="checkbox" id="setFallWarn"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="skull"></span><span><b>Remember where I last died</b><small>A little X on the map</small></span></span><input type="checkbox" id="setDeathMark"><i></i></label>
       <h4><span data-ic="gear"></span> System</h4>
@@ -1697,6 +1697,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <label class="sw2 ic2 lvunl"><span class="ti"><span data-ic="gcoin"></span><span><b>Unlimited coins and diamonds</b><small id="lvMoney"></small></span></span><input type="checkbox" id="lvUnl"><i></i></label>
       <label class="sw2 ic2" id="autoInvRow"><span class="ti"><span data-ic="users"></span><span><b>Invite my friends who are online</b><small>Every friend who is online gets an invite as soon as your private game opens</small></span></span><input type="checkbox" id="setAutoInv"><i></i></label>
       <label class="sw2 ic2" id="noCheatRow"><span class="ti"><span data-ic="lock"></span><span><b>No cheats</b><small>Cheat codes do nothing in your private game, for everyone</small></span></span><input type="checkbox" id="setNoCheats"><i></i></label>
+      <label class="sw2 ic2" id="mgBuildRow"><span class="ti"><span data-ic="dice"></span><span><b>Build mini games</b><small>Everyone in your private game can place mini games and take them away (the Games tab in the shop)</small></span></span><input type="checkbox" id="setMgBuild"><i></i></label>
       <div class="lvmode">
         <div class="row todrow"><span data-ic="clock"></span><div id="selTod"></div></div>
         <div class="small dim" id="todDesc"></div>
@@ -2098,8 +2099,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=245"></script>
-<script src="physics.js?v=245"></script>
+<script src="maps.js?v=246"></script>
+<script src="physics.js?v=246"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2144,7 +2145,7 @@ function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight',
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1,
     tags: true, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
-    minimap: true, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, tod: 'live', vs: 'classic', mgCam: false, altPow: false, crowns: true, finArrow: true, terrKeep: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
+    minimap: true, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, tod: 'live', vs: 'classic', mgCam: false, altPow: false, mgBuild: false, crowns: true, finArrow: true, terrKeep: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
     beacon: true, fallWarn: true, sfx: true, sfxVol: 0.7, music: 'random', musicVol: 0.5,
@@ -2231,7 +2232,7 @@ function normalize() {
   settings.btnSize = 1;   // (there is no 'size of all buttons' any more: each button is sized in the button editor)
   if (['auto', 'keyboard', 'touch'].indexOf(settings.inputMode) < 0) settings.inputMode = 'auto';
   if (settings.scheme !== 'buttons') settings.scheme = 'swipebtn';   // (the full-swipe and tap-to-jump styles are gone: you swipe or press to move, the rest is buttons)
-  ['mgCam', 'altPow', 'tags', 'songBar', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
+  ['mgCam', 'altPow', 'mgBuild', 'tags', 'songBar', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
   ['btnMul', 'btnMulP'].forEach(n => { const bm = settings[n] && typeof settings[n] === 'object' ? settings[n] : {}, o = {}; ['l', 'r', 'j', 'b', 's', 'p', 'c'].forEach(k => { const v = +bm[k]; if (isFinite(v) && Math.abs(v - 1) > 0.001) o[k] = clamp(v, 0.5, 1.8); }); settings[n] = o; });
   ['btnPos', 'btnPosP'].forEach(n => {
     const bp = settings[n];
@@ -5965,7 +5966,8 @@ const SHOP = [
   { cat: 'coins', id: 'dig', name: 'Delete', info: 'Removes what is in front of you.', c: 200, g: 0, misc: 'ter', ter: 'dig' },
   { cat: 'terrain', id: 'water', max: 600, name: 'Water', info: 'Turns lava into rock, ice into water.', c: 150, g: 7, misc: 'ter', ter: 'water' }
 ];
-const mgDevNow = () => mgDevOn || perkG;   // (v243: the games code on this device, or a game admin let this player build mini games)
+const mgDevNow = () => mgDevOn || perkG || privMgBuild();
+const privMgBuild = () => !settings.mp && (party ? (party.role === 'host' ? !!settings.mgBuild : !!party.mb) : !!settings.mgBuild);   // (v246: your own game, or a private game whose maker turned on Build mini games)   // (v243: the games code on this device, or a game admin let this player build mini games)
 let mgDevOn = false; try { mgDevOn = localStorage.getItem('ballrun4_mgdev') === '1'; } catch (e) {}   // (v242: the games code was typed on this device: the Games tab shows, and mini games can be built and taken away)
 const SHOP_TABS = [['blocks', 'Blocks'], ['gadgets', 'Gadgets'], ['travel', 'Special'], ['games', 'Games'], ['terrain', 'Terrain'], ['coins', 'More']];   // (v240: the mini games have a tab of their own)
 let shopTab = 'blocks';
@@ -7333,7 +7335,7 @@ function openPause() {
   if (inHome || paused) return;
   toggleChat(false); toggleShop(false); paused = true; clearInput(); setTimeout(ntFriendAsk, 700);
   $('pauseSub').textContent = settings.mp ? 'The world keeps going. Your ball waits for you.' : party ? (party.role === 'host' ? 'Your private game is open for friends. It keeps going.' : 'You are in ' + who(party.name) + "'s private game. It keeps going.") : lvlLabel() + '. Everything is paused.'; lvlRender();
-  $('pLevel').classList.toggle('hide', !!settings.mp && !(party && party.role)); $('pSnap').classList.toggle('hide', !canSnapNow()); snapLabels(); $('pMap').classList.toggle('hide', !(canSnapNow() && !isStd(curMk()))); pauseLayout();   // (in the public world there is nothing to set there: no Mode in the pause menu)
+  $('pLevel').classList.toggle('hide', !!settings.mp && !(party && party.role)); $('pSnap').classList.toggle('hide', !canSnapNow()); snapLabels(); $('pMap').classList.add('hide'); /* (v246: no "This map" in the pause menu; a map's settings are in Levels) */ pauseLayout();   // (in the public world there is nothing to set there: no Mode in the pause menu)
   $('pause').classList.remove('hide'); sfx('ui');
 }
 function resumeGame() { if (!paused) return; paused = false; $('pause').classList.add('hide'); closeSettingsNow(); clearInput(); sfx('ui'); }
@@ -8426,7 +8428,7 @@ function lvlRender() {
   const pt = $('pickLvlText'); if (pt) pt.textContent = t;
   lvOptRender();
   { const g = !!(party && party.role === 'guest'); $('btnMapSet').classList.toggle('hide', g); $('mapSetSum').textContent = msSum(soloMk()); }
-  $('pSnap').classList.toggle('hide', !canSnapNow()); $('btnSaveNow').classList.toggle('hide', !canSnapNow()); snapLabels(); $('pMap').classList.toggle('hide', !(canSnapNow() && !isStd(curMk())));
+  $('pSnap').classList.toggle('hide', !canSnapNow()); $('btnSaveNow').classList.toggle('hide', !canSnapNow()); snapLabels(); $('pMap').classList.add('hide');   // (v246: no "This map" in the pause menu; a map's settings are in Levels)
   $('pSave').classList.toggle('hide', !((settings.mp && !party) || (party && party.role === 'guest')) || !S.world || S.slot < 0);
   $('pShare').classList.toggle('hide', !S.world || S.slot < SOLO_BASE || !!(party && party.role === 'guest') || offlineOn());
   const canInv = !settings.mp && !(party && party.role === 'guest'); $('btnInviteF').classList.toggle('hide', !canInv || inHome); $('invT').textContent = party ? 'Invite more friends' : 'Invite friends to play'; $('invS').textContent = party ? 'Your world is open. Send another link' : 'Pick friends and send them a link to this world';
@@ -8495,7 +8497,7 @@ $('lvUnl').onchange = () => {   // unlimited coins and diamonds: a game setting,
   settings.unl = on; save(); sfx(on ? 'on' : 'off'); $('lvMoney').textContent = lvMoneyText(optIdx()); rulesSend();
   lastCoinShown = lastGemShown = -1; homeWalletRender.k = ''; if (shopOpen) shopRender();
 };
-function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0 })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
+function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0, mb: settings.mgBuild ? 1 : 0 })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
 /* where the finish is: spot 1 to 4, or Random (a spot drawn for each level and kept, or drawn again every game). A game setting too: the same on every level */
 let finChg = false;
 const selFin = makeSelect($('selFin'), [{ v: 's0', label: 'Finish: Spot 1' }, { v: 's1', label: 'Finish: Spot 2' }, { v: 's2', label: 'Finish: Spot 3' }, { v: 's3', label: 'Finish: Spot 4' }, { v: 'r', label: 'Finish: Random' }], v => {
@@ -8520,6 +8522,7 @@ function autoInvite() {   // (v234) every friend who is online gets an invite (a
   for (const f of fl) { done.add(f.pub); setTimeout(() => { if (party && party.role === 'host') wsSend({ t: 'inv', to: f.pub, keep: false }); }, 300 + 800 * k++); }
   if (fl.length) notice('Invited ' + fl.length + (fl.length === 1 ? ' friend' : ' friends') + ' who ' + (fl.length === 1 ? 'is' : 'are') + ' online', '');
 }
+$('setMgBuild').onchange = () => { if (party && party.role === 'guest') { $('setMgBuild').checked = !!settings.mgBuild; return; } settings.mgBuild = $('setMgBuild').checked; save(); sfx(settings.mgBuild ? 'on' : 'off'); rulesSend(); try { shopRender(); } catch (e) {} };   // (v246: mini games anyone in your private game can build)
 $('setNoCheats').onchange = () => { if (party && party.role === 'guest') { $('setNoCheats').checked = !!settings.noCheats; return; } settings.noCheats = $('setNoCheats').checked; save(); sfx(settings.noCheats ? 'on' : 'off'); rulesSend(); lvOptRender.k = ''; lvOptRender(); homeWalletRender.k = ''; try { homeWalletRender(); } catch (e) {} };
 const optIdx = () => !$('lvlModal').classList.contains('hide') && typeof lvSel === 'number' ? lvOfK(lvSel) : soloLevel();   // (the level the game settings are showing beside: the one picked in the level list while it is open)
 /* Continuous or saved state, for each of your levels (a map setting). Continuous: the level stays as you leave it. Saved state: it starts from the same saved
@@ -8542,10 +8545,22 @@ $('lvSaveLive').onclick = () => { const i = msIdx; if (i >= 0 && lvSaveOn(i)) lv
 $('lvSaveSnap').onclick = () => { const i = msIdx; if (i >= 0 && !lvSaveOn(i)) lvSaveSet(i, true); };
 function canSnapNow() { return !!S.world && S.slot >= SOLO_BASE && !S.guest && !(party && party.role === 'guest') && !inHome; }   // (your own map, and you are in it: a standard level can be saved as a new map, a saved map saved as it is right now)
 function snapLabels() { const std = isStd(curMk()); $('pSnap').lastChild.textContent = std ? 'Save as a new map' : 'Save this map'; const b = $('btnSaveNow').querySelector('.mst'); if (b) { b.firstChild.textContent = std ? 'Save as a new map' : 'Save this map as it is now'; b.lastChild.textContent = std ? 'The standard level stays as it is. Yours goes under it, with a name' : lvSaveOn(curMk()) ? 'Saved state: every game starts from this moment' : 'It keeps saving by itself too: this saves it now'; } }
-function snapNow(after) {   // a saved map: everything exactly where it is this moment, moving things with how they move. A standard level: a new saved map under it
+function snapNow(after, ask) {   // a saved map: everything exactly where it is this moment, moving things with how they move. A standard level: a new saved map under it
   if (!canSnapNow()) return; const k = curMk();
   if (isStd(k)) { saveAsNew(after); return; }
+  if (ask) { saveNamed(k); return; }
   if (saveWorld(true, true) === false) { if (after) after(false); return; } S.lvFix = null; sfx('big'); okPop('Saved', '“' + savedName(k) + '” is saved just like this'); if (after) after(true);
+}
+function saveNamed(k) {   // (v246) Save in one of your own maps: its name is filled in. Keep it and it asks before saving over that map; type a new name and it becomes a new map (you play that one from then on)
+  const i = lvOfK(k), cur = savedName(k); if (!S.world) return;
+  askName({ title: 'Save this map', note: 'Keep the name to save over “' + cur + '”, or type a new name to save it as a new map under ' + lvLabelOf(i) + '.', a: cur, level: i, except: k, ok: 'Save' }, nm => {
+    if (!nm) return; if (curMk() !== k) return;   // (the game moved on while you were writing)
+    if (nm === cur) { askConfirm('Save over “' + cur + '”?', 'Your saved map is replaced with this world as it is right now.', 'Save over it', () => { if (curMk() !== k) return; if (saveWorld(true, true) === false) return; S.lvFix = null; sfx('big'); okPop('Saved', '“' + cur + '” is saved just like this'); }, { no: 'Cancel' }); return; }
+    const o = JSON.parse(JSON.stringify(worldObj())); delete o.slot; const over = nameTaken(i, nm), k2 = saveCopy(SOLOKEY, { o, idx: i }, nm, 1);
+    if (k2 < 0) { notice('Could not save: this device is out of room. Delete a saved map you do not need', 'urgent'); return; }
+    S.slot = SOLO_BASE + k2; settings.soloMap = String(k2); save(); lastWorldStr = '';
+    sfx('big'); okPop('Saved', '“' + nm + '” is a new map under ' + lvLabelOf(i) + (over !== undefined ? ', in place of the old one' : '')); mapsChanged(k2); try { lvlRender(); } catch (e) {}
+  });
 }
 function saveAsNew(after) {   // (v235) in a standard level: what is here now becomes a saved map of your own under it, and you are in that map from then on
   const i = lvOfK(curMk()); if (!S.world) return; const o = JSON.parse(JSON.stringify(worldObj())); delete o.slot;
@@ -8558,11 +8573,11 @@ function saveAsNew(after) {   // (v235) in a standard level: what is here now be
     sfx('big'); okPop('Saved', '“' + nm + '” is under ' + lvLabelOf(i) + (over !== undefined ? ', in place of the old one' : '')); mapsChanged(k); try { lvlRender(); } catch (e) {} if (after) after(true);
   });
 }
-$('lvSaveNow').onclick = () => { if (curMk() === msIdx) snapNow(); };
-$('pSnap').onclick = () => snapNow();
-$('btnSaveNow').onclick = () => snapNow();
+$('lvSaveNow').onclick = () => { if (curMk() === msIdx) snapNow(undefined, true); };
+$('pSnap').onclick = () => snapNow(undefined, true);
+$('btnSaveNow').onclick = () => snapNow(undefined, true);
 function lvOptRender() {   // the game settings, wherever they are showing (the Mode page, or under the level you picked). The same on every level
-  const i = optIdx(), g = !!(party && party.role === 'guest'); $('lvOptBox').classList.toggle('hide', g); $('noCheatRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setNoCheats').checked = !!settings.noCheats; $('autoInvRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setAutoInv').checked = !!settings.autoInv; if (g) return;
+  const i = optIdx(), g = !!(party && party.role === 'guest'); $('lvOptBox').classList.toggle('hide', g); $('noCheatRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setNoCheats').checked = !!settings.noCheats; $('mgBuildRow').classList.toggle('hide', g || !!settings.mp); $('setMgBuild').checked = !!settings.mgBuild; $('autoInvRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setAutoInv').checked = !!settings.autoInv; if (g) return;
   const q = purseV[i], f = finG(), k = i + '|' + (q ? q.c + ',' + q.g : '') + '|' + settings.unl + '|' + f.k + '|' + f.roll; if (lvOptRender.k === k) return; lvOptRender.k = k;
   $('lvUnl').checked = unlimitedSet(); $('lvMoney').textContent = lvMoneyText(i); finRow();
 }
@@ -8782,7 +8797,7 @@ const helloMsg = lobby => {
   const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), b: window.__BUILD || '' };
   try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infMoney ? 1 : 0, noCaps ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = 1; }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
-  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0 }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
+  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0 }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
   if (!lobby && !party && wantW > 0) o.pw = wantW;   // (joining a friend's public world from their profile)
   return JSON.stringify(o);
 };
@@ -9016,7 +9031,8 @@ function onMsg(m) {
   if (admIn(m)) return;   // (the game admin's tools, and what an admin sends a player)
   switch (m.t) {
     case 'dr': applyDoors(m); return;
-    case 'mg': safe('mgEvents', () => mgEvents(m.e)); return;   // (v238: the mini games)
+    case 'mg': if (m.g !== undefined && !mgSigOk(m.g)) return; safe('mgEvents', () => mgEvents(m.e)); return;   // (v238: the mini games. v246: only when this screen has the very same games, in the same order)
+    case 'mgsnap': if (m.g !== undefined && Array.isArray(m.s) && mgSigOk(m.g)) { mgC.snap = m.s; mgC.snapAt = Date.now(); mgC.v = -3; } return;
     case 'mgdev': if (!m.ok && !m.q) notice('The server did not take the games code', 'warn'); return;
     case 'mgno': { const pd = mgC.pend; mgC.pend = null; if (pd && Date.now() - pd.at < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); wDirty = true; }   // (v242: the server said no: what it cost comes back, and why)
       notice('Could not build ' + (pd ? pd.name : 'that') + ' there: ' + ({ dev: 'only with the games code', flat: 'the floor is not flat enough', room: 'something is in the way of the walls', game: 'too close to another game', zone: 'too close to the start, the finish or a base', thing: 'something is in the way', edge: 'too near the edge of the map', one: 'you already have one' }[m.why] || 'it does not fit') + '. You got your coins back', ''); return; }
@@ -9043,7 +9059,7 @@ function onMsg(m) {
       bots.length = 0; S.welcomeAt = performance.now(); S.gotDyn = false; S.dynFull = false; S.gateWait = 0; S.worldReady = false;
       if (m.priv && !party) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a friend's world we are no longer going to)
       if (party && !m.priv) { partyOver(''); return; }
-      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
+      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
       net.online = m.online; net.peak = m.peak;
       myCode = m.code || myCode; try { if (m.code) localStorage.setItem('ballrun4_code', m.code); } catch (e) {} showMyCode(); nameServer(m.name, m.nameLeft | 0, false);
       lastSent = infoMsg();
@@ -9091,7 +9107,7 @@ function onMsg(m) {
     case 'pclose': { const was = party; partyOver(''); if (was && was.role === 'guest' && !inHome) quitToHome(); { const nm = who(m.name), tell = () => askConfirm('This game has closed', nm + ' made this private game and left it, so it closed for everyone. You are back on the main menu.', 'OK', null, { single: true, yesClass: 'go' }); if (typeof saveBusy !== 'undefined' && saveBusy) { saveAfter = tell; notice('The game closed. Your copy is safe: finish saving it', ''); } else tell(); } break; }
     case 'hostaway': notice(who(m.name) + "'s connection dropped. Their game stays open while they come back", ''); break;
     case 'hostback': notice(who(m.name) + ' is back', ''); break;
-    case 'rules': if (party) { const was = !!party.nc, wu = !!party.ul; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
+    case 'rules': if (party) { const was = !!party.nc, wu = !!party.ul; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
     case 'baseno': notice(m.why === 'ground' ? 'Your base has to stand on dirt or ice' : 'Clear the land first: there is ' + m.why + ' that is not yours in the circle', 'urgent'); break;
     case 'gift': onGift(m); break;
     case 'giftok': giftOk(m); break;
@@ -9908,14 +9924,16 @@ function drawWaypoint(camL, camT, vw, vh, sc) {
   }
   ctx.restore();
 }
-function drawBeacon(camL, camT, vw, vh, sc) {   // every 30 minutes, for 15 seconds: shows where the finish is
+function drawBeacon(camL, camT, vw, vh, sc, part) {   // every 30 minutes, for 15 seconds: shows where the finish is (part 'w': its light in the world; 'a': the arrow at the edge)
   const f = S.map.flag, fx = f[0] * TS + 30, fy = f[1] * TS - 100, p = (S.t * 1.2) % 1;
   ctx.save();
+  if (part !== 'a') {
   const g = ctx.createLinearGradient(0, fy - 1600, 0, fy + 100); g.addColorStop(0, 'rgba(255,230,120,0)'); g.addColorStop(1, 'rgba(255,230,120,.55)');
   ctx.fillStyle = g; ctx.fillRect(fx - 26, fy - 1600, 52, 1700);
   ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { const q = (p + k / 3) % 1; ctx.strokeStyle = 'rgba(255,220,90,' + (1 - q) * 0.8 + ')'; ctx.beginPath(); ctx.arc(fx, fy, 40 + q * 260, 0, TAU); ctx.stroke(); }
+  ctx.restore(); return; }
   const vx = camL + vw / 2, vy = camT + vh / 2, dx = fx - vx, dy = fy - vy;
-  if (Math.abs(dx) > vw / 2 - 30 || Math.abs(dy) > vh / 2 - 30) {   // off screen: an arrow at the edge points the way
+  if (part !== 'w' && (Math.abs(dx) > vw / 2 - 30 || Math.abs(dy) > vh / 2 - 30)) {   // off screen: an arrow at the edge points the way
     const k = Math.min((vw / 2 - 50) / (Math.abs(dx) || 1), (vh / 2 - 50) / (Math.abs(dy) || 1)), ax = vx + dx * k, ay = vy + dy * k, a = Math.atan2(dy, dx), z = 1 / Math.max(0.5, sc);
     ctx.translate(ax, ay); ctx.rotate(a); ctx.scale(z, z);
     ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-14, -20); ctx.lineTo(-6, 0); ctx.lineTo(-14, 20); ctx.closePath();
@@ -10055,7 +10073,7 @@ function mgSync() {   // which games this world has (the map's, unless something
   if (w) { w.mgSkip = new Set(); w.mgFlr = new Set(); for (const g of w.games || []) { for (const [x, y] of P.mgParts(g)) w.mgSkip.add(y * w.W + x); for (let x = g.x0; x < g.x1; x++) w.mgFlr.add(g.y1 * w.W + x); for (const [x, y] of P.mgParts(g)) w.mgFlr.add(y * w.W + x); } }
   const gs = (w && w.games) || [], sn = mgC.snap && Date.now() - mgC.snapAt < 8000 && mgC.snap.length === gs.length ? mgC.snap : null;   // (what the server said on arrival: for the world that comes with it)
   try { mgC.G = gs.map((g, i) => { const s = { g, k: g.k, L: 0, R: 0, win: null, sc: new Map(), shots: [], pz: 0, wn: '', fl: new Map(), item: null, lives: new Map(), tag: { st: 0, cd: 0, h: -1, hs: 0, bars: new Map() } }; let q = sn && sn[i];   // (v245: q changes below, so it is a let: as a const, a world joined with games going wrongly kept no game state)
-    if (q && !Array.isArray(q) && Array.isArray(q.dr)) s.drops = q.dr.map(d => ({ n: d[0], x: +d[1], y: +d[2], t: 0 }));
+    if (q && !Array.isArray(q) && Array.isArray(q.dr)) s.drops = q.dr.map(d => mgDropIn(d, nowMs(), true)).filter(Boolean);
     if (q && !Array.isArray(q)) { s.tag = { st: q.st | 0, cd: +q.cd || 0, h: q.h, hs: +q.hs || 0, bars: new Map(q.b || []) }; s.lives = new Map(q.lv || []); s.L = q.L | 0; s.R = q.R | 0; s.sc = new Map(q.sc || []); s.pz = +q.pz || 0; s.wn = String(q.wn || ''); s.wid = q.wid;
       if (g.k === 'soc' && s.pz > nowMs()) s.win = { side: q.ws | 0, until: s.pz }; if (Array.isArray(q.item)) s.item = { x: +q.item[0], y: +q.item[1], v: q.item[2], n: q.item[3] | 0, t: nowMs() }; q = null; }
     if (q && g.k === 'soc') { s.L = q[0] | 0; s.R = q[1] | 0; if (q[2] > nowMs()) s.win = { side: q[3] | 0, until: +q[2] }; } else if (q && Array.isArray(q[0])) { s.sc = new Map(q[0]); s.pz = +q[1] || 0; s.wn = String(q[2] || '');
@@ -10086,15 +10104,15 @@ function mgEvents(list) {
       else if (near && (e.id === myId || !online)) sfx('shot');
     } else if (e.k === 'hit' || e.k === 'thit' || e.k === 'x') {
       const j = s.shots.findIndex(b => b.n === e.b), b = j >= 0 ? s.shots[j] : null; if (j >= 0) s.shots.splice(j, 1);
-      if (e.k === 'x') { if (e.sh && b && near) { const sh = P.shieldAt(g, now); burst(b.x, sh.y + P.MG.SH_H / 2, ['#ffd23d', '#fff'], 8, 140, 260); } continue; }
+      if (e.k === 'x') { if (e.sh && b && near) { const sh = P.shieldAt(g, now, mgT0(s, now)); burst(b.x, sh.y + P.MG.SH_H / 2, ['#ffd23d', '#fff'], 8, 140, 260); } continue; }
       if (e.k === 'hit') s.lives.set(e.v, e.lv | 0); else s.sc.set(e.id, e.n | 0);
       if (e.k === 'hit') { const v = mgPos(e.v); if (v && near) { burst(v.x, v.y, [MGCOL.sht, '#fff', v.c || '#fff'], 14, 220, 200); ring(v.x, v.y, '#fff', 6, 34, 0.3); } if (near) sfx(e.id === myId || e.v === myId || !online ? 'hit' : 'hit2'); }
-      else { const tg = P.tgtAt(g, now); if (near) { burst(tg.x, tg.y, [MGCOL.tgt, '#fff', '#ff5a5a'], 18, 240, 150); ring(tg.x, tg.y, '#fff', 8, 46, 0.35); sfx(e.id === myId || !online ? 'hit' : 'hit2'); } }
+      else { const tg = P.tgtAt(g, now, mgT0(s, now)); if (near) { burst(tg.x, tg.y, [MGCOL.tgt, '#fff', '#ff5a5a'], 18, 240, 150); ring(tg.x, tg.y, '#fff', 8, 46, 0.35); sfx(e.id === myId || !online ? 'hit' : 'hit2'); } }
     } else if (e.k === 'sc') s.sc = new Map(e.s || []);
     else if (e.k === 'win') { mgCrownWin(s, e.id, e.name); s.pz = now + P.MG.PAUSE_MS; s.wid = e.id; s.wn = String(e.name || ''); s.shots.length = 0; mgPop(g, (e.id === myId || !online ? 'You win' : (s.wn ? censor(s.wn) : 'Somebody') + ' wins') + ' ' + ({ sht: 'the shoot-out!', tgt: 'target practice!', gem: 'gem dash!', tag: 'bomb tag!' })[s.k]); if (near) { sfx('finish'); const p = mgPos(e.id); if (p) burst(p.x, p.y, ['#ffd23d', '#fff', MGCOL[s.k]], 36, 320, 60); } }
     else if (e.k === 'rs') { s.sc.clear(); s.pz = 0; s.wn = ''; s.win = null; s.item = null; s.lives.clear(); s.L = s.R = 0; s.drops = []; }
-    else if (e.k === 'drop') { s.drops = (e.d || []).map(q => ({ n: q[0], x: +q[1], y: +q[2], t: now })); if (near) { for (const o of s.drops) burst(o.x, o.y, ['#ffd23d', '#fff'], 4, 160, 120); sfx('coin'); } }   // (v244: the winner's shower of coins: anybody can grab them)
-    else if (e.k === 'dg') { const o = (s.drops || []).find(q => q.n === e.n); s.drops = (s.drops || []).filter(q => q.n !== e.n); const mine = e.id === myId || !online; if (near && (mine || !(o && o.hid))) burst(e.x, e.y, ['#ffd23d', '#ffb020', '#fff'], mine ? 14 : 8, 200, 120); if (mine) { sfx('coin'); if (e.rw) { wallet.c += e.rw | 0; saveWallet(); wDirty = true; } } }
+    else if (e.k === 'drop') { s.drops = (e.d || []).map(q => mgDropIn(q, now, false)).filter(Boolean); if (near) { const o = s.drops[0]; if (o) burst(o.sx, o.sy, ['#ffd23d', '#fff', '#ffb020'], 16, 260, 300); sfx('big'); } }   // (v246: the winner's fountain of coins: anybody can grab them)
+    else if (e.k === 'dg') { const o = (s.drops || []).find(q => q.n === e.n); s.drops = (s.drops || []).filter(q => q.n !== e.n); const mine = e.id === myId || !online; if (near && (mine || !(o && o.hid))) burst(e.x, e.y, ['#ffd23d', '#ffb020', '#fff'], mine ? 14 : 8, 200, 120); if (mine) { sfx('coin'); if (e.rw) { if (e.v === 'g') wallet.g += 1; else wallet.c += e.rw | 0; saveWallet(); wDirty = true; } } }
     else if (e.k === 'gs') { s.item = { x: e.x, y: e.y, v: e.v, n: e.n, t: now }; if (near) { burst(e.x, e.y, [e.v === 'g' ? '#7ff0ff' : '#ffd23d', '#fff'], 10, 140, 0); sfx('pop'); } }   // (gem dash: a coin, or a diamond, pops up)
     else if (e.k === 'gx') s.item = null;
     else if (e.k === 'gp') {   // (somebody got it: a score, and for them a real coin or diamond, up to so many an hour)
@@ -10178,8 +10196,10 @@ function drawGamesBack(camL, camT, vw, vh) {   // behind the ground: a soft ligh
   for (const s of mgC.G) { const g = s.g, X0 = g.x0 * TS, X1 = g.x1 * TS, Y0 = g.y0 * TS, Y1 = g.y1 * TS, c = MGCOL[s.k];
     if (X1 < camL - 40 || X0 > camL + vw + 40 || Y1 < camT - 40 || Y0 - (P.MGB_H + 1) * TS > camT + vh + 80) continue;
     mgBillboard(s, nowMs());   // (v244: the billboard is part of the background: players, balls and crates always go in front of it)
-    ctx.save(); mgGlow(X0, X1, Y0, Y1, c, 0.14);
+    const live = s.tag && s.tag.st === 2 && !(s.pz && nowMs() < s.pz);   // (v246: not playing (waiting, counting down, or won): the arena's light is low, so it is plain the game is not on)
+    ctx.save(); mgGlow(X0, X1, Y0, Y1, c, live ? 0.16 : 0.05);
     ctx.beginPath(); ctx.rect(X0, Y0, X1 - X0, Y1 - Y0); ctx.clip();
+    if (!live) { ctx.fillStyle = 'rgba(14,10,24,.16)'; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); }
     if (s.k === 'soc') {   // (mown stripes, the halfway line and the centre circle)
       for (let x = g.x0; x < g.x1; x += 2) { if (((x - g.x0) >> 1) % 2) continue; const gr = ctx.createLinearGradient(0, Y1, 0, Y1 - 3 * TS); gr.addColorStop(0, 'rgba(255,255,255,.09)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(x * TS, Y1 - 3 * TS, 2 * TS, 3 * TS); }
       ctx.globalAlpha = 0.45; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; const mx = (X0 + X1) / 2; ctx.beginPath(); ctx.moveTo(mx, Y1); ctx.lineTo(mx, Y1 - 2.2 * TS); ctx.stroke(); ctx.beginPath(); ctx.arc(mx, Y1, 2.2 * TS, Math.PI, 0); ctx.stroke();
@@ -10212,9 +10232,10 @@ function drawGamesFront(camL, camT, vw, vh, nowT) {   // the parts you can touch
     if (X1 < camL - 60 || X0 > camL + vw + 60 || Y1 < camT - 60 || Y0 - (P.MGB_H + 1) * TS > camT + vh) continue;
     ctx.save(); ctx.setLineDash([]);
     mgPartArt(s, g, c);   // (v242: every game's walls, roof and blocks in its own style)
-    if (s.drops && s.drops.length) for (const o of s.drops) {   // (v244: the winner's coins: anybody can grab them; on your screen one goes the moment you touch it)
-      if (o.hid) continue; if (S.b && online && !(S.dead > 0) && (S.b.x - o.x) ** 2 + (S.b.y - o.y) ** 2 < (R + 14) ** 2) { o.hid = true; burst(o.x, o.y, ['#ffd23d', '#fff'], 6, 140, 60); continue; }
-      const sc = Math.min(1, (now - o.t) / 220); ctx.save(); ctx.translate(o.x, o.y + Math.sin(now / 260 + o.n) * 2.5); ctx.scale(sc, sc); pickArt(0, 0, 0, Math.abs(Math.cos(now / 312 + o.n)) * 0.8 + 0.2); ctx.restore(); }
+    if (s.drops && s.drops.length) for (const o of s.drops) {   // (v246: the winner's fountain: up a block or two, down, one bounce, then floating just above the ground; on your screen one goes the moment you touch it)
+      if (o.hid) continue; const p = mgDropAt(o, now); if (!p) continue;
+      if (p.rest && S.b && online && !(S.dead > 0) && (S.b.x - o.x) ** 2 + (S.b.y - o.y) ** 2 < (R + 14) ** 2) { o.hid = true; burst(o.x, o.y, ['#ffd23d', '#fff'], 6, 140, 60); continue; }
+      pickArt(p.x, p.y, o.v === 'g' ? 2 : 0, Math.abs(Math.cos(now / 312 + o.n)) * 0.8 + 0.2); }
     if (s.k === 'soc') {
       { ctx.save(); const top = Y1 - 2;   // (turf over the floor: a green layer, mown in stripes, with blades of grass)
         for (let x = g.x0; x < g.x1; x++) { ctx.fillStyle = ((x - g.x0) >> 1) % 2 ? '#4fbf52' : '#5ccc5e'; ctx.fillRect(x * TS, top, TS + 0.5, 11); }
@@ -10234,13 +10255,13 @@ function drawGamesFront(camL, camT, vw, vh, nowT) {   // the parts you can touch
       if (s.k === 'gem' && s.item && !s.item.hid) mgItem(s.item, now);
       ctx.fillStyle = mgA(c, 0.55); ctx.fillRect(X0, Y1 - 3, X1 - X0, 3);   // (a red line along the floor)
     } else if (s.k === 'tgt') {
-      for (let x = g.x0; x < g.x1; x++) {   // (every block of the floor is a launcher: it fires when you come down on it from a jump)
+      for (let x = g.x0 + 1; x < g.x1 - 1; x++) {   // (every block of the floor is a launcher: it fires when you come down on it from a jump. v246: only inside the walls)
         const fl = s.fl.get(x), on = fl && now < fl, px = x * TS, cx = px + TS / 2; if (fl && !on) s.fl.delete(x);
         mgRR(px + 3, Y1 - 6, TS - 6, 8, 3); ctx.fillStyle = on ? '#fff3c4' : '#3a3346'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.stroke();
         ctx.fillStyle = on ? c : mgA(c, 0.8); ctx.beginPath(); ctx.moveTo(cx - 6, Y1 - 2); ctx.lineTo(cx, Y1 - 7); ctx.lineTo(cx + 6, Y1 - 2); ctx.closePath(); ctx.fill();
         if (on) { ctx.save(); ctx.globalAlpha = 0.5; const gr = ctx.createLinearGradient(0, Y1, 0, Y1 - 2 * TS); gr.addColorStop(0, c); gr.addColorStop(1, mgA(c, 0)); ctx.fillStyle = gr; ctx.fillRect(px + 8, Y1 - 2 * TS, TS - 16, 2 * TS - 6); ctx.restore(); }
       }
-      const rl = (g.x0 + 1) * TS, rr2 = (g.x1 - 1) * TS, ry = Y0 + 0.35 * TS, tg = P.tgtAt(g, now), sh = P.shieldAt(g, now), R0 = P.MG.TGT_R;   // (the rail, the target hanging from it, and the shield sliding under it)
+      const rl = (g.x0 + 1) * TS, rr2 = (g.x1 - 1) * TS, ry = Y0 + 0.35 * TS, t0 = mgT0(s, now), tg = P.tgtAt(g, now, t0), sh = P.shieldAt(g, now, t0), R0 = P.MG.TGT_R;   // (the rail, the target hanging from it, and the shield sliding under it)
       ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(20,14,30,.75)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(rl, ry); ctx.lineTo(rr2, ry); ctx.stroke(); ctx.strokeStyle = '#a7adbb'; ctx.lineWidth = 4; ctx.stroke();
       for (const x of [rl, rr2]) { ctx.strokeStyle = 'rgba(20,14,30,.75)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x, Y0); ctx.lineTo(x, ry + 6); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(230,230,240,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(tg.x, ry); ctx.lineTo(tg.x, tg.y - R0); ctx.stroke();
@@ -10283,6 +10304,23 @@ function mgPartArt(s, g, c) {   // (v242) the game's own solid parts are built f
     if (!has.has(i - w.W)) { ctx.moveTo(px, py); ctx.lineTo(px + TS, py); } if (!has.has(i + w.W)) { ctx.moveTo(px, py + TS); ctx.lineTo(px + TS, py + TS); } if (!has.has(i - 1)) { ctx.moveTo(px, py); ctx.lineTo(px, py + TS); } if (!has.has(i + 1)) { ctx.moveTo(px + TS, py); ctx.lineTo(px + TS, py + TS); } }
   ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
 }
+const mgT0 = (s, now) => s.tag && s.tag.st === 2 && !(s.pz && now < s.pz) ? +s.tag.cd || 0 : now;   // (v246: when target practice started; before it starts (or once it is won) the target and shield hang still in the middle)
+function mgSigOk(g) {   // (v246) does this screen have the same mini games as the server? If not, their news is set aside; once it has caught up, it asks how they all stand
+  const w = S.world, mine = w ? P.mgSig(w.games) : -1, ok = mine === (g >>> 0);
+  if (!ok) mgC.off = mgC.off || Date.now(); else if (mgC.off) { mgC.off = 0; try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'mgsnap' })); } catch (e) {} }
+  return ok;
+}
+function mgDropIn(q, now, snap) {   // a fountain coin from the server: [n, kind, start x, start y, vx, vy, delay ms, rest x, rest y, ms till it lands]
+  if (!Array.isArray(q) || q.length < 10) return null; const o = { n: q[0], v: q[1] === 'g' ? 'g' : 'c', sx: +q[2], sy: +q[3], vx: +q[4], vy: +q[5], dl: +q[6] || 0, x: +q[7], y: +q[8] };
+  if (![o.sx, o.sy, o.vx, o.vy, o.x, o.y].every(Number.isFinite)) return null;
+  const fl = o.dl + 2 * (-o.vy / P.MGF_G) * 1000 * 1.32; o.t0 = snap ? now - Math.max(0, fl - (+q[9] || 0)) : now; return o;
+}
+function mgDropAt(o, now) {   // where it is now in its flight: {x, y, rest}
+  const tt = (now - o.t0 - o.dl) / 1000; if (tt < 0) return null; const G = P.MGF_G, t1 = 2 * -o.vy / G, b = -o.vy * 0.32, t2 = 2 * b / G;
+  if (tt < t1) return { x: o.sx + o.vx * tt, y: o.sy + o.vy * tt + G / 2 * tt * tt };
+  if (tt < t1 + t2) { const u = tt - t1; return { x: o.sx + o.vx * t1 + 0.6 * o.vx * u, y: o.sy - b * u + G / 2 * u * u }; }
+  return { x: o.x, y: o.y + Math.sin(now / 300 + o.n * 1.7) * 2.5, rest: true };
+}
 function mgItem(it, now) {   // (v244) gem dash's pick-ups look exactly like the ones everywhere else: a coin, a five-coin, a diamond, sushi or flowers
   const y = it.y + Math.sin(now / 260 + it.x * 0.05) * 2.5, sc = Math.min(1, (now - it.t) / 180); ctx.save(); ctx.translate(it.x, y); ctx.scale(sc, sc);
   if (it.v === 's' || it.v === 'f') drawPowerIcon(ctx, 0, 0, it.v === 'f' ? 1 : 0, R * 1.15, S.t);
@@ -10318,11 +10356,15 @@ function mgBillboard(s, now) {   // (v243) a billboard 3 blocks tall on the game
     if (Math.random() < 0.3) burst(X0 + Math.random() * (X1 - X0), pT + 6, ['#ffd23d', c, '#fff', '#ff6bd6'], 2, 80, 160); }
   else if (t.st === 1) mgRing(cx, cy + 8, 22, (t.cd - now) / P.MG.TAG_CD, c, now);
   else if (t.st === 0) { const need = P.MG_NEED[s.k] || 1, have = Math.min(need, mgCount(g)), n = need, gap = 40;
-    for (let k = 0; k < n; k++) mgPip(cx + (k - (n - 1) / 2) * gap, cy + 8, 13, c, k < have, k >= have && have > 0, now); }   // (the missing player's dot flashes once somebody is waiting)
+    for (let k = 0; k < n; k++) mgPip(cx + (k - (n - 1) / 2) * gap, cy + 8, 13, c, k < have, k >= have && have > 0, now);
+    { const px = X0 + 26, py = cy + 8; ctx.fillStyle = 'rgba(255,255,255,.55)'; mgRR(px - 8, py - 10, 6, 20, 2); ctx.fill(); mgRR(px + 2, py - 10, 6, 20, 2); ctx.fill(); mgRR(X1 - 34, py - 10, 6, 20, 2); ctx.fill(); mgRR(X1 - 24, py - 10, 6, 20, 2); ctx.fill(); } }   // (v246: and pause signs at both ends: the game has not started)   // (the missing player's dot flashes once somebody is waiting)
   else {   // playing: soccer's score (the two sides), or the game's symbol
     if (s.k === 'soc') { const gap = 24; for (const side of [0, 1]) { const n = side ? s.R : s.L; for (let k = 0; k < P.MG.WIN; k++) { const x = cx + (side ? 1 : -1) * (22 + k * gap); mgPip(x, cy + 8, 8, '#ffd23d', k < n, false, now); } }
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(cx - 1.5, cy - 4, 3, 24); }
-    else { for (let k = 0; k < 3; k++) { const b = Math.max(0, Math.sin(now / 180 - k * 0.9)); ctx.beginPath(); ctx.arc(cx + (k - 1) * 22, cy + 10 - b * 8, 6, 0, TAU); ctx.fillStyle = mgA(c, 0.45 + 0.55 * b); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); } }   // (the game is on: three dots bouncing in its colour. Each player's own lives, bar or points are over their head)
+    else { const pu = 0.5 + 0.5 * Math.sin(now / 240), x = cx + 3, y = cy + 8;   // (v246: the game is on: a big glowing play sign in the game's colour, with a ring sweeping round it. Each player's own lives, bar or points are over their head)
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, y, 24, 0, TAU); ctx.fillStyle = mgA(c, 0.16 + 0.1 * pu); ctx.fill();
+      ctx.lineWidth = 3.5; ctx.strokeStyle = c; ctx.beginPath(); const a0 = now / 380; ctx.arc(cx, y, 24, a0, a0 + Math.PI * 1.25); ctx.stroke();
+      ctx.shadowColor = c; ctx.shadowBlur = 10 + 8 * pu; ctx.beginPath(); ctx.moveTo(x - 8, y - 12); ctx.lineTo(x + 12, y); ctx.lineTo(x - 8, y + 12); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
   }
   ctx.restore();
 }
@@ -10361,7 +10403,7 @@ function mgImpact(x, y, b, what) {   // a shot stopping: it sinks into the dirt 
 }
 function drawGameShots() {   // what is flying, worked out from when it was fired (the same clock as the server's): stopped by the edge, a pillar, or the shield
   if (!mgC.G.length) return; const now = nowMs();
-  for (const s of mgC.G) { if (!s.shots.length) continue; const g = s.g, X0 = g.x0 * TS, X1 = g.x1 * TS, Y0 = g.y0 * TS, sh = s.k === 'tgt' ? P.shieldAt(g, now) : null;
+  for (const s of mgC.G) { if (!s.shots.length) continue; const g = s.g, X0 = g.x0 * TS, X1 = g.x1 * TS, Y0 = g.y0 * TS, sh = s.k === 'tgt' ? P.shieldAt(g, now, mgT0(s, now)) : null;
     for (let j = s.shots.length - 1; j >= 0; j--) { const b = s.shots[j], a = (now - b.t) / 1000, x = b.x + b.vx * Math.max(0, a), y = b.y + b.vy * Math.max(0, a);
       if (x < X0 || x > X1 || y < Y0 - 4 || a > 6) { s.shots.splice(j, 1); continue; }
       { const hit = mgShotHit(s, b, x, y); if (hit) { s.shots.splice(j, 1); mgImpact(hit[0], hit[1], b, hit[2]); continue; } }   // (v243: into the ground, a wall or a crate: it stops right there, with a puff)
@@ -10478,9 +10520,7 @@ function renderInner(dt, nowT) {
   safe('gamesBack', () => drawGamesBack(camL, camT, vw, vh));
   drawTiles(camL, camT, vw, vh);
   drawSpawn(); drawCheckpoints(camL, camT, vw, vh); drawDeathMark(); drawFinishFlag(); drawGadgets(camL, camT, vw, vh, dt); drawCoins(camL, camT, vw, vh); drawPowers(camL, camT, vw, vh); drawDyn(camL, camT, vw, vh); drawGhost(dt, nowT);
-  if (S.beaconOn && beaconOK()) safe('beacon', () => drawBeacon(camL, camT, vw, vh, sc));
-  safe('waypoint', () => drawWaypoint(camL, camT, vw, vh, sc));
-  drawTrack(camL, camT, vw, vh, sc);
+  if (S.beaconOn && beaconOK()) safe('beacon', () => drawBeacon(camL, camT, vw, vh, sc, 'w'));   // (the beacon's light, behind everybody)
   safe('gamesFront', () => drawGamesFront(camL, camT, vw, vh, nowT));
   S.view = { l: camL, t: camT, w: vw, h: vh };
 
@@ -10521,6 +10561,10 @@ function renderInner(dt, nowT) {
   if (S.mode === 'play') safe('gameShots', drawGameShots);
   drawFx();
   drawWater();
+  /* (v246) everything that points somewhere (the beacon's arrow, your waypoint, friends' pins and arrows) is drawn last, over every player, block and object: never hidden behind anything */
+  if (S.beaconOn && beaconOK()) safe('beaconArrow', () => drawBeacon(camL, camT, vw, vh, sc, 'a'));
+  safe('waypoint', () => drawWaypoint(camL, camT, vw, vh, sc));
+  safe('track', () => drawTrack(camL, camT, vw, vh, sc));
   if (S.mode === 'play' && S.dead <= 0 && !S.away && settings.fallWarn && (S.fallWarn || S.lavaWarn || S.edgeWarn)) drawWarnSign(b.x, b.y - R - 52, !!(S.fallWarn || S.lavaWarn));
   { const sk = skyAt(dph); if (sk[3] > 0.005) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = 'rgba(' + (sk[0] | 0) + ',' + (sk[1] | 0) + ',' + (sk[2] | 0) + ',' + sk[3].toFixed(3) + ')'; ctx.fillRect(0, 0, sw, sh); } }
   if (!settings.low && rq >= 1 && settings.vs !== 'smooth') { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.5; ctx.fillStyle = paperGrain(); ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalAlpha = 1; }
