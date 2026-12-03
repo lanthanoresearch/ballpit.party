@@ -874,13 +874,13 @@
     for (const g0 of set || []) {
       const tx = g0.x0 + ((g0.x1 - g0.x0) >> 1), ty = g0.y1 - 2;
       if (dels.some(d => Array.isArray(d) && d[0] === 'mg' && d[1] === tx && d[2] === ty)) continue;   // (deleted)
-      const g = Object.assign({}, g0, { tx, ty, bx: tx }); if (builtIn(g, L)) continue; out.push(g);
+      const g = Object.assign({}, g0, { tx, ty, bx: tx }); out.push(g);   // (v247: a map's game always stays; whatever was built in it is taken out of it)
     }
     for (const q of L.misc || []) {
       if (!Array.isArray(q) || q[0] !== 'mg' || q[1] === MG_LOCK) continue;
       const g = mgRect(MGK[q[3] | 0], q[1] | 0, q[2] | 0); if (!g) continue;
       g.own = q[4] >>> 0; g.b = 1; g.seed = hash32('mg' + q[1] + ',' + q[2]);
-      if (out.some(o => mgNear(o, g)) || builtIn(g, L)) continue; out.push(g);
+      if (out.some(o => mgNear(o, g))) continue; out.push(g);   // (v247: whatever is in its way is taken out of it, see setGames)
     }
     return out;
   }
@@ -922,7 +922,22 @@
     const bars = (g, v) => {
       if (v) { g.fill = []; for (let x = g.x0; x < g.x1; x++) { const i = g.y1 * w.W + x; if (g.y1 < w.H && w.grid[i] === 0) { w.grid[i] = 1; g.fill.push(i); ch.push([x, g.y1]); } } }   // (v241: small gaps in its floor, filled in)
       else if (g.fill) for (const i of g.fill) if (w.grid[i] === 1) { w.grid[i] = 0; ch.push([i % w.W, Math.floor(i / w.W)]); }
-      for (const [x, y] of mgParts(g)) { if (x < 0 || x >= w.W || y < 0 || y >= w.H) continue; const i = y * w.W + x; if (v ? w.grid[i] === 0 : w.grid[i] === 1) { w.grid[i] = v ? 1 : 0; ch.push([x, y]); } }
+      const pp = mgParts(g); for (const [x, y] of pp) { if (x < 0 || x >= w.W || y < 0 || y >= w.H) continue; const i = y * w.W + x; if (v ? w.grid[i] === 0 : w.grid[i] === 1) { w.grid[i] = v ? 1 : 0; ch.push([x, y]); } }
+      if (v) {   // (v247) nothing of anybody's stays inside a game: dirt, lava, ice, water, doors, plates, buttons, planks, pads, portals, ropes and power-ups in it are taken out (and come back if the game goes)
+        const own = new Set(pp.map(([x, y]) => y * w.W + x)); g.clr = [];
+        for (let y = g.y0 + 1; y < g.y1; y++) for (let x = g.x0 + 1; x < g.x1 - 1; x++) { if (x < 0 || x >= w.W || y < 0 || y >= w.H) continue; const i = y * w.W + x; if (own.has(i) || w.grid[i] === 0) continue; g.clr.push([i, w.grid[i]]); w.grid[i] = 0; ch.push([x, y]); }
+        const A0 = (g.x0 + 1) * TS, A1 = (g.x1 - 1) * TS, B0 = (g.y0 + 1) * TS, B1 = g.y1 * TS, inA = (x, y) => x > A0 && x < A1 && y > B0 && y < B1, k = mgKey(g), hide = o => { if (!o.gone) { o.gone = true; o.mgGone = k; } };
+        for (const o of w.doors) if (o.x + o.w > g.x0 + 1 && o.x < g.x1 - 1 && o.y + o.h > g.y0 + 1 && o.y < g.y1) hide(o);
+        for (const o of w.plates.concat(w.btns)) if (inA((o.x + 0.5) * TS, (o.y - 0.5) * TS)) hide(o);
+        for (const o of w.see) if (inA(o.cx, o.cy)) hide(o);
+        for (const o of w.pads) if (inA((o.x + 1) * TS, (o.y - 0.5) * TS)) hide(o);
+        for (const o of w.portals) if (inA(o.a.x, o.a.y - 20) || inA(o.b.x, o.b.y - 20)) hide(o);
+        for (const o of w.ropes || []) if (inA(o.ax, o.ay) || inA(o.bx, o.by)) hide(o);
+        for (const o of w.pwrs || []) if (inA(o.x, o.y)) hide(o);
+      } else {
+        if (g.clr) for (const [i, t] of g.clr) if (w.grid[i] === 0) { w.grid[i] = t; ch.push([i % w.W, Math.floor(i / w.W)]); } g.clr = null;
+        const k = mgKey(g); for (const L of [w.doors, w.plates, w.btns, w.see, w.pads, w.portals, w.ropes || [], w.pwrs || []]) for (const o of L) if (o.mgGone === k) { o.gone = false; o.mgGone = undefined; }
+      }
       if (!v) wakeAround(w, g.x0 * TS - 8, (g.y0 - 1) * TS, g.x1 * TS + 8, g.y1 * TS + 8); };
     for (const g of old) if (!nk.has(mgKey(g))) {
       bars(g, false); const k = mgKey(g);
@@ -2191,7 +2206,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 246, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 247, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

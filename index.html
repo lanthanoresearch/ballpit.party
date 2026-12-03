@@ -338,6 +338,8 @@
   .dep>div{overflow:hidden;overflow:clip;min-height:0}
   .dep.off{grid-template-rows:0fr;opacity:0;pointer-events:none}
   .dep.sub>div{margin:0 0 6px 14px;padding-left:12px;border-left:3px solid var(--line)}
+  .cm .sic{display:inline-block;margin-right:6px;vertical-align:-2px}.cm .sic .ic{width:15px;height:15px}.cm .sic.crown,.cm .sic.gcoin{color:#ffd23d}.cm .sic.warn{color:#ff6b6b}.cm .sic.info{color:#9ad1ff}
+  .msg .fic.mgwin,.msg .fic.fin{color:#ffd23d}.msg .fic.friend{color:#ff8fd0}.msg .fic.join{color:#7ee787}.msg .fic.leave{color:#9aa4b2}.msg .fic.bad{color:#ff6b6b}
   .msg .nic,#notice .nic{display:inline-block;margin-right:5px;vertical-align:-2px}.msg .nic .ic,#notice .nic .ic{width:14px;height:14px}.msg .nic.bot,#notice .nic.bot{color:#22d3ee}.msg .nic.human,#notice .nic.human{color:#ffb347}
   .mpbig{display:block;margin:4px 0 8px;cursor:pointer;position:relative}
   .mpbig input{position:absolute;opacity:0;pointer-events:none}
@@ -1179,7 +1181,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 246; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 247; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2099,8 +2101,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=246"></script>
-<script src="physics.js?v=246"></script>
+<script src="maps.js?v=247"></script>
+<script src="physics.js?v=247"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2307,9 +2309,11 @@ function nameIcon(kind) {   // a little robot (bots) or person (players) icon in
   if (!((kind === 'bot' && settings.botMsg) || (kind === 'human' && settings.peopleMsg))) return null;
   const s = document.createElement('span'); s.className = 'nic ' + kind; s.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + NIC[kind] + '"/></svg>'; return s;
 }
+const FEED_IC = { join: 'users', leave: 'back', fin: 'flag', friend: 'user', mgwin: 'crown', bad: 'warn' };   // (v247: every message in the list gets the game's own little picture for what it is about: no emoji anywhere)
+function feedIcon(cls) { const n = FEED_IC[cls]; if (!n) return null; const s = document.createElement('span'); s.className = 'nic fic ' + cls; s.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + n + '"/></svg>'; return s; }
 function addFeed(text, cls, force, kind) {
   if (!force && (cls === 'join' || cls === 'leave') && !settings.joinMsg) return;
-  const d = document.createElement('div'); d.className = 'msg ' + (cls || ''); d.textContent = text; { const ic = nameIcon(kind); if (ic) d.insertBefore(ic, d.firstChild); }
+  const d = document.createElement('div'); d.className = 'msg ' + (cls || ''); d.textContent = text; { const ic = nameIcon(kind) || feedIcon(cls); if (ic) d.insertBefore(ic, d.firstChild); }
   const f = $('feed'); f.appendChild(d);
   while (f.children.length > 5) f.removeChild(f.firstChild);
   setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 7000);
@@ -2323,7 +2327,7 @@ function fmtN(n) {   // money that never gets too long: 9,999, then 10k, 12.5k, 
 }
 function notice(text, kind, nk) {
   if (settings.popMsgs === false) return;   // (v234: pop-up messages off: none at all)
-  const n = $('notice'); n.textContent = text; n.className = 'show' + (kind ? ' ' + kind : ''); { const ic = nameIcon(nk); if (ic) n.insertBefore(ic, n.firstChild); }
+  const n = $('notice'); n.textContent = text; n.className = 'show' + (kind ? ' ' + kind : '');   // (v247: pop-ups are words only, no icons)
   clearTimeout(noticeT); noticeT = setTimeout(() => { n.className = ''; }, 6500);
 }
 function okPop(title, sub) {   // (v234) a clear confirmation in the middle of the screen, above everything (the pause menu too): for something you just did yourself, so it shows even with pop-up messages off
@@ -5162,7 +5166,7 @@ const codeTag = c => { const s = document.createElement('span'); s.className = '
 function friendNote(e, nm, on) {   // a special heads-up when someone you track comes online or goes offline
   if (e.mute >= 1 || !settings.mp) return;
   const t = who(nm || e.name) + (on ? ' is online' : ' went offline');
-  if (on && ![...others.values()].some(o => o.pub === e.pub)) notice('★ ' + t, '', 'human'); addFeed('★ ' + t, 'friend', true, 'human'); sfx(on ? 'join' : 'leave'); if (on && !nOffHas(e.pub)) sysNotify('nFriends', who(nm || e.name) + ' is online', 'Jump in and play together', 'on-' + e.pub);   // (coming online gets a pop-up, unless they came straight into your game: that has its own; going offline is just a line in the list)
+  if (on && ![...others.values()].some(o => o.pub === e.pub)) notice(t, '', 'human'); addFeed(t, 'friend', true, 'human'); sfx(on ? 'join' : 'leave'); if (on && !nOffHas(e.pub)) sysNotify('nFriends', who(nm || e.name) + ' is online', 'Jump in and play together', 'on-' + e.pub);   // (coming online gets a pop-up, unless they came straight into your game: that has its own; going offline is just a line in the list)
 }
 /* sending to the server. Things that change your friends or answers (requests, accepting, unfriending, blocking, answers to shared maps...) never get lost:
    if the connection is down at that moment, they wait here (even through a reload) and go as soon as it is back, in the order you did them */
@@ -5223,7 +5227,7 @@ function linkMsg(m) {
     case 'treq':
       if (reqs.some(r => r.pub === m.pub)) { lpRender(); return true; }   // (already showing: it came again after the game woke up)
       reqs.push({ pub: m.pub, code: m.code || '', name: String(m.name || '').slice(0, 12), color: HEX.test(m.color) ? m.color : '#ccc', color2: m.color2, pat: m.pat | 0 });
-      sfx('ready'); if (S.mode === 'play') notice('★ ' + who(m.name) + ' wants to be your friend', ''); else reqPopup(m.pub); sysNotify('nRequests', who(m.name) + ' wants to be your friend', 'Open ballpit.party to answer', 'req-' + m.pub); lpRender(); return true;
+      sfx('ready'); if (S.mode === 'play') notice(who(m.name) + ' wants to be your friend', ''); else reqPopup(m.pub); sysNotify('nRequests', who(m.name) + ' wants to be your friend', 'Open ballpit.party to answer', 'req-' + m.pub); lpRender(); return true;
     case 'tres': {   // the answer to a request you sent: now, or while you were away
       const list = m.list || []; let yes = 0, no = 0, last = null;
       for (const x of list) {
@@ -5233,7 +5237,7 @@ function linkMsg(m) {
         if (x.ok) yes++; else no++; last = x;
       }
       friendNews = friendNews.slice(0, 20); saveNews();
-      if (last) { sysNotify('nRequests', who(last.name) + (last.ok ? ' accepted your friend request' : ' said not now to your friend request'), last.ok ? 'You are friends now' : 'Open ballpit.party to see', 'ans-' + last.pub); sfx(yes ? 'join' : 'ui'); notice(list.length === 1 ? (last.ok ? '★ ' + who(last.name) + ' accepted your friend request' : who(last.name) + ' said not now to your friend request') : 'You have ' + list.length + ' answers to your friend requests', ''); }
+      if (last) { sysNotify('nRequests', who(last.name) + (last.ok ? ' accepted your friend request' : ' said not now to your friend request'), last.ok ? 'You are friends now' : 'Open ballpit.party to see', 'ans-' + last.pub); sfx(yes ? 'join' : 'ui'); notice(list.length === 1 ? (last.ok ? who(last.name) + ' accepted your friend request' : who(last.name) + ' said not now to your friend request') : 'You have ' + list.length + ' answers to your friend requests', ''); }
       wsSend({ t: 'rack' }); lpRender(); return true;
     }
     case 'tout': for (const x of (m.list || [])) if (/^[0-9a-f]{16}$/.test(x.pub || '')) { sentTo.add(x.pub); outReq[x.pub] = { name: String(x.name || '').slice(0, 12), code: x.code || '', t: +x.t || 0 }; } lpRender(); return true;
@@ -5524,6 +5528,7 @@ function chatRender(stick) {
   for (const m of chatLog) { const d = document.createElement('div'); d.className = 'cm ' + m.cls + (m.kind === 'bot' ? ' bot' : '');
     { const left = Math.max(0, CHAT_KEEP - (now - m.t)), t = document.createElement('span'); t.className = 'cmt'; t.dataset.t = m.t; t.title = 'Disappears in'; t.textContent = cdTxt(left); d.appendChild(t);   // (how long until it disappears: a number and a bar that runs down)
       const bar = document.createElement('i'); bar.className = 'cmbar'; bar.style.animationDuration = (CHAT_KEEP / 1000) + 's'; bar.style.animationDelay = (-(now - m.t) / 1000) + 's'; d.appendChild(bar); if (left < 30000) d.classList.add('soon'); }
+    if (m.cls === 'sys') { const ic = document.createElement('span'); ic.className = 'nic sic ' + (m.kind || 'info'); ic.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + (/^[a-z-]+$/.test(m.kind) && m.kind !== 'bot' && m.kind !== 'human' ? m.kind : 'info') + '"/></svg>'; d.appendChild(ic); }   // (v247: every announcement in the chat gets the game's own little picture for what it is about)
     if (m.cls !== 'sys') { const b = document.createElement('b'); b.textContent = m.name; d.appendChild(b); if (m.dv) d.appendChild(devPill()); } d.appendChild(document.createTextNode(m.cls === 'sys' ? m.txt : censorText(m.txt))); L.appendChild(d); }
   if (atEnd) { L.scrollTop = L.scrollHeight; chatStick = true; $('chatDown').classList.add('hide', 'new'); $('chatDown').classList.remove('new'); }
   else { L.scrollTop = keep; if (L.childElementCount > n0) $('chatDown').classList.add('new'); chatDownSync(); }   // (reading older messages: you stay where you are, and the arrow shows there is something new)
@@ -5663,7 +5668,7 @@ function dmRetry(pub, msg) { msg.n = 0; delete msg.why; dmGo(pub, msg); dmRender
 function piiSays(why) {
   const w = (P.PII_WHY && P.PII_WHY[why]) || 'personal info';
   const t = 'Not sent: that looks like ' + w + '. Phone numbers, emails, addresses, links and other apps can never be shared here, to keep everyone safe.';
-  if (chatOpen && chatView !== 'w' && chatView !== 'l' && chatView !== 'g') dmNoteSet(t, true); else if (chatOpen) chatAdd('', t, 'sys'); else notice(t, 'urgent'); sfx('warn');
+  if (chatOpen && chatView !== 'w' && chatView !== 'l' && chatView !== 'g') dmNoteSet(t, true); else if (chatOpen) chatAdd('', t, 'sys', 'warn'); else notice(t, 'urgent'); sfx('warn');
 }
 /* the chat window: tabs across the top. World (everyone in the world you are in: public, or that private game), Friends (everyone you can write to), then the friends you are writing to */
 const clock = t => { try { return new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
@@ -5830,7 +5835,7 @@ let giftOut = {}, giftGot = []; try { giftOut = JSON.parse(localStorage.getItem(
 const giftSave = () => { try { localStorage.setItem(GIFT_OUT, JSON.stringify(giftOut)); localStorage.setItem(GIFT_GOT, JSON.stringify(giftGot.slice(-300))); } catch (e) {} };
 const giftPurse = pk => pk === 'p' ? purseP : purseOf(+pk | 0);
 function giftGo(gf) { if (!(ws && ws.readyState === 1 && (online || lobbyOn))) return; gf.n++; gf.sent = Date.now(); wsSend({ t: 'gift', to: gf.to, toPub: gf.toPub, c: gf.c, g: gf.g, gid: gf.gid }); }   // (out of the world, the server answers no, and it all comes back)
-function giftOk(m) { const gf = m.gid && giftOut[m.gid]; if (!gf) return; delete giftOut[m.gid]; giftSave(); chatAdd('', 'You gave ' + gf.nm + ' ' + gf.what, 'sys'); if (chatOpen && chatView === 'g') gvMsg('You gave ' + gf.nm + ' ' + gf.what, 'ok'); }
+function giftOk(m) { const gf = m.gid && giftOut[m.gid]; if (!gf) return; delete giftOut[m.gid]; giftSave(); chatAdd('', 'You gave ' + gf.nm + ' ' + gf.what, 'sys', 'gcoin'); if (chatOpen && chatView === 'g') gvMsg('You gave ' + gf.nm + ' ' + gf.what, 'ok'); }
 function giftNo(m) {   // could not go (they left, or you did): it all comes back to you
   const gf = m.gid && giftOut[m.gid]; if (!gf) return; delete giftOut[m.gid];
   if (gf.took) { const pu = giftPurse(gf.pk); pu.c += gf.c; pu.g += gf.g; saveWallet(); } giftSave();
@@ -5844,7 +5849,7 @@ function onGift(m) {
   if (m.gid) giftGot.push(m.gid); saveWallet(); giftSave(); if (m.gid) wsSend({ t: 'giftack', gid: m.gid }); sfx('gem'); if (!m.late) sysNotify('nGifts', who(m.name || 'Someone') + ' sent you a gift', [c ? fmtN(c) + ' coins' : '', g ? fmtN(g) + ' diamonds' : ''].filter(Boolean).join(' and '), 'gift-' + (m.gid || Date.now()));
   lastCoinShown = lastGemShown = -1; try { homeWalletRender.k = ''; homeWalletRender(); } catch (e) {}
   const what = [c ? fmtN(c) + ' coin' + (c === 1 ? '' : 's') : '', g ? fmtN(g) + ' diamond' + (g === 1 ? '' : 's') : ''].filter(Boolean).join(' and ');
-  notice(who(m.name) + ' gave you ' + what + '!', ''); chatAdd('', who(m.name) + ' gave you ' + what, 'sys');
+  notice(who(m.name) + ' gave you ' + what + '!', ''); chatAdd('', who(m.name) + ' gave you ' + what, 'sys', 'gcoin');
 }
 function setChatMute(on) { chatMuted = on; try { localStorage.setItem(CMKEY, on ? '1' : '0'); } catch (e) {} const c = $('chatMute'); c.classList.toggle('on', on); c.textContent = on ? 'Chat is muted' : 'Mute chat'; }
 $('chatMute').onclick = () => setChatMute(!chatMuted); setChatMute(chatMuted);
@@ -7511,7 +7516,7 @@ function cleanShared(o) {   // a world from somebody else: only well-formed reco
 function shareGone(m) { if (shGet && shGet.v.id === m.id) { clearTimeout(shGet.t); shGet = null; shLoading(false); } shQ = shQ.filter(x => x.id !== m.id); notice('That map is not there any more', 'urgent'); }
 function shareAnswered(m) {   // what happened to a map you shared: saved, not saved, or it ran out after 3 days without an answer
   const nm = who(m.name || nameOf(m.pub) || 'Your friend'), lab = lvLabelOf(m.idx | 0);
-  if (m.ok === 1) { sfx('ready'); notice('★ ' + nm + ' saved your ' + lab, ''); }
+  if (m.ok === 1) { sfx('ready'); notice(nm + ' saved your ' + lab, ''); }
   else if (m.ok === -1) notice(nm + ' did not answer in 3 days, so your ' + lab + ' was not sent. You can share it again', '');
   else notice(nm + ' did not save your ' + lab, '');
 }
@@ -9081,7 +9086,7 @@ function onMsg(m) {
       botNote(); newBotTarget();
       setTimeout(maybeAskBots, 900);
       break;
-    case 'join': { const o = newOther(m.name, m.color, m.color2, m.pat, m.crown || 0); o.pub = m.pub || ''; o.ot = m.ot >>> 0; o.dv = m.dv ? 1 : 0; others.set(m.id, o); noteSeen(o.pub, m.name, m.color, m.code, undefined, undefined, m.color2, m.pat); saveSeen(); room.n = m.n; const q = lkOf(m.pub); if (!(q && q.ok)) { addFeed(who(m.name) + ' joined', 'join', false, 'human'); if (settings.joinMsg) sfx('join'); } else if ((q.mute | 0) < 1 && !m.quiet) { notice('★ ' + who(m.name) + ' joined your game', '', 'human'); addFeed('★ ' + who(m.name) + ' joined your game', 'friend', true, 'human'); sfx('join'); } botNote(); break; }
+    case 'join': { const o = newOther(m.name, m.color, m.color2, m.pat, m.crown || 0); o.pub = m.pub || ''; o.ot = m.ot >>> 0; o.dv = m.dv ? 1 : 0; others.set(m.id, o); noteSeen(o.pub, m.name, m.color, m.code, undefined, undefined, m.color2, m.pat); saveSeen(); room.n = m.n; const q = lkOf(m.pub); if (!(q && q.ok)) { addFeed(who(m.name) + ' joined', 'join', false, 'human'); if (settings.joinMsg) sfx('join'); } else if ((q.mute | 0) < 1 && !m.quiet) { notice(who(m.name) + ' joined your game', '', 'human'); addFeed(who(m.name) + ' joined your game', 'friend', true, 'human'); sfx('join'); } botNote(); break; }
     case 'leave': { others.delete(m.id); room.n = m.n; const q = lkOf(m.pub); if (!(q && q.ok)) { addFeed(who(m.name) + ' left', 'leave', false, 'human'); if (settings.joinMsg) sfx('leave'); } botNote(); break; }
     case 'info': {   // someone changed how they look: show a clear little transformation
       const o = others.get(m.id);
@@ -10151,7 +10156,7 @@ const mgCrowns = new Map();
 function mgCrownWin(s, id, name) {
   if (id === undefined || id === null || (online && id < 0)) return; const key = online ? id : -1, me = key === myId || key === -1;
   mgCrowns.set(key, { k: s.k, until: nowMs() + P.MG.PAUSE_MS });
-  const nm = me ? 'You' : (name ? who(censor(String(name))) : 'Somebody'); addFeed('👑 ' + nm + ' won ' + MGNAME[s.k] + '!', 'mgwin', true);
+  const nm = me ? 'You' : (name ? who(censor(String(name))) : 'Somebody'); addFeed(nm + ' won ' + MGNAME[s.k] + '!', 'mgwin', true); try { chatAdd('', (me ? 'You' : (name ? who(censor(String(name))) : 'Somebody')) + ' won ' + MGNAME[s.k], 'sys', 'crown'); } catch (e) {}
 }
 function mgCrownOf(id) { const c = mgCrowns.get(id === myId && !online ? -1 : id); if (!c) return null; if (nowMs() > c.until) { mgCrowns.delete(id); return null; } return c; }
 function mgCrownDraw(x, y, k, now) {   // a small crown in the game's colour with its symbol on the front: not one of the finish crowns
@@ -10356,15 +10361,12 @@ function mgBillboard(s, now) {   // (v243) a billboard 3 blocks tall on the game
     if (Math.random() < 0.3) burst(X0 + Math.random() * (X1 - X0), pT + 6, ['#ffd23d', c, '#fff', '#ff6bd6'], 2, 80, 160); }
   else if (t.st === 1) mgRing(cx, cy + 8, 22, (t.cd - now) / P.MG.TAG_CD, c, now);
   else if (t.st === 0) { const need = P.MG_NEED[s.k] || 1, have = Math.min(need, mgCount(g)), n = need, gap = 40;
-    for (let k = 0; k < n; k++) mgPip(cx + (k - (n - 1) / 2) * gap, cy + 8, 13, c, k < have, k >= have && have > 0, now);
-    { const px = X0 + 26, py = cy + 8; ctx.fillStyle = 'rgba(255,255,255,.55)'; mgRR(px - 8, py - 10, 6, 20, 2); ctx.fill(); mgRR(px + 2, py - 10, 6, 20, 2); ctx.fill(); mgRR(X1 - 34, py - 10, 6, 20, 2); ctx.fill(); mgRR(X1 - 24, py - 10, 6, 20, 2); ctx.fill(); } }   // (v246: and pause signs at both ends: the game has not started)   // (the missing player's dot flashes once somebody is waiting)
+    if (have > 0 && need > 1) for (let k = 0; k < n; k++) mgPip(cx + (k - (n - 1) / 2) * gap, cy + 8, 13, c, k < have, k >= have, now); }   // (v247: nobody in it: the board is blank. A game for two with one player in it: their dot, and a flashing one for the player it still needs)   // (the missing player's dot flashes once somebody is waiting)
   else {   // playing: soccer's score (the two sides), or the game's symbol
     if (s.k === 'soc') { const gap = 24; for (const side of [0, 1]) { const n = side ? s.R : s.L; for (let k = 0; k < P.MG.WIN; k++) { const x = cx + (side ? 1 : -1) * (22 + k * gap); mgPip(x, cy + 8, 8, '#ffd23d', k < n, false, now); } }
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(cx - 1.5, cy - 4, 3, 24); }
-    else { const pu = 0.5 + 0.5 * Math.sin(now / 240), x = cx + 3, y = cy + 8;   // (v246: the game is on: a big glowing play sign in the game's colour, with a ring sweeping round it. Each player's own lives, bar or points are over their head)
-      ctx.save(); ctx.beginPath(); ctx.arc(cx, y, 24, 0, TAU); ctx.fillStyle = mgA(c, 0.16 + 0.1 * pu); ctx.fill();
-      ctx.lineWidth = 3.5; ctx.strokeStyle = c; ctx.beginPath(); const a0 = now / 380; ctx.arc(cx, y, 24, a0, a0 + Math.PI * 1.25); ctx.stroke();
-      ctx.shadowColor = c; ctx.shadowBlur = 10 + 8 * pu; ctx.beginPath(); ctx.moveTo(x - 8, y - 12); ctx.lineTo(x + 12, y); ctx.lineTo(x - 8, y + 12); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+    else { const im = mgIcon(s.k), pu = 0.5 + 0.5 * Math.sin(now / 420), y = cy + 8;   // (v247: the game is on and it has no score to show up here: its own symbol, big and softly glowing. Each player's own lives, bar or points are over their head)
+      if (im) { ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = 8 + 8 * pu; const z = 44 + 3 * pu; ctx.drawImage(im, cx - z / 2, y - z / 2, z, z); ctx.restore(); } }
   }
   ctx.restore();
 }
