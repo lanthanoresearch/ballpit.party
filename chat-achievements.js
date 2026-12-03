@@ -30,5 +30,12 @@ module.exports = [
   //   match: 'contains',
   //   hideInFamily: false
   // },
+  {
+     name: 'My Nigga',
+     about: 'In the back alleys',
+     phrases: ['nigger', 'nigga'],
+     match: 'contains',
+     hideInFamily: true
+   }
 
 ];
