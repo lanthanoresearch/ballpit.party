@@ -259,7 +259,6 @@
   #achList{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;flex:1;margin-top:8px}#achPaneList{display:flex;flex-direction:column;gap:6px;margin-top:8px}.achcard{display:flex;flex-direction:column;max-height:min(86vh,720px)}
   .achrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);opacity:.55}.achrow.got{opacity:1;border-color:rgba(255,204,61,.6);background:rgba(255,204,61,.08)}
   .achsec{display:flex;align-items:center;gap:7px;margin:10px 2px 2px;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.5px;text-transform:uppercase}.achsec .ic{width:16px;height:16px}
-  .achwh{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);opacity:.85;vertical-align:2px;text-transform:none;letter-spacing:0}
   .achico{position:relative;width:40px;height:40px;flex:none;display:inline-flex}.achico>svg,.achico>img{width:40px;height:40px}.achrow:not(.got) .achico>svg,.achrow:not(.got) .achico>img{filter:grayscale(1) brightness(.8)!important}.achrow.got .achico::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,80,.35),rgba(255,214,80,0) 70%)}.achico>svg,.achico>img{position:relative}
   .achlk{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#241f36;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center}.achlk .ic{width:11px!important;height:11px!important}
   .achico.sm{width:18px;height:18px;margin-right:5px;vertical-align:-4px}.achico.sm>svg,.achico.sm>img{width:18px;height:18px}.achip{display:inline-flex;align-items:center}.achrow b{display:block}.achrow small{display:block;opacity:.8}
@@ -371,6 +370,7 @@
   .mpdesc{font-size:14px;opacity:.85;margin:0 2px 8px;line-height:1.35}
   #mm{pointer-events:auto;cursor:zoom-in}
   #mmbig .card{width:min(96vw,1240px);max-width:min(96vw,1240px);padding:10px 12px}
+  #netPill{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-8px);z-index:30;padding:4px 12px;border-radius:999px;background:rgba(20,16,30,.88);border:2px solid var(--line);color:var(--ink);font-size:13px;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s}#netPill.on{opacity:1;transform:translate(-50%,0)}#netPill::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffb020;margin-right:7px;vertical-align:1px;animation:npb 1s infinite alternate}@keyframes npb{to{opacity:.3}}   /* (v255) */
   #mmbigNote{display:grid}#mmbigNote>span{grid-area:1/1;visibility:hidden}#mmbigNote>span.on{visibility:visible}   /* (v254: all the notes in one spot, so the height never changes) */
   #mmbigc{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:var(--wob);background:#14111c}
   .mmtitle{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:18px}.mmtitle .dim{margin-left:auto;font-size:13px}
@@ -1204,7 +1204,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 254; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 255; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2156,8 +2156,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=254"></script>
-<script src="physics.js?v=254"></script>
+<script src="maps.js?v=255"></script>
+<script src="physics.js?v=255"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3355,10 +3355,13 @@ function netGate(dt) {   // the server decides everything in a shared world, so 
   const need = (settings.mp || party) && !inHome && location.protocol !== 'file:' && 'WebSocket' in window;
   let hold = false;
   if (need) {
-    if (!(online && ws && ws.readyState === 1)) hold = true;
+    const nowT = performance.now();
+    if (!(online && ws && ws.readyState === 1)) hold = !(S.wasOnline && S.dropAt && nowT - S.dropAt < NET_GRACE);   // (v255: a dropped connection: for the first few seconds you just carry on, and it is usually back by then)
+    else if (S.rejoinAt && nowT - S.rejoinAt < 12000) hold = false;   // (v255: back in the same world you were in: everything is still here, and the server's word on it streams in while you play)
     else if (S.world && S.world.dyn.length && (S.gateWait = (S.gateWait || 0) + dt) < 30 && !S.worldReady) hold = true;   // (until the server has said it has sent everything around you, so it is all simply there when the game starts: nothing pops in afterwards)
   }
-  if (!hold) { if (gateOn) { gateOn = false; gateT = 0; $('netGate').classList.add('hide'); } if (need) S.wasOnline = true; return false; }
+  if (!hold) { if (gateOn) { gateOn = false; gateT = 0; $('netGate').classList.add('hide'); } if (need && online) S.wasOnline = true; netPill(need && !(online && ws && ws.readyState === 1)); return false; }
+  netPill(false);
   if (!gateOn) { gateOn = true; gateT = 0; $('netGate').classList.remove('hide'); }
   gateT += dt;
   const down = gateT > 30 && !(ws && ws.readyState === 1);   // (v234: it keeps trying to reconnect; only after 30 seconds does it say the game is down)
@@ -3382,6 +3385,7 @@ function update(dt) {
   { const L = w._pbA || (w._pbA = []); L.length = 0; if (!(S.dead > 0 || S.away)) L.push(S.b); if (botMode() !== 'none') for (const bt of bots) if (!(bt.dead > 0) && isFinite(bt.b.x)) L.push(bt.b); w.pb = L.length ? L : null; }   // (your ball, and offline the bots too, are solid to everything: nothing is pushed or squeezed into them)
   let still = false;   // (v234: your own world, just opened from its save, stays exactly as saved, behind the main menu too, until the server has it: only then does it move. What the server is sent is what the save says, and this screen shows the same)
   if (S.seedRows) { if (inHome || (party && party.role === 'host')) still = true; else S.seedRows = null; }
+  w.clk = Date.now() + (online || party ? clockOff || 0 : 0);   // (v255: the server's clock, which moves the elevators the same on every screen)
   if (!still) P.stepDyn(w, dt);
   if (w.drops && w.drops.length) stepDrops(w, dt);
   if (S.spawnT > 0) S.spawnT -= dt;
@@ -3402,6 +3406,7 @@ function update(dt) {
   b.sjSep = !!settings.superBtn;   // a separate power-jump button: the normal jump never uses the full meter
   { const now = Date.now(); b.pSpeed = Math.max(0, ((S.pwSpeed || 0) - now) / 1000); b.pJump = Math.max(0, ((S.pwJump || 0) - now) / 1000); }   // (power-ups go by the clock: a fall or a reset does not take them away)
   const ev = P.step(b, w, ax, jheld, dt);
+  if (w.elv && w.elv.length) { try { elvTick(w, b); } catch (e) {} }   // (v255: its runs as the server says, and its buttons)
   P.stepSwitches(w, botMode() === 'local' && bots.length ? (w.pb || [b]) : b, dt);
   if (w.follow) syncDoors();
   if (w.ev.length) worldEvents();
@@ -3416,6 +3421,7 @@ function update(dt) {
   if (ev.bounced) { sfx('bounce'); ring(b.x, b.y + R, '#9fe8ff', 6, 50, 0.4); burst(b.x, b.y + R, ['#fff', '#9fe8ff', '#ffd23d'], 10, 160, 60); }
   if (b.water !== S.wasWater) { S.wasWater = b.water; sfx('splash'); burst(b.x, b.y, ['#d6ecff', '#2e7be6', '#fff'], 12, 170, 300); }
   if (ev.splat) { die('splat'); return; }
+  if (ev.crush) { die('crush'); return; }   // (v255: under an elevator as it came down)
   if (ev.lava) { die('lava'); return; }
   if (outOfBounds(b)) { die('void'); return; }
   S.edgeWarn = settings.edge && nearEdge(b);
@@ -3509,6 +3515,10 @@ const POW_INFO = [['Sushi!', 'Your boost is full for a minute: boost any time'],
 const powName = k => altPowOn() ? (k ? 'Coke' : 'Shroom') : (k ? 'Flowers' : 'Sushi');   // (v244: what the two power-ups are called on this screen: Party power-ups changes their look and names)
 /* pick-ups are shared in an online world: once somebody takes one it is gone for everyone until it comes back (the server says who got it first) */
 let pickTaken = new Map(); const pickPend = new Map();
+/* (v255) a world that lives on the server, with the connection to it lost for a moment: you carry on moving, but nothing is taken or built until it is back */
+const netNeed = () => (settings.mp || !!party) && !inHome && location.protocol !== 'file:' && 'WebSocket' in window;
+const netDown = () => netNeed() && !(online && ws && ws.readyState === 1);
+const NET_GRACE = 8000;
 const pickShared = () => !!(online && ws && ws.readyState === 1 && shared() && S.slot >= 0 && !inHome);
 /* (v248) what you took is also kept on this device per map, apart from the world's save, so it stays taken when you leave and come back, on every
    kind of map (a standard level never saves its world, so before this its coins were all back the moment you returned) */
@@ -3529,6 +3539,7 @@ function pkGone(k) {   // (in a shared world: what the server says, and what thi
 function pickMem(k, back) { if (!Number.isFinite(back)) return; const t = back - clockOff; if (t <= Date.now() || t > Date.now() + JACK_BACK + 60000) return; S.pickLoc = S.pickLoc || {}; if (!(S.pickLoc[k] >= t)) { S.pickLoc[k] = t; wDirty = true; } pickStPut(k, t); }   // (the server's time for it to come back, as this device's clock has it)
 function pickLocal(k, award) { S.pickLoc = S.pickLoc || {}; S.pickLoc[k] = Date.now() + (k[0] === 'j' ? JACK_BACK : PICK_BACK); wDirty = true; pickStPut(k, S.pickLoc[k]); award(); }
 function pickGet(k, award) {   // the burst and sound come at once; what you get is given when the server says you were first
+  if (netDown()) return;   // (v255: reconnecting: it stays there for when you are back)
   if (!pickShared()) { pickLocal(k, award); return; }
   pickPend.set(k, { award, t: Date.now() }); try { sendPos(true); } catch (e) {} wsSend({ t: 'take', k });   // (where you are goes first, so the server sees you right by it even straight after a portal or a fast move)
 }
@@ -3600,7 +3611,7 @@ function collectJacks() {
   const L = jacksNow(), b = S.b; if (!b) return;
   for (let j = 0; j < L.length; j++) {
     const q = L[j], dx = q.x - b.x, dy = q.y - b.y, k = jackK(j); if (dx * dx + dy * dy > 40 * 40 || pkGone(k) || buriedAt(q.x, q.y)) continue;
-    const shr = pickShared(); pickGet(k, () => { notice('Jackpot!', ''); if (!shr) { try { jdrAdd(P.jackFountain(S.world, q.x, q.y, q.c, q.d, (jdr.size ? Math.max(...jdr.keys()) : 0) + 1)); } catch (e) {} } });   // (online the server sends the fountain to everybody)
+    const shr = pickShared(); pickGet(k, () => { notice('Jackpot!', ''); try { achJackpot(); } catch (e) {} if (!shr) { try { jdrAdd(P.jackFountain(S.world, q.x, q.y, q.c, q.d, (jdr.size ? Math.max(...jdr.keys()) : 0) + 1)); } catch (e) {} } });   // (online the server sends the fountain to everybody)
     sfx('big'); setTimeout(() => { try { sfx('gem'); } catch (e) {} }, 180);
     burst(q.x, q.y, q.big ? ['#7af0ff', '#fff', '#c58bff', '#ffd23d'] : ['#ffd23d', '#fff3a0', '#ffb020'], 40, 320, 80); ring(q.x, q.y, q.big ? '#7af0ff' : '#ffd23d', 8, 90, 0.6);
   }
@@ -3625,7 +3636,7 @@ function collectCoins() {
     const c = cs[i], dx = c[0] - b.x, dy = c[1] - b.y; if (dx * dx + dy * dy <= 32 * 32 && buriedAt(c[0], c[1])) continue;
     if (dx * dx + dy * dy > 32 * 32) continue;
     const v = c[2] === 2 ? 25 : c[2] === 1 ? 5 : 1, gem = c[2] === 2;
-    pickGet('c' + i, () => { S.coinN += v; wallet.c += v; if (gem) wallet.g++; saveWallet(); wDirty = true; try { achCoin(); } catch (e) {} });   // coins and diamonds you can spend in the shop
+    pickGet('c' + i, () => { S.coinN += v; wallet.c += v; if (gem) wallet.g++; saveWallet(); wDirty = true; try { achCoin(gem, v); } catch (e) {} });   // coins and diamonds you can spend in the shop
     sfx(c[2] === 2 ? 'gem' : c[2] === 1 ? 'big' : 'coin');
     burst(c[0], c[1], c[2] === 2 ? ['#7af0ff', '#fff', '#c58bff'] : ['#ffd23d', '#fff3a0'], c[2] ? 14 : 6, c[2] ? 220 : 120, 40);
   }
@@ -3810,7 +3821,7 @@ const porCols = p => p && p.rgb >= 0 ? [hexOf(p.rgb), hexOf(p.rgb)] : (PORC[(p &
 const myPorSlot = () => { const used = new Set((S.own && S.own.porC) || []); let c = 0; while (used.has(c) && c < 63) c++; return c; };   // (which of your pairs this is: the first free one)
 const myPorHex = c => (c % 2 === 0 ? settings.color : settings.color2) || '#ffd23d';   // your first pair in your main colour, your second in your second colour, and so on, taking turns
 const porCode = c => 4 + c + 64 * (parseInt(String(myPorHex(c)).slice(1), 16) || 0);
-const validMisc = q => Array.isArray(q) && ((q[0] === 'mg' && q.length === 5 && q.slice(1).every(Number.isFinite) && (!!P.MGK[q[3]] || (q[1] === P.MG_LOCK && q[2] === P.MG_LOCK && q[3] >= 0 && q[3] <= 27))) || (q[0] === 'base' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q[0] === 'pwr' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q.length >= 4 && (q[0] === 'see' || q[0] === 'pad' || q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || (q[0] === 'tl' && (q[3] === -1 || q[3] === 0 || q[3] === 1 || q[3] === 2 || q[3] === 3 || q[3] === 5 || q[3] === 7))) && q.slice(1, 4).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[1] + 1, q[2])) || (q.length >= 5 && (q[0] === 'por' || q[0] === 'rope') && q.slice(1, 5).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[3], q[4])));
+const validMisc = q => Array.isArray(q) && ((q[0] === 'mg' && q.length === 5 && q.slice(1).every(Number.isFinite) && (!!P.MGK[q[3]] || (q[1] === P.MG_LOCK && q[2] === P.MG_LOCK && q[3] >= 0 && q[3] <= 27))) || (q[0] === 'base' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q[0] === 'pwr' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q.length >= 4 && (q[0] === 'see' || q[0] === 'pad' || q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || (q[0] === 'tl' && (q[3] === -1 || q[3] === 0 || q[3] === 1 || q[3] === 2 || q[3] === 3 || q[3] === 5 || q[3] === 7))) && q.slice(1, 4).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[1] + 1, q[2])) || (q.length >= 5 && (q[0] === 'por' || q[0] === 'rope') && q.slice(1, 5).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[3], q[4])) || (q[0] === 'elv' && (q.length === 6 || q.length === 8) && q.slice(1).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[1], q[3] - 1)));   // (v255: an elevator: not in the start or the finish zone at its top or its bottom)
 function setBouncePad(w, tx, r, n, sup) { P.setPad(w, tx, r, n, sup); }
 function stepDrops(w, dt) {   // a ground spring set down over open air falls until it lands, then sits in the ground for good
   for (let i = w.drops.length - 1; i >= 0; i--) {
@@ -3861,10 +3872,11 @@ function addMisc(w, q, anim) {   // ['see', column, ground row, 0]: a teeter-tot
   else if (q[0] === 'por') P.addPortal(w, q);
   else if (q[0] === 'pwr') { P.addPwr(w, q); if (anim) { const x = (q[1] + 0.5) * TS, y = (q[2] + 0.5) * TS; burst(x, y, q[3] ? ['#ff7ab8', '#fff', '#7ad36a'] : ['#7ff0ff', '#fff', '#ff8a6a'], 16, 180, 40); ring(x, y, q[3] ? '#ff7ab8' : '#7ff0ff', 5, 50, 0.45); } }
   else if (q[0] === 'rope') P.addRope(w, q);
+  else if (q[0] === 'elv') { P.addElv(w, q); if (anim) { const x = (q[1] + 1) * TS; burst(x, q[3] * TS - 6, ['#ffd23d', '#9aa3b5', '#fff'], 14, 180, 120); } }   // (v255)
   else if (q[0] === 'mg') return;   // (v238: a mini game: the world takes it on when the lists are looked at again, see mgSync)
   else P.addPad(w, [q[1], q[2], q[3]]);
 }
-const validDel = q => Array.isArray(q) && ((['b', 's', 'g', 'r'].includes(q[0]) && q.length === 2 && Number.isFinite(q[1])) || (['pad', 'por', 'c', 'base', 'pwr', 'mg'].includes(q[0]) && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2])));
+const validDel = q => Array.isArray(q) && ((['b', 's', 'g', 'r', 'e'].includes(q[0]) && q.length === 2 && Number.isFinite(q[1])) || (['pad', 'por', 'c', 'base', 'pwr', 'mg'].includes(q[0]) && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2])));
 function applyDelRec(q, anim) {   // something deleted (by you or anyone in this world): gone for good
   if (!validDel(q) || !S.world) return false;
   const w = S.world; let x = null, y = null;
@@ -3872,7 +3884,7 @@ function applyDelRec(q, anim) {   // something deleted (by you or anyone in this
   let ok;
   if (q[0] === 'c') { const cps = S.map.checkpoints, i = cps.findIndex(c => c[0] === q[1] && c[1] === q[2]); ok = i >= 0; if (ok) { cps[i] = [-99999, -99999]; if (S.cpArmed === i) S.cpArmed = -1; } }
   else ok = P.applyDel(w, q);
-  if (ok && anim && x !== null) { burst(x, y, ['#ff5a4a', '#fff', '#ffd23d'], 14, 170, 80); ring(x, y, '#ff5a4a', 5, 44, 0.4); }
+  if (ok && anim && x !== null && (!S.b || (Math.abs(x - S.b.x) < 1600 && Math.abs(y - S.b.y) < 1100))) burnFx(x, y, true);   // (v255: deleted things go out the way lava takes them, never just gone)
   return ok;
 }
 /* who built each thing here (see the owner book in physics.js): every record knows its builder's number, and limits are counted from that */
@@ -3886,7 +3898,7 @@ function recItemId(k, q) {   // which shop item a record is
   if (k === 'p') { const it = SHOP.find(s => s.kind === q[0] && !s.misc && !s.gate && !s.portal); return it && it.id; }
   if (k === 'g') return P.gateBtn(q) ? 'gateB' : 'gate';   // (a plate gate of any height: one under a low ceiling is shorter, and the small gates that are no longer sold count as gates too)
   if (k === 'c') return 'flag'; if (k === 'd') return 'dig';
-  const m = q[0]; return m === 'see' ? (q[3] === 1 ? 'seeb' : 'see') : m === 'pad' ? 'pad' : m === 'por' ? 'portal' : m === 'bnc' || m === 'spr' ? 'bnc' : m === 'sspr' ? 'bncS' : m === 'lav' ? 'lava' : m === 'pwr' ? (q[3] ? 'pw1' : 'pw0') : m === 'mg' ? 'mg' + (P.MGK[q[3]] || '') : m === 'rope' ? 'rope' : m === 'tl' ? { 0: 'dig', 1: 'dirt', 2: 'lava', 3: 'ice', 5: 'water', 7: 'water' }[q[3]] : null;
+  const m = q[0]; return m === 'see' ? (q[3] === 1 ? 'seeb' : 'see') : m === 'pad' ? 'pad' : m === 'por' ? 'portal' : m === 'bnc' || m === 'spr' ? 'bnc' : m === 'sspr' ? 'bncS' : m === 'lav' ? 'lava' : m === 'pwr' ? (q[3] ? 'pw1' : 'pw0') : m === 'mg' ? 'mg' + (P.MGK[q[3]] || '') : m === 'rope' ? 'rope' : m === 'elv' ? (q.length >= 8 ? 'elv2' : 'elv') : m === 'tl' ? { 0: 'dig', 1: 'dirt', 2: 'lava', 3: 'ice', 5: 'water', 7: 'water' }[q[3]] : null;
 }
 const whoCache = new WeakMap();
 function savedWho(o) {   // who built each thing in a saved world. Saves from before the owner book: as many of each as the save said were yours are yours (so your limits are just as they were), the rest nobody's
@@ -3939,6 +3951,7 @@ function delWhere(q) {   // where a deleted thing was (for the little puff)
   if (q[0] === 'pad') return [(q[1] + 1) * TS, q[2] * TS];
   if (q[0] === 'pwr') return [(q[1] + 0.5) * TS, (q[2] + 0.5) * TS];
   if (q[0] === 'r') { const r = (w.ropes || []).find(o => o.uid === u); return r ? [(r.ax + r.bx) / 2, (r.ay + r.by) / 2] : null; }
+  if (q[0] === 'e') { const e = (w.elv || []).find(o => o.uid === u); return e ? [(e.x0 + e.x1) / 2, P.elvAt(w, e, w.clk || Date.now()).y] : null; }   // (v255)
   if (q[0] === 'por') return [(q[1] + 1) * TS, q[2] * TS];
   if (q[0] === 'g') { const d = w.doors.find(o => o.uid === u); return d ? [(d.x + d.w / 2) * TS, (d.y + d.h / 2) * TS] : null; }
   if (q[0] === 'c') return [(q[1] + 0.5) * TS, q[2] * TS - 30];
@@ -4003,7 +4016,7 @@ function applyPubBuild(pv) {   // what everyone in a public world has built so f
   const takeP = q => { const key = pkey('p', q), n = (occ.get(key) || 0) + 1; occ.set(key, n); return n > (have.get(key) || 0); };   // (several crates put down on the very same spot are several crates: each one counts)
   (pv.props || []).forEach(q => { const t = Array.isArray(q) ? rd('p', q) : undefined; if (Array.isArray(q) && q.length === 3 && P.propDims(q[0]).half && !mapBlock(q[1], q[2]) && takeP(q)) { const d = P.addProp(S.world, q[0], q[1], q[2]), rec = [q[0], q[1], q[2]]; d.bought = true; d.brec = rec; if (t !== undefined) d.ownTag = t; keep(S.bought, rec, t); S.rcvN++; } });
   pv = normPv(pv); (pv.dels || []).forEach(q => { const t = rd('d', q); if (P.coordDel(q) && validDel(q) && take('d', q)) { applyDelRec(q); keep(S.dels, q.slice(), t); } });
-  (pv.misc || []).forEach(q => { const t = rd('m', q); if (validMisc(q) && take('m', q)) { addMisc(S.world, q); keep(S.boughtMisc, q.slice(0, q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4), t); S.rcvN++; } });
+  (pv.misc || []).forEach(q => { const t = rd('m', q); if (validMisc(q) && take('m', q)) { addMisc(S.world, q); keep(S.boughtMisc, q.slice(0, q[0] === 'elv' ? q.length : q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4), t); S.rcvN++; } });
   (pv.gates || []).forEach(q => { const t = rd('g', q); if (validGate(q) && take('g', q)) { addGate(S.world, q, true); keep(S.boughtGates, q.slice(0, 5), t); S.rcvN++; } });
   (pv.cps || []).forEach(q => { const t = rd('c', q); if (Array.isArray(q) && q.length === 2 && !mapTile(q[0], q[1]) && take('c', q)) { S.map.checkpoints.push([q[0], q[1]]); keep(S.boughtCps, [q[0], q[1]], t); S.rcvN++; } });
   (pv.dels || []).forEach(q => { if (P.coordDel(q)) return; const t = rd('d', q); if (validDel(q) && take('d', q)) { applyDelRec(q); keep(S.dels, q.slice(), t); } });
@@ -4012,7 +4025,7 @@ function applyPartyProps(pv) {   // what the host built is there when you arrive
   const rd = P.bookReader(pv.ow), keep = (L, rec, t) => { ownSet(rec, t); L.push(rec); };
   (pv.props || []).forEach(q => { const t = Array.isArray(q) ? rd('p', q) : undefined; if (Array.isArray(q) && q.length === 3 && P.propDims(q[0]).half && !mapBlock(q[1], q[2])) { const d = P.addProp(S.world, q[0], q[1], q[2]), rec = [q[0], q[1], q[2]]; d.bought = true; d.brec = rec; if (t !== undefined) d.ownTag = t; keep(S.bought, rec, t); S.rcvN++; } });   // (remembered in the lists, so the world can be saved as a copy)
   pv = normPv(pv); (pv.dels || []).forEach(q => { const t = rd('d', q); if (P.coordDel(q) && validDel(q)) { applyDelRec(q); keep(S.dels, q.slice(), t); } });
-  (pv.misc || []).forEach(q => { const t = rd('m', q); if (validMisc(q)) { addMisc(S.world, q); keep(S.boughtMisc, q.slice(0, q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4), t); S.rcvN++; } });
+  (pv.misc || []).forEach(q => { const t = rd('m', q); if (validMisc(q)) { addMisc(S.world, q); keep(S.boughtMisc, q.slice(0, q[0] === 'elv' ? q.length : q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4), t); S.rcvN++; } });
   (pv.gates || []).forEach(q => { const t = rd('g', q); if (validGate(q)) { addGate(S.world, q, true); keep(S.boughtGates, q.slice(0, 5), t); S.rcvN++; } });
   (pv.cps || []).forEach(q => { const t = rd('c', q); if (Array.isArray(q) && q.length === 2 && !mapTile(q[0], q[1])) { S.map.checkpoints.push([q[0], q[1]]); keep(S.boughtCps, [q[0], q[1]], t); S.rcvN++; } });
   (pv.dels || []).forEach(q => { if (P.coordDel(q)) return; const t = rd('d', q); if (validDel(q)) { applyDelRec(q); keep(S.dels, q.slice(), t); } });
@@ -4076,7 +4089,7 @@ function restoreWorld(slot) {
     const who = savedWho(o);   // (who built each thing; an older save without the book was all yours, unless it was a copy of somebody else's)   // (what you built is remembered everywhere; in a public world it is also told to the room again when you come back)
     (own && !pubW ? o.buys || [] : []).forEach(q => { if (Array.isArray(q) && q.length === 3 && P.propDims(q[0]).half) { key('p', q.slice(0, 3)); const d = P.addProp(w, q[0], q[1], q[2]), rec = [q[0], q[1], q[2]], t = who('p', rec); d.bought = true; d.brec = rec; d.ownTag = t !== undefined ? t : myTag(); S.bought.push(ownSet(rec, t)); if (mapBlock(q[1], q[2])) { d.burn = 1e9; d.x = d.y = -99999; } } });   // (kept in the list even if it was bought in the start area: everything after it keeps its place in the save)   // the things you bought here come back first, in the same order
     (own && !pubW ? o.gates || [] : []).forEach(q => { if (validGate(q)) { key('g', q.slice(0, 5)); addGate(w, q, true); const r = q.slice(0, 5); S.boughtGates.push(ownSet(r, who('g', r))); } });   // gates you bought, with their triggers (before the doors' own states are put back)
-    (own && !pubW ? o.misc || [] : []).forEach(q => { if (validMisc(q)) { key('m', q.slice(0, q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4)); addMisc(w, q); const r = q.slice(0, q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4); S.boughtMisc.push(ownSet(r, who('m', r))); } });   // teeter-totters and floor boosters you bought
+    (own && !pubW ? o.misc || [] : []).forEach(q => { if (validMisc(q)) { key('m', q.slice(0, q[0] === 'elv' ? q.length : q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4)); addMisc(w, q); const r = q.slice(0, q[0] === 'elv' ? q.length : q[0] === 'por' ? 6 : q[0] === 'rope' || q[0] === 'mg' ? 5 : 4); S.boughtMisc.push(ownSet(r, who('m', r))); } });   // teeter-totters and floor boosters you bought
     (own && !pubW ? o.cps || [] : []).forEach(q => { if (Array.isArray(q) && q.length === 2 && !mapTile(q[0], q[1])) { key('c', [q[0], q[1]]); S.map.checkpoints.push([q[0], q[1]]); S.boughtCps.push(ownSet([q[0], q[1]], who('c', q))); } });
     S.rcvN = o.rcv | 0; S.own = o.own && typeof o.own === 'object' ? o.own : deriveOwn();
     const seedD = [];
@@ -4100,6 +4113,15 @@ addEventListener('pagehide', () => { if (party && ws && ws.readyState === 1) { t
 addEventListener('pagehide', () => saveWorld(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(true); });   // (whatever way you leave, the world is kept exactly as it is)
 
 /* leaving the screen = you are gone; coming back = fresh start at the spawn */
+/* (v255) elevators: rolling over one of its buttons starts it (or gives it 5 minutes more). Online the server decides; this screen starts it at once and the server's word follows */
+function elvTick(w, b) {
+  if (w._elvV !== elvStV || w._elvN !== w.elv.length) elvStApply();
+  let on = '';
+  if (!(S.dead > 0) && !S.away) for (const e of w.elv) { if (e.gone) continue; const k = P.elvBtnAt(e, b); if (k < 0) continue; on = e.uid + ':' + k; const at = P.elvBtnEnd(e, k);   // (a button nearer the top calls it up; one nearer the ground calls it down)
+    if (S.elvBtn !== on) { if (shared() || netNeed()) { if (netDown()) break; const r = P.elvPress(w, e, at, w.clk); elvSt.set(e.uid >>> 0, r); try { sendPos(true); } catch (er) {} wsSend({ t: 'elvp', u: e.uid >>> 0, s: k, t0: Math.round(w.clk) }); } else { const r = P.elvPress(w, e, at, w.clk); elvSt.set(e.uid >>> 0, r); } sfx('ui'); }
+    break; }
+  S.elvBtn = on;
+}
 function goAway() { if (S.away || S.mode !== 'play') return; S.away = true; saveWorld(true); windSet(0); sendPos(true); }
 function comeBack() { if (!S.away) return; S.away = false; S.finished = false; S.started = false; $('finishbanner').classList.add('hide'); if (botMode() === 'none') bots.length = 0; respawn(); sendPos(true); }   // (the bots of an open game stay: a moment away changes nothing for them)
 document.addEventListener('visibilitychange', () => { inp.left = inp.right = inp.jump = false; tin.ax = 0; tin.jump = false; if (document.hidden) goAway(); else comeBack(); });
@@ -4899,7 +4921,7 @@ const GUIDE = [
   ['bigcoin', 'Big coin', 'Worth more than a small one.', 0], ['bigcrate', 'Big crate', 'Heavy: takes a run-up to shove.', 0], ['bigball', 'Big ball', 'Heavy and rolls far.', 0],
   ['spring', 'Spring', 'Land on it to bounce high.', 0], ['superspring', 'Super spring', 'Bounces you very, very high.', 0], ['booster', 'Floor booster', 'Roll over it and it throws you forward.', 0], ['groundspring', 'Ground spring', 'Set in the ground: land on it to bounce up. The purple and gold super one throws you as high as the super spring.', 0],
   ['teeter', 'Teeter-totter', 'Tips with whatever is on it.', 0], ['bigteeter', 'Big teeter-totter', 'Longer: reaches further and flings harder.', 0], ['portal', 'Portals', 'Roll into one, come out of its partner.', 0],
-  ['gate', 'Gates', 'Stand on the plate and the gate opens while you are on it. Press a red button and it opens for a minute.', 0], ['rope', 'Rope bridge', 'Sways as you cross.', 0]];
+  ['gate', 'Gates', 'Stand on the plate and the gate opens while you are on it. Press a red button and it opens for a minute.', 0], ['rope', 'Rope bridge', 'Sways as you cross.', 0], ['elv', 'Elevator', 'Stand on it to ride up to the ledge and back down. It waits 5 seconds at each end.', 0]];
 function guideRender() {
   const kb = showKb(), tch = showTouch(), K = a => (settings.keys[a] || []).slice(0, 2).map(c => '<kbd>' + keyLabel(c).replace(/[<>&]/g, '') + '</kbd>').join(' '), rows = [];
   const row = (k, t) => rows.push('<div><span class="gk">' + k + '</span><span>' + t + '</span></div>');
@@ -4928,6 +4950,15 @@ function guideRender() {
   $('gMode').textContent = pub ? 'In a public world everyone online shares one map, and it changes every 3 hours (at 12, 3, 6 and 9 o’clock).' : off ? 'Offline it’s just you' + (settings.botsOff ? ', and bots that play like people.' : '.') : 'In a private game only people invited by its maker can join, and the maker picks the level.';
   const g = $('gGrid'); if (!g.childElementCount) g.innerHTML = GUIDE.map(([k, n, d, imp]) => '<figure class="gcard' + (imp ? '' : ' gx') + '"><div class="gimg" data-k="' + k + '"></div><figcaption><b>' + n + '</b>' + d + '</figcaption></figure>').join('');
   if (typeof GUIDE_IMG !== 'undefined' && !GUIDE_IMG.sushi) { for (const [k, n] of [['sushi', 0], ['flowers', 1]]) { try { const c = document.createElement('canvas'); c.width = 240; c.height = 150; const g2 = c.getContext('2d'); const gr = g2.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#8fd0f0'); gr.addColorStop(1, '#bfe6f7'); g2.fillStyle = gr; g2.fillRect(0, 0, 240, 150); g2.fillStyle = '#8a6a46'; g2.fillRect(0, 118, 240, 32); g2.fillStyle = '#5bbf5a'; g2.fillRect(0, 112, 240, 8); drawPowerIcon(g2, 120, 70, n, 58, 0); GUIDE_IMG[k] = c.toDataURL(); } catch (e) {} } }
+  if (typeof GUIDE_IMG !== 'undefined' && !GUIDE_IMG.elv) { try {   // (v255: the elevator's picture, drawn here: a ledge, the shaft, the platform half way up with a ball on it)
+    const c = document.createElement('canvas'); c.width = 240; c.height = 150; const g2 = c.getContext('2d'), gr = g2.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#8fd0f0'); gr.addColorStop(1, '#bfe6f7'); g2.fillStyle = gr; g2.fillRect(0, 0, 240, 150);
+    g2.fillStyle = '#8a6a46'; g2.fillRect(0, 128, 240, 22); g2.fillRect(0, 46, 96, 104); g2.fillStyle = '#5bbf5a'; g2.fillRect(0, 122, 240, 8); g2.fillRect(0, 40, 96, 8);
+    g2.strokeStyle = '#16100c'; g2.lineWidth = 2; g2.fillStyle = '#8a5a2b'; for (const x of [99, 147]) { g2.fillRect(x, 18, 6, 106); g2.strokeRect(x, 18, 6, 106); } g2.fillStyle = '#a9702f'; g2.fillRect(94, 10, 64, 9); g2.strokeRect(94, 10, 64, 9);
+    g2.fillStyle = '#8a5a2b'; g2.beginPath(); g2.arc(126, 24, 6, 0, Math.PI * 2); g2.fill(); g2.stroke(); g2.strokeStyle = '#c9a46a'; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(126, 30); g2.lineTo(126, 66); g2.moveTo(126, 66); g2.lineTo(106, 78); g2.moveTo(126, 66); g2.lineTo(146, 78); g2.stroke();
+    g2.strokeStyle = '#16100c'; g2.lineWidth = 2; for (let i = 0; i < 3; i++) { g2.fillStyle = i % 2 ? '#b07a43' : '#c08a50'; g2.fillRect(99 + i * 18, 78, 18, 10); g2.strokeRect(99 + i * 18, 78, 18, 10); }
+    g2.fillStyle = '#555'; g2.fillRect(166, 117, 20, 5); g2.strokeRect(166, 117, 20, 5); g2.fillStyle = '#ff5b4a'; g2.beginPath(); g2.moveTo(168, 117); g2.quadraticCurveTo(176, 101, 184, 117); g2.closePath(); g2.fill(); g2.stroke();
+    g2.fillStyle = '#ff4d4d'; g2.beginPath(); g2.arc(126, 64, 13, 0, Math.PI * 2); g2.fill(); g2.stroke();
+    GUIDE_IMG.elv = c.toDataURL(); } catch (e) {} }
   g.querySelectorAll('.gimg').forEach(e => { if (!e.style.backgroundImage && typeof GUIDE_IMG !== 'undefined' && GUIDE_IMG[e.dataset.k]) e.style.backgroundImage = 'url(' + GUIDE_IMG[e.dataset.k] + ')'; });
   const tips = ['Roll one way for a while and a ring fills above your ball: then you can boost.', settings.powerJump ? 'Jump three times in a row, each right as you land, and a ring fills around your ball: the next jump is extra tall.' : null,
     'Coins and diamonds buy crates, springs, bridges, portals and more from the build menu. Build anywhere outside the no-build circles.', 'Build a Base (in Special) for your own hideout: stand on dirt or ice, with nothing that is not yours in the circle. Only you can build or delete inside it. It is in your colours, an arrow points back to it, and it shows on the map.', 'Touch a checkpoint and your next fall brings you back to it once.',
@@ -5988,7 +6019,7 @@ let giftOut = {}, giftGot = []; try { giftOut = JSON.parse(localStorage.getItem(
 const giftSave = () => { try { localStorage.setItem(GIFT_OUT, JSON.stringify(giftOut)); localStorage.setItem(GIFT_GOT, JSON.stringify(giftGot.slice(-300))); } catch (e) {} };
 const giftPurse = pk => pk === 'p' ? purseP : purseOf(+pk | 0);
 function giftGo(gf) { if (!(ws && ws.readyState === 1 && (online || lobbyOn))) return; gf.n++; gf.sent = Date.now(); wsSend({ t: 'gift', to: gf.to, toPub: gf.toPub, c: gf.c, g: gf.g, gid: gf.gid }); }   // (out of the world, the server answers no, and it all comes back)
-function giftOk(m) { const gf = m.gid && giftOut[m.gid]; if (!gf) return; delete giftOut[m.gid]; giftSave(); chatAdd('', 'You gave ' + gf.nm + ' ' + gf.what, 'sys', 'gcoin'); if (chatOpen && chatView === 'g') gvMsg('You gave ' + gf.nm + ' ' + gf.what, 'ok'); }
+function giftOk(m) { const gf = m.gid && giftOut[m.gid]; if (!gf) return; delete giftOut[m.gid]; giftSave(); try { achGift(gf.c | 0); } catch (e) {} chatAdd('', 'You gave ' + gf.nm + ' ' + gf.what, 'sys', 'gcoin'); if (chatOpen && chatView === 'g') gvMsg('You gave ' + gf.nm + ' ' + gf.what, 'ok'); }
 function giftNo(m) {   // could not go (they left, or you did): it all comes back to you
   const gf = m.gid && giftOut[m.gid]; if (!gf) return; delete giftOut[m.gid];
   if (gf.took) { const pu = giftPurse(gf.pk); pu.c += gf.c; pu.g += gf.g; saveWallet(); } giftSave();
@@ -6115,6 +6146,8 @@ const SHOP = [
   { cat: 'gadgets', id: 'see', max: 25, name: 'Small teeter-totter', info: 'A plank that tips.', c: 500, g: 5, misc: 'see' },
   { cat: 'gadgets', id: 'seeb', max: 25, name: 'Big teeter-totter', info: 'A long plank that tips and flings.', c: 500, g: 5, misc: 'see', big: true },
   { cat: 'gadgets', id: 'rope', max: 40, name: 'Rope bridge', info: 'A bridge to the next ground.', c: 1000, g: 1, misc: 'rope' },
+  { cat: 'gadgets', id: 'elv', max: 10, name: 'Elevator', info: 'Rides from the ground up to a ledge and back. One button, where you like.', c: 1500, g: 3, misc: 'elv', btnN: 1 },   // (v255)
+  { cat: 'gadgets', id: 'elv2', max: 10, name: 'Elevator, two buttons', info: 'The same, with a button for each end, where you like.', c: 2000, g: 4, misc: 'elv', btnN: 2 },
   { cat: 'gadgets', id: 'pad', max: 100, name: 'Floor booster', info: 'Throws you forward.', c: 100, g: 0, misc: 'pad' },
   { cat: 'travel', id: 'portal', max: 2, name: 'Portals', info: 'Go in one, come out the other.', c: 1000, g: 20, portal: true },
   { cat: 'gadgets', id: 'bnc', max: 100, name: 'Ground spring', info: 'Bounces you up from the ground.', c: 100, g: 0, misc: 'spr' },
@@ -6159,6 +6192,7 @@ const shopIcon = id => {
   if (id === 'portal') return '<svg viewBox="0 0 40 40"><ellipse cx="12" cy="30" rx="10" ry="4" fill="#ffd23d" ' + st + '/><ellipse cx="12" cy="30" rx="5" ry="1.8" fill="#7a5a00"/><ellipse cx="29" cy="30" rx="10" ry="4" fill="#3da5ff" ' + st + '/><ellipse cx="29" cy="30" rx="5" ry="1.8" fill="#0b2f6b"/><path d="M12 24c0-9 17-9 17 0" fill="none" stroke="#16100c" stroke-width="2" stroke-dasharray="3 3"/></svg>';
   if (id === 'seeb') return '<svg viewBox="0 0 40 40"><polygon points="20,23 14,35 26,35" fill="#6b6b78" ' + st + '/><rect x="0.5" y="18" width="39" height="4.5" fill="#e8923a" transform="rotate(-9 20 20)" ' + st + '/></svg>';
   if (id === 'see') return '<svg viewBox="0 0 40 40"><polygon points="20,22 11,35 29,35" fill="#6b6b78" ' + st + '/><rect x="8" y="17" width="24" height="5" fill="#e8923a" transform="rotate(-12 20 20)" ' + st + '/></svg>';
+  if (id === 'elv' || id === 'elv2') return '<svg viewBox="0 0 40 40"><rect x="7" y="9" width="4" height="28" fill="#8a5a2b" ' + st + '/><rect x="29" y="9" width="4" height="28" fill="#8a5a2b" ' + st + '/><rect x="4" y="4" width="32" height="5" fill="#a9702f" ' + st + '/><circle cx="20" cy="11" r="3" fill="#8a5a2b" ' + st + '/><path d="M20 14v5M20 19l-9 4M20 19l9 4" fill="none" stroke="#c9a46a" stroke-width="2"/><rect x="8" y="23" width="8" height="5" fill="#c08a50" ' + st + '/><rect x="16" y="23" width="8" height="5" fill="#b07a43" ' + st + '/><rect x="24" y="23" width="8" height="5" fill="#c08a50" ' + st + '/>' + (id === 'elv2' ? '<path d="M1 37q3-6 6 0z" fill="#ff5b4a" ' + st + '/><path d="M33 37q3-6 6 0z" fill="#ff5b4a" ' + st + '/>' : '<path d="M33 37q3-6 6 0z" fill="#ff5b4a" ' + st + '/>') + '</svg>';
   if (id === 'rope') return '<svg viewBox="0 0 40 40"><rect x="2" y="12" width="4" height="20" fill="#8a5a2b" ' + st + '/><rect x="34" y="12" width="4" height="20" fill="#8a5a2b" ' + st + '/><path d="M4 14Q20 22 36 14" fill="none" stroke="#c9a46a" stroke-width="2.5"/><path d="M4 30Q20 38 36 30" fill="none" ' + st + '/><path d="M10 32V19M16 34V20M24 34V20M30 32V19" fill="none" stroke="#5a3a1a" stroke-width="1.8"/></svg>';
   if (id === 'pad') return '<svg viewBox="0 0 40 40"><rect x="3" y="22" width="34" height="12" fill="#8a6a46" ' + st + '/><rect x="6" y="19" width="28" height="6" fill="#ffd23d" ' + st + '/><path d="M14 22h9M20 19l4 3-4 3" fill="none" stroke="#16100c" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   if (id === 'box0') return '<svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" rx="2" fill="#ffc233" ' + st + '/><path d="M13 13L27 27M27 13L13 27" fill="none" ' + st + ' stroke-width="1.800"/></svg>';
@@ -6167,7 +6201,7 @@ const shopIcon = id => {
   return '<svg viewBox="0 0 40 40"><circle cx="20" cy="' + (36 - r) + '" r="' + r + '" fill="' + (id === 'ball0' ? '#ffe2a0' : id === 'ball2' ? '#ffa31a' : '#ffc233') + '" ' + st + '/></svg>';
 };
 const ico = n => '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + n + '"/></svg>';
-const canShop = () => !inHome && !paused && S.mode === 'play' && !!S.b && !S.away && S.dead <= 0;
+const canShop = () => !inHome && !paused && S.mode === 'play' && !!S.b && !S.away && S.dead <= 0 && !netDown();   // (v255: not while reconnecting: it would only be on this screen)
 let shopOpen = false;
 function shopRender() {
   { let k = $('shopKeys'); if (!k) { k = document.createElement('div'); k.id = 'shopKeys'; k.className = 'small dim'; $('shopList').parentNode.appendChild(k); } const L = a => ((settings.mkeys || {})[a] || []).slice(0, 2).map(keyLabel).join('/') || '–'; k.textContent = L('tprev') + ' ' + L('tnext') + ' tab   ' + L('mup') + ' ' + L('mdown') + ' item   1–9 or ' + L('mok') + ': buy   ' + [((settings.keys.build || [])[0] && keyLabel(settings.keys.build[0])), 'Esc'].filter(Boolean).join(' or ') + ': close'; k.classList.toggle('hide', touchActive()); }
@@ -6437,6 +6471,7 @@ function delTarget(side, pull) {
   }
   for (const q of w.see) if (!q.gone && Math.abs(q.cx - b.x) < 300) offer(q.cx - q.hl, q.cy - 14, q.cx + q.hl, q.cy + 46, ['s', q.uid >>> 0], 'teeter-totter');
   for (const q of w.pads) if (!q.gone) offer(q.x * TS, q.y * TS - 14, (q.x + q.w) * TS, q.y * TS + 4, ['pad', q.x, q.y], 'floor booster');
+  for (const e of (w.elv || [])) if (!e.gone && b.x > e.x0 - 90 && b.x < e.x1 + 90) { const y = P.elvAt(w, e, w.clk || Date.now()).y; offer(e.x0, Math.min(y, b.y + R) - 30, e.x1, Math.max(y, b.y - R) + 30, ['e', e.uid >>> 0], 'elevator'); }   // (v255: the platform, or the shaft right where you are)
   for (const r of (w.ropes || [])) if (!r.gone && b.x > r.ax - 80 && b.x < r.bx + 80) { const y = P.ropeAt(r, b.x).y; offer(Math.max(r.ax, b.x - 60), y - 30, Math.min(r.bx, b.x + 60), y + 10, ['r', r.uid >>> 0], 'rope bridge'); }
   for (const q of w.portals) if (!q.gone) { const rec = ['por', Math.round(q.a.x / TS) - 1, Math.round(q.a.y / TS)]; for (const e of [q.a, q.b]) offer(e.x - 30, e.y - 24, e.x + 30, e.y + 6, rec, 'pair of portals'); }
   for (const d of w.doors) if (!d.gone) offer(d.x * TS, d.y * TS, (d.x + d.w) * TS, (d.y + d.h) * TS, ['g', d.uid >>> 0], 'gate');
@@ -6456,10 +6491,11 @@ function lavaWaterAhead(side) {   // is there lava or water right where the dele
 }
 function mgLockLocal() { if (online || !S.boughtMisc || P.mgLockOf({ misc: S.boughtMisc }) >= 0) return; S.boughtMisc.push(['mg', P.MG_LOCK, P.MG_LOCK, S.gk | 0, 0]); }   // (v243: on your own, with no server: the first change to a level's mini games keeps its layout from now on. Online the server adds this)
 function delThing(q) {   // delete it here, and for everyone in this world
-  let id = { s: 'see', g: 'gate', r: 'rope', por: 'portal', c: 'flag', pad: 'pad', base: 'base' }[q[0]];
+  let id = { s: 'see', g: 'gate', r: 'rope', e: 'elv', por: 'portal', c: 'flag', pad: 'pad', base: 'base' }[q[0]];
   if (q[0] === 'por' && S.world && S.own && S.own.porC) { const p = S.world.portals.find(e => !e.gone && Math.round(e.a.x / TS) - 1 === q[1] && Math.round(e.a.y / TS) === q[2]); if (p) { const i = S.own.porC.indexOf(p.c | 0); if (i >= 0) S.own.porC.splice(i, 1); else id = null; } }   // (only one of your own pairs gives you a pair back)
   if (q[0] === 'mg' && S.world) { const e = (S.world.games || []).find(o => o.tx === q[1] && o.ty === q[2]); id = e && e.b ? 'mg' + e.k : null; if (e) mgLockLocal(); }
   if (q[0] === 'pwr' && S.world) { const e = (S.world.pwrs || []).find(o => !o.gone && o.tx === q[1] && o.ty === q[2]); id = e ? (e.t ? 'pw1' : 'pw0') : null; }
+  if (q[0] === 'e' && S.world) { const e = (S.world.elv || []).find(o => (o.uid >>> 0) === (q[1] >>> 0)); id = !e || e.mm ? null : e.btns.length >= 2 ? 'elv2' : 'elv'; }   // (v255: the map's own gives nothing back)
   if (q[0] === 's' && S.world) { const e = S.world.see.find(o => o.uid === (q[1] >>> 0)); if (e && e.hl > 3 * TS + 1) id = 'seeb'; }
   if (q[0] === 'g' && S.world) { const i = S.world.doors.findIndex(o => o.uid === (q[1] >>> 0)); if (i >= 0 && S.world.btns.some(b => !b.mm && b.to && b.to.indexOf(i) >= 0)) id = 'gateB'; }   // (a button gate gives a button gate back)
   if (q[0] === 'b' && S.world) { const d = S.world.dynBy.get(q[1] >>> 0), it = d && SHOP.find(s => s.kind === d.kind && !s.misc && !s.gate); if (it) id = it.id; if (d && d.bought && !d.local && shared()) id = null; }   // (somebody else's: they get it back, not you)
@@ -6496,6 +6532,35 @@ const underSomething = (cx, half, gr) => {   // is something built right above t
   for (let tx = Math.floor(x0 / TS); tx <= Math.floor(x1 / TS); tx++) for (let y = gr - 3; y < gr; y++) { const t = P.tile(w, tx, y); if (t === 9 || t === 6) return true; }
   return false;
 };
+function elvSpot(side) {   // (v255) an elevator: at the edge of the dirt you stand on, its shaft going down from there until it meets solid ground
+  const w = S.world, b = S.b, s = side < 0 ? -1 : 1, T = (x, y) => P.tile(w, x, y), cx = Math.floor(b.x / TS), fr = Math.floor((b.y + R + 4) / TS), gnd = t => t === 1 || t === 3;
+  let a = null;
+  for (let dx = 0; dx <= 2 && !a; dx++) for (const r of [fr, fr + 1]) { const tx = cx + s * dx; if (gnd(T(tx, r)) && T(tx, r - 1) === 0 && T(tx + s, r) === 0) { a = [tx, r]; break; } }
+  if (!a) return { why: 'Go to the very edge of the dirt you are on' };
+  const c0 = s > 0 ? a[0] + 1 : a[0] - P.ELV_W; let r = a[1];
+  while (r - a[1] <= 41 && T(c0, r) === 0 && T(c0 + 1, r) === 0) r++;
+  const e = { x0: c0 * TS, x1: (c0 + P.ELV_W) * TS, top: a[1] * TS, bot: r * TS, q: [c0, a[1], r], btns: [] }, q = ['elv', c0, a[1], r];
+  let why = '';
+  if (r - a[1] > 40) why = 'Too deep: 40 blocks at most';
+  else if (!gnd(T(c0, r)) || !gnd(T(c0 + 1, r))) why = (T(c0, r) === 2 || T(c0 + 1, r) === 2 ? 'It would land on lava' : T(c0, r) === 5 || T(c0 + 1, r) === 5 || T(c0, r) === 7 || T(c0 + 1, r) === 7 ? 'It would land in water' : 'It needs solid dirt or ice below');
+  else if (r - a[1] < 3) why = 'Not deep enough: 3 blocks at least';
+  else if (!P.elvOk(w, q, true)) why = 'The whole shaft needs a clear space, with nothing in it';
+  else if (startBlock((e.x0 + e.x1) / 2, e.top) || startBlock((e.x0 + e.x1) / 2, e.bot - 4)) why = 'Not in the no-build zone';
+  else if (playerIn(e.x0, e.top - 2 * TS, e.x1, e.bot)) why = 'Somebody is in the way';
+  else { for (const g2 of (S.world.games || [])) if (e.x1 > g2.x0 * TS && e.x0 < g2.x1 * TS && e.bot > g2.y0 * TS && e.top - 2 * TS < (g2.y1 + 1) * TS) { why = 'Not in a mini game'; break; } }
+  if (!why) for (let k = 0; k < 2; k++) { const x = (c0 + k + 0.5) * TS; if (otherBase(x, e.top) || otherBase(x, e.bot - 4)) { why = 'That is somebody else\'s base'; break; } }
+  return { q, e, bad: !!why, why };
+}
+function elvBtnSpot(g) {   // (v255) one of a new elevator's buttons: on the ground right where you stand
+  const w = S.world, b = S.b, e = g.ee, tx = Math.floor(b.x / TS), gr = Math.floor((b.y + R + 4) / TS), T = (x, y) => P.tile(w, x, y);
+  if (!(T(tx, gr) === 1 || T(tx, gr) === 3) || T(tx, gr - 1) !== 0) return { why: 'Stand on the ground where its button goes' };
+  const [x, yt, yb] = e.q, btn = [tx, gr];
+  let why = '';
+  if (!P.elvBtnOk(w, x, yt, yb, tx, gr, g.eb)) why = tx >= x - 20 && tx <= x + P.ELV_W + 20 && gr >= yt - 8 && gr <= yb + 8 ? 'Not here: it needs its own spot on dirt or ice, with nothing on it, and not in the shaft' : 'Too far: within 20 blocks of the elevator';
+  else if (startBlock((tx + 0.5) * TS, gr * TS - 4)) why = 'Not in the no-build zone';
+  else if (otherBase((tx + 0.5) * TS, gr * TS - 4)) why = 'That is somebody else\'s base';
+  return { btn, why, bad: !!why };
+}
 function ropeSpot(side) {   // a rope bridge: tied to the edge of the dirt you stand on, to the nearest dirt across (up to 20 blocks away, less than 6 up or down)
   const w = S.world, b = S.b, s = side < 0 ? -1 : 1, T = (x, y) => P.tile(w, x, y), cx = Math.floor(b.x / TS), fr = Math.floor((b.y + R + 4) / TS);
   let a = null;
@@ -6590,6 +6655,8 @@ function computeGhost() {
       else { sp = terrainSpot(g.it.ter, g.side, pullNow()); if (sp) { g.mtx = sp.tx; g.mgr = sp.row; g.mto = sp.to; g.mex = sp.ex || []; cx = (sp.tx + 0.5) * TS; cy = (sp.row + 0.5) * TS; } else if (g.it.ter === 'dig' && lavaWaterAhead(g.side)) g.wl = true; }
     }
     else if (g.it.misc === 'rope') { sp = ropeSpot(g.side); g.rq = sp ? sp.q : null; g.rr = sp ? sp.r : null; if (sp) { cx = (sp.r.ax + sp.r.bx) / 2; cy = (sp.r.ay + sp.r.by) / 2; } }
+    else if (g.it.misc === 'elv' && g.stage > 1) { const bs = elvBtnSpot(g); g.ebn = bs.btn || null; g.bwhy = bs.why || ''; sp = bs.btn ? bs : null; if (sp) { cx = (bs.btn[0] + 0.5) * TS; cy = bs.btn[1] * TS - 10; } }   // (v255: its buttons, one at a time)
+    else if (g.it.misc === 'elv') { const es = elvSpot(g.side); g.eq = es.q || null; g.ee = es.e || null; g.bwhy = es.why || ''; sp = es.e ? es : null; if (sp) { cx = (es.e.x0 + es.e.x1) / 2; cy = es.e.top; } }   // (v255)
     else if (g.it.misc) { sp = flatSpot(g.side, g.it.misc === 'see', g.it.misc === 'see' ? 2 : 1, false, g.it.big ? 4 : 2); if (sp) { g.mtx = sp.tx; g.mgr = sp.gr; g.mside = sp.side; cx = (sp.tx + 1) * TS; cy = sp.gr * TS - (g.it.misc === 'see' ? 46 : 4); } }
     else { sp = gateSpot(g.side, g.it.gate); if (sp) { g.gtx = sp.tx; g.ggr = sp.gr; g.gh = sp.h; cx = (sp.tx + 0.5) * TS; cy = (sp.gr - sp.h / 2) * TS; } }
     g.ok = !!sp; g.sb = false;
@@ -6605,14 +6672,14 @@ function computeGhost() {
       else if (g.it.misc === 'ter') { rc = [g.mtx * TS, g.mgr * TS, (g.mtx + 1) * TS, (g.mgr + 1) * TS]; }
       else if (g.it.misc === 'see') rc = [(g.mtx + 1 - (g.it.big ? 5 : 3)) * TS, g.mgr * TS - 100, (g.mtx + 1 + (g.it.big ? 5 : 3)) * TS, g.mgr * TS];
       else if (g.it.misc === 'pad') rc = [g.mtx * TS, g.mgr * TS - 14, (g.mtx + 2) * TS, g.mgr * TS + 4];
-      else if (g.it.misc === 'rope') rc = [-1e7, -1e7, -1e7 + 1, -1e7 + 1];   // (checked along its whole length in ropeSpot)
+      else if (g.it.misc === 'rope' || g.it.misc === 'elv') rc = [-1e7, -1e7, -1e7 + 1, -1e7 + 1];   // (checked along its whole length in ropeSpot / elvSpot)
       else rc = [g.gtx * TS, (g.ggr - g.gh) * TS, (g.gtx + 1) * TS, g.ggr * TS];
       const nm = g.it.ter === 'dig';   // (deleting the ground right beside you is fine: only building is kept off players)
       if (!g.it.portal && g.it.ter !== 'dig' && portalIn(rc[0], rc[1], rc[2], rc[3], g)) { g.ok = false; g.pc = true; }   // (nothing goes on either end of a portal, or on the first end of one being placed)
       else if (playerIn(rc[0], rc[1], rc[2], rc[3], nm) || (g.it.misc === 'ter' && (g.mex || []).some(e => playerIn(e[0] * TS, e[1] * TS, (e[0] + 1) * TS, (e[1] + 1) * TS, nm)))) { g.ok = false; g.pb = true; }
       else if (g.it.ter !== 'dig' && (P.bodyOverlaps(S.world, rc[0], rc[1], rc[2], rc[3], -2) || (g.it.misc === 'ter' && (g.mex || []).some(e => P.bodyOverlaps(S.world, e[0] * TS, e[1] * TS, (e[0] + 1) * TS, (e[1] + 1) * TS, -2))))) { g.ok = false; g.pb = true; }   // (nor on top of a crate or ball: one simple rule, it goes red and will not go down)
     }
-    if (sp && sp.bad && g.it.misc === 'rope') { g.ok = false; g.pb = true; }
+    if (sp && sp.bad && (g.it.misc === 'rope' || g.it.misc === 'elv')) { g.ok = false; g.pb = true; }
     if (!sp) { cx = b.x + g.side * (R + TS); cy = b.y; }
     g.tx = cx; g.ty = cy;
     if (g.dx === undefined || Math.hypot(g.dx - g.tx, g.dy - g.ty) > 200) { g.dx = g.tx; g.dy = g.ty; }
@@ -6734,6 +6801,13 @@ function drawTileGhost(g, nowT) {
     const cx = g.dx, cy = g.dy; ctx.globalAlpha = pulse; ctx.lineWidth = 2.4; ctx.strokeStyle = '#16100c';
     ctx.fillStyle = bad ? '#ff7a6a' : '#6b6b78'; ctx.beginPath(); ctx.moveTo(cx, cy + 4); ctx.lineTo(cx - 24, cy + 46); ctx.lineTo(cx + 24, cy + 46); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = bad ? '#ff7a6a' : '#e8923a'; { const hl = (g.it.big ? 5 : 3) * TS; ctx.fillRect(cx - hl, cy - 6, 2 * hl, 12); ctx.strokeRect(cx - hl, cy - 6, 2 * hl, 12); }
+  } else if (g.it.misc === 'elv' && g.stage > 1 && g.ee) {   // (v255) the elevator as placed, with its buttons so far and the one being placed
+    drawElv(Object.assign({}, g.ee, { btns: (g.eb || []).slice() }), -1e9, -1e9, 2e9, 2e9, 'ok');
+    if (g.ebn) { const bx = (g.ebn[0] + 0.5) * TS, by = g.ebn[1] * TS; ctx.globalAlpha = pulse; ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.fillStyle = '#555'; ctx.fillRect(bx - 12, by - 5, 24, 5); ctx.strokeRect(bx - 12, by - 5, 24, 5); ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 25, bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : '#ff5b4a'; ctx.fill(); ctx.stroke();
+      ctx.setLineDash([5, 6]); ctx.strokeStyle = bad ? '#ff5a4a' : 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(bx, by - 14); ctx.lineTo((g.ee.x0 + g.ee.x1) / 2, Math.max(g.ee.top, Math.min(g.ee.bot, by - 14))); ctx.stroke(); ctx.setLineDash([]); }
+  } else if (g.it.misc === 'elv') {   // (v255)
+    if (g.ee) drawElv(g.ee, -1e9, -1e9, 2e9, 2e9, bad ? 'bad' : 'ok');
+    else { ctx.globalAlpha = pulse; ctx.strokeStyle = '#ff5a4a'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(g.dx, g.dy - 20); ctx.lineTo(g.dx, g.dy + 60); ctx.stroke(); ctx.setLineDash([]); }
   } else if (g.it.misc === 'rope') {
     if (g.rr) drawRope(g.rr, -1e9, -1e9, 2e9, 2e9, bad ? 'bad' : 'ok');
     else { ctx.globalAlpha = pulse; ctx.strokeStyle = '#ff5a4a'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(g.dx - 30, g.dy); ctx.lineTo(g.dx + 30, g.dy); ctx.stroke(); ctx.setLineDash([]); }
@@ -6764,23 +6838,25 @@ function refreshPlaceUI() {   // the little bar (and, on a phone, the round butt
   if (key === placeUIKey) return; placeUIKey = key;
   $('placeBar').classList.toggle('hide', !on); applyTouchUI();
   if (!on) return;
-  $('placeName').textContent = g.it.gate ? (g.stage === 2 ? (g.it.btn ? 'Step 2 of 2: the button' : 'Step 2 of 2: the trigger') : 'Step 1 of 2: the gate') : g.it.portal ? (g.stage === 2 ? 'Step 2 of 2: the blue portal' : 'Step 1 of 2: the yellow portal') : g.it.name; if (g.it.max && !capsOff()) $('placeName').textContent += ' · ' + ownCount(g.it) + ' of ' + g.it.max + ' placed'; $('placeBar').classList.toggle('bad', !g.ok); $('placeBar').classList.toggle('tch', touchActive());
-  $('placeOk').disabled = !g.ok; $('tpl').classList.toggle('no', !g.ok); $('placeOk').textContent = (g.it.gate || g.it.portal) && g.stage === 1 ? 'Next' : g.it.ter === 'dig' ? 'Delete' : 'Place'; $('tpl').setAttribute('aria-label', g.it.ter === 'dig' ? 'Delete' : 'Place');
-  $('placeHint').textContent = g.off ? g.bwhy : g.it.mgk ? (g.ok ? 'It goes right here, with you in the middle of its floor' : g.bwhy) : g.it.base ? (g.ok ? 'Your base goes right here, with you in the middle' : g.bwhy) : g.pb ? 'Something is in the way. Move it first' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '. Turn around to use the other side' : 'Deletes the tile in front of you. Turn around to use the other side') : 'It goes on the tile in front of you. Turn around to use the other side') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted. Turn them into dirt first' : 'Nothing to delete. Walk up to something, or face dirt, ice or rock') : 'Nothing here to change. Face a spot where it can go') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'Anything that goes into one comes out of the other. Cancel goes back' : 'Move to slide it. Next, you place the blue one') : g.it.gate ? (g.stage === 2 ? 'The gate is open while something is on the trigger. Cancel goes back to the gate' : 'Move to slide it. Next, you place the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'You cannot build at the start or this close to the finish flag. Move further away' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space');
+  $('placeName').textContent = g.it.misc === 'elv' ? 'Step ' + g.stage + ' of ' + (1 + (g.it.btnN || 1)) + ': ' + (g.stage === 1 ? 'the elevator' : g.it.btnN === 2 ? (g.stage === 2 ? 'the first button' : 'the second button') : 'its button') : g.it.gate ? (g.stage === 2 ? (g.it.btn ? 'Step 2 of 2: the button' : 'Step 2 of 2: the trigger') : 'Step 1 of 2: the gate') : g.it.portal ? (g.stage === 2 ? 'Step 2 of 2: the blue portal' : 'Step 1 of 2: the yellow portal') : g.it.name; if (g.it.max && !capsOff()) $('placeName').textContent += ' · ' + ownCount(g.it) + ' of ' + g.it.max + ' placed'; $('placeBar').classList.toggle('bad', !g.ok); $('placeBar').classList.toggle('tch', touchActive());
+  $('placeOk').disabled = !g.ok; $('tpl').classList.toggle('no', !g.ok); $('placeOk').textContent = ((g.it.gate || g.it.portal) && g.stage === 1) || (g.it.misc === 'elv' && g.stage <= (g.it.btnN || 1)) ? 'Next' : g.it.ter === 'dig' ? 'Delete' : 'Place'; $('tpl').setAttribute('aria-label', g.it.ter === 'dig' ? 'Delete' : 'Place');
+  $('placeHint').textContent = g.off ? g.bwhy : g.it.misc === 'elv' ? (g.stage > 1 ? (g.ok ? 'The button goes right where you stand. Within 20 blocks of the elevator' : g.bwhy) : g.ok ? 'It rides from the ground below up to this ledge and back. Turn around to use the other side' : g.bwhy || 'Go to the very edge of the dirt you are on') : g.it.mgk ? (g.ok ? 'It goes right here, with you in the middle of its floor' : g.bwhy) : g.it.base ? (g.ok ? 'Your base goes right here, with you in the middle' : g.bwhy) : g.pb ? 'Something is in the way. Move it first' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '. Turn around to use the other side' : 'Deletes the tile in front of you. Turn around to use the other side') : 'It goes on the tile in front of you. Turn around to use the other side') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted. Turn them into dirt first' : 'Nothing to delete. Walk up to something, or face dirt, ice or rock') : 'Nothing here to change. Face a spot where it can go') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'Anything that goes into one comes out of the other. Cancel goes back' : 'Move to slide it. Next, you place the blue one') : g.it.gate ? (g.stage === 2 ? 'The gate is open while something is on the trigger. Cancel goes back to the gate' : 'Move to slide it. Next, you place the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'You cannot build at the start or this close to the finish flag. Move further away' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space');
 }
 function startPlacing(it) {
   placing = { it, side: (S.b.hdir || 1) < 0 ? -1 : 1, ok: false, stage: 1 }; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui');
 }
 function cancelPlacing(quiet) {
   if (!placing) return;
+  if (!quiet && placing.it.misc === 'elv' && placing.stage > 1) { placing.stage--; if (placing.eb) placing.eb.pop(); placing.dx = undefined; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui'); return; }   // (v255: back a step: nothing is bought until it is all placed)
   if (!quiet && (placing.it.gate || placing.it.portal) && placing.stage === 2) { placing.stage = 1; placing.gate = null; placing.pA = null; placing.dx = undefined; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui'); return; }   // back to the gate: nothing is bought until both are placed
   placing = null; placeUIKey = null; refreshPlaceUI(); if (!quiet) notice('Nothing was bought', ''); }
 function finishPlacing() {
+  if (netDown()) { notice('Reconnecting. Try again in a moment', 'urgent'); sfx('warn'); return; }   // (v255)
   const g = placing; if (!g || !canShop()) return;
   const it = g.it; computeGhost();
   if (wallet.c < it.c || wallet.g < it.g) { notice('Not enough yet', 'urgent'); cancelPlacing(true); return; }
   if (atLimit(it)) { notice(limitNote(it), 'urgent'); cancelPlacing(true); return; }
-  if (!g.ok) { notice(g.bz ? g.bwhy : g.sb ? 'You cannot build at the start or by the finish flag' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space', 'urgent'); sfx('warn'); return; }
+  if (!g.ok) { notice(g.bz || (g.it.misc === 'elv' && g.bwhy) ? g.bwhy : g.sb ? 'You cannot build at the start or by the finish flag' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space', 'urgent'); sfx('warn'); return; }
   if (it.portal && g.stage === 1) { g.pA = { tx: g.mtx, gr: g.mgr }; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return; }
   if (it.ter === 'dig' && g.del) delThing(g.del.q);
   else if (it.portal) {
@@ -6794,6 +6870,10 @@ function finishPlacing() {
     addGate(S.world, q); S.boughtGates.push(ownMe(q.slice(0, 5))); partyBuild({ t: 'pgate', g: q.slice(0, 5) }); wDirty = true;
     burst((q[0] + 0.5) * TS, (q[1] + q[2] / 2) * TS, ['#fff', '#ffd23d'], 12, 140, 60); ring((q[0] + 0.5) * TS, (q[1] + q[2] / 2) * TS, '#fff', 4, 40, 0.4);
   } else if (it.misc === 'rope') { const q = g.rq.slice(); addMisc(S.world, q); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');
+  } else if (it.misc === 'elv' && g.stage === 1) { g.eS = g.eq.slice(); g.eeS = g.ee; g.eb = []; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;   // (v255: now its button, or its two)
+  } else if (it.misc === 'elv' && g.stage <= (it.btnN || 1)) { g.eb.push(g.ebn.slice()); g.stage++; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;
+  } else if (it.misc === 'elv') { g.eb.push(g.ebn.slice()); const q = g.eS.slice(0, 4).concat(...g.eb); if (!P.elvOk(S.world, q)) { notice('Something is in the way now. Try again', 'urgent'); sfx('warn'); cancelPlacing(true); return; } addMisc(S.world, q, true); { const ne = S.world.elv[S.world.elv.length - 1]; if (ne && S.b && P.elvBtnAt(ne, S.b) >= 0) S.elvBtn = ne.uid + ':' + P.elvBtnAt(ne, S.b); }   // (the builder stands on its button: that is not a press)
+    S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');   // (v255)
   } else if (it.misc) {
     const q = [it.misc === 'ter' ? 'tl' : it.sup && it.misc === 'spr' ? 'sspr' : it.misc, g.mtx, g.mgr, it.misc === 'ter' ? g.mto : it.misc === 'pad' ? ((g.mside || g.side) < 0 ? -1 : 1) : it.misc === 'spr' ? g.mr0 : it.big ? 1 : 0];
     addMisc(S.world, q, true);
@@ -6860,6 +6940,11 @@ function buyItem(it) {
   toggleShop(false);
   startPlacing(it);   // everything you build works the same way: the shop closes and a ghost follows you until you place it
 }
+/* the way something goes out of the world on purpose: lava, a no-build zone, crushed under an elevator, or deleted (v255: deleting looks the same, never just gone) */
+function burnFx(x, y, quiet) {
+  burst(x, y, ['#ff4d2e', '#ff8a3d', '#ffd23d', '#fff'], 26, 300, 220); ring(x, y, '#ff8a3d', 6, 70, 0.5); ring(x, y, '#ffd23d', 3, 40, 0.35); if (!quiet) sfx('lava');
+  for (let k = 1; k <= 4; k++) setTimeout(() => { burst(x + (Math.random() - 0.5) * 50, y - Math.random() * 14, ['#ff4d2e', '#ff8a3d', '#ffd23d'], 6, 120, 160); }, 130 * k);   // bubbles
+}
 setInterval(() => {
   if (placing && (S.mode !== 'play' || !S.b || S.away || inHome)) cancelPlacing(true);
   if (S.world && S.mode === 'play' && S.world.dyn) for (const d of S.world.dyn) {   // something just fell into lava or off the map: it goes out with a show
@@ -6867,8 +6952,7 @@ setInterval(() => {
       d.bfx = 1; const x = d.bx, y = d.by;
       try { if (d.bought && d.ownTag === myTag() && P.zoneP(S.world, x, y, 0)) achGet('nb_burn'); } catch (e) {}   // (v249: something of yours burned up in a no-build zone)
       if (d.bl && Math.abs(x - S.b.x) < 1400 && Math.abs(y - S.b.y) < 1000) {
-        burst(x, y, ['#ff4d2e', '#ff8a3d', '#ffd23d', '#fff'], 26, 300, 220); ring(x, y, '#ff8a3d', 6, 70, 0.5); ring(x, y, '#ffd23d', 3, 40, 0.35); sfx('lava');
-        for (let k = 1; k <= 4; k++) setTimeout(() => { burst(x + (Math.random() - 0.5) * 50, y - Math.random() * 14, ['#ff4d2e', '#ff8a3d', '#ffd23d'], 6, 120, 160); }, 130 * k);   // bubbles
+        burnFx(x, y);
       }
     }   // (anything that falls, rolls or is pushed into the start zone burns up: the physics does that, the same here and on the server, and it is shown like lava)
   }
@@ -7132,10 +7216,14 @@ const GAME_V = window.GAME_V || 0; let srvGameV = 0;   // (the game server's ver
 const physV = () => (P && P.VERSION) || 0;
 function siteVersion() { return fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = /GAME_V = (\d+)/.exec(t || ''); return m ? +m[1] : 0; }).catch(() => 0); }
 function serverVersion() { return fetch(homeBase() + '/version?x=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => (v && v.v) || (v ? -1 : 0)).catch(() => 0); }
+let updPend = false;   // (v255) a newer version is on the website while you are in a game: it loads at the next natural break, not in the middle of your run
 function checkSite() {   // a newer copy of the game on the website: update to it (the same as pressing Update)
   if (offlineOn() || updating || !/^https?:$/.test(location.protocol)) return;
-  siteVersion().then(v => { if (v > GAME_V) { $('homeUpd').classList.add('new'); forceUpdate(); } });
+  siteVersion().then(v => { if (v > GAME_V) { $('homeUpd').classList.add('new'); if (inHome) forceUpdate(); else if (!updPend) { updPend = true; notice('A new version is ready. It loads when you go back to the main menu', ''); } } });
 }
+setInterval(() => { if (updPend && inHome && !updating) forceUpdate(); }, 1000);   // (back on the main menu, or out of the game some other way: now)
+/* (v255) a small 'Reconnecting' tag at the top while the connection is back in a moment, instead of a screen over the game */
+function netPill(on) { let e = $('netPill'); if (!e) { if (!on) return; e = document.createElement('div'); e.id = 'netPill'; e.textContent = 'Reconnecting'; document.body.appendChild(e); } e.classList.toggle('on', !!on); }
 setInterval(checkSite, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSite(); });
 function openVersion() {
   const show = (site, srv) => {
@@ -7494,6 +7582,7 @@ function pauseLayout() {   // the two-across buttons of the pause menu: one left
   mid.forEach((b, i) => b.classList.toggle('wide', i === mid.length - 1 && mid.length % 2 === 1));
 }
 function openPause() {
+  try { achCount('pause', 100, 'pause_100'); } catch (e) {}
   if (inHome || paused) return;
   toggleChat(false); toggleShop(false); paused = true; clearInput(); setTimeout(ntFriendAsk, 700);
   $('pauseSub').textContent = settings.mp ? 'The world keeps going. Your ball waits for you.' : party ? (party.role === 'host' ? 'Your private game is open for friends. It keeps going.' : 'You are in ' + who(party.name) + "'s private game. It keeps going.") : lvlLabel() + '. Everything is paused.'; lvlRender();
@@ -7664,7 +7753,7 @@ function shPart(m) {
 function cleanShared(o) {   // a world from somebody else: only well-formed records go into your maps; anything else in it is left out (the game checks each thing again when it loads)
   const num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 5e9,   /* (owner tags are big whole numbers) */ list = (a, max, ok) => Array.isArray(a) ? a.slice(0, max).filter(ok) : [];
   const nums = (q, a, b) => Array.isArray(q) && q.length >= a && q.length <= b && q.every(num), tagged = (q, a, b) => Array.isArray(q) && q.length >= a && q.length <= b && typeof q[0] === 'string' && q[0].length <= 8 && q.slice(1).every(num);
-  const r = { buys: list(o.buys, 20000, q => nums(q, 3, 3)), cps: list(o.cps, 2000, q => nums(q, 2, 2)), gates: list(o.gates, 2000, q => nums(q, 5, 6)), misc: list(o.misc, 20000, q => tagged(q, 4, 6)), dels: list(o.dels, 20000, q => tagged(q, 2, 5) || nums(q, 2, 5)),
+  const r = { buys: list(o.buys, 20000, q => nums(q, 3, 3)), cps: list(o.cps, 2000, q => nums(q, 2, 2)), gates: list(o.gates, 2000, q => nums(q, 5, 6)), misc: list(o.misc, 20000, q => tagged(q, 4, 8)), dels: list(o.dels, 20000, q => tagged(q, 2, 5) || nums(q, 2, 5)),
     dyn: list(o.dyn, 20000, q => nums(q, 4, 9)), see: list(o.see, 2000, q => nums(q, 1, 4)), doors: list(o.doors, 2000, v => v === 0 || v === 1), btns: list(o.btns, 2000, v => v === 0 || v === 1), doorU: list(o.doorU, 2000, num), btnP: list(o.btnP, 2000, q => nums(q, 2, 2)), got: [], n: 0, own: {}, pickT: {} };
   r.rcv = r.buys.length + r.gates.length + r.misc.length;   // (everything in it counts as already there, as with a copy you save yourself)
   try { if (o.ow && typeof o.ow === 'object' && !Array.isArray(o.ow)) r.ow = P.bookClean(o.ow, { props: r.buys, gates: r.gates, misc: r.misc, cps: r.cps, dels: r.dels }); } catch (e) {}
@@ -8979,7 +9068,41 @@ const ACH = [   // [id, name, what it is for, 1: hidden in family mode]
   ['u_ice', 'Slip and Slide', 'Built ice'], ['u_dirt', 'Dirt Cheap', 'Built dirt'], ['u_dig', 'Delete Key Enjoyer', 'Deleted something'], ['u_water', 'Water You Doing?', 'Built water'],
   ['u_mgsoc', 'Field of Dreams', 'Built a soccer field'], ['u_mgsht', 'High Noon', 'Built a shoot-out arena'], ['u_mgtgt', 'Bullseye Builder', 'Built target practice'],
   ['u_mggem', 'Gem Dealer', 'Built a gem dash'], ['u_mgtag', 'Ticking Time Builder', 'Built bomb tag'],
+  ['u_elv', 'Going Up', 'Built an elevator'], ['u_elv2', 'Express Service', 'Built an elevator with two buttons'],
   ['items_all', "Collector's Edition", 'Used every item in the build menu'],
+  ['max_spring0', 'Boing Boing Boing', 'Built as many springs as one map allows'], ['max_spring', 'Orbital Launch Program', 'Built as many super springs as one map allows'],
+  ['max_pw0', 'All You Can Eat', 'Set down as much sushi as one map allows'], ['max_pw1', 'Florist of the Year', 'Set down as many flowers as one map allows'],
+  ['max_box0', 'Box Hoarder', 'Built as many small squares as one map allows'], ['max_box1', 'Fulfillment Center', 'Built as many big squares as one map allows'],
+  ['max_ball0', 'Lost ALL My Marbles', 'Built as many tiny balls as one map allows'], ['max_ball1', 'Ball Pit Proprietor', 'Built as many small balls as one map allows'],
+  ['max_ball2', 'Rolling Thunder', 'Built as many big balls as one map allows'], ['max_gate', 'Gated Community', 'Built as many gates as one map allows'],
+  ['max_gateB', 'Do Not Press the Button', 'Built as many button gates as one map allows'], ['max_see', 'Playground Monopoly', 'Built as many small teeter-totters as one map allows'],
+  ['max_seeb', 'Siege Engineer', 'Built as many big teeter-totters as one map allows'], ['max_rope', 'Suspension of Disbelief', 'Built as many rope bridges as one map allows'],
+  ['max_elv', 'Vertical Integration', 'Built as many elevators as one map allows'], ['max_elv2', 'Skyscraper Developer', 'Built as many two-button elevators as one map allows'], ['max_pad', 'Speed Freak', 'Built as many floor boosters as one map allows'],
+  ['max_portal', 'Frequent Teleporter', 'Built as many portals as one map allows'], ['max_bnc', 'Bouncy Castle Tycoon', 'Built as many ground springs as one map allows'],
+  ['max_bncS', 'Space Program', 'Built as many super ground springs as one map allows'], ['max_lava', 'Magma Mogul', 'Built as much lava as one map allows'],
+  ['max_ice', 'Permafrost', 'Built as much ice as one map allows'], ['max_dirt', 'Mountain Mover', 'Built as much dirt as one map allows'],
+  ['max_water', 'Flood Warning', 'Built as much water as one map allows'],
+  ['max_all', 'Maxed Out', 'Built as much of everything as one map allows (one thing at a time is fine)'],
+  ['mg_placeall', 'Theme Park Tycoon', 'Built every kind of mini game'], ['mg_place10', 'Arcade Mogul', 'Built 10 mini games'],
+  ['elv_ride', 'Elevator Music', 'Rode an elevator all the way to the top'], ['elv_100', 'Lift Operator', 'Rode elevators to the top 100 times'],
+  ['jump_1k', 'Kangaroo Court', 'Jumped 1,000 times'], ['jump_10k', 'Pogo Stick Lifestyle', 'Jumped 10,000 times'],
+  ['super_jump', 'Leg Day', 'Did a power jump'], ['super_100', 'Moon Boots', 'Did 100 power jumps'],
+  ['bounce_500', 'Human Pinball', 'Bounced off springs 500 times'], ['portal_100', 'Frequent Flyer Miles', 'Went through portals 100 times'],
+  ['top_speed', 'Sound Barrier', 'Went faster than 2,000 pixels a second'], ['deep_dive', 'Cannonball!', 'Fell more than 60 blocks into water, and lived'],
+  ['die_rush', 'Speedrun to the Afterlife', 'Died 5 times in one minute'], ['lava_50', 'Professional Lava Taster', 'Melted in lava 50 times'],
+  ['afk', 'AFK Champion', 'Sat perfectly still in a game for 5 minutes'], ['night_owl', 'Night Owl', 'Played between 2 and 4 in the morning'],
+  ['early_bird', 'Early Bird', 'Played between 5 and 6 in the morning'], ['touch_grass', 'Touched Grass', 'Came back after a week away'],
+  ['coin_10k', 'Coin Magnet', 'Picked up 10,000 coins'], ['gem_1k', 'Shiny Rock Collector', 'Picked up 1,000 diamonds'],
+  ['greedy', 'Greedy Gremlin', 'Picked up 10 coins in 5 seconds'], ['jackpot', 'Jackpot!', 'Opened a jackpot'], ['jackpot_10', 'Slot Machine Brain', 'Opened 10 jackpots'],
+  ['photo_finish', 'Photo Finish', 'Finished a public map with under 10 seconds left on its clock'], ['grounded', 'Grounded', 'Finished a level without jumping once'],
+  ['beat_10', 'Tourist', 'Finished 10 different levels'], ['beat_all', 'World Traveler', 'Finished every level'],
+  ['rich', "Dragon's Hoard", 'Had 100,000 coins at once, with no cheats on'], ['gems_1k', 'Diamond Hands', 'Had 1,000 diamonds at once, with no cheats on'],
+  ['broke', 'Flat Broke', 'Spent every last coin and diamond'], ['crowd', 'Party Bus', 'Played in a world with 10 or more players'],
+  ['ghost_town', 'Ghost Town', 'Played alone in the public world for 10 minutes'], ['hug', 'Personal Space Invader', 'Stayed right up against another player for 30 seconds'],
+  ['settings_10m', 'Settings Enthusiast', 'Spent 10 minutes in Settings'], ['pause_100', 'Remote Control Hog', 'Paused 100 times'],
+  ['map_50', 'Cartographer', 'Opened the big map 50 times'], ['waypoint', 'Right on Target', 'Reached a waypoint you set at least 100 blocks away'],
+  ['del_100', 'Demolition Expert', 'Deleted 100 things'], ['gift_give', 'Generous Soul', 'Gave coins or diamonds to somebody'],
+  ['gift_big', 'Big Spender', 'Gave somebody 10,000 coins at once'], ['robots', 'Robot Uprising', 'Hosted a private game with 19 bots'],
   ['friends10', 'Popular Kid', 'Had more than 10 friends'],
   ['menu_hour', 'Main Menu Main Character', 'Sat on the main menu for an hour'],
   ['play_hour', 'Just One More Game', 'Played for an hour in one go'],
@@ -8996,13 +9119,12 @@ const ACH = [   // [id, name, what it is for, 1: hidden in family mode]
   ['party_on', 'Party Animal', 'Turned Party power-ups on', 1],
   ['coke50', 'Snow Plow', 'Grabbed more than 50 bags of Coke', 1]
 ];
-const ACH_WH = { pub: 'Public chat', priv: 'Private chat', any: 'Any chat' };   // (v250: where a chat achievement counts)
 const ACH_BY = new Map(ACH.map(a => [a[0], a])), ACH_K = 'ballrun4_ach', ACHC_K = 'ballrun4_achc';
 let achS = (() => { try { const o = JSON.parse(lsGet(ACH_K) || 'null'); if (o && typeof o === 'object' && o.got && o.st) return o; } catch (e) {} return { got: {}, st: {} }; })();
 let achChat = (() => { try { const a = JSON.parse(lsGet(ACHC_K) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();   // (the chat ones the server has: [id, name, about, hidden in family mode])
 const achSave = () => { try { localStorage.setItem(ACH_K, JSON.stringify(achS)); } catch (e) {} };
 const famOn = () => settings.family !== false;
-const achInfo = id => { const a = ACH_BY.get(id); if (a) return { id, name: a[1], about: a[2], fam: !!a[3] }; if (typeof id === 'string' && id.startsWith('c:')) { const c = achChat.find(x => x[0] === id); return { id, name: id.slice(2), about: c ? c[2] : '', fam: !!(c && c[3]), wh: c && ACH_WH[c[4]] ? c[4] : 'any' }; } return null; };
+const achInfo = id => { const a = ACH_BY.get(id); if (a) return { id, name: a[1], about: a[2], fam: !!a[3] }; if (typeof id === 'string' && id.startsWith('c:')) { const c = achChat.find(x => x[0] === id); return { id, name: id.slice(2), about: c ? c[2] : '', fam: !!(c && c[3]), wh: c && (c[4] === 'pub' || c[4] === 'priv') ? c[4] : 'any' }; } return null; };
 const achShown = id => { const a = achInfo(id); return !!a && !(a.fam && famOn()); };   // (Friendly family mode never shows the hidden ones, yours or anybody's)
 function achGet(id, quiet) {
   if (!ACH_BY.has(id) || achS.got[id]) return; achS.got[id] = Date.now(); achSave();
@@ -9025,24 +9147,41 @@ function achFromServer(ids, chat) {   // (what the server has for you: from anot
 /* what happens in a game, for the achievements (each one guarded: an achievement never gets in the way of playing) */
 function achDie(why) { try {
   if (why === 'update' || why === 'reset') return;
+  { const now = Date.now(); achDieT = achDieT.filter(t => now - t < 60000); achDieT.push(now); if (achDieT.length >= 5) achGet('die_rush'); }   // (v255; kept in memory only)
+  if (why === 'lava') achNum('lava', 1, [[50, 'lava_50']]);
   achNum('die', 1, [[100, 'die_100'], [1000, 'die_1k'], [10000, 'die_10k']]);
   if (why === 'lava' || why === 'void') achGet('lava_mole'); if (why === 'splat') achGet('brittle');
 } catch (e) {} }
 function achRestart() { try { achNum('rst', 1, [[10, 'rst_10'], [50, 'rst_50'], [100, 'rst_100']]); } catch (e) {} }
 function achStep(b, ev) { try {
-  if (ev && ev.wetSave) achGet('bucket');
+  if (ev && ev.wetSave) { achGet('bucket'); if (S.achTop !== undefined && b.y - S.achTop > 60 * TS) achGet('deep_dive'); }
+  if (ev) {   // (v255) jumps, power jumps, springs, portals: counted in memory and kept every few seconds by the ticker (achNumQ), never a save on every jump
+    if (ev.jumped) { achNumQ('jump', 1, [[1000, 'jump_1k'], [10000, 'jump_10k']]); S.runJumps = (S.runJumps | 0) + 1; }
+    if (ev.superJump) { achGet('super_jump'); achNumQ('sjump', 1, [[100, 'super_100']]); }
+    if (ev.bounced) achNumQ('bounce', 1, [[500, 'bounce_500']]);
+    if (ev.portal) achNumQ('portal', 1, [[100, 'portal_100']]);
+  }
+  if (b.ground || b.vy < 0) S.achTop = b.y; else if (S.achTop === undefined || b.y < S.achTop) S.achTop = b.y;   // (where a fall started: its highest point)
+  if (b.vx * b.vx + b.vy * b.vy > 2000 * 2000) achGet('top_speed');
+  if (b._elvOn && S.world && S.world.elv) { const e = S.world.elv.find(o => o.uid === b._elvOn); if (e) { const s2 = P.elvAt(S.world, e, S.world.clk || Date.now()); if (s2.st === 0 || s2.st === 1) S.elvRide = e.uid; else if (s2.st === 2 && S.elvRide === e.uid) { S.elvRide = 0; achGet('elv_ride'); achNumQ('elvr', 1, [[100, 'elv_100']]); } } } else if (b.ground) S.elvRide = 0;
   const w = S.world; if (!w || !b || !(w.W > 0)) return; const O = Number.isFinite(P.OOB) ? P.OOB : 100;   // (v250: the width is the world's, w.W: the map has none, which left this never counting)
   if (b.x < -3 * TS || b.x > (w.W + 3) * TS) achGet('beyond_wall');   // (three blocks or more past the map's own left or right edge)
   if (b.y - R <= -O * TS + 6) achGet('ceiling_king');   // (the very top of the world: its ceiling)
 } catch (e) {} }
-function achFinish(ms) { try { if (!(ms > 0)) return; for (const [t, id] of [[300000, 'fin_300'], [60000, 'fin_60'], [30000, 'fin_30'], [15000, 'fin_15'], [5000, 'fin_5'], [2000, 'fin_2'], [1000, 'fin_1']]) if (ms < t) achGet(id); } catch (e) {} }
+function achFinish(ms) { try { if (!(ms > 0)) return;
+  if (!(S.runJumps > 0) && ms > 3000) achGet('grounded');   // (v255)
+  if (online && !party && S.nextAt) { const left = S.nextAt - (Date.now() + (clockOff || 0)); if (left > 0 && left < 10000) achGet('photo_finish'); }
+  setTimeout(() => { try { const n = beatCount(); if (n >= 10) achGet('beat_10'); if (typeof BallMaps !== 'undefined' && n >= BallMaps.count) achGet('beat_all'); } catch (e) {} }, 500);
+  for (const [t, id] of [[300000, 'fin_300'], [60000, 'fin_60'], [30000, 'fin_30'], [15000, 'fin_15'], [5000, 'fin_5'], [2000, 'fin_2'], [1000, 'fin_1']]) if (ms < t) achGet(id); } catch (e) {} }
 const ACH_ITEMS = SHOP.filter(it => ACH_BY.has('u_' + it.id)).map(it => it.id);
 function achUsed(it) { try {
   const u = achS.st.used || (achS.st.used = {}); u[it.id] = 1; achGet('u_' + it.id);
   if (ACH_ITEMS.every(k => u[k])) achGet('items_all'); achSave();
 } catch (e) {} }
 function achBuilt(it) { try {
-  achUsed(it); if (it.give || it.ter === 'dig') return;
+  achUsed(it); if (it.ter === 'dig') achNum('del', 1, [[100, 'del_100']]); if (it.give || it.ter === 'dig') return;
+  if (it.mgk) { achNum('mgb', 1, [[10, 'mg_place10']]); if (P.MGK.every(k => achS.got['u_mg' + k])) achGet('mg_placeall'); }   // (v255)
+  setTimeout(achMaxCheck, 400);
   achNum('built', 1, [[100, 'build_100'], [1000, 'build_1k'], [10000, 'build_10k']]);
   if (['dirt', 'water', 'lava', 'ice'].includes(it.id)) achNum('b_' + it.id, 1, [[100, it.id + '_100'], [1000, it.id + '_1k'], [10000, it.id + '_10k']]);
   if (it.id === 'lava' && (achS.st.b_lava | 0) > 5) achGet('lava5');
@@ -9052,15 +9191,43 @@ function achMg(s, winnerMe) { try {
   if (winnerMe) { if (!w.includes(k)) w.push(k); } else if (S.b && !(S.dead > 0) && P.inGame(s.g, S.b.x, S.b.y)) { if (!l.includes(k)) l.push(k); } else return;
   achSave(); if (P.MGK.every(x => w.includes(x))) achGet('mg_winall'); if (P.MGK.every(x => l.includes(x))) achGet('mg_loseall');
 } catch (e) {} }
-function achCoin() { try {   // (after a pick-up: was that the last coin or diamond on the map, leaving out the mini games and the jackpots?)
+function achCoin(gem, v) { try {   // (v255: and what was picked up)
+  if (gem) achNumQ('gems', 1, [[1000, 'gem_1k']]); else { achNumQ('coins', v || 1, [[10000, 'coin_10k']]); const now = Date.now(); achCoinT = achCoinT.filter(t => now - t < 5000); achCoinT.push(now); if (achCoinT.length >= 10) achGet('greedy'); }
+} catch (e) {} try {   // (after a pick-up: was that the last coin or diamond on the map, leaving out the mini games and the jackpots?)
   const cs = S.map && S.map.coins; if (!cs || !cs.length) return; const G = (S.world && S.world.games) || [];
   for (let i = 0; i < cs.length; i++) { if (pkGone('c' + i) || jackAt(i)) continue; const c = cs[i]; if (G.some(g => P.inGame(g, c[0], c[1]))) continue; return; }
   achGet('last_scoop');
 } catch (e) {} }
-let achHome = 0, achPlay = 0, achLastT = Date.now();
+let achDieT = [], achCoinT = [];   // (v255: kept in memory only)
+const achQ = {};   // (v255) counts that come thick and fast (jumps, coins): added up here, and kept with the rest every few seconds
+function achNumQ(k, add, tiers) { const st = achS.st, n = (st[k] | 0) + add; st[k] = n; achQ[k] = 1; for (const [m, id] of tiers) if (n >= m && !achS.got[id]) achGet(id); }
+const ACH_MAXED = SHOP.filter(it => it.max > 1 && ACH_BY.has('max_' + it.id)).map(it => it.id);
+function achMaxCheck() { try {   // (v255) built as many of something as one map allows
+  for (const id of ACH_MAXED) { if (achS.got['max_' + id]) continue; const it = SHOP.find(q => q.id === id); if (it && ownCount(it) >= it.max) achGet('max_' + id); }
+  if (ACH_MAXED.every(id => achS.got['max_' + id])) achGet('max_all');
+} catch (e) {} }
+function achJackpot() { try { achGet('jackpot'); achNum('jack', 1, [[10, 'jackpot_10']]); } catch (e) {} }
+function achGift(c) { try { achGet('gift_give'); if (c >= 10000) achGet('gift_big'); } catch (e) {} }
+function achCount(k, n, id) { try { achNum(k, 1, [[n, id]]); } catch (e) {} }
+{ const st = achS.st, now = Date.now(); if (st.lastPlay && now - st.lastPlay > 7 * 86400000) setTimeout(() => achGet('touch_grass'), 4000); }   // (v255: back after a week away)
+let achHome = 0, achPlay = 0, achLastT = Date.now(), achIdle = 0, achIdleP = null, achAlone = 0, achHugT = 0, achSetT = 0;
 setInterval(() => { try {   // every 5 seconds: time on the menu and in a game, days and public maps in a row, friends, switches
   const now = Date.now(), dt = Math.min(30, (now - achLastT) / 1000); achLastT = now; const st = achS.st;
   if (settings.family === false) achGet('family_off'); if (altPowOn()) achGet('party_on');
+  if (Object.keys(achQ).length) { for (const k in achQ) delete achQ[k]; achSave(); }   // (v255: the quick counts, kept)
+  { const playing = !inHome && S.mode === 'play' && S.b && !document.hidden, hr = new Date().getHours();
+    if (playing) { st.lastPlay = now; if (hr >= 2 && hr < 4) achGet('night_owl'); if (hr >= 5 && hr < 6) achGet('early_bird');
+      const b = S.b; if (!paused && !(S.dead > 0) && achIdleP && Math.abs(b.x - achIdleP[0]) < 2 && Math.abs(b.y - achIdleP[1]) < 2) { achIdle += dt; if (achIdle >= 300) achGet('afk'); } else achIdle = 0; achIdleP = [b.x, b.y];
+      if (online && others.size >= 9) achGet('crowd');
+      if (online && !party && settings.mp && others.size === 0) { achAlone += dt; if (achAlone >= 600) achGet('ghost_town'); } else achAlone = 0;
+      let near = false; others.forEach(o => { if (o.seen && !o.dead && Math.hypot((o.cx || 0) - b.x, (o.cy || 0) - b.y) < 2 * R + 8) near = true; }); if (near) { achHugT += dt; if (achHugT >= 30) achGet('hug'); } else achHugT = 0;
+      if (S.wp && S.wpFrom && Math.hypot(S.wp[0] - b.x, S.wp[1] - b.y) < 2.5 * TS && Math.hypot(S.wp[0] - S.wpFrom[0], S.wp[1] - S.wpFrom[1]) >= 100 * TS) achGet('waypoint');
+      if (party && party.role === 'host' && settings.botsPriv && (settings.botFill | 0) >= 20) achGet('robots');
+      if (!moneyFree()) { if (wallet.c >= 100000) achGet('rich'); if (wallet.g >= 1000) achGet('gems_1k'); }
+      if (wallet.c > 0 || wallet.g > 0) st.had = 1; else if (st.had && !moneyFree()) achGet('broke');
+    } else { achIdle = 0; achIdleP = null; achAlone = 0; achHugT = 0; }
+    if (!$('settings').classList.contains('hide') && !document.hidden) { achSetT += dt; if (achSetT >= 600) achGet('settings_10m'); }
+    if (!inHome) achMaxCheck(); }
   if (typeof lks !== 'undefined' && lks.length > 10) achGet('friends10');
   if (document.hidden) return;
   if (inHome) { achHome += dt; achPlay = 0; if (achHome >= 3600) achGet('menu_hour'); return; }
@@ -9107,6 +9274,7 @@ function achIcon0(id) {
   const tr = (id.match(/_(\d+k?)$/) || [])[1]; const T = tr ? (tierOf['_' + tr] || tr) : '';
   if (typeof id === 'string' && id.startsWith('c:')) return sv('<path d="M6 9h28a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H17l-7 6v-6H6a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" fill="#6ee7ff" ' + st + '/><circle cx="13" cy="18.500" r="2" fill="#16100c"/><circle cx="20" cy="18.500" r="2" fill="#16100c"/><circle cx="27" cy="18.500" r="2" fill="#16100c"/>');
   if (id.startsWith('u_')) { try { return shopIcon(id.slice(2)); } catch (e) {} }
+  if (id.startsWith('max_') && id !== 'max_all') { try { return shopIcon(id.slice(4)).replace('</svg>', tag('MAX') + '</svg>'); } catch (e) {} }   // (v255: the item itself, marked MAX)
   const mat = (id.match(/^(dirt|water|lava|ice)_(?:100|1k|10k)$/) || [])[1]; if (mat) { try { return shopIcon(mat).replace('</svg>', tag(T) + '</svg>'); } catch (e) {} }
   const watch = t => sv('<rect x="16" y="3" width="8" height="5" rx="1.500" fill="#c9c3d9" ' + st + '/><circle cx="20" cy="22" r="13" fill="#fff" ' + st + '/><path d="M20 22V14M20 22l6 4" fill="none" ' + st + '/>' + tag(t));
   switch (id) {
@@ -9138,6 +9306,48 @@ function achIcon0(id) {
     case 'last_scoop': return sv('<path d="M11 18l9 19 9-19z" fill="#e0a85a" ' + st + '/><path d="M14 22l9 7M18 20l7 6M26 22l-9 8" fill="none" stroke="#a06a2a" stroke-width="1.500"/><circle cx="20" cy="13" r="9" fill="#ffd23d" ' + st + '/><circle cx="20" cy="13" r="4" fill="none" stroke="#a06400" stroke-width="1.800"/>');
     case 'family_off': return sv('<path d="M3 16h34" fill="none" ' + st + '/><path d="M5 16h12v4a6 6 0 0 1-12 0zM23 16h12v4a6 6 0 0 1-12 0z" fill="#16100c" ' + st + '/><path d="M8 18l3 0M26 18l3 0" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>');
     case 'party_on': return sv('<path d="M20 3l12 30H8z" fill="#c58bff" ' + st + '/><path d="M14 18h12M11 26h18" fill="none" stroke="#ffd23d" stroke-width="2.600" stroke-linecap="round"/><circle cx="20" cy="4" r="3" fill="#ff6a8a" ' + st + '/><path d="M5 34c10 3 20 3 30 0" fill="none" ' + st + '/>');
+    /* (v255) the new ones */
+    case 'max_all': return sv('<rect x="5" y="22" width="9" height="13" fill="#c98a4a" ' + st + '/><rect x="16" y="14" width="9" height="21" fill="#4f8cff" ' + st + '/><rect x="27" y="5" width="9" height="30" fill="#ff6a8a" ' + st + '/><path d="M3 35h35" fill="none" ' + st + '/>' + tag('MAX'));
+    case 'mg_placeall': return sv('<path d="M5 16l15-11 15 11z" fill="#ff6a8a" ' + st + '/><rect x="8" y="16" width="24" height="19" fill="#ffd23d" ' + st + '/><path d="M14 35V24h12v11" fill="#7ab8ff" ' + st + '/><circle cx="20" cy="11" r="2" fill="#fff"/>');
+    case 'mg_place10': return sv('<rect x="7" y="4" width="26" height="32" rx="3" fill="#7a5cff" ' + st + '/><rect x="11" y="8" width="18" height="12" fill="#16100c"/><circle cx="15" cy="27" r="3" fill="#ff6a5a" ' + st + '/><path d="M24 24v6M21 27h6" fill="none" ' + st + '/>' + tag('10'));
+    case 'elv_ride': return sv('<rect x="8" y="4" width="24" height="32" rx="2" fill="#9aa3b5" ' + st + '/><path d="M20 4v32" fill="none" ' + st + '/><path d="M14 15l-3 4h6zM26 25l-3-4h6z" fill="#ffd23d" ' + st + '/><path d="M29 6c3 1 5 3 6 6M31 3c4 1 6 4 7 8" fill="none" stroke="#16100c" stroke-width="1.600"/>');
+    case 'elv_100': return sv('<rect x="10" y="3" width="20" height="34" rx="2" fill="#c9cfdb" ' + st + '/><circle cx="20" cy="13" r="4" fill="#ffd23d" ' + st + '/><circle cx="20" cy="22" r="4" fill="#ffd23d" ' + st + '/><path d="M18 14l2-3 2 3M18 21l2 3 2-3" fill="none" stroke="#16100c" stroke-width="1.400"/>' + tag('100'));
+    case 'jump_1k': case 'jump_10k': return sv('<path d="M8 30c4-18 20-18 24 0" fill="none" stroke="#16100c" stroke-width="2.200" stroke-dasharray="3 3"/><circle cx="20" cy="12" r="7" fill="#ff6a5a" ' + st + '/><path d="M5 33h30" fill="none" ' + st + '/>' + tag(T));
+    case 'super_jump': return sv('<path d="M14 36l2-12-6 2 4-10h-4l6-12 3 9h4l-3 8 5-1z" fill="#ffd23d" ' + st + '/><circle cx="27" cy="9" r="6" fill="#ff6a5a" ' + st + '/>');
+    case 'super_100': return sv('<path d="M9 22c0-6 4-10 11-10s11 4 11 10v6H9z" fill="#c9cfdb" ' + st + '/><path d="M6 28h28v6H6z" fill="#7a5cff" ' + st + '/><path d="M14 12l-2-7M26 12l2-7M20 11V3" fill="none" ' + st + '/>' + tag('100'));
+    case 'bounce_500': return sv('<circle cx="11" cy="11" r="5" fill="#ff6a5a" ' + st + '/><circle cx="29" cy="11" r="5" fill="#4f8cff" ' + st + '/><circle cx="20" cy="22" r="5" fill="#6ee7a0" ' + st + '/><circle cx="20" cy="9" r="3" fill="#fff" ' + st + '/>' + tag('500'));
+    case 'portal_100': return sv('<ellipse cx="11" cy="20" rx="6" ry="13" fill="#7af0ff" ' + st + '/><ellipse cx="29" cy="20" rx="6" ry="13" fill="#ff9a3d" ' + st + '/><path d="M15 12c4-4 6-4 10 0" fill="none" stroke="#16100c" stroke-width="1.800"/>' + tag('100'));
+    case 'top_speed': return sv('<circle cx="26" cy="20" r="9" fill="#ff6a5a" ' + st + '/><path d="M3 14h12M5 20h10M3 26h12" fill="none" ' + st + '/><path d="M33 8l4-4" fill="none" ' + st + '/>');
+    case 'deep_dive': return sv('<path d="M3 26c5-3 9 3 17 0s12 3 17 0v11H3z" fill="#4f8cff" ' + st + '/><circle cx="20" cy="9" r="6" fill="#ff6a5a" ' + st + '/><path d="M20 16v6M14 25l-3-5M26 25l3-5" fill="none" ' + st + '/>');
+    case 'die_rush': return sv('<path d="M20 4c-7 0-11 5-11 11 0 4 2 7 4 8v4h14v-4c2-1 4-4 4-8 0-6-4-11-11-11z" fill="#f2efe6" ' + st + '/><circle cx="15.500" cy="15" r="2.600" fill="#16100c"/><circle cx="24.500" cy="15" r="2.600" fill="#16100c"/><path d="M30 30h8M28 34h10M32 26h6" fill="none" ' + st + '/>' + tag('5'));
+    case 'lava_50': return sv('<path d="M3 30c6-4 10 2 17-2s11 3 17 0v7H3z" fill="#ff5a1f" ' + st + '/><path d="M13 22c0-6 3-11 7-11s7 5 7 11" fill="none" ' + st + '/><path d="M17 16c1 2 5 2 6 0" fill="none" ' + st + '/><path d="M23 19c1 3 1 5 0 7" fill="#ff6a8a" ' + st + '/>' + tag('50'));
+    case 'afk': return sv('<circle cx="17" cy="22" r="11" fill="#9ad97a" ' + st + '/><path d="M12 22h4M19 22h4" fill="none" ' + st + '/><text x="25" y="13" font-size="10" font-weight="700" fill="#16100c">z</text><text x="31" y="7" font-size="8" font-weight="700" fill="#16100c">z</text>');
+    case 'night_owl': return sv('<path d="M28 4a13 13 0 1 0 8 22A11 11 0 0 1 28 4z" fill="#ffe58a" ' + st + '/><circle cx="12" cy="10" r="1.600" fill="#fff"/><circle cx="7" cy="18" r="1.200" fill="#fff"/>');
+    case 'early_bird': return sv('<path d="M3 30h34" fill="none" ' + st + '/><path d="M8 30a12 12 0 0 1 24 0z" fill="#ffb020" ' + st + '/><path d="M20 8v5M8 13l3 3M32 13l-3 3" fill="none" ' + st + '/>');
+    case 'touch_grass': return sv('<path d="M4 34c2-8 3-12 5-16 1 5 1 10 2 16M12 34c1-9 3-15 6-20 0 7 0 14 1 20M20 34c2-8 4-12 7-15-1 6-1 10 0 15M28 34c1-6 3-10 6-12-1 5-1 9 0 12" fill="#6ee7a0" ' + st + '/>');
+    case 'coin_10k': return sv('<path d="M8 6h8v14a6 6 0 0 0 8 0V6h8v14a14 14 0 0 1-24 0z" fill="#ff6a5a" ' + st + '/><circle cx="20" cy="31" r="5" fill="#ffd23d" ' + st + '/>' + tag('10K'));
+    case 'gem_1k': return sv('<path d="M8 14l6-8h12l6 8-12 20z" fill="#7af0ff" ' + st + '/><path d="M8 14h24M14 6l6 8 6-8M20 14v20" fill="none" stroke="#16100c" stroke-width="1.400"/>' + tag('1K'));
+    case 'greedy': return sv('<circle cx="20" cy="18" r="12" fill="#9ad97a" ' + st + '/><path d="M13 22c4 4 10 4 14 0" fill="none" ' + st + '/><path d="M11 10l5 4M29 10l-5 4" fill="none" ' + st + '/><circle cx="33" cy="32" r="5" fill="#ffd23d" ' + st + '/>');
+    case 'jackpot': return sv('<rect x="5" y="17" width="30" height="18" rx="2" fill="#a9702f" ' + st + '/><path d="M5 17c0-8 30-8 30 0" fill="#8a5a2b" ' + st + '/><rect x="17" y="17" width="6" height="7" fill="#ffd23d" ' + st + '/><path d="M12 6l2 4M20 3v5M28 6l-2 4" fill="none" stroke="#ffd23d" stroke-width="2.400" stroke-linecap="round"/>');
+    case 'jackpot_10': return sv('<rect x="5" y="6" width="30" height="24" rx="4" fill="#e0456a" ' + st + '/><rect x="9" y="11" width="6" height="11" fill="#fff" ' + st + '/><rect x="17" y="11" width="6" height="11" fill="#fff" ' + st + '/><rect x="25" y="11" width="6" height="11" fill="#fff" ' + st + '/><text x="12" y="20" font-size="7" font-weight="700" fill="#16100c">7</text><text x="20" y="20" font-size="7" font-weight="700" fill="#16100c">7</text><text x="28" y="20" font-size="7" font-weight="700" fill="#16100c">7</text>' + tag('10'));
+    case 'photo_finish': return sv('<rect x="4" y="11" width="32" height="22" rx="4" fill="#5d6577" ' + st + '/><circle cx="20" cy="22" r="7" fill="#c9cfdb" ' + st + '/><rect x="13" y="6" width="10" height="5" fill="#5d6577" ' + st + '/><path d="M28 13h4" fill="none" stroke="#ffd23d" stroke-width="2.400"/>');
+    case 'grounded': return sv('<circle cx="20" cy="21" r="10" fill="#ff6a5a" ' + st + '/><path d="M4 31h32" fill="none" ' + st + '/><path d="M20 4v8M16 8l4 4 4-4" fill="none" stroke="#e0242a" stroke-width="2.400" stroke-linecap="round"/><path d="M12 4l16 16" fill="none" stroke="#e0242a" stroke-width="2.400"/>');
+    case 'beat_10': return sv('<rect x="7" y="9" width="26" height="22" rx="3" fill="#ffd27a" ' + st + '/><path d="M7 15h26" fill="none" ' + st + '/><path d="M15 9V5h10v4" fill="none" ' + st + '/>' + tag('10'));
+    case 'beat_all': return sv('<circle cx="20" cy="20" r="15" fill="#7ab8ff" ' + st + '/><path d="M8 14c5 2 6 6 10 5s3-7 8-6 6 5 6 5M9 27c4-2 8 0 11 3s7 2 9-1" fill="none" stroke="#2f9e61" stroke-width="3" stroke-linecap="round"/>');
+    case 'rich': return sv('<path d="M3 34c5-12 12-17 17-17s12 5 17 17z" fill="#ffd23d" ' + st + '/><circle cx="14" cy="27" r="3" fill="#ffb020" ' + st + '/><circle cx="24" cy="24" r="3" fill="#ffb020" ' + st + '/><path d="M26 10c2-4 6-5 9-3-2 0-3 2-3 4" fill="#2f9e61" ' + st + '/>');
+    case 'gems_1k': return sv('<path d="M5 22c0-4 3-6 6-6h18c3 0 6 2 6 6v10H5z" fill="#ffcf9e" ' + st + '/><path d="M12 16l4-6h8l4 6-8 10z" fill="#7af0ff" ' + st + '/>' + tag('1K'));
+    case 'broke': return sv('<path d="M8 12h24l-3 22H11z" fill="#c9b38a" ' + st + '/><path d="M12 12c0-5 16-5 16 0" fill="none" ' + st + '/><path d="M33 22c2 3 2 6 0 8" fill="none" stroke="#7ad4ff" stroke-width="2"/><path d="M15 22l10 0" fill="none" ' + st + '/>');
+    case 'crowd': return sv('<rect x="3" y="12" width="34" height="18" rx="5" fill="#ffd23d" ' + st + '/><circle cx="10" cy="31" r="4" fill="#5d6577" ' + st + '/><circle cx="30" cy="31" r="4" fill="#5d6577" ' + st + '/><rect x="7" y="15" width="7" height="6" fill="#7ad4ff" ' + st + '/><rect x="17" y="15" width="7" height="6" fill="#7ad4ff" ' + st + '/><rect x="27" y="15" width="7" height="6" fill="#7ad4ff" ' + st + '/>');
+    case 'ghost_town': return sv('<path d="M9 36V16a11 11 0 0 1 22 0v20l-4-3-3 3-4-3-4 3-3-3z" fill="#fff" ' + st + '/><circle cx="16" cy="17" r="2" fill="#16100c"/><circle cx="24" cy="17" r="2" fill="#16100c"/>');
+    case 'hug': return sv('<circle cx="14" cy="20" r="9" fill="#ff6a5a" ' + st + '/><circle cx="27" cy="20" r="9" fill="#4f8cff" ' + st + '/><path d="M20 8l1-3 1 3 3 0-2 2 1 3-3-2-3 2 1-3-2-2z" fill="#ff7ab8"/>');
+    case 'settings_10m': return sv('<circle cx="20" cy="20" r="7" fill="#c9cfdb" ' + st + '/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M9 9l3 3M28 28l3 3M31 9l-3 3M12 28l-3 3" fill="none" ' + st + '/>' + tag('10m'));
+    case 'pause_100': return sv('<rect x="6" y="6" width="28" height="28" rx="6" fill="#4f8cff" ' + st + '/><rect x="13" y="12" width="5" height="16" fill="#fff" ' + st + '/><rect x="22" y="12" width="5" height="16" fill="#fff" ' + st + '/>' + tag('100'));
+    case 'map_50': return sv('<path d="M4 8l10-3 12 4 10-3v26l-10 3-12-4-10 3z" fill="#7ad4ff" ' + st + '/><circle cx="20" cy="18" r="5" fill="none" ' + st + '/><path d="M24 22l5 5" fill="none" ' + st + '/>' + tag('50'));
+    case 'waypoint': return sv('<path d="M20 36s-11-11-11-19a11 11 0 0 1 22 0c0 8-11 19-11 19z" fill="#2fd4b0" ' + st + '/><circle cx="20" cy="17" r="4" fill="#fff" ' + st + '/>');
+    case 'del_100': return sv('<path d="M8 12h24l-2 24H10z" fill="#ff6a5a" ' + st + '/><path d="M5 12h30M15 12V6h10v6" fill="none" ' + st + '/><path d="M16 18v12M24 18v12" fill="none" ' + st + '/>' + tag('100'));
+    case 'gift_give': return sv('<rect x="6" y="15" width="28" height="20" fill="#ff6a8a" ' + st + '/><rect x="4" y="10" width="32" height="7" fill="#ff9ab0" ' + st + '/><path d="M20 10v25" fill="none" stroke="#ffd23d" stroke-width="3.400"/><path d="M20 10c-4-7-11-4-7 0M20 10c4-7 11-4 7 0" fill="none" ' + st + '/>');
+    case 'gift_big': return sv('<rect x="4" y="12" width="32" height="20" rx="3" fill="#6ee7a0" ' + st + '/><circle cx="20" cy="22" r="6" fill="#ffd23d" ' + st + '/><path d="M8 16v12M32 16v12" fill="none" ' + st + '/>' + tag('10K'));
+    case 'robots': return sv('<rect x="9" y="11" width="22" height="18" rx="4" fill="#c9cfdb" ' + st + '/><circle cx="15" cy="19" r="3" fill="#ff5a4a" ' + st + '/><circle cx="25" cy="19" r="3" fill="#ff5a4a" ' + st + '/><path d="M20 11V5M15 25h10" fill="none" ' + st + '/><circle cx="20" cy="4" r="2" fill="#ffd23d" ' + st + '/>');
     case 'coke50': return sv('<path d="M12 12c0-3 3-5 8-5s8 2 8 5l3 19c0 3-5 5-11 5S9 34 9 31z" fill="#fff" ' + st + '/><path d="M14 10c2 1 10 1 12 0" fill="none" ' + st + '/><path d="M16 5l4 3 4-3" fill="none" ' + st + '/>' + tag('50+'));
   }
   return sv('<path d="M11 5h18v8a9 9 0 0 1-18 0z" fill="#ffd23d" ' + st + '/><path d="M20 22v6M13 35h14l-2-7H15z" fill="#ffb020" ' + st + '/>');
@@ -9148,7 +9358,6 @@ function achFill(L, sub, ids, me) {   // the list itself, into the window or the
 
   const row = id => { const a = achInfo(id), got = have.has(id), r = el('div', 'achrow' + (got ? ' got' : ''));
     r.innerHTML = '<span class="achico">' + achIcon(id) + (got ? '' : '<span class="achlk">' + ic('lock') + '</span>') + '</span>'; const t = el('div'), h = el('b', '', a.name); t.appendChild(h);
-    if (a.wh) h.appendChild(el('span', 'achwh', ACH_WH[a.wh] || 'Chat'));
     t.appendChild(el('small', '', (a.about || (a.wh ? 'Said the right thing' : '')) + (me && got && achS.got[id] ? '. Earned ' + dateOf(achS.got[id]) : ''))); r.appendChild(t); L.appendChild(r); };
   all.sort((a, b) => (have.has(b) - have.has(a)));   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
   for (const id of all) row(id);
@@ -9248,11 +9457,12 @@ function connect() {
   setTimeout(() => { if (sock === ws && sock.readyState === 0) { try { sock.close(); } catch (e) {} } }, 6000);   // a connection that is stuck gets dropped and tried again
   if (!lobby && netState !== 'online') setNet('connecting');
   sock.onopen = () => { if (sock === ws) sock.send(helloMsg(wantLobby())); };
-  sock.onmessage = e => { if (sock !== ws) return; sock.heard = 1; srvMissAt = 0; srvMissN = 0; NET.inB += (typeof e.data === 'string' ? e.data.length : e.data.byteLength) + 4; NET.inPk++; if (typeof e.data !== 'string') { onBin(e.data); return; } let m; try { m = JSON.parse(e.data); } catch (x) { return; } { const rawN = m && m.name; censorIn(m); if (typeof rawN === 'string' && rawN === settings.name) m.name = rawN; } onMsg(m); };
+  sock.onmessage = e => { if (sock !== ws) return; sock.heard = 1; NET.heardAt = performance.now(); srvMissAt = 0; srvMissN = 0; NET.inB += (typeof e.data === 'string' ? e.data.length : e.data.byteLength) + 4; NET.inPk++; if (typeof e.data !== 'string') { onBin(e.data); return; } let m; try { m = JSON.parse(e.data); } catch (x) { return; } { const rawN = m && m.name; censorIn(m); if (typeof rawN === 'string' && rawN === settings.name) m.name = rawN; } onMsg(m); };
   sock.onclose = () => {
     if (sock !== ws) return;
     ws = null; if (!sock.heard) srvMiss();
-    if (online) addFeed('Disconnected, reconnecting…', 'bad', true);
+    if (online && !inHome) { S.dropAt = performance.now(); S.dropSlot = S.slot; S.rejoinAt = 0; }   // (v255: you keep playing for a few seconds while it reconnects)
+    if (updPend && !inHome) { try { forceUpdate(); } catch (e) {} }   // (v255: a newer version was waiting: the server is most likely restarting into it)
     online = false; lobbyOn = false; others.clear(); lks.forEach(l => { l.on = 0; l.x = null; }); reqs = []; sentTo.clear(); lpRender();
     srvWait();
     if (wantLobby()) scheduleRetry();
@@ -9270,7 +9480,9 @@ function retryNow() {   // the tab came back, or the network did: don't wait for
   if (ws) return;
   clearTimeout(retryTimer); retryTimer = 0; retry = 0; connect();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) retryNow(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { NET.visAt = performance.now(); retryNow(); } });
+/* (v255) a connection that has gone silent without closing (a phone that changed networks, say): in a world the server talks many times a second, so 8 seconds of nothing while the game is on screen means it is dead. It is closed and made again at once, instead of waiting a minute or more for the browser to notice */
+setInterval(() => { const t = performance.now(); if (!ws || ws.readyState !== 1 || !online || inHome || document.hidden || !NET.heardAt) return; if (t - NET.heardAt > 8000 && t - (NET.visAt || 0) > 8000) { const s = ws; try { s.close(); } catch (e) {} if (s.onclose) { try { s.onclose(); } catch (e) {} } } }, 2000);
 window.addEventListener('online', retryNow);
 window.addEventListener('focus', retryNow);
 setTimeout(() => { if (netState === "connecting" && settings.name) setNet("offline"); }, 3500);
@@ -9464,6 +9676,7 @@ function onMsg(m) {
     case 'mgno': { const pd = mgC.pend; mgC.pend = null; if (pd && Date.now() - pd.at < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); wDirty = true; }   // (v242: the server said no: what it cost comes back, and why)
       notice('Could not build ' + (pd ? pd.name : 'that') + ' there: ' + ({ dev: 'only with the games code', flat: 'the floor is not flat enough', room: 'something is in the way of the walls', game: 'too close to another game', zone: 'too close to the start, the finish or a base', thing: 'something is in the way', edge: 'too near the edge of the map', one: 'you already have one' }[m.why] || 'it does not fit') + '. You got your coins back', ''); return; }
     case 'update': forceUpdate(); return;   // the server only lets people with the same version in
+    case 'elvs': try { elvStIn(m.l); } catch (e) {} break;   // (v255: an elevator started, or got 5 minutes more)
     case 'achgot': try { achFromServer(m.ids); } catch (e) {} break;
     case 'achc': try { achFromServer([], m.chat); } catch (e) {} break;   // (v250: the chat achievements list changed, or was asked for)   // (v249: the server gave you one: the only finisher of a map, or something said in the chat)
     case 'achall': try { achFromServer(m.ids, m.chat); const mine = Object.keys(achS.got).filter(id => !(m.ids || []).includes(id) && !id.startsWith('c:')); if (mine.length) wsSend({ t: 'ach', ids: mine.slice(0, 50) }); } catch (e) {} break;
@@ -9471,6 +9684,7 @@ function onMsg(m) {
       srvOk();
       if (mgDevOn && !m.lobby) setTimeout(() => wsSend({ t: 'mgdev', c: 'devgames', q: 1 }), 300);   // (v242: the games code, again for this server)
       if (Number.isFinite(m.v) && m.v !== srvGameV) { srvGameV = m.v; try { devRender(); } catch (e) {} }   // (the server's version: Dev tools says when it is not this game's)
+      elvSt.clear(); try { elvStIn(m.elv); } catch (e) {}   // (v255: the elevators running in this world)
       pickTaken = new Map(Array.isArray(m.taken) ? m.taken : []); pickPend.clear(); S.jks = Number.isFinite(m.jks) ? m.jks >>> 0 : undefined; jdr.clear(); jdrAdd(m.jdr);   // (v250: this game's jackpots, and any fountain still lying about) if (Number.isFinite(m.now)) clockOff = m.now - Date.now(); pickTaken.forEach((t, k) => pickMem(k, t));
       { let u = null; try { u = JSON.parse(localStorage.getItem('ballrun4_use') || 'null'); } catch (e) {} if (u && u.m) setTimeout(() => wsSend({ t: 'use', u }), 600); }   // (the server's monthly counts, kept here in case it restarted and forgot them)
       { let c = null; try { c = JSON.parse(localStorage.getItem('ballrun4_fsub') || 'null'); } catch (e) {} if (c && typeof c === 'object') { const l = Object.keys(c).slice(0, 64).map(k => [k, c[k]]); if (l.length) setTimeout(() => wsSend({ t: 'fsubs', l }), 400); } }
@@ -9487,6 +9701,8 @@ function onMsg(m) {
       { const ww = wantW; wantW = 0; if (ww && !m.priv && m.room !== ww) setTimeout(() => notice('World ' + ww + ' is full right now, so you are in World ' + m.room, ''), 1500); }
       if (capWait) { capStop(); if (!$('confirm').classList.contains('hide') && $('cfTitle').textContent === 'The game is full') { cfCb = null; cfNoCb = null; cfOptCb = null; $('confirm').classList.add('hide'); } notice('A place opened up: you are in', ''); }
       bots.length = 0; S.welcomeAt = performance.now(); S.gotDyn = false; S.dynFull = false; S.gateWait = 0; S.worldReady = false;
+      S.rejoinAt = S.dropAt && performance.now() - S.dropAt < 60000 && m.slot === S.dropSlot && !!m.priv === !!party ? performance.now() : 0; S.dropAt = 0;   // (v255: straight back into the same world: no loading screen)
+      if (Number.isFinite(m.v) && m.v > GAME_V && !m.lobby) { try { forceUpdate(); } catch (e) {} }   // (v255: the server already runs a newer version: this page must be that one too, or the physics would not match)
       if (m.priv && !party) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a friend's world we are no longer going to)
       if (party && !m.priv) { partyOver(''); return; }
       if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
@@ -9561,7 +9777,7 @@ function onMsg(m) {
       if (!S.world || !shared() || !validMisc(m.g) || (!party && m.g[0] !== 'tl' && !pubTake('m', m.g))) break;   // (a terrain change is absolute, so applying it twice does no harm)
       if (m.g[0] === 'tl' && m.g[3] === -1) { addMisc(S.world, m.g, true); dropTileRecords(m.g[1], m.g[2]); S.mine.delete(m.g[2] * S.world.W + m.g[1]); wDirty = true; break; }   // somebody put a tile back the way it was: nothing to remember
       if (m.g[0] === 'tl') { dropTileRecords(m.g[1], m.g[2]); S.mine.delete(m.g[2] * S.world.W + m.g[1]); }
-      addBook(m.g[0], m.g[1], m.g[2]); addMisc(S.world, m.g, true); { S.boughtMisc.push(ownSet(m.g.slice(0, m.g[0] === 'por' ? 6 : m.g[0] === 'rope' || m.g[0] === 'mg' ? 5 : 4), m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } if (!m.bulk && !(m.g[0] === 'mg' && m.g[1] === P.MG_LOCK)) sfxAt('big', (m.g[1] + 1) * TS, m.g[2] * TS); break; }   // (v243: heard only nearby)
+      addBook(m.g[0], m.g[1], m.g[2]); addMisc(S.world, m.g, true); { S.boughtMisc.push(ownSet(m.g.slice(0, m.g[0] === 'elv' ? m.g.length : m.g[0] === 'por' ? 6 : m.g[0] === 'rope' || m.g[0] === 'mg' ? 5 : 4), m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } if (!m.bulk && !(m.g[0] === 'mg' && m.g[1] === P.MG_LOCK)) sfxAt('big', (m.g[1] + 1) * TS, m.g[2] * TS); break; }   // (v243: heard only nearby)
     case 'pdel': { if (!S.world || !shared() || !validDel(m.g) || (!party && !P.coordDel(m.g) && !pubTake('d', m.g))) break; S.buildAt = performance.now(); const dp = delPos(m.g); if (applyDelRec(m.g, !m.bulk && !m.lost) || m.lost) { delBook(m.g, m.o); wDirty = true; if (!m.bulk && dp) sfxAt('pop', dp[0], dp[1]); } break; }   // somebody deleted something here
     case 'pgate': { S.buildAt = performance.now(); if (!S.world || !shared() || !validGate(m.g) || (!party && !pubTake('g', m.g))) break; addGate(S.world, m.g); { S.boughtGates.push(ownSet(m.g.slice(0, 5), m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } if (!m.bulk) sfxAt('big', (m.g[0] + 0.5) * TS, m.g[1] * TS); break; }
     case 'pb': S.buildAt = performance.now(); { const ow = m.ow || {}, o = (k, i) => Array.isArray(ow[k]) ? ow[k][i] : undefined; (m.props || []).forEach((q, i) => { if (Array.isArray(q)) onMsg({ t: 'padd', k: q[0], x: q[1], y: q[2], bulk: 1, o: o('props', i) }); }); (m.gates || []).forEach((q, i) => onMsg({ t: 'pgate', g: q, bulk: 1, o: o('gates', i) })); (m.misc || []).forEach((q, i) => onMsg({ t: 'pobj', g: q, bulk: 1, o: o('misc', i) })); (m.cps || []).forEach((q, i) => { if (Array.isArray(q)) onMsg({ t: 'pcp', x: q[0], y: q[1], bulk: 1, o: o('cps', i) }); }); (m.dels || []).forEach((q, i) => onMsg({ t: 'pdel', g: q, bulk: 1, o: o('dels', i) })); { const q = (m.props || [])[0], r = (m.misc || [])[0], gq = (m.gates || [])[0]; const at = Array.isArray(q) ? [q[1], q[2]] : Array.isArray(r) ? [(r[1] + 1) * TS, r[2] * TS] : Array.isArray(gq) ? [(gq[0] + 0.5) * TS, gq[1] * TS] : null; if (at) sfxAt('big', at[0], at[1]); } } break;
@@ -9599,7 +9815,7 @@ function onMsg(m) {
     case 'tkall': if (Array.isArray(m.taken)) { for (const e of m.taken) if (Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1])) { pickTaken.set(e[0], e[1]); pickMem(e[0], e[1]); } wDirty = true; } break;
     case 'tookno': pickAnswer(m, false); break;
     case 'devempty': if (devOn() && settings.nEmpty) { topNote('Nobody is playing right now: a good time to update the game'); sysNotify('nEmpty', 'Nobody is playing', 'Every world is empty: a good time to update the game', 'empty'); } break;
-    case 'newmap': jdr.clear(); sysNotify('nMaps', 'A new map has started', BallMaps.names[m.slot % BallMaps.count], 'map-' + m.slot); if (inSolo() || S.slot >= SOLO_BASE && !party) break;   // a private world does not follow the public map
+    case 'newmap': jdr.clear(); elvSt.clear(); sysNotify('nMaps', 'A new map has started', BallMaps.names[m.slot % BallMaps.count], 'map-' + m.slot); if (inSolo() || S.slot >= SOLO_BASE && !party) break;   // a private world does not follow the public map
       clockOff = m.now - Date.now(); pickTaken = new Map(); pickPend.clear(); setNetFk(m.slot, m.fk, m.gk); if (forcedLeft === null) S.nextAt = m.next; if (m.build && !party) S.pendingBuild = { slot: m.slot, b: m.build }; S.gotDyn = false; S.dynFull = false; S.gateWait = 0; S.worldReady = false; startTransition(m.slot, m.next); break;   // (a map that comes back has everything that was built on it, and is shown once the server has said where it all is)
     case 'bj': case 'bl': case 'bp': remoteBotMsg(m); break;
     case 'bsay': { const bt = bots.find(b => b.id === m.id); if (bt) botTalk(bt, m.a !== undefined ? { k: 'msg', a: m.a | 0, b: m.b | 0 } : { k: 'msg', i: m.i | 0 }); break; }
@@ -10178,8 +10394,43 @@ function drawGadgets(camL, camT, vw, vh, dt) {
     if (Math.abs(s.av) > 0.35 && nearMe(s.cx, s.cy)) sfx('creak');
   }
   for (const r of (w.ropes || [])) drawRope(r, camL, camT, vw, vh);
+  for (const e of (w.elv || [])) safe('elv', () => drawElv(e, camL, camT, vw, vh));   // (v255)
 }
 function ropePath(r, lift) { const pts = []; for (let i = 0; i <= r.n; i++) { const u = i / r.n; pts.push([r.ax + r.L * u, r.ay + (r.by - r.ay) * u + r.sag * 4 * u * (1 - u) + (r.o ? r.o[i] : 0) - lift]); } return pts; }
+/* (v255) an elevator: two steel rails up its shaft, a wheel and a beam at the top, a cable down to the platform, and the platform itself (a steel deck with a
+   striped edge). Where the platform is comes from the server's clock, the same as the physics (P.elvAt) */
+const elvNow = () => Date.now() + (online || party ? clockOff || 0 : 0);
+/* (v255) the elevators' runs, as the server says: uid -> [s0, p0, end, r0]. Kept apart from the world, so a world built again (a new map, a reload of its builds) gets them back */
+const elvSt = new Map(); let elvStV = 0;
+function elvStIn(l) { if (!Array.isArray(l)) return; for (const q of l.slice(0, 200)) if (Array.isArray(q) && q.length >= 5 && q.every(Number.isFinite)) elvSt.set(q[0] >>> 0, q.slice(1, 5)); elvStV++; elvStApply(); }
+function elvStApply() { const w = S.world; if (!w || !w.elv) return; for (const e of w.elv) { const r = elvSt.get(e.uid >>> 0); if (r) P.elvSet(e, r); } w._elvV = elvStV; w._elvN = w.elv.length; }
+function drawElv(e, camL, camT, vw, vh, ghost) {
+  const w = S.world; if (!w || e.gone || e.x1 < camL - 40 || e.x0 > camL + vw + 40 || e.bot < camT - 40 || e.top - 3 * TS > camT + vh + 40) return;
+  const bad = ghost === 'bad', s = ghost ? { y: e.top + (e.bot - e.top) * (0.5 + 0.5 * Math.sin(performance.now() / 600)), st: 1 } : P.elvAt(w, e, elvNow()), y = s.y, x0 = e.x0, x1 = e.x1, cx = (x0 + x1) / 2, TH = P.ELV_TH;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (ghost) ctx.globalAlpha = 0.55 + 0.15 * Math.sin(performance.now() / 170);
+  // (drawn like the rope bridges: wooden posts, a beam with a pulley, a rope down to a deck of planks, all with the ink outline)
+  const top = e.top - 2 * TS + 10, W0 = bad ? '#ff7a6a' : '#8a5a2b', W1 = bad ? '#ff9a8a' : '#a9702f', RP = bad ? '#ff5a4a' : '#c9a46a';
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+  ctx.fillStyle = bad ? '#ff7a6a' : '#6b4526';   // (cross ties between the posts, every few blocks, behind everything)
+  for (let yy = e.top + TS; yy < e.bot - TS * 0.6; yy += TS * 3) { ctx.fillRect(x0 + 6, yy - 2.5, x1 - x0 - 12, 5); ctx.strokeRect(x0 + 6, yy - 2.5, x1 - x0 - 12, 5); }
+  ctx.fillStyle = W0; for (const x of [x0 + 1, x1 - 8]) { ctx.fillRect(x, top, 7, e.bot - top); ctx.strokeRect(x, top, 7, e.bot - top); }   // the posts
+  ctx.fillStyle = W1; ctx.fillRect(x0 - 4, top - 9, x1 - x0 + 8, 10); ctx.strokeRect(x0 - 4, top - 9, x1 - x0 + 8, 10);   // the beam
+  ctx.beginPath(); ctx.arc(cx, top + 5, 7.5, 0, TAU); ctx.fillStyle = W0; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, top + 5, 2.2, 0, TAU); ctx.fillStyle = INK; ctx.fill();   // the pulley
+  ctx.strokeStyle = RP; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, top + 12); ctx.lineTo(cx, y - 13); ctx.moveTo(cx, y - 13); ctx.lineTo(x0 + 9, y); ctx.moveTo(cx, y - 13); ctx.lineTo(x1 - 9, y); ctx.stroke();   // the rope and its two ends down to the deck
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.fillStyle = W0; ctx.beginPath(); ctx.arc(cx, y - 13, 3, 0, TAU); ctx.fill(); ctx.stroke();
+  const n = 3, pw = (x1 - x0) / n;   // the deck: planks, like a bridge's slats
+  for (let i = 0; i < n; i++) { ctx.fillStyle = bad ? '#ff7a6a' : (i % 2 ? '#b07a43' : '#c08a50'); ctx.fillRect(x0 + i * pw, y, pw, TH); ctx.strokeRect(x0 + i * pw, y, pw, TH); }
+  if (!ghost && (s.st === 0 || s.st === 2)) { ctx.fillStyle = '#58d68d'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x1 - 4, top - 4, 3.2, 0, TAU); ctx.fill(); ctx.stroke(); }   // (a little green light on the beam while it waits at an end)
+  const run = !ghost && s.st <= 3, left = run ? Math.max(0, (e.end || 0) - elvNow()) : 0;
+  for (const B of (e.btns || [])) { if (!B) continue; const bx = (B[0] + 0.5) * TS, by = B[1] * TS;   // (its two buttons: red while it rests, green with a ring that winds down while it runs)
+    ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.fillStyle = '#555'; ctx.fillRect(bx - 12, by - 5, 24, 5); ctx.strokeRect(bx - 12, by - 5, 24, 5);
+    ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 5 - (run ? 8 : 20), bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : run ? '#3fd37a' : '#ff5b4a'; ctx.fill(); ctx.stroke();
+    if (run && left > 0) { const f = Math.min(1, left / Math.max(1, (e.end || 0) - (e.s0 || 0))), cy = by - 24; ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,17,30,.55)'; ctx.beginPath(); ctx.arc(bx, cy, 7, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#3fd37a'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(bx, cy, 7, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.restore(); }
+    if (!run && !ghost) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(bx, by - 34); ctx.lineTo(bx - 5, by - 27); ctx.lineTo(bx + 5, by - 27); ctx.closePath(); ctx.moveTo(bx, by - 18); ctx.lineTo(bx - 5, by - 25); ctx.lineTo(bx + 5, by - 25); ctx.closePath(); ctx.fill(); }   // (an up-and-down sign over it while it rests)
+  }
+  ctx.restore();
+}
 function drawRope(r, camL, camT, vw, vh, ghost) {   // a rope bridge: two posts, a hand rope on each side, and wooden slats that sag and swing with the rope
   if (r.gone || r.bx < camL - 40 || r.ax > camL + vw + 40 || Math.max(r.ay, r.by) < camT - 120 || Math.min(r.ay, r.by) > camT + vh + 160) return;
   const deck = ropePath(r, 0), rail = ropePath(r, 26), bad = ghost === 'bad';
@@ -10984,7 +11235,8 @@ function renderInner(dt, nowT) {
       const ek = Math.exp(-dt / (o.D > 0 ? 0.12 : 0.07));   // (the small error from the last guess melts away)
       o.ex *= ek; o.ey *= ek;
       { o.jit = (o.jit || 0) * Math.exp(-dt / 8); const want = o.jit < 30 ? 0 : Math.min(600, o.jit * 1.1 + 30), D0 = o.D || 0; o.D = want > D0 ? Math.min(want, D0 + dt * 500) : Math.max(want, D0 - dt * 110); }   // (how far in the past they are drawn: grows at once when the connection turns uneven, shrinks slowly when it settles)
-      const q = otherAt(o, nowT), nx = q.x + (o.ex || 0), ny = q.y + (o.ey || 0);
+      const q = otherAt(o, nowT), nx = q.x + (o.ex || 0); let ny = q.y + (o.ey || 0);
+      { const ew = S.world; if (ew && ew.elv && ew.elv.length && o.sg) { const ne = elvNow(); for (const e of ew.elv) { if (e.gone || nx < e.x0 - R * 0.45 || nx > e.x1 + R * 0.45) continue; const py = P.elvAt(ew, e, ne).y; if (Math.abs(ny + R - py) < 44) { ny = py - R; break; } } } }   // (v255: somebody riding an elevator is drawn on it as it is on this screen, never sinking into it or hovering over it)
       o.rot += (nx - o.cx) / R; o.cx = nx; o.cy = ny;
       if (nx < camL - m || nx > camL + vw + m || ny < camT - m * 2 || ny > camT + vh + m) return;
       let sc2 = 1; if (o.morph > 0) { o.morph = Math.max(0, o.morph - dt * 1.6); sc2 = 1 + 0.35 * Math.sin(o.morph * 3.14); }
@@ -11127,6 +11379,10 @@ function drawThings(g, X, Y, z, L, T, Rr, B) {   // toys and items, on both maps
     if (d.k === 'b') { g.fillStyle = d.kind === 6 ? '#7a3dd6' : d.kind === 5 ? '#3fa66b' : '#ffc233'; g.fillRect(x - s / 2, y - s / 2, s, s); if (z >= 6) { g.strokeStyle = '#16100c'; g.lineWidth = 1; g.strokeRect(x - s / 2, y - s / 2, s, s); } }
     else { g.fillStyle = '#ff8a1f'; g.beginPath(); g.arc(x, y, s / 2, 0, TAU); g.fill(); if (z >= 6) { g.strokeStyle = '#16100c'; g.lineWidth = 1; g.stroke(); } }
   }
+  if (w.elv && w.elv.length) {   // (v255) elevators: a grey line up the shaft
+    g.strokeStyle = '#b07a3c'; g.lineWidth = Math.max(1.5, z * 0.3); g.lineCap = 'round';
+    for (const e of w.elv) { if (e.gone) continue; const x = (e.x0 + e.x1) / 2 / TS, y0 = e.top / TS, y1 = e.bot / TS; if (x < L - 2 || x > Rr + 2 || y1 < T - 2 || y0 > B + 2) continue; g.beginPath(); g.moveTo(X(x), Y(y0)); g.lineTo(X(x), Y(y1)); g.stroke(); }
+  }
   if (w.ropes && w.ropes.length) {   // rope bridges: a brown line from end to end, sagging a little
     g.strokeStyle = '#b07a3c'; g.lineWidth = Math.max(1.5, z * 0.22); g.lineCap = 'round';
     for (const r of w.ropes) { if (r.gone) continue; const ax = r.ax / TS, ay = r.ay / TS, bx = r.bx / TS, by = r.by / TS; if (Math.max(ax, bx) < L || Math.min(ax, bx) > Rr || Math.max(ay, by) < T - 2 || Math.min(ay, by) > B + 2) continue;
@@ -11260,7 +11516,7 @@ function mmNoteSet(k) {
   if (k === mmNoteK) return; mmNoteK = k; [...box.children].forEach((s, i) => s.classList.toggle('on', i === k));
 }
 function toggleMmBig(on) {
-  mmBigOn = on; $('mmbig').classList.toggle('hide', !on);
+  mmBigOn = on; $('mmbig').classList.toggle('hide', !on); if (on) try { achCount('bigmap', 50, 'map_50'); } catch (e) {}
   if (on) { sfx('ui'); mb.ptr.clear(); requestAnimationFrame(() => { mbSize(); mbFind(); drawMinimapBig(); }); }
 }
 $('mm').addEventListener('click', e => { e.stopPropagation(); toggleMmBig(true); });
@@ -11288,7 +11544,7 @@ $('mmbig').addEventListener('pointerdown', e => { if (e.target === $('mmbig')) {
   const up = e => {   // (a tap, not a drag: sets a waypoint there, or takes the one there is away)
     const tp = mb.tap; mb.tap = null;
     if (e.type === 'pointerup' && tp && tp.id === e.pointerId && mb.ptr.size === 1 && performance.now() - tp.t < 600) {
-      if (S.wp) S.wp = null; else { const m = S.map; S.wp = [clamp(mb.cx + (tp.x - c.width / 2) / mb.z, 0, m.W) * TS, clamp(mb.cy + (tp.y - c.height / 2) / mb.z, 0, m.H) * TS, S.slot]; }
+      if (S.wp) S.wp = null; else { const m = S.map; S.wpFrom = S.b ? [S.b.x, S.b.y] : null; S.wp = [clamp(mb.cx + (tp.x - c.width / 2) / mb.z, 0, m.W) * TS, clamp(mb.cy + (tp.y - c.height / 2) / mb.z, 0, m.H) * TS, S.slot]; }
       sfx('ui'); drawMinimapBig(); drawMinimap();
     }
     mb.ptr.delete(e.pointerId); mb.pd = 0; if (!mb.ptr.size) c.classList.remove('drag'); };
@@ -11461,6 +11717,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [255, 'Elevators', ['Elevators: build one at the edge of a ledge, and it rides from the ground below up to the ledge and back. Press its button and it runs for 5 minutes, then goes back down and waits at the bottom. Players, crates and balls all ride it, and it is solid: do not be under it when it comes down. There is a one-button and a two-button kind, and you put the buttons where you like. A few are already on every map.', 'Rope bridges are solid from below now: jump into one and you bump into it.', 'Ground springs now throw crates, balls and springs up too, straight up as they throw you. A big stack is too heavy to throw, and boosters cannot push a heavy stack either.', 'Lots of new achievements: building as many of something as a map allows, mini games, elevators, and plenty of silly ones.', 'Chat achievements no longer say which chat they count in.', 'A dropped connection no longer stops your game: you keep playing while it reconnects, usually without a loading screen. An update no longer reloads the game in the middle of a run: it waits for the main menu.']],
   [254, 'Tidier pop-ups and maps', ['Every pop-up now closes when you tap the space around it.', 'The big map no longer changes size when you set or clear a waypoint.', 'The mini map\'s corners now follow the rounded card it sits in, instead of poking out past it.', 'Chat achievements only count when somebody else is there to see the message (with chat on and you not muted).']],
   [253, 'Back to the top', ['Every window and page now opens at its top, so you never have to scroll back up.']],
   [252, 'Gold', ['Every achievement picture is gold now, like a trophy, each still its own shape.']],

@@ -2050,7 +2050,9 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
      the map itself, so every device and the server agree. Each sits on one of the map's own coin spots (a place you can reach), away from the start,
      away from every mini game layout, and far apart. How many are out: 1 to 5 at random per map, or what a private game's maker chose */
   const JACK_MAX = 5;
-  function jackHash(m) { let h = 2166136261 >>> 0; const cs = m.coins || []; h = Math.imul(h ^ cs.length, 16777619) >>> 0; for (let i = 0; i < cs.length; i += 7) { h = Math.imul(h ^ (cs[i][0] | 0), 16777619) >>> 0; h = Math.imul(h ^ (cs[i][1] | 0), 16777619) >>> 0; } return h >>> 0; }
+  const JHC = typeof WeakMap === 'function' ? new WeakMap() : null;   // (v255: worked out once per map: it was asked for every coin on every frame)
+  function jackHash(m) { const cs = m.coins || []; if (JHC) { const c = JHC.get(m); if (c && c.cs === cs && c.n === cs.length) return c.h; } const h = jackHash0(m); if (JHC) JHC.set(m, { cs, n: cs.length, h }); return h; }
+  function jackHash0(m) { let h = 2166136261 >>> 0; const cs = m.coins || []; h = Math.imul(h ^ cs.length, 16777619) >>> 0; for (let i = 0; i < cs.length; i += 7) { h = Math.imul(h ^ (cs[i][0] | 0), 16777619) >>> 0; h = Math.imul(h ^ (cs[i][1] | 0), 16777619) >>> 0; } return h >>> 0; }
   function jackRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function jackList(m, seed) {   // [{ i (its coin spot), x, y, c (coins), d (diamonds), big (a diamond jackpot) }]: 5 (or fewer on a tiny map). v250: seed = the game (a public round, or a private game): a new game, new places and new amounts
     if (!m) return []; seed = (seed >>> 0) || 0; const ck = m._jk || null; if (ck && ck.s === seed) return ck.L;

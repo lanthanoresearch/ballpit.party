@@ -15,7 +15,7 @@
         for (let xx = r[0]; xx < r[0] + r[2]; xx++) if (xx >= 0 && xx < W) grid[yy * W + xx] = r[4];
       }
     }
-    const w = { W, H, grid, map, dyn: [], dynBy: new Map(), follow: false, doors: [], plates: [], btns: [], see: [], pads: [], portals: [], ropes: [], ev: [], focus: null, sspr: new Set() };   // (sspr: which ground-spring tiles are super ones)
+    const w = { W, H, grid, map, dyn: [], dynBy: new Map(), follow: false, doors: [], plates: [], btns: [], see: [], pads: [], portals: [], ropes: [], elv: [], ev: [], focus: null, sspr: new Set() };   // (sspr: which ground-spring tiles are super ones)
     const G = map.gadgets || {};
     (G.doors || []).forEach((d, i) => { const o = { id: i, uid: hash32('d' + i), x: d[0], y: d[1], w: d[2], h: d[3], open: false, latched: false }; w.doors.push(o); setDoorTiles(w, o, false); });
     (G.plates || []).forEach(p => w.plates.push({ x: p[0], y: p[1], w: p[2], to: p[3], on: false }));
@@ -25,9 +25,9 @@
     const PB = (map.props || []).map(box), cut = PB.map(b => nb.some(z => b[2] > z.tx0 * TS && b[0] < (z.tx1 + 1) * TS && b[3] > z.ty0 * TS && b[1] < (z.ty1 + 1) * TS));
     for (let more = true; more;) { more = false; for (let i = 0; i < PB.length; i++) if (!cut[i]) for (let j = 0; j < PB.length; j++) if (cut[j] && PB[i][2] > PB[j][0] + 2 && PB[i][0] < PB[j][2] - 2 && Math.abs(PB[i][3] - PB[j][1]) < 6) { cut[i] = more = true; break; } }   // (nothing of the map's own starts in the start zone or by the finish flag, nor anything stacked on such a thing)
     (map.props || []).forEach((p, i) => { if (cut[i]) return; const d = addProp(w, p[0], (p[1] + 0.5) * TS, p[2] * TS - propDims(p[0]).half - 0.5); d.nap = true; d.m0 = true; });   /* (the map's own things start out at rest: each one checks it is held up once somebody comes near) */   // pushable yellow things; each player has their own copy (never shared)
-    natRopes(w, map);
+    natRopes(w, map); natElv(w, map);
     w.games = [];   // (v238: the mini games come in once the world knows what was built: see setGames)
-    for (const L of [w.see, w.pads, w.portals, w.ropes || [], w.doors, w.btns, w.plates]) for (const q of L) q.mm = 1;   // (the map's own: never anybody's)
+    for (const L of [w.see, w.pads, w.portals, w.ropes || [], w.elv || [], w.doors, w.btns, w.plates]) for (const q of L) q.mm = 1;   // (the map's own: never anybody's)
     return w;
   }
 
@@ -197,6 +197,7 @@
     if (boxHits(w, d.x, d.y + 3, ex - 1, ey)) return true;
     for (let i = 0; i < w.see.length; i++) { const s = w.see[i]; if (Math.abs(s.cx - d.x) < s.hl + ex + 10 && Math.abs(s.cy - d.y) < s.hl + ey + 30) return true; }
     if (w.ropes) for (const r of w.ropes) if (!r.gone && d.x > r.ax - ex && d.x < r.bx + ex) { const q = ropeAt(r, d.x); if (Math.abs(d.y + ey - q.y) < 12) return true; }
+    if (elvHolds(w, d, ex, ey)) return true;   // (v255)
     for (let i = 0; i < w.dyn.length; i++) { const o = w.dyn[i]; if (o === d || o.burn > 0 || Math.abs(o.x - d.x) > 80 || o.y <= d.y || o.y - d.y > 80) continue; const e = o.r || Math.max(o.hw, o.hh) * 1.42; if (Math.abs(o.x - d.x) < e + ex && o.y - e < d.y + ey + 4) return true; }
     return false;
   }
@@ -491,7 +492,7 @@
     let c = CT[nCT]; if (!c) c = CT[nCT] = {};
     nCT++;
     c.a = a; c.b = b; c.px = h[0]; c.py = h[1]; c.sep = h[2]; c.nx = h[3]; c.ny = h[4]; c.key = key;
-    c.kvx = 0; c.kvy = 0; c.pl = null; c.rp = null; c.pp = false; c.u = 0; c.mu = 0.5; c.mk = 0; c.e = 0; c.eT = 1e9; c.eCap = 1e9; c.eMin = 0; c.Pn = 0; c.Pt = 0; c.Pb = 0;
+    c.kvx = 0; c.kvy = 0; c.pl = null; c.rp = null; c.ep = null; c.pp = false; c.u = 0; c.mu = 0.5; c.mk = 0; c.e = 0; c.eT = 1e9; c.eCap = 1e9; c.eMin = 0; c.Pn = 0; c.Pt = 0; c.Pb = 0;
     return c;
   }
   const isBall = d => d.k === 'o';
@@ -668,7 +669,9 @@
     for (const r of w.ropes) {
       if (r.gone || b.x < r.ax - 2 || b.x > r.bx + 2) continue;
       const s = ropeAt(r, b.x), foot = b.y + R, py = b._ropeY === undefined ? b.y : b._ropeY;
-      if (foot < s.y - 2 || foot > s.y + 26 || py + R > s.y + 12 || b.vy < s.vy - 60) continue;   // (above it, or coming down through it this moment: never from below)
+      { const head = b.y - R, ph = py - R, und = s.y + 8;   // (v255: its underside is solid too: jumping up into it you bump your head, and the bridge ripples)
+        if (b.y > s.y + 8 && ph >= und - 3 && head < und && b.x > r.ax + 4 && b.x < r.bx - 4) { if (!b.kin) { b.y = und + R; const kick = Math.min(0, b.vy - s.vy); if (kick < 0) { const i = Math.max(1, Math.min(r.n - 1, Math.round((b.x - r.ax) / r.L * r.n))); r.v[i] += kick * 0.35; if (i > 1) r.v[i - 1] += kick * 0.15; if (i < r.n - 1) r.v[i + 1] += kick * 0.15; } if (b.vy < s.vy) b.vy = Math.max(0, s.vy); } continue; } }
+      if (foot < s.y - 2 || foot > s.y + 26 || py + R > s.y + 12 || b.vy < s.vy - 60) continue;   // (above it, or coming down through it this moment)
       if (!b.kin) { b.y = s.y - R; if (b.vy > s.vy) b.vy = s.vy; b.ground = true; b.gType = 1; b.flat = Math.abs(s.s) < 0.12; if (!b.flat) b.vx += s.s * 380 * (b.dt || 1 / 60); }
       ropeLoad(r, b.x, wt); on = true;
     }
@@ -725,8 +728,207 @@
       for (const o of w.ropes) if (!o.gone && x >= o.ax - 10 && x <= o.bx + 10 && Math.abs(ropeAt(o, x).y - y) < 60) return false;
       for (const p of w.portals) if (!p.gone && [p.a, p.b].some(e => Math.abs(e.x - x) < 40 && Math.abs(e.y - y) < 80)) return false;
       for (const p of w.pads) if (!p.gone && x > p.x * TS - 4 && x < (p.x + p.w) * TS + 4 && Math.abs(p.y * TS - y) < 50) return false;
+      for (const e of w.elv || []) if (!e.gone && x > e.x0 - 10 && x < e.x1 + 10 && y > e.top - 3 * TS && y < e.bot + 20) return false;   // (v255: never across an elevator's shaft)
     }
     return true;
+  }
+  /* ---------- (v255) elevators: a platform in a shaft beside a ledge, with a red button at the top (on the ledge, by the shaft) and one at the bottom (on the
+     ground beside the shaft). It rests until somebody presses a button; then it runs for 5 minutes: it waits 5 seconds at each end and rides between them,
+     and after the 5 minutes it stops at the next end it comes to. A press while it runs gives it 5 minutes more. Where the platform is comes from the clock
+     and its run alone (s0: when the run began, p0: which part of the round it began with, end: when it was to stop, r0: the end it rested at before), so
+     every device works out the very same place; the server says when a run starts. The record: ['elv', left column, top row, bottom row], two blocks wide.
+     Players ride it from above (and pass up through it from below); crates, balls and springs ride it too, and anything under it as it comes down is pushed
+     out of the shaft. ---------- */
+  const ELV_W = 2, ELV_V = 100, ELV_WAIT = 5000, ELV_TH = 12, ELV_MIN = 3, ELV_MAX = 40, ELV_RUN = 300000;
+  const elvGround = t => t === 1 || t === 3;   // (it stands on dirt or ice: never on lava, water, a spring or nothing at all)
+  function elvQ(q) { return [Math.round(q[1]), Math.round(q[2]), Math.round(q[3])]; }
+  function elvSides(w, x, yt, yb) {   // where its two buttons go: the top one on the ledge right by the shaft, the bottom one on the ground right beside the shaft (the side away from the ledge if it can)
+    const T = (a, b) => tile(w, a, b), edgeL = elvGround(T(x - 1, yt)) && T(x - 1, yt - 1) === 0, edgeR = elvGround(T(x + ELV_W, yt)) && T(x + ELV_W, yt - 1) === 0;
+    if (!edgeL && !edgeR) return null;
+    const tb = edgeL ? [x - 1, yt] : [x + ELV_W, yt], spot = c => elvGround(T(c, yb)) && T(c, yb - 1) === 0 && T(c, yb - 2) === 0;
+    const far = edgeL ? x + ELV_W : x - 1, near = edgeL ? x - 1 : x + ELV_W, bb = spot(far) ? [far, yb] : spot(near) ? [near, yb] : null;
+    return bb ? { tb, bb } : null;
+  }
+  function elvArea(e) { return [e.x0, e.top - 2 * TS, e.x1, e.bot]; }   // (the shaft, from 2 blocks above the ledge down to the ground)
+  const elvBtnsOf = q => { const out = []; for (let i = 4; i + 1 < q.length && out.length < 2; i += 2) out.push([Math.round(q[i]), Math.round(q[i + 1])]); return out; };   // (a built one's buttons: one or two, where the builder put them)
+  function elvBtnOk(w, x, yt, yb, bx, by, more) {   // (v255) can a button of the elevator in columns x, x+1 (top row yt, bottom row yb) go on the ground at bx, by? on dirt or ice, room above, near the shaft, never in it
+    const T = (a, b) => tile(w, a, b);
+    if (!Number.isFinite(bx) || !Number.isFinite(by) || !elvGround(T(bx, by)) || T(bx, by - 1) !== 0 || T(bx, by - 2) !== 0) return false;
+    if (bx >= x - 1 && bx <= x + ELV_W && by > yt && by < yb) return false;   // (not hanging on the side of the shaft)
+    if (bx >= x && bx < x + ELV_W) return false;   // (never in the shaft itself)
+    if (bx < x - 20 || bx > x + ELV_W + 20 || by < yt - 8 || by > yb + 8) return false;   // (within 20 blocks of it, from a little above the ledge to a little below the ground)
+    if (gadgetTile(w, bx, by - 1) || gadgetTile(w, bx, by)) return false;
+    for (const o of w.pads) if (!o.gone && o.y === by && bx >= o.x - 1 && bx <= o.x + o.w) return false;
+    for (const o of w.see) if (!o.gone && Math.abs(o.cx - (bx + 0.5) * TS) < o.hl + TS && Math.abs(o.cy - by * TS) < 90) return false;
+    for (const d of w.dyn) if (!(d.burn > 0) && !d.gone) { const e = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42; if (d.x + e > bx * TS && d.x - e < (bx + 1) * TS && d.y + e > (by - 2) * TS && d.y - e < by * TS) return false; }
+    for (const B of more || []) if (Math.abs(B[0] - bx) < 2 && B[1] === by) return false;
+    return true;
+  }
+  function elvOk(w, q, shaftOnly) {   // can an elevator go here? (shaftOnly: its shaft alone, while its buttons are still being placed) the shaft clear of everything from 2 blocks above the ledge's top down to solid ground, the right height, beside the edge of a ledge, and its buttons where buttons may go
+    if (!Array.isArray(q) || (q.length !== 4 && q.length !== 6 && q.length !== 8) || q[0] !== 'elv' || !q.slice(1).every(Number.isFinite)) return false;
+    if (shaftOnly) q = q.slice(0, 4);
+    const [x, yt, yb] = elvQ(q), T = (a, b) => tile(w, a, b), h = yb - yt;
+    if (x < 2 || x + ELV_W >= w.W - 2 || yt < 3 || yb >= w.H - 1 || h < ELV_MIN || h > ELV_MAX) return false;
+    for (let c = x; c < x + ELV_W; c++) { for (let r = yt - 2; r < yb; r++) if (T(c, r) !== 0) return false; if (!elvGround(T(c, yb))) return false; }
+    const edgeL = elvGround(T(x - 1, yt)) && T(x - 1, yt - 1) === 0, edgeR = elvGround(T(x + ELV_W, yt)) && T(x + ELV_W, yt - 1) === 0;
+    if (!edgeL && !edgeR) return false;   // (its top is level with the top of a ledge right beside it: you roll off it onto the ground)
+    let btns; if (shaftOnly) btns = []; else if (q.length === 4) { const sd = elvSides(w, x, yt, yb); if (!sd) return false; btns = [sd.bb, sd.tb]; } else btns = elvBtnsOf(q);   // (the map's own: one at each end. A built one: where its builder put them)
+    for (let i = 0; i < btns.length; i++) if (!elvBtnOk(w, x, yt, yb, btns[i][0], btns[i][1], btns.slice(0, i))) return false;
+    const x0 = x * TS, x1 = (x + ELV_W) * TS, y0 = (yt - 2) * TS, y1 = yb * TS, spots = [[x0, y0, x1, y1]].concat(btns.map(B => [B[0] * TS, (B[1] - 2) * TS, (B[0] + 1) * TS, B[1] * TS]));
+    const hit = (a0, b0, a1, b1, m) => spots.some(z => a1 > z[0] - m && a0 < z[2] + m && b1 > z[1] - m && b0 < z[3] + m);
+    for (const e of w.elv || []) if (!e.gone) { const A = elvArea(e); if (hit(A[0], A[1], A[2], A[3], TS)) return false; for (const B of e.btns) if (hit(B[0] * TS, (B[1] - 2) * TS, (B[0] + 1) * TS, B[1] * TS, 4)) return false; }   // (never in, on or right beside another one or its buttons)
+    for (const o of w.ropes || []) if (!o.gone && hit(Math.min(o.ax, o.bx), Math.min(o.ay, o.by) - 60, Math.max(o.ax, o.bx), Math.max(o.ay, o.by) + 90, 4)) return false;
+    for (const o of w.see) if (!o.gone && hit(o.cx - o.hl, o.cy - 20, o.cx + o.hl, o.cy + 46, 4)) return false;
+    for (const o of w.portals) if (!o.gone) for (const p of [o.a, o.b]) if (hit(p.x - 40, p.y - 80, p.x + 40, p.y, 4)) return false;
+    for (const o of w.pads) if (!o.gone && hit(o.x * TS, o.y * TS - 14, (o.x + o.w) * TS, o.y * TS + 4, 2)) return false;
+    for (const o of w.doors) if (!o.gone && hit(o.x * TS, o.y * TS, (o.x + o.w) * TS, (o.y + o.h) * TS, 2)) return false;
+    for (const o of w.btns.concat(w.plates)) if (!o.gone && hit(o.x * TS, o.y * TS - 24, (o.x + (o.w || 1)) * TS, o.y * TS, 2)) return false;
+    for (const o of w.pwrs || []) if (!o.gone && hit(o.x - 20, o.y - 20, o.x + 20, o.y + 20, 2)) return false;
+    { const cps = w.map && w.map.checkpoints; if (cps) for (const c of cps) if (c[0] > -1000 && hit(c[0] * TS, (c[1] - 2) * TS, (c[0] + 1) * TS, c[1] * TS, 2)) return false; }
+    for (const d of w.dyn) if (!(d.burn > 0) && !d.gone) { const e = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42; if (hit(d.x - e, d.y - e, d.x + e, d.y + e, 2)) return false; }   // (nothing at all where it goes: not even a crate or a ball)
+    return true;
+  }
+  function addElv(w, q) {
+    const [x, yt, yb] = elvQ(q); if (!w.elv) w.elv = [];
+    let btns = q.length >= 6 ? elvBtnsOf(q) : null; if (!btns || !btns.length) { const sd = elvSides(w, x, yt, yb) || { tb: [x - 1, yt], bb: [x + ELV_W, yb] }; btns = [sd.bb, sd.tb]; }
+    const e = { q: [x, yt, yb], x0: x * TS, x1: (x + ELV_W) * TS, top: yt * TS, bot: yb * TS, btns, uid: hash32('e' + x + ',' + yt), gone: false, s0: 0, p0: 0, end: 0, r0: 0 };
+    const d = e.bot - e.top; e.T = Math.max(1500, d / ELV_V * 1000); e.cyc = 2 * e.T + 2 * ELV_WAIT;
+    w.elv.push(e); return e;
+  }
+  const elvBtnEnd = (e, i) => { const B = e.btns[i]; return B && Math.abs(B[1] - e.q[1]) < Math.abs(B[1] - e.q[2]) ? 1 : 0; };   // (a button nearer the top calls it up to the top; one nearer the ground, down to the ground)
+  function elvTile(w, x, y) {   // a tile of an elevator's shaft or one of its buttons (or the ground under a button): nothing is built or dug there
+    for (const e of w.elv || []) { if (e.gone) continue; if (x >= e.q[0] && x < e.q[0] + ELV_W && y >= e.q[1] - 2 && y < e.q[2]) return true; for (const B of e.btns) if (x === B[0] && (y === B[1] || y === B[1] - 1)) return true; }
+    return false;
+  }
+  function elvLow(w, e) {   // (should anything ever be in the shaft after all: it only goes down to just above it)
+    for (let r = e.q[1]; r < e.q[2]; r++) for (let c = e.q[0]; c < e.q[0] + ELV_W; c++) { const t = tile(w, c, r); if (t !== 0 && t !== 5) return r * TS - ELV_TH; }
+    return e.bot;
+  }
+  const ELVP = { y: 0, vy: 0, st: 0 };
+  function elvAt(w, e, t) {   // where its top is at the moment t (ms, the server's clock), how fast it moves (px/s) and st: 0 waiting at the bottom, 1 going up, 2 waiting at the top, 3 going down (all while running), 4 at rest at the bottom, 5 at rest at the top
+    const d = e.bot - e.top, T = e.T, W0 = ELV_WAIT, cyc = e.cyc; let y, vy = 0, st;
+    if (!e.s0 || t < e.s0) { st = 4; y = e.bot; }   // (an elevator that is not running always rests at the bottom)
+    else {
+      const off = [0, W0, W0 + T, 2 * W0 + T][e.p0 & 3], u = t - e.s0 + off, ue = Math.max(off, e.end - e.s0 + off), k = Math.floor(ue / cyc), cm = ue - k * cyc;
+      const stS = 0, stopU = cm < W0 ? ue : (k + 1) * cyc;   // (once its time is up it always finishes at the bottom: waiting there already, it stops at once; anywhere else, it carries on round until it is back down)
+      if (u >= stopU) { st = stS ? 5 : 4; y = stS ? e.top : e.bot; }
+      else { const v = ((u % cyc) + cyc) % cyc;
+        if (v < W0) { y = e.bot; st = 0; }
+        else if (v < W0 + T) { const f = (v - W0) / T; y = e.bot - d * (1 - Math.cos(Math.PI * f)) / 2; vy = -d * Math.PI / (2 * T) * Math.sin(Math.PI * f) * 1000; st = 1; }
+        else if (v < 2 * W0 + T) { y = e.top; st = 2; }
+        else { const f = (v - 2 * W0 - T) / T; y = e.top + d * (1 - Math.cos(Math.PI * f)) / 2; vy = d * Math.PI / (2 * T) * Math.sin(Math.PI * f) * 1000; st = 3; } }
+    }
+    const lo = elvLow(w, e); if (lo < e.bot && y > lo) { y = Math.max(e.top - ELV_TH, lo); vy = 0; }
+    ELVP.y = y; ELVP.vy = vy; ELVP.st = st; return ELVP;
+  }
+  function elvPress(w, e, at, t) {   // a button pressed (at: 0 called from the bottom, 1 from the top) at the moment t: it starts, or runs longer. Returns the run as [s0, p0, end, r0]
+    const s = elvAt(w, e, t);
+    if (s.st > 3) { e.r0 = 0; e.s0 = t; e.p0 = at ? 1 : 0; }   // (it rests at the bottom: pressed from down there it waits first, so you can get on; pressed from the top it comes up to you straight away)
+    const off = [0, ELV_WAIT, ELV_WAIT + e.T, 2 * ELV_WAIT + e.T][e.p0 & 3], k = Math.ceil((t + ELV_RUN - e.s0 + off) / e.cyc);
+    e.end = e.s0 - off + k * e.cyc;   // (about 5 minutes, timed to end exactly as it arrives back at the bottom; a press while it runs: about 5 minutes from now, the same way)
+    return [e.s0, e.p0, e.end, e.r0];
+  }
+  function elvSet(e, r) { if (!Array.isArray(r) || r.length < 4 || !r.every(Number.isFinite)) return; e.s0 = r[0]; e.p0 = r[1] & 3; e.end = r[2]; e.r0 = r[3] ? 1 : 0; }
+  const elvRun = e => [e.s0, e.p0, e.end, e.r0];
+  const elvClock = w => (Number.isFinite(w.clk) ? w.clk : Date.now());
+  function elvBtnAt(e, b) {   // which of its buttons a ball is pressing now, if any (rolling over it on the ground)
+    for (let k = 0; k < e.btns.length; k++) { const B = e.btns[k], cx = (B[0] + 0.5) * TS, gy = B[1] * TS; if (Math.abs(b.x - cx) < TS * 0.5 + 2 && b.y + R > gy - 10 && b.y + R < gy + 6) return k; }
+    return -1;
+  }
+  function elvOpen(w, e, y) {   // which way out of the shaft there is room at this height (-1 left, 1 right, 0 none): for what the platform pushes out as it comes down
+    const r = Math.floor((y - 4) / TS), L = tile(w, e.q[0] - 1, r) === 0 && tile(w, e.q[0] - 1, r - 1) === 0, Rt = tile(w, e.q[0] + ELV_W, r) === 0 && tile(w, e.q[0] + ELV_W, r - 1) === 0;
+    return L && Rt ? 0.5 : L ? -1 : Rt ? 1 : 0;
+  }
+  function elvBody(b, w, dt) {   // a player (or a bot) and elevators: the platform is solid. Stood on from above, it carries you up and down; from below you hit its underside.
+    // Caught under it as it comes down: barely under its edge, you are pushed out to the side; really under it, against the ground, you are crushed (b._crush)
+    if (!w.elv || !w.elv.length) return false;
+    const t = elvClock(w); let on = 0;
+    for (const e of w.elv) {
+      if (e.gone || b.x < e.x0 - R || b.x > e.x1 + R) continue;
+      const s = elvAt(w, e, t), y = s.y, vy = s.vy, was = b._elvOn === e.uid, foot = b.y + R, inX = b.x > e.x0 - R * 0.45 && b.x < e.x1 + R * 0.45;
+      if (inX && foot >= y - (was ? 16 : 3) && foot <= y + ELV_TH * 0.6 && b.y < y + 2 && !(b.vy < vy - 60)) { b.y = y - R; if (b.vy > vy) b.vy = vy; b.ground = true; b.gType = 1; b.flat = true; on = e.uid; break; }   // (on top of it)
+      const bot = y + ELV_TH, dx = b.x < e.x0 ? e.x0 - b.x : b.x > e.x1 ? b.x - e.x1 : 0;
+      if (b.y <= y + ELV_TH * 0.5 || dx >= R - 1) continue;   // (its middle is above the deck, or it is beside it)
+      const reach = Math.sqrt(R * R - dx * dx);   // (how far the ball's top reaches up at the edge of the deck)
+      if (b.y - reach >= bot) continue;   // (not touching its underside)
+      const gx = Math.floor(b.x / TS), under = SOLIDT(tile(w, gx, Math.floor((bot + 2 * reach + 1) / TS)));   // (would pushing it down put it into the ground?)
+      if (vy > 0 && under) {   // squeezed between the platform coming down and the ground
+        if (dx > R * 0.35 || b.x < e.x0 + 3 || b.x > e.x1 - 3) { const side = b.x < (e.x0 + e.x1) / 2 ? -1 : 1, nx = side < 0 ? e.x0 - R - 1 : e.x1 + R + 1; if (!SOLIDT(tile(w, Math.floor(nx / TS), Math.floor(b.y / TS)))) { b.x = nx; b.vx = side * Math.max(Math.abs(b.vx), 220); continue; } }   // (barely under its edge: out to the side)
+        if (!b.kin) b._crush = true; continue;
+      }
+      if (!b.kin) { b.y = bot + reach; if (b.vy < Math.max(0, vy)) b.vy = Math.max(0, vy); }   // (its underside: you bump your head on it, and it pushes you down as it comes down)
+    }
+    b._elvOn = on; b._elvY = b.y; return !!on;
+  }
+  function elvContacts(w, d, sh) {   // a crate, ball or spring on an elevator: it rests on it and rides it (only from above)
+    let n = 0; const t = elvClock(w);
+    for (const e of w.elv) {
+      if (e.gone) continue; const ex = d.r || sh.ex; if (d.x + ex < e.x0 || d.x - ex > e.x1) continue;
+      const s = elvAt(w, e, t); if (d.y > s.y + 2) continue;   // (its middle is under the deck: not on it)
+      const pts = d.r ? [[d.x, d.y + d.r]] : [[sh.x - sh.c * sh.hw + sh.s * sh.hh, sh.y - sh.s * sh.hw - sh.c * sh.hh], [sh.x + sh.c * sh.hw + sh.s * sh.hh, sh.y + sh.s * sh.hw - sh.c * sh.hh], [sh.x + sh.c * sh.hw - sh.s * sh.hh, sh.y + sh.s * sh.hw + sh.c * sh.hh], [sh.x - sh.c * sh.hw - sh.s * sh.hh, sh.y - sh.s * sh.hw + sh.c * sh.hh]];
+      for (let k = 0; k < pts.length; k++) {
+        const px = pts[k][0], py = pts[k][1]; if (px < e.x0 || px > e.x1) continue;
+        const sep = s.y - py; if (sep > SPEC || sep < -24) continue;
+        const c = addC(null, d, [px, py, sep, 0, -1], 211106232532992 + ((e.uid >>> 0) % 1000000) * 1024 + k); c.mu = 0.8; c.kvy = s.vy; c.ep = e; n++;
+      }
+    }
+    return n;
+  }
+  function elvShove(w, d, dt) {   // a crate, ball or spring under a platform coming down onto it: pushed out of the shaft to the side if there is a way out; trapped against the ground with none, it is gone (crushed)
+    const t = elvClock(w), sh = d.r ? null : shapeOf(d), ey = d.r || sh.ey, ex = d.r || sh.ex;
+    for (const e of w.elv) {
+      if (e.gone || d.x + ex < e.x0 + 2 || d.x - ex > e.x1 - 2) continue;
+      const s = elvAt(w, e, t); if (d.y <= s.y + 2 || d.y - ey > s.y + ELV_TH + 2) continue;
+      if (!(s.vy > 0)) { d.vy = Math.max(d.vy, 0); continue; }   // (bumped into its underside: it stops there)
+      let o = elvOpen(w, e, d.y + ey); if (o === 0.5) o = d.x < (e.x0 + e.x1) / 2 ? -1 : 1;
+      const low = SOLIDT(tile(w, Math.floor(d.x / TS), Math.floor((d.y + ey + 3) / TS))) && d.y - ey < s.y + ELV_TH - 6;   // (down on the ground with the platform already pressing into it)
+      if (low && (!o || d.y - ey < s.y + ELV_TH - 28)) { (w._elvCr || (w._elvCr = new Set())).add(d); continue; }   // (no way out, or still under it when it is pressed well into it: crushed)
+      if (o) { d.vx = o * Math.max(Math.abs(d.vx), low ? 560 : 260); d.vy = Math.max(d.vy, s.vy); d.nap = false; d.st = 0; }   // (shot out to the side, harder once it is pressing on it)
+    }
+  }
+  const ELVP_ON = { elv: 1 };   // (stands in for 'on a booster' while a thing rides a moving elevator: it never naps then)
+  /* (v255) a crate, ball or spring resting on a ground spring is thrown up too, straight up as a player is: pure physics, nothing added sideways (a crate set
+     dead in the middle bounces there for ever, one off to the side tips off). The spring gives the same push however much is on top, so what rests on the
+     thing shares it: a stack is only jostled, and one pressed down by more than a few times its own weight does not move at all */
+  const SPR_LOAD = 5;
+  function objSpring(w, d) {
+    const ey = d.r || shapeOf(d).ey, by = d.y + ey, tx = Math.floor(d.x / TS), ty = Math.floor((by + 3) / TS);
+    if (tile(w, tx, ty) !== 6 || by < ty * TS - 6 || by > ty * TS + 6) return false;
+    const m = d.m || 1; if ((d._N || 0) > m * GRAV * SPR_LOAD) return false;   // (too much on top of it: too heavy to throw)
+    const sup = w.sspr && w.sspr.has(ty * w.W + tx); d.vy = Math.min(d.vy, -(sup ? OBJ_SUPER : OBJ_BOUNCE)); d.nap = false; d.st = 0;
+    if (w.ev && w.ev.length < 200) w.ev.push({ k: 'obnc', x: d.x, y: by });
+    return true;
+  }
+  function elvHolds(w, d, ex, ey) {   // (for 'nothing floats': a thing resting on an elevator's deck is held up)
+    if (!w.elv || !w.elv.length) return false; const t = elvClock(w);
+    for (const e of w.elv) if (!e.gone && d.x > e.x0 - ex && d.x < e.x1 + ex) { const s = elvAt(w, e, t); if (Math.abs(d.y + ey - s.y) < 12) return true; }
+    return false;
+  }
+  function elvMoving(w, d) {   // (a thing resting on a moving deck, or in a shaft as the deck comes by, never naps)
+    if (!w.elv || !w.elv.length) return false; const t = elvClock(w);
+    for (const e of w.elv) if (!e.gone && d.x > e.x0 - 40 && d.x < e.x1 + 40 && d.y > e.top - 3 * TS && d.y < e.bot + 10) { const s = elvAt(w, e, t); if (s.st === 1 || s.st === 3) return true; }
+    return false;
+  }
+  // a few elevators that are simply part of the map (fewer than rope bridges): beside real drops, spread out, never where the marked routes go, never near the start
+  function natElv(w, map) {
+    const W = w.W, H = w.H, T = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : w.grid[y * W + x]), cand = [];
+    const nodes = []; for (const c of (map.chains || [])) for (const e of c) nodes.push(e);
+    const sx = map.start ? map.start[0] / TS : -99, sy = map.start ? map.start[1] / TS : -99, fl = map.flag, fx = fl ? fl[0] : -99, fy = fl ? fl[1] : -99;   // (the flag is in blocks, the start in pixels)
+    for (let y = 8; y < H - 8; y++) for (let x = 3; x < W - 4; x++) {
+      if (!elvGround(w.grid[y * W + x]) || T(x, y - 1) !== 0) continue;
+      for (const sd of [1, -1]) {
+        const c0 = sd > 0 ? x + 1 : x - ELV_W; if (T(c0, y) !== 0 || T(c0 + 1, y) !== 0) continue;
+        let r = y; while (r < H && r - y <= 26 && T(c0, r) === 0 && T(c0 + 1, r) === 0) r++;
+        if (r - y < 6 || r - y > 24 || !elvGround(T(c0, r)) || !elvGround(T(c0 + 1, r))) continue;   // (a real drop, 6 to 24 blocks, onto solid ground)
+        const q = ['elv', c0, y, r]; if (!elvOk(w, q)) continue;
+        if (Math.abs(c0 - sx) < 16 && Math.abs(y - sy) < 10) continue; if (Math.abs(c0 - fx) < 12 && Math.abs(y - fy) < 10) continue;
+        let clash = false; for (let i = 0; i < nodes.length && !clash; i++) { const n = nodes[i]; if (n[0] + (n[2] || 1) > c0 - 1 && n[0] < c0 + ELV_W + 1 && n[1] > y - 4 && n[1] < r + 1) clash = true; }
+        if (!clash) cand.push([c0, y, r, hash32('el' + c0 + ',' + y)]);
+      }
+    }
+    cand.sort((p, q) => p[3] - q[3]);
+    const out = [], want = Math.max(1, Math.min(3, Math.round(W / 600)));
+    for (const c of cand) { if (out.length >= want) break; if (out.some(o => Math.abs(o[0] - c[0]) < 90)) continue; out.push(c); addElv(w, ['elv', c[0], c[1], c[2]]).nat = true; }
   }
   function hasSupport(w, d, H) {   // (a resting thing checks now and then that something is still under it: by the true shapes, with the thing let down a hair. Only what holds it from below counts, or being wedged between two sides at once, never a wall it leans on or a crate beside it, so nothing is ever left floating)
     const G = 2.5, sh = d.r ? null : shapeOf(d), ex = d.r || sh.ex, ey = d.r || sh.ey, dn = sh ? { x: sh.x, y: sh.y + G, hw: sh.hw, hh: sh.hh, c: sh.c, s: sh.s, ex: sh.ex, ey: sh.ey } : null, out = SUPO;
@@ -740,6 +942,7 @@
       for (let k = 0; k < out.length; k++) if (holds(out[k][3], out[k][4])) return true;
     }
     if (w.ropes) for (const r of w.ropes) if (!r.gone && d.x > r.ax - ex && d.x < r.bx + ex) { const q = ropeAt(r, d.x); if (Math.abs(d.y + ey - q.y) < 10) return true; }
+    if (elvHolds(w, d, ex, ey)) return true;   // (v255)
     for (let i = 0; i < w.see.length; i++) { const s = w.see[i]; if (s.gone || Math.abs(s.cx - d.x) > s.hl + ex + 10 || Math.abs(s.cy - d.y) > s.hl + ey + 30) continue;
       const c = Math.cos(s.ang), sn = Math.sin(s.ang), sd = (d.x - s.cx) * sn - (d.y - s.cy) * c >= 0 ? 1 : -1;
       if (-c * sd < -0.3 && plankGap(s, d, s.ang, sd) < G + 1) return true; }   // (on top of the plank, and on it or a hair above it)
@@ -765,6 +968,7 @@
     for (const d of w.doors) if (!d.gone && x >= d.x && x < d.x + d.w && y >= d.y - 1 && y <= d.y + d.h) return true;
     for (const p of w.portals) if (!p.gone) for (const e of [p.a, p.b]) { const ex = Math.floor(e.x / TS), ey = Math.round(e.y / TS); if (Math.abs(x - ex) <= 1 && (y === ey || y === ey - 1 || y === ey - 2)) return true; }
     const cps = w.map && w.map.checkpoints; if (cps) for (const c of cps) if (Math.abs(c[0] - x) <= 1 && y >= c[1] - 2 && y <= c[1]) return true;
+    if (elvTile(w, x, y)) return true;   // (v255: an elevator's shaft and its buttons)
     return false;
   }
   function portalSpotOk(w, tx, gr) {   // a portal stands on two blocks of dirt or ice with clear air above: never on water or lava, another portal, a button, a plate, a gate or a flag
@@ -777,6 +981,7 @@
   function miscClash(w, q) {   // never a teeter-totter on a teeter-totter or over a booster, and never a booster on a booster or under a teeter-totter (the rule every device checks before building; the server checks it too)
     if (!q || (q[0] !== 'see' && q[0] !== 'pad')) return false;
     const cx = (q[1] + 1) * TS, gr = q[2], sy = gr * TS - 46, SL = 6;
+    { const hl = q[0] === 'see' ? (q[3] === 1 ? 5 : 3) * TS : TS; for (const e of w.elv || []) { if (e.gone) continue; const A = elvArea(e); if (cx + hl > A[0] - 4 && cx - hl < A[2] + 4 && gr * TS > A[1] && gr * TS - 60 < A[3] + 4) return true; for (const B of e.btns) if (Math.abs((B[0] + 0.5) * TS - cx) < hl + TS * 0.5 && Math.abs(B[1] - gr) <= 1) return true; } }   // (v255: never in an elevator's shaft or on its buttons)
     if (q[0] === 'see') { const half = (q[3] === 1 ? 5 : 3) * TS;
       for (const s of w.see) if (!s.gone && Math.abs(s.cx - cx) < s.hl + half - SL && Math.abs(s.cy - sy) < 90) return true;
       for (const p of w.pads) if (!p.gone && p.y === gr && Math.abs((p.x + 1) * TS - cx) < 2 * TS - SL) return true;
@@ -860,6 +1065,7 @@
     if (k === 'bnc' || k === 'spr' || k === 'sspr') return box(a, b - 1, a + (k === 'bnc' ? 2 : 1), b + 1);
     if (k === 'por') return box(a, b - 2, a + 2, b) || box(q[3], q[4] - 2, q[3] + 2, q[4]);
     if (k === 'rope') { const r = ropeQ(q); return box(r[0], Math.min(r[1], r[3]) - 1, r[2] + 2, Math.max(r[1], r[3]) + 1); }
+    if (k === 'elv') return box(a, b - 2, a + ELV_W, (q[3] | 0) + 1);   // (v255: its whole shaft)
     return false;
   }
   function builtIn(g, L) {
@@ -935,10 +1141,11 @@
         for (const o of w.pads) if (inA((o.x + 1) * TS, (o.y - 0.5) * TS)) hide(o);
         for (const o of w.portals) if (inA(o.a.x, o.a.y - 20) || inA(o.b.x, o.b.y - 20)) hide(o);
         for (const o of w.ropes || []) if (inA(o.ax, o.ay) || inA(o.bx, o.by)) hide(o);
+        for (const o of w.elv || []) if (o.x1 > A0 && o.x0 < A1 && o.bot > B0 && o.top - 2 * TS < B1) hide(o);   // (v255)
         for (const o of w.pwrs || []) if (inA(o.x, o.y)) hide(o);
       } else {
         if (g.clr) for (const [i, t] of g.clr) if (w.grid[i] === 0) { w.grid[i] = t; ch.push([i % w.W, Math.floor(i / w.W)]); } g.clr = null;
-        const k = mgKey(g); for (const L of [w.doors, w.plates, w.btns, w.see, w.pads, w.portals, w.ropes || [], w.pwrs || []]) for (const o of L) if (o.mgGone === k) { o.gone = false; o.mgGone = undefined; }
+        const k = mgKey(g); for (const L of [w.doors, w.plates, w.btns, w.see, w.pads, w.portals, w.ropes || [], w.elv || [], w.pwrs || []]) for (const o of L) if (o.mgGone === k) { o.gone = false; o.mgGone = undefined; }
       }
       if (!v) wakeAround(w, g.x0 * TS - 8, (g.y0 - 1) * TS, g.x1 * TS + 8, g.y1 * TS + 8); };
     for (const g of old) if (!nk.has(mgKey(g))) {
@@ -980,6 +1187,7 @@
     for (const o of w.portals) for (const e of [o.a, o.b]) if (!o.gone && inA(e.x, e.y - 20) && at(e.x, e.y - 20)) return res;
     for (const o of w.ropes || []) if (!o.gone && o.bx > A0 && o.ax < A1 && Math.max(o.ay, o.by) > B0 && Math.min(o.ay, o.by) < B1 && at(Math.max(A0, Math.min(A1, (o.ax + o.bx) / 2)), (o.ay + o.by) / 2)) return res;
     for (const o of w.pwrs || []) if (!o.gone && inA(o.x, o.y) && at(o.x, o.y)) return res;
+    for (const o of w.elv || []) if (!o.gone && o.x1 > A0 && o.x0 < A1 && o.bot > B0 && o.top - 2 * TS < B1 && at(Math.max(A0 + 1, Math.min(A1 - 1, (o.x0 + o.x1) / 2)), Math.max(B0 + 1, Math.min(B1 - 1, (o.top + o.bot) / 2)))) return res;
     for (const c of (cps || []).concat((w.map && w.map.checkpoints) || [])) if (c && c[0] > -1000 && inA((c[0] + 0.5) * TS, (c[1] - 0.5) * TS) && at((c[0] + 0.5) * TS, (c[1] - 0.5) * TS)) return res;
     if (L && builtIn(g, L) && no('thing')) return res;
     return res;
@@ -1186,6 +1394,7 @@
     for (const q of w.portals) if (!q.gone && (inC(q.a.x, q.a.y, 20) || inC(q.b.x, q.b.y, 20)) && !mine('por', q)) return 'a portal';
     for (const q of (w.ropes || [])) if (!q.gone && (inC(q.ax, q.ay) || inC(q.bx, q.by) || inC((q.ax + q.bx) / 2, (q.ay + q.by) / 2)) && !mine('r', q)) return 'a rope bridge';
     for (const q of w.doors) if (!q.gone && inC((q.x + q.w / 2) * TS, (q.y + q.h / 2) * TS, q.h * TS / 2) && !mine('g', q)) return 'a gate';
+    for (const q of (w.elv || [])) if (!q.gone && (inC((q.x0 + q.x1) / 2, q.top, TS) || inC((q.x0 + q.x1) / 2, q.bot, TS) || inC((q.x0 + q.x1) / 2, (q.top + q.bot) / 2, TS)) && !mine('e', q)) return 'an elevator';
     for (const q of w.btns) if (inC((q.x + 0.5) * TS, q.y * TS) && !mine('btn', q)) return 'a button';
     for (const q of w.plates) if (!q.gone && inC((q.x + q.w / 2) * TS, q.y * TS) && !mine('plate', q)) return 'a trigger plate';
     for (const c of (cps || [])) if (c[0] > -1000 && inC((c[0] + 0.5) * TS, c[1] * TS) && !mine('c', c)) return 'a checkpoint flag';
@@ -1260,6 +1469,7 @@
       d.sleep = false;
       if (d.nap && movingP.length && movingP.some(s => Math.abs(s.cx - d.x) < s.hl + 60 && Math.abs(s.cy - d.y) < s.hl + 80)) { d.nap = false; d.st = 0; }   // (a plank that moves wakes what rests on it)
       if (d.nap && w.ropes.length && w.ropes.some(r => r.moving > 0 && !r.gone && d.x > r.ax - 40 && d.x < r.bx + 40 && Math.abs(ropeAt(r, d.x).y - d.y) < 90 && Math.abs(ropeAt(r, d.x).vy) > 15)) { d.nap = false; d.st = 0; }   // (and so does a rope bridge that swings)
+      if (d.nap && w.elv && w.elv.length && elvMoving(w, d)) { d.nap = false; d.st = 0; }   // (v255: an elevator moving by wakes what is on it or in its shaft)
       if (d.nap && pbMove) { const pm = pbB ? pbB.get(Math.floor(d.x / PB)) || NONE : pbMove, e = (d.r || d.hw * 1.42) + R + 6; if (e > PB) { if (pbMove.some(p => Math.abs(p.x - d.x) < e && Math.abs(p.y - d.y) < e)) { d.nap = false; d.st = 0; } } else if (pm.some(p => Math.abs(p.x - d.x) < e && Math.abs(p.y - d.y) < e)) { d.nap = false; d.st = 0; } }   // (a player moving right by something resting on them or against them wakes it: it falls or rolls the moment they move away)
       if (d.nap) { if (!d._far && dynTick % 15 === 0) chk.push(d); continue; }   // (all together every 15th step, so the squares are filled in once for all of them)
       d._dyn = true; act.push(d);
@@ -1279,6 +1489,7 @@
       if (tileContacts(w, d, sh)) lavaOf.add(d);
       if (w.see.length && plankContacts(w, d, sh)) d._pl = true;
       if (w.ropes.length) ropeContacts(w, d, sh);
+      if (w.elv && w.elv.length) elvContacts(w, d, sh);   // (v255)
       const e = d.r || Math.max(sh.ex, sh.ey);
       d._ppN = 0;
       if (w.pb && !d.coast) for (let q = 0; q < w.pb.length; q++) {   // a player's ball is solid to everything: nothing is pushed into it or squeezed into it, however much is piled around (only the player's own moving pushes things, as before)
@@ -1318,6 +1529,7 @@
       const c = CT[k];
       if (c.sep > 0.5 && !(c.Pn > 0)) continue;   // (a contact that is only being watched for: nothing rests on it yet)
       if (c.rp) c.b._onP = true;   // (on a rope bridge)
+      if (c.ep) { c.b._onP = true; const es = elvAt(w, c.ep, elvClock(w)); if (es.st === 1 || es.st === 3) c.b._pad = c.b._pad || ELVP_ON; }   // (v255: on an elevator: never naps while it moves)
       if (c.ny < -0.5) { c.b.gr = true; if (c.Pn > 0) c.b.touch = true; if (!c.a && !c.pl) { const t = tile(w, Math.floor((c.px - c.nx) / TS), Math.floor((c.py - c.ny * 2) / TS)); if (t === 3) c.b._ice = true; } }
       if (c.a && c.ny > 0.5) { c.a.gr = true; c.a.touch = true; }
       if (c.a && Math.abs(c.nx) > 0.5 && c.Pn > 0) { c.a.touch = true; c.b.touch = true; }
@@ -1334,7 +1546,10 @@
       } else d._tip = 0;
       if (!isBall(d) && d.gr && !d._pl && !d._onP && !d._ice && !d._pad && Math.abs(d.av) < 1.2 && d.vx * d.vx + d.vy * d.vy < 25 * 25) { const k = Math.max(0, 1 - 5 * dt); d.av *= k; d.vx *= k; }   // (a crate rocking a hair on something round settles instead of rocking for ever: only the slowest wobble is calmed, a real slide or fall is not)
       if (w.see.length) seeGuard(w, d, d.r || shapeOf(d).ey);
-      if (w.pads.length && d.gr) { const pd = padAt(w, d.x, d.y + (d.r || shapeOf(d).ey)); if (pd) { d.vx = approach(d.vx, pd.dir * PAD_V * 0.8, 6000 * dt); pd.t = 0.3; d._pad = pd; } }
+      if (w.pads.length && d.gr && (d._N || 0) <= (d.m || 1) * GRAV * SPR_LOAD) { const pd = padAt(w, d.x, d.y + (d.r || shapeOf(d).ey)); if (pd) {   // (v255: one pressed down by more than a few times its own weight just sits there)
+        d.vx = approach(d.vx, pd.dir * PAD_V * 0.8, 6000 * dt); pd.t = 0.3; d._pad = pd; } }
+      if (d.gr && d.vy > -60) objSpring(w, d);   // (v255: a ground spring throws it up too, and a little to the side)
+      if (w.elv && w.elv.length) elvShove(w, d, dt);
       if (w.portals.length) { d.pcd = Math.max(0, (d.pcd || 0) - dt); if (Math.abs(d.vx) > 15) d.pdir = d.vx > 0 ? 1 : -1;
         if (!d.pcd && d.vy > -60 && d.gr) { const ey = d.r || shapeOf(d).ey, pt = portalAt(w, d.x, d.y + ey);
           if (pt && fol) { d.mineT = 0; d.keep = 0; d.pred = 0; d.coast = false; d.pcd = 0.4; }   // (v231: in a shared world only the server takes things through a portal. A device moving one lets go of it at the portal, so the two never take it through each on their own and send it back and forth)
@@ -1343,7 +1558,8 @@
       const still = d.vx * d.vx + d.vy * d.vy < LIN_SLEEP * LIN_SLEEP && Math.abs(d.av) < ANG_SLEEP && (d._far || ((!d._pl || !plankMoving(w, d)) && !d._pad));
       d.st = still ? (d.st || 0) + dt : 0;
       const burn = lavaOf.has(d);
-      if (burn || d.y > killYAt(w, d.x) || d.x < -OOB * TS || d.x > (w.W + OOB) * TS || d.y < -OOB * TS || burnZone(w, d)) {   /* (lava, off the map, or into the start zone, where nothing may be left: it burns up for good) */ d.bx = d.x; d.by = d.y; d.bl = burn || zoneP(w.map, d.x, d.y, 0) ? 1 : 0; d.bfx = 0; d.burn = 1e9; d.x = -99999; d.y = -99999; d.vx = d.vy = 0; d.av = 0; d.st = 0; if (d.ownPub) (w.lost || (w.lost = [])).push(d); }   // lost for good: this map will not give it back
+      const crushed = !!(w._elvCr && w._elvCr.size && w._elvCr.has(d)); if (crushed) w._elvCr.delete(d);   // (v255: crushed under an elevator)
+      if (crushed || burn || d.y > killYAt(w, d.x) || d.x < -OOB * TS || d.x > (w.W + OOB) * TS || d.y < -OOB * TS || burnZone(w, d)) {   /* (lava, off the map, or into the start zone, where nothing may be left: it burns up for good) */ d.bx = d.x; d.by = d.y; d.bl = crushed || burn || zoneP(w.map, d.x, d.y, 0) ? 1 : 0; d.bfx = 0; d.burn = 1e9; d.x = -99999; d.y = -99999; d.vx = d.vy = 0; d.av = 0; d.st = 0; if (d.ownPub) (w.lost || (w.lost = [])).push(d); }   // lost for good: this map will not give it back
     }
     // a pile goes to sleep together, once every piece of it has been still for a moment
     const root = d => { while (d._uf !== d) { d._uf = d._uf._uf; d = d._uf; } return d; };   // (which pile each thing belongs to: every thing points the way to its pile's first piece)
@@ -1487,7 +1703,7 @@
   // ax: -1/0/1, jheld: jump button held. Set b.jbuf = 0.12 on a jump press.
   function step(b, w, ax, jheld, dt) {
     b.inVx = ax * (b.boost ? BOOST_V : MAXV); b.pressing = false; b.pushing = false;   // (how fast you are trying to go: when a shared crate holds you back, the server is told this, and pushes it for you)
-    ev.lava = false; ev.jumped = false; ev.landed = false; ev.down = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false; ev.wetSave = false;
+    ev.lava = false; ev.crush = false; ev.jumped = false; ev.landed = false; ev.down = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false; ev.wetSave = false;
     const tx = Math.floor(b.x / TS), ty = Math.floor(b.y / TS);
     const water = tile(w, tx, ty) === 5;
     b.water = water;
@@ -1578,6 +1794,7 @@
     if (dyn) collideDyn(b, w);
     if (w.see.length) { seeBody(b, w, PLAYER_WT); if (!b.ghost) seeGuard(w, b, R); }
     if (w.ropes.length && !b.ghost) ropeBody(b, w, PLAYER_WT / 60);
+    if (w.elv && w.elv.length && !b.ghost) { b._crush = false; elvBody(b, w, dt); if (b._crush) ev.crush = true; }   // (v255: riding an elevator, or crushed under one)
     const wet = water || tile(w, Math.floor(b.x / TS), Math.floor(b.y / TS)) === 5 || tile(w, Math.floor(b.x / TS), Math.floor((b.y + R * 0.8) / TS)) === 5;   // (checked again after moving: you can land in a shallow pool in the very same step)
     if (b.ground || wet) { if (!wasGround && !wet && !b.bnc && b.fall >= FALL_DIE) ev.splat = true; else if (wet && !wasGround && !b.bnc && b.fall >= FALL_DIE) ev.wetSave = true; b.fall = 0; }   // (v249: wetSave, a fall that would have killed you, caught by water)
     else if (b.vy > 300) b.fall += dt; else if (b.vy < 0) b.fall = 0;
@@ -1676,6 +1893,7 @@
     if (k === 'b') { const d = w.dynBy.get(u); if (!d || d.gone) return false; { const e = (d.r || Math.max(d.hw, d.hh || d.hw) * 1.42) + 4; wakeAround(w, d.x - e, d.y - e, d.x + e, d.y + e); } d.gone = true; d.burn = 1e9; d.bl = 0; d.bx = d.by = -99999; d.x = d.y = -99999; d.vx = d.vy = 0; d.av = 0; d.nap = false; return true; }
     if (k === 's') { const s = w.see.find(e => e.uid === u && !e.gone); if (!s) return false; wakeAround(w, s.cx - s.hl - 20, s.cy - 60, s.cx + s.hl + 20, s.cy + 30); s.gone = true; s.cx = s.cy = -1e6; s.av = 0; s.sav = 0; return true; }
     if (k === 'r') { const r = (w.ropes || []).find(e => e.uid === u && !e.gone); if (!r) return false; wakeAround(w, Math.min(r.ax, r.bx) - 20, Math.min(r.ay, r.by) - 60, Math.max(r.ax, r.bx) + 20, Math.max(r.ay, r.by) + 120); r.gone = true; return true; }
+    if (k === 'e') { const e = (w.elv || []).find(o => o.uid === u && !o.gone); if (!e) return false; e.gone = true; return true; }   // (v255: an elevator)
     if (k === 'base') { const b = (w.bases || []).find(e => !e.gone && e.tx === q[1] && e.ty === q[2]); if (!b) return false; w.bases.splice(w.bases.indexOf(b), 1); w._nbv = (w._nbv | 0) + 1; return true; }
     if (k === 'mg') return (w.games || []).some(g => g.tx === q[1] && g.ty === q[2]);   // (a mini game: it goes once the lists are looked at again, see setGames)
     if (k === 'pwr') { const p = (w.pwrs || []).find(e => !e.gone && e.tx === q[1] && e.ty === q[2]); if (!p) return false; p.gone = true; return true; }
@@ -1810,7 +2028,7 @@
     return false;
   }
   function botSim(bt, w, ax, T, holdFrom, holdTo) {   // a quick pretend-run (it cannot touch anything real)
-    const c = Object.assign({}, bt.b, { ghost: true }), sw = Object.assign({}, w, { see: [], ev: [], portals: [], ropes: [] }), dt = 1 / 30, n = Math.round(T / dt);
+    const c = Object.assign({}, bt.b, { ghost: true }), sw = Object.assign({}, w, { see: [], ev: [], portals: [], ropes: [], elv: [] }), dt = 1 / 30, n = Math.round(T / dt);
     let h = holdFrom;
     for (let i = 0; i < n; i++) {
       const jh = h < holdTo; h += dt;
@@ -1840,7 +2058,7 @@
     return -1;
   }
   function reachSim(bt, w, gx, gy, ax0, t0, hold) {   // jump now, roll ax0 for t0 seconds, then steer for the spot: does it land there?
-    const c = Object.assign({}, bt.b, { ghost: true, jbuf: 0.12 }), sw = Object.assign({}, w, { see: [], ev: [], portals: [], ropes: [] }), dt = 1 / 30;
+    const c = Object.assign({}, bt.b, { ghost: true, jbuf: 0.12 }), sw = Object.assign({}, w, { see: [], ev: [], portals: [], ropes: [], elv: [] }), dt = 1 / 30;
     for (let i = 0, t = 0; i < 54; i++, t += dt) {
       const dx = gx - c.x, ax = t < t0 ? ax0 : Math.abs(dx) < 0.5 * c.vx * c.vx / 1800 + 4 && Math.sign(c.vx) === Math.sign(dx) ? -Math.sign(c.vx) : Math.sign(dx);
       const ev = step(c, sw, ax, t < hold, dt);
@@ -2100,7 +2318,7 @@
         else {
           const dx = bt.tcx - b.x, axp = pl.t < pl.t0 ? pl.ax0 : Math.abs(dx) < 0.5 * b.vx * b.vx / 1800 + 4 && Math.sign(b.vx) === Math.sign(dx) ? -Math.sign(b.vx) : Math.sign(dx);
           const ev = step(b, w, axp, pl.t < pl.hold, dt);
-          if (ev.lava || ev.splat || botOob(w, b)) { bt.jplan = null; return botDied(bt, w, ctx, ev.lava ? 'lava' : ''); }
+          if (ev.lava || ev.splat || ev.crush || botOob(w, b)) { bt.jplan = null; return botDied(bt, w, ctx, ev.lava ? 'lava' : ''); }
           return '';
         }
       }
@@ -2116,7 +2334,7 @@
     b.pushing = !!bt.pushing;
     if (b.ground && ax && bt.pace < 1 && !bt.pushing) ax *= bt.pace;   // (some roll along more slowly than others)
     const ev = step(b, w, ax, jheld, dt);
-    if (ev.lava || ev.splat || botOob(w, b)) return botDied(bt, w, ctx, ev.lava ? 'lava' : '');
+    if (ev.lava || ev.splat || ev.crush || botOob(w, b)) return botDied(bt, w, ctx, ev.lava ? 'lava' : '');
     const f = m.finish;
     if (!bt.finished && bt.type === 'runner' && b.x > f[0] * TS && b.x < (f[0] + f[2]) * TS && b.y > f[1] * TS - 7 * TS && b.y < f[1] * TS + R) {
       bt.finished = true; bt.leaveT = brnd(90, 300); bt.task = null; bt.kind = Math.random() < 0.7 ? 'explorer' : 'builder'; bt.ex = ['up', 'down', 'side'][Math.floor(Math.random() * 3)]; exGoal(bt, w);   // (done: off to see the rest of the map, never crowding the flag)
@@ -2233,7 +2451,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 254, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 255, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
