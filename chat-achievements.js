@@ -1,4 +1,11 @@
-/*
+{
+  //   name: 'Secret Handshake',
+  //   about: 'Knew the magic words',
+  //   phrases: ['open sesame', 'abracadabra'],
+  //   match: 'contains',
+  //   hideInFamily: false
+  // },
+  /*
   CHAT ACHIEVEMENTS
   =================
   Achievements a player gets for typing something in the PUBLIC chat (private games and friend messages never count).
@@ -32,10 +39,17 @@ module.exports = [
   // },
   {
      name: 'My Nigga',
-     about: 'For those who say the forbidden word',
+     about: 'For those who say the forbidden word in public',
      phrases: ['nigger', 'nigga'],
      match: 'contains',
      hideInFamily: true
-   }
+   },
+  {
+     name: 'F-Bomb',
+     about: 'Drop that other F word in public for this one',
+     phrases: ['faggot'],
+     match: 'contains',
+     hideInFamily: true
+  }
 
 ];
