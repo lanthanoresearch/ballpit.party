@@ -32,7 +32,7 @@ module.exports = [
   // },
   {
      name: 'My Nigga',
-     about: 'In the back alleys',
+     about: 'For those who say the forbidden word',
      phrases: ['nigger', 'nigga'],
      match: 'contains',
      hideInFamily: true
