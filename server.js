@@ -58,7 +58,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 249;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 250;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -447,22 +447,26 @@ let chatAch = [], chatAchAt = 0;
 function chatAchLoad() {
   try {
     const st = fs.statSync(CHAT_ACH_FILE); if (st.mtimeMs === chatAchAt) return; chatAchAt = st.mtimeMs;
-    delete require.cache[require.resolve(CHAT_ACH_FILE)]; const L = require(CHAT_ACH_FILE), out = [], seen = new Set();
-    for (const e of Array.isArray(L) ? L : []) {
+    delete require.cache[require.resolve(CHAT_ACH_FILE)]; const X = require(CHAT_ACH_FILE), out = [], seen = new Set();
+    const L = [];   // (v250: three lists, publicChat, privateChat and anyChat; a plain list, from v249, counts as publicChat)
+    if (Array.isArray(X)) for (const e of X) L.push([e, 'pub']);
+    else if (X && typeof X === 'object') for (const [key, wh] of [['publicChat', 'pub'], ['privateChat', 'priv'], ['anyChat', 'any']]) { if (X[key] !== undefined && !Array.isArray(X[key])) console.log('chat-achievements.js: ' + key + ' should be a list in [ ]'); for (const e of Array.isArray(X[key]) ? X[key] : []) L.push([e, wh]); }
+    for (const [e, wh] of L) {
       if (!e || typeof e.name !== 'string' || !e.name.trim()) continue; const name = e.name.trim().slice(0, 60); if (seen.has(name.toLowerCase())) { console.log('chat-achievements.js: "' + name + '" is in it twice: only the first counts'); continue; } seen.add(name.toLowerCase());
       const norm = t => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
       const ph = (Array.isArray(e.phrases) ? e.phrases : [e.phrases]).filter(x => typeof x === 'string' && x.trim()).map(norm);
       if (!ph.length) continue;
-      out.push({ id: 'c:' + name, name, about: typeof e.about === 'string' ? e.about.slice(0, 120) : '', ph, whole: e.match === 'whole', fam: e.hideInFamily ? 1 : 0 });
+      out.push({ id: 'c:' + name, name, about: typeof e.about === 'string' ? e.about.slice(0, 120) : '', ph, whole: e.match === 'whole', fam: e.hideInFamily ? 1 : 0, wh });
     }
     chatAch = out; console.log('chat-achievements.js: ' + out.length + ' achievement' + (out.length === 1 ? '' : 's') + ' loaded');
+    try { const msg = { t: 'achc', chat: chatAchInfo() }; for (const q of allConns()) if (q.ws && q.ws.readyState === 1) send(q, msg); } catch (e) {}   // (everybody on gets the new list at once)
   } catch (e) { if (e && e.code === 'ENOENT') { chatAch = []; chatAchAt = 0; return; } console.log('chat-achievements.js could not be read (the last good version is kept): ' + (e && e.message)); }
 }
-chatAchLoad(); setInterval(chatAchLoad, 15000).unref();
-const chatAchInfo = () => chatAch.map(a => [a.id, a.name, a.about, a.fam]);   // (what devices show for them: never the phrases)
-function chatAchCheck(p, txt) {
+setImmediate(chatAchLoad); setInterval(chatAchLoad, 15000).unref();   // (first read once everything below is set up)
+const chatAchInfo = () => chatAch.map(a => [a.id, a.name, a.about, a.fam, a.wh]);   // (what devices show for them: never the phrases. wh: 'pub', 'priv' or 'any')
+function chatAchCheck(p, txt, where) {   // where: 'pub' (the public world's chat) or 'priv' (a private game's chat, or a message to a friend)
   if (!p.pub || !chatAch.length) return; const t = String(txt).toLowerCase().replace(/\s+/g, ' ').trim(); const ids = [];
-  for (const a of chatAch) if (a.ph.some(ph => a.whole ? t === ph : t.includes(ph))) ids.push(a.id);
+  for (const a of chatAch) if ((a.wh === 'any' || a.wh === where) && a.ph.some(ph => a.whole ? t === ph : t.includes(ph))) ids.push(a.id);
   if (ids.length) achAdd(p.pub, ids, true, p);
 }
 /* (v249) no player chat for some players: under 18, or turned off. Said in every hello (nochat) and on change (chatmode), kept with the player
@@ -1105,10 +1109,24 @@ const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArra
 const privTaken = new Map();   // what was taken in each player's own private world, kept while it is closed (it comes back 10 minutes after it was taken, as everywhere): leave and come straight back, and it is still gone
 function privTakenKeep(r) { if (!r || !r.priv || !r.priv.hostPub) return; const L = takenList(r); if (L.length) privTaken.set(privKey(r.priv.hostPub), { idx: r.priv.idx, L }); else privTaken.delete(privKey(r.priv.hostPub)); if (privTaken.size > 5000) privTaken.delete(privTaken.keys().next().value); }
 function privTakenGet(r) { const e = r && r.priv && r.priv.hostPub ? privTaken.get(privKey(r.priv.hostPub)) : null; return e && e.idx === r.priv.idx ? takenFrom(e.L) : new Map(); }
+/* (v250) jackpots: which ones a game has comes from its seed: a public round's slot, or what the host of a private game drew for this game. Opening
+   one makes a fountain (P.jackFountain) kept in r.jdr until every piece is taken (or 10 minutes) */
+const jackSeedOf = r => (r && r.priv ? (r.jks >>> 0) : (rslot(r) >>> 0));
+const JDR_LIFE = 10 * 60000;
+function jackBurst(r, p, k, now) {
+  const m = roomMap(r), sd = jackSeedOf(r), q = maps.jackList(m, sd)[+k[1]]; if (!q) return;
+  const w = roomWorld(r); if (!w) return; const jdr = r.jdr || (r.jdr = new Map());
+  for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
+  const recs = P.jackFountain(w, q.x, q.y, q.c, q.d, r.jdn | 0); r.jdn = (r.jdn | 0) + recs.length + 1;
+  for (const e of recs) if (!e[10]) jdr.set(e[0], { x: e[6], y: e[7], v: e[1], w: e[2], land: now + e[8] + e[9], t0: now, rec: e });
+  const msg = { t: 'jf', d: recs, at: now, by: p.id }; broadcast(r, msg, p); send(p, msg);
+}
+const jdrSnap = (r, now) => { const L = []; if (r.jdr) for (const o of r.jdr.values()) if (now - o.t0 < JDR_LIFE) L.push(o.rec.concat([now - o.t0])); return L; };   // (for somebody arriving: what is still lying about, and how long ago it burst)
 function pickPos(r, k) {   // where a pick-up is: k is 'c<n>' (a coin or diamond of the map), 'w<n>' (sushi or flowers of the map) or 'p<tx>,<ty>' (power-ups somebody set down)
   const m = roomMap(r);
   if (/^c\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; return c ? [c[0], c[1]] : null; }
-  if (/^j[0-4]$/.test(k)) { const q = maps.jackList(m)[+k.slice(1)]; return q ? [q.x, q.y] : null; }   // (v248: a jackpot)
+  if (/^j[0-4]x[0-9a-z]{1,7}$/.test(k)) { const sd = jackSeedOf(r); if (k !== maps.jackKey(+k[1], sd)) return null; const q = maps.jackList(m, sd)[+k[1]]; return q ? [q.x, q.y] : null; }   // (v248: a jackpot; v250: of this game)
+  if (/^q\d{1,7}$/.test(k)) { const o = r.jdr && r.jdr.get(+k.slice(1)); return o && Date.now() >= o.land - 150 ? [o.x, o.y] : null; }   // (v250: a coin or diamond from a jackpot's fountain, once it has landed)
   if (/^w\d{1,4}$/.test(k)) { const q = (m.powers || [])[+k.slice(1)]; return q ? [q[0], q[1]] : null; }
   if (/^p-?\d{1,6},-?\d{1,6}$/.test(k)) { const [tx, ty] = k.slice(1).split(',').map(Number); const w = r.world; if (!w) return [(tx + 0.5) * P.TS, (ty + 0.5) * P.TS]; const pw = (w.pwrs || []).find(q => q.tx === tx && q.ty === ty && !q.gone); return pw ? [pw.x, pw.y] : null; }
   return null;
@@ -1476,12 +1494,12 @@ wss.on('connection', (ws, req) => {
         if (!p.pub) { send(p, { t: 'jno', why: 'nodev' }); return; }
         const key = privKey(p.pub), lv = m.host.m | 0;
         const hr0 = rooms.get(key);
-        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = !!m.host.bots; hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.jk = jkOf(m.host.jk); room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
+        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = !!m.host.bots; hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.jk = jkOf(m.host.jk); if (Number.isFinite(+m.host.jks) && (+m.host.jks >>> 0) !== (hr0.jks >>> 0)) { hr0.jks = +m.host.jks >>> 0; hr0.jdr = null; } room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
         else if (hr0) { send(p, { t: 'jno', why: 'busy' }); return; }
         else {
         if (privFull()) { send(p, { t: 'jno', why: 'load' }); return; }   // (too many private games for this server to run well: the public world and offline games are still there)
         const props = [], gates = [], misc = [], cps = [], dels = [];   // (what the host built arrives right after, in small pieces)
-        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min((genMap(Math.max(0, Math.min(maps.count - 1, lv))).fins || [1]).length - 1, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: !!m.host.bots, fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, jk: jkOf(m.host.jk), priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + Math.max(0, Math.min(maps.count - 1, lv)), idx: Math.max(0, Math.min(maps.count - 1, lv)), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
+        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min((genMap(Math.max(0, Math.min(maps.count - 1, lv))).fins || [1]).length - 1, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: !!m.host.bots, fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + Math.max(0, Math.min(maps.count - 1, lv)), idx: Math.max(0, Math.min(maps.count - 1, lv)), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
         rooms.set(key, room); p.room = room; fr = { full: [] }; room.taken = privTakenGet(room);   // (coins taken here a moment ago, before the world closed, are still taken)
         }
       } else if (!lobby && typeof m.join === 'string' && PUB.test(m.join)) {   // go to a friend's world
@@ -1510,9 +1528,9 @@ wss.on('connection', (ws, req) => {
         if (online > peak) { peak = online; peakDirty = true; }
         if (online > usage.pkPl) { usage.pkPl = online; usage.pkPlAt = Date.now(); }
         send(p, {
-          t: 'welcome', v: GAME_V, taken: takenList(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
+          t: 'welcome', v: GAME_V, taken: takenList(room), jdr: jdrSnap(room, Date.now()), jks: jackSeedOf(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
           name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: rslot(room), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
-          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, jk: room.jk } : undefined,
+          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, jk: room.jk, jks: room.jks >>> 0 } : undefined,
           players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeOf(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
         });
         p.dver = null; if (room.world) { send(p, doorPacket(room)); plankSend(room, room.world.see, p); }
@@ -1580,8 +1598,10 @@ wss.on('connection', (ws, req) => {
       const pos = pickPos(r, m.k); if (!pos) { send(p, { t: 'tookno', k: m.k }); return; }
       const tk = r.taken || (r.taken = new Map());
       if ((tk.get(m.k) || 0) > now || Math.hypot(pos[0] - p.x, pos[1] - p.y) > 420) { send(p, { t: 'tookno', k: m.k, back: tk.get(m.k) || 0 }); return; }
-      const back = now + (m.k[0] === 'j' ? JACK_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again)
+      const back = m.k[0] === 'q' ? now + JDR_LIFE : now + (m.k[0] === 'j' ? JACK_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again)
+      if (m.k[0] === 'q' && r.jdr) r.jdr.delete(+m.k.slice(1));
       broadcast(r, { t: 'took', k: m.k, back }, p); send(p, { t: 'took', k: m.k, back, mine: 1 });
+      if (m.k[0] === 'j') { try { jackBurst(r, p, m.k, now); } catch (e) { errLog('jackpot', e); } }   // (v250: it bursts into a fountain)
     } else if (m.t === 'shup') {   // sharing one of your maps with friends: it comes in parts, then it is kept for each friend you picked
       if (!p.pub || typeof m.sid !== 'string' || !/^[a-z0-9]{6,16}$/.test(m.sid) || !Number.isFinite(m.n) || !Number.isFinite(m.i) || m.n < 1 || m.n > 30 || m.i < 0 || m.i >= m.n || typeof m.c !== 'string') return;
       const up = p.shUp || (p.shUp = {}); let u = up[m.sid];
@@ -2017,7 +2037,7 @@ wss.on('connection', (ws, req) => {
       { const why = P.piiCheck(txt); if (why) { send(p, { t: 'pii', why }); return; } }   // (phone numbers, emails, addresses, links and other apps never go out)
       const now = Date.now(); p.txT = (p.txT || []).filter(t => now - t < 10000); if (p.txT.length >= 6) { send(p, { t: 'texthold' }); return; } p.txT.push(now);   // (no more than 6 messages in 10 seconds)
       bcastFrom(r, p, { t: 'text', id: p.id, pub: p.pub, name: p.name, color: p.color, dv: dvOf(p), s: txt, at: now });
-      if (!r.priv) { try { chatAchCheck(p, txt); } catch (e) {} }   // (v249: only the public chat counts)
+      try { chatAchCheck(p, txt, r.priv ? 'priv' : 'pub'); } catch (e) {}   // (v250: public or private, as each achievement says)
       if (r.bots && r.bots.length) { const k = P.askKind('text', txt); if (k) roomCtx(r).asks.push({ kind: k, x: p.x, y: p.y, id: p.id }); }
     } else if (m.t === 'dm') {   // a message to one friend, from anywhere (a game or the main menu): only to a friend, never to or from someone blocked, and never with personal info
       if (!p.pub || !live(p) || typeof m.to !== 'string' || !PUB.test(m.to) || typeof m.s !== 'string') return;
@@ -2036,6 +2056,7 @@ wss.on('connection', (ws, req) => {
       const xid = mid || m._xid || dmNewId(); dmKeep(p.pub, m.to, { f: p.pub, s: txt, at: now, id: xid });   // (kept for good, for every device of both)
       if (here) send(q, { t: 'dm', from: p.pub, name: p.name, color: p.color, dv: dvOf(p), s: txt, at: now, id: xid });
       send(p, { t: 'dmok', to: m.to, s: txt, at: now, c: m.c | 0, id: mid, q: here ? 0 : 1 });
+      try { chatAchCheck(p, txt, 'priv'); } catch (e) {}   // (v250: a message to a friend is a private chat)
       if (isFr(m.to, p.pub)) pushTo(m.to, 'd', [p.name || 'A friend', txt], 'dm-' + p.pub, p.pub);   // (only reaches them if they are away from the game, and only from somebody they have as a friend too)
     } else if (m.t === 'dmclr') {   // (v243) wipe the chat with one friend, for both of you, on every device: what was kept, and what is still waiting for them
       if (!p.pub || !live(p) || typeof m.to !== 'string' || !PUB.test(m.to) || m.to === p.pub) return;
@@ -2052,6 +2073,8 @@ wss.on('connection', (ws, req) => {
       out.sort((a, b) => a.at - b.at); const clr = {}; for (const w of fr) { const v = pairT.get(pairK(p.pub, w)); if (v && v.c) clr[w] = v.c; } send(p, { t: 'dmsync', list: out.slice(-600), now, clr });   // (v243: chats wiped since: gone from this device too)
     } else if (m.t === 'chatmode') {   // (v249) chat turned on or off on their device
       noChatSet(p, !!m.off);
+    } else if (m.t === 'achq') {   // (v250) the achievements window opened: the list as the server has it now
+      if (p.achqT && Date.now() - p.achqT < 3000) return; p.achqT = Date.now(); send(p, { t: 'achc', chat: chatAchInfo() });
     } else if (m.t === 'ach') {   // (v249) achievements this device just got
       if (p.pub && Array.isArray(m.ids)) { const now = Date.now(); if (now - (p.achT0 || 0) > 10000) { p.achT0 = now; p.achN = 0; } if (++p.achN > 30) return; achAdd(p.pub, m.ids.slice(0, 50), false); }   // (30 a 10 seconds at most)
     } else if (m.t === 'prof') {   // everything shown on a player's profile, fresh (yours too)
@@ -2203,7 +2226,7 @@ setInterval(() => {
   for (const room of rooms.values()) {
     if (room.priv) continue;
     try { if (room.finishers.length === 1 && room.finPub && room.finPub.size === 1) achAdd([...room.finPub.keys()][0], ['solewin'], true); } catch (e) {}   // (v249: the only one to finish this map before it ended)
-    room.world = null; loadSaved(room); room.fk = pickFin(room.id); room.gk = pickGk(room.id);
+    room.world = null; room.jdr = null; loadSaved(room); room.fk = pickFin(room.id); room.gk = pickGk(room.id);
     room.finishers = []; room.finPub = new Map();
     for (const p of room.players.values()) { p.has = false; p.dead = 0; p.moved = false; p.vis.clear(); p.dver = null; }
     room.taken = new Map();   // (a new map: everything is there again)

@@ -1007,6 +1007,31 @@
     }
     return out;
   }
+  /* (v250) a jackpot bursts into a huge fountain of coins (and its diamonds) for anybody to grab: it starts a little above the chest (never inside
+     whoever opened it), sprays up high and all around, and each piece flies until it lands on ground (bouncing off walls), or falls off an edge and
+     is gone. Each record: [n, kind 'c'/'g', worth, start x, start y, start vy, rest x, rest y, delay ms, flight ms, lost 0/1] */
+  const JF_G = 1500, JF_HOVER = 15;
+  function jackFountain(w, x, y, c, d, n0, rnd) {
+    rnd = rnd || Math.random; c = Math.max(0, c | 0); d = Math.max(0, d | 0);
+    const nc = c ? Math.max(1, Math.min(140, Math.round(c / 8))) : 0, nd = Math.min(d, 50), all = nc + nd, out = []; let n = n0 | 0;
+    const solid = (px, py) => BSOLID(tile(w, Math.floor(px / TS), Math.floor(py / TS)));
+    let sy = y - 2.5 * TS; if (solid(x, sy)) sy = y - TS; if (solid(x, sy)) sy = y;
+    for (let q = 0; q < all; q++) {
+      const gem = q >= nc, worth = gem ? Math.floor(d / nd) + (q - nc < d % nd ? 1 : 0) : Math.floor(c / nc) + (q < c % nc ? 1 : 0);
+      let px = x, py = sy, vx = (rnd() < 0.5 ? -1 : 1) * (150 + rnd() * 470), vy = -(620 + rnd() * 820); const vy0 = vy   /* (always some speed sideways: nothing falls straight back onto whoever opened it) */, dl = Math.round(q * 900 / all);
+      let t = 0, lost = 1, rx = px, ry = py; const dt = 1 / 60;
+      for (; t < 7; t += dt) {
+        let nx = px + vx * dt; if (solid(nx, py)) { vx = -vx * 0.35; nx = px; }
+        vy += JF_G * dt; let ny = py + vy * dt;
+        if (vy < 0 && solid(nx, ny - 6)) { vy = 0; ny = py; }
+        if (vy > 0 && solid(nx, ny + 6)) { const ty = Math.floor((ny + 6) / TS); rx = nx; ry = ty * TS - JF_HOVER; lost = 0; t += dt; break; }
+        px = nx; py = ny; if (py > killYAt(w, px) + 2 * TS || px < -OOB * TS || px > (w.W + OOB) * TS) { rx = px; ry = py; break; }
+      }
+      if (lost) { rx = px; ry = py; }
+      out.push([++n, gem ? 'g' : 'c', worth, Math.round(x), Math.round(sy), Math.round(vy0), Math.round(rx), Math.round(ry), dl, Math.round(t * 1000), lost]);
+    }
+    return out;
+  }
   const mgSig = G => hash32((G || []).map(mgKey).join(';')) >>> 0;   // (v246: which games, in which order: every mini game message carries it, so a screen that has a different list never applies one game's news to another)
   const mgDropRec = o => [o.n, o.v, o.sx, o.sy, o.vx, o.vy, o.dl, o.x, o.y, Math.max(0, Math.round(o.land - Date.now()))];
   function mgSpots(w, g) {   // gem dash: where a coin can appear (open air, with something to stand on a short jump below)
@@ -2208,7 +2233,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 249, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 250, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
