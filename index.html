@@ -371,6 +371,12 @@
   #mm{pointer-events:auto;cursor:zoom-in}
   #mmbig .card{width:min(96vw,1240px);max-width:min(96vw,1240px);padding:10px 12px}
   #netPill{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-8px);z-index:30;padding:4px 12px;border-radius:999px;background:rgba(20,16,30,.88);border:2px solid var(--line);color:var(--ink);font-size:13px;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s}#netPill.on{opacity:1;transform:translate(-50%,0)}#netPill::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffb020;margin-right:7px;vertical-align:1px;animation:npb 1s infinite alternate}@keyframes npb{to{opacity:.3}}   /* (v255) */
+  #achToast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100vw - 24px));padding:9px 18px 9px 10px;border-radius:18px;border:2px solid #ffd23d;background:linear-gradient(135deg,#3b2a0c,#1c1428 60%,#2a1d3e);color:var(--ink);box-shadow:0 0 0 3px rgba(22,16,12,.7),0 10px 28px rgba(0,0,0,.5),0 0 30px rgba(255,210,61,.35);transform:translate(-50%,-150%) scale(.92);opacity:0;transition:transform .42s cubic-bezier(.2,1.4,.4,1),opacity .3s;overflow:hidden;cursor:pointer;pointer-events:none}
+  #achToast.show{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+  #achToast .atico{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle,rgba(255,210,61,.35),rgba(255,210,61,0) 70%)}#achToast .atico svg{width:46px;height:46px;filter:drop-shadow(0 0 6px rgba(255,210,61,.6))}
+  #achToast .attx{display:flex;flex-direction:column;min-width:0;line-height:1.15}#achToast small{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#ffd23d;font-weight:700}#achToast b{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#achToast .atab{font-size:12.5px;opacity:.8}
+  #achToast .atsh{position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,240,180,.35),transparent);transform:skewX(-20deg);pointer-events:none}#achToast.show .atsh{animation:atsh 1.1s .35s ease-out}@keyframes atsh{to{left:110%}}   /* (v256) */
+  @media (max-width:520px){#achToast small{letter-spacing:.5px;font-size:10px}#achToast b{font-size:17px}#achToast .atico{width:44px;height:44px}#achToast .atico svg{width:40px;height:40px}}
   #mmbigNote{display:grid}#mmbigNote>span{grid-area:1/1;visibility:hidden}#mmbigNote>span.on{visibility:visible}   /* (v254: all the notes in one spot, so the height never changes) */
   #mmbigc{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:var(--wob);background:#14111c}
   .mmtitle{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:18px}.mmtitle .dim{margin-left:auto;font-size:13px}
@@ -516,7 +522,7 @@
   .shopitem .lim{font-size:12px;font-weight:normal;opacity:.65;margin-left:4px;white-space:nowrap}.shopitem .lim.full{color:#ff9a8a;opacity:1}
   .shopitem .sico{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
   .shopitem .sico svg{width:100%;height:100%}
-  .shopitem .sinfo{flex:1;min-width:0;line-height:1.15}.shopitem .sinfo b{display:block;font-weight:normal;font-size:16px}.shopitem .sinfo small{opacity:.7;font-size:12.5px}
+  .shopitem .sinfo{flex:1;min-width:0;line-height:1.15}.shopitem .sinfo b{display:block;font-weight:normal;font-size:16px}.shopitem .sinfo small{opacity:.7;font-size:12.5px}.shopitem .sinfo .svar{display:block;font-size:12px;line-height:1.15;color:var(--accent);margin-top:1px;letter-spacing:.2px}
   .shopitem button{flex:none;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 8px;line-height:1.1}
   .shopitem button .pr{display:inline-flex;align-items:center;gap:3px;font-size:14px}.shopitem button .pr .ic{width:14px;height:14px}
   .shopitem button:disabled{opacity:.45}
@@ -1192,6 +1198,53 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   #settings .tabs{display:flex;flex-direction:column;gap:2px;padding:4px 6px 6px}
   #settings .tabs button span:last-child{font-size:13px}
 }
+/* v256: the shop, cleaner and more modern. Colours, edges and spacing only: the rules above still decide how many cards a row on each screen */
+.shopcard{padding:16px 18px 12px}
+.shopcard .chead{gap:10px;margin:0 0 10px}
+.shopcard .chead h3{text-align:left;font-size:26px;letter-spacing:.4px}
+#shopWallet{margin:0;gap:6px;font-size:16px;flex:none;justify-content:flex-end}
+#shopWallet span{gap:5px;padding:2px 10px 2px 5px;border-radius:99px;background:#13101d;border:1.5px solid rgba(232,220,192,.32);font-variant-numeric:tabular-nums;white-space:nowrap}
+#shopWallet .ic{width:18px;height:18px}
+.shoptabs{gap:3px;padding:4px;margin:0 0 10px;border:2px solid rgba(232,220,192,.45);border-radius:16px;background:#13101d}
+.shoptabs button{display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:7px 2px;opacity:.6;transition:background .15s,opacity .15s,color .15s}
+@media (hover:hover){.shoptabs button:hover{opacity:.9;background:rgba(255,255,255,.05)}}
+.shoptabs button.on{opacity:1;background:var(--accent);color:#1d1708;border:0}
+.shoptabs .stn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shopKeep{background:#191529;border:1.5px solid rgba(232,220,192,.28);padding:6px 12px;margin:0 0 9px}#shopKeep .ti{align-items:flex-start;text-align:left}
+.shopitem{background:linear-gradient(180deg,#2d2747,#241e3b);border:2px solid rgba(232,220,192,.4);box-shadow:0 2px 0 rgba(0,0,0,.25);transition:border-color .15s,transform .15s}
+@media (hover:hover){.shopitem:hover{border-color:var(--line);transform:translateY(-1px)}}
+.shopitem .sico{width:48px;height:48px;padding:5px;box-sizing:border-box;border-radius:12px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.02) 72%);box-shadow:inset 0 0 0 1.5px rgba(232,220,192,.15)}
+.shopitem .sinfo b{font-size:17px}
+.shopitem .lim{display:inline-block;margin-left:5px;padding:0 6px;border-radius:99px;background:rgba(255,255,255,.08);font-size:11.5px;line-height:17px;vertical-align:2px;opacity:.85}
+.shopitem .lim.full{background:rgba(255,91,74,.2);color:#ffb3a8}
+.shopitem .sinfo .svar{font-size:12.5px}
+.shopitem .sbuy{font-variant-numeric:tabular-nums;transition:background .15s}
+.shopitem .sbuy.prim{background:#2f9e61;color:#fff}
+@media (hover:hover){.shopitem .sbuy.prim:hover{background:#38b872}}
+.shopitem .sbuy:disabled{opacity:1;background:#1d1830;color:rgba(243,234,214,.5);border-color:rgba(232,220,192,.25)}
+.shopitem .sbuy .pr.short{color:#ff8f80}
+.shopitem.cant .sico,.shopitem.full .sico{opacity:.5;filter:saturate(.5)}
+.shopitem.full{border-style:dashed}
+.shopitem .sbuyrow .scset{background:#191529;border-color:rgba(232,220,192,.45)}
+.shopitem .sbuyrow .scset.on{background:var(--accent);border-color:var(--accent)}
+.shopitem.kb{outline:3px solid var(--accent);outline-offset:-2px;background:linear-gradient(180deg,#3a3352,#2d2747)}
+.shopcard .shophint{opacity:.5;font-size:12.5px;margin:2px 0 0}
+#shopKeys{opacity:.42;font-size:12px}
+@media (min-width:900px) and (min-height:521px){.shopcard{width:min(880px,100%)}
+  .shopitem{padding:9px 12px;gap:12px}.shopitem .sico{width:56px;height:56px}
+  .shopitem .sinfo small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:12.5px;line-height:1.2;opacity:.6}}
+@media (max-width:699px) and (max-aspect-ratio:1/1){.shopcard .chead h3{font-size:23px}.shopitem .sico{width:44px;height:44px}.shoptabs button{padding:6px 0}}
+@media (max-width:380px){#shopWallet{font-size:14px;gap:4px}#shopWallet span{padding:1px 7px 1px 4px}.shopcard .chead h3{font-size:20px}.shoptabs{gap:1px;padding:3px}.shoptabs button{font-size:12px;letter-spacing:-.2px;padding:6px 0;border-radius:10px}}
+@media (min-width:900px) and (min-height:521px){#achToast{max-width:540px;gap:14px;padding:12px 24px 12px 12px;border-radius:20px}#achToast .atico{width:64px;height:64px}#achToast .atico svg{width:56px;height:56px}#achToast small{font-size:12px}#achToast b{font-size:23px}#achToast .atab{font-size:14px}}   /* (v256: bigger on a computer, so it is seen) */
+@media (max-height:520px) and (min-aspect-ratio:1/1){.shopcard{padding:8px 14px}.shopcard .chead{margin:0 0 4px}.shopcard .chead h3{font-size:20px}#shopWallet{font-size:15px}.shoptabs{padding:3px;margin:0 0 5px}.shoptabs button{padding:3px 2px}#shopKeep{padding:1px 10px;margin:0 0 5px}.shopitem .sico{width:30px;height:30px;padding:2px}.shopcard .shophint{display:none}}
+/* v256: the achievements list in the same look as the shop: soft cards, the picture on a tile, a bar for how far through them you are */
+.achbar{display:block;height:8px;margin:6px 0 2px;border-radius:99px;background:#13101d;border:1.5px solid rgba(232,220,192,.3);overflow:hidden}
+.achbar i{display:block;height:100%;min-width:4px;border-radius:99px;background:linear-gradient(90deg,#f5b52e,#ffe07a)}
+.achrow{background:linear-gradient(180deg,#2a2443,#221d38);border:2px solid rgba(232,220,192,.28);border-radius:14px;opacity:1}
+.achrow:not(.got) .achico,.achrow:not(.got)>div{opacity:.55}
+.achrow.got{border-color:rgba(255,204,61,.6);background:linear-gradient(180deg,rgba(255,204,61,.13),rgba(255,204,61,.05))}
+.achrow:not(.sm)>.achico{width:48px;height:48px;padding:4px;box-sizing:border-box;border-radius:12px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.12),rgba(255,255,255,.02) 72%);box-shadow:inset 0 0 0 1.5px rgba(232,220,192,.14)}
+.achrow b{font-size:16.5px}.achrow small{opacity:.7;font-size:13px;line-height:1.25}
 </style>
 </head>
 <body>
@@ -1204,7 +1257,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 255; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 256; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1545,12 +1598,11 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   <div id="pickGrid" class="pickgrid"></div>
 </div></div>
 <div id="shopPop" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="card shopcard">
-  <div class="chead"><h3 id="shopTitle">Shop</h3><button id="shopClose" class="xbtn" type="button" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
-  <div id="shopWallet"></div>
+  <div class="chead"><h3 id="shopTitle">Shop</h3><div id="shopWallet" aria-label="What you have"></div><button id="shopClose" class="xbtn" type="button" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div id="shopTabs" class="shoptabs" role="tablist"></div>
   <label id="shopKeep" class="sw2 hide"><span class="ti"><b>Keep placing</b><small>Place one after another until you cancel or run out</small></span><input type="checkbox" id="setKeep"><i></i></label>
   <div id="shopList"></div>
-  <div class="small dim">What you buy appears as a ghost next to you: slide it where you want and tap Place. It stays until the map changes.</div>
+  <div class="small dim shophint">What you buy appears as a ghost beside you: slide it where you want it and tap Place.</div>
 </div></div>
 <div id="mmbig" class="overlay hide"><div class="card mmcard"><div class="mmtitle"><span data-ic="map"></span><b id="mmbigName"></b><span class="mmtools"><button class="btn" id="mmZin" title="Zoom in"><span data-ic="plus"></span></button><button class="btn" id="mmZout" title="Zoom out"><span data-ic="minus"></span></button><button class="btn" id="mmFind" title="Back to me"><span data-ic="pin"></span></button><button class="xbtn" id="mmClose" title="Close" data-ic="close"></button></span></div><canvas id="mmbigc" width="900" height="520"></canvas><div class="small dim" id="mmbigNote"></div></div></div>
 
@@ -2156,8 +2208,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=255"></script>
-<script src="physics.js?v=255"></script>
+<script src="maps.js?v=256"></script>
+<script src="physics.js?v=256"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -6125,8 +6177,8 @@ $('emoPop').addEventListener('pointerdown', e => { if (e.target === $('emoPop'))
 /* ----- the shop: spend coins (and diamonds) on things that appear right next to you. They are only yours: nobody else sees them. ----- */
 const SHOP = [
   { cat: 'coins', id: 'coins', name: '250 coins', info: 'Trade one diamond for coins.', c: 0, g: 1, give: 250 },
-  { cat: 'gadgets', id: 'spring0', max: 60, name: 'Spring', info: 'Bounces you high.', c: 100, g: 0, kind: 5 },
-  { cat: 'gadgets', id: 'spring', max: 60, name: 'Super spring', info: 'Bounces you very high.', c: 200, g: 0, kind: 6 },
+  { cat: 'gadgets', id: 'spring0', max: 60, card: 'Spring', sub: 'Normal', name: 'Spring', info: 'Bounces you high.', c: 100, g: 0, kind: 5 },
+  { cat: 'gadgets', id: 'spring', max: 60, card: 'Spring', sub: 'Super', name: 'Super spring', info: 'Bounces you very high.', c: 200, g: 0, kind: 6 },
   { cat: 'travel', id: 'base', max: 1, base: true, name: 'Base', info: 'Your own safe zone. Only you can build in it.', c: 500, g: 5 },
   { cat: 'games', id: 'mgsoc', mgk: 'soc', name: 'Soccer field', info: 'Two goals, three lights each. Knock the ball in.', c: 0, g: 0 },   // (v242: only with the games code, and then free)
   { cat: 'games', id: 'mgsht', mgk: 'sht', name: 'Shoot-out arena', info: 'Two or more players, three lives each. Last one standing wins.', c: 0, g: 0 },
@@ -6136,22 +6188,22 @@ const SHOP = [
   { cat: 'travel', id: 'pw0', max: 40, pwr: 0, name: 'Sushi', info: 'Power-up: unlimited boost for a minute.', c: 750, g: 0 },
   { cat: 'travel', id: 'pw1', max: 40, pwr: 1, name: 'Flowers', info: 'Power-up: extra tall jumps for a minute.', c: 750, g: 0 },
   { cat: 'travel', id: 'flag', max: 1, name: 'Checkpoint flag', info: 'Saves your spot. One at a time.', c: 400, g: 5 },
-  { cat: 'blocks', id: 'box0', max: 150, name: 'Small square', info: 'A little crate to push around.', c: 50, g: 0, kind: 0 },
-  { cat: 'blocks', id: 'box1', max: 120, name: 'Big square', info: 'A big, heavy crate.', c: 100, g: 0, kind: 1 },
-  { cat: 'blocks', id: 'ball0', max: 150, name: 'Tiny ball', info: 'A very small ball.', c: 25, g: 0, kind: 7 },
-  { cat: 'blocks', id: 'ball1', max: 150, name: 'Small ball', info: 'A small rolling ball.', c: 50, g: 0, kind: 2 },
-  { cat: 'blocks', id: 'ball2', max: 120, name: 'Big ball', info: 'A big rolling ball.', c: 100, g: 0, kind: 3 },
-  { cat: 'gadgets', id: 'gate', max: 40, name: 'Gate', info: 'A tall gate with a trigger plate.', c: 200, g: 2, gate: 7 },
-  { cat: 'gadgets', id: 'gateB', max: 40, name: 'Button gate', info: 'A tall gate with a red button: press it and the gate stays open for a minute.', c: 200, g: 2, gate: 7, btn: 1 },
-  { cat: 'gadgets', id: 'see', max: 25, name: 'Small teeter-totter', info: 'A plank that tips.', c: 500, g: 5, misc: 'see' },
-  { cat: 'gadgets', id: 'seeb', max: 25, name: 'Big teeter-totter', info: 'A long plank that tips and flings.', c: 500, g: 5, misc: 'see', big: true },
+  { cat: 'blocks', id: 'box0', max: 150, card: 'Square', sub: 'Small', name: 'Small square', info: 'A little crate to push around.', c: 50, g: 0, kind: 0 },
+  { cat: 'blocks', id: 'box1', max: 120, card: 'Square', sub: 'Big', name: 'Big square', info: 'A big, heavy crate.', c: 100, g: 0, kind: 1 },
+  { cat: 'blocks', id: 'ball0', max: 150, card: 'Ball', sub: 'Tiny', name: 'Tiny ball', info: 'A very small ball.', c: 25, g: 0, kind: 7 },
+  { cat: 'blocks', id: 'ball1', max: 150, card: 'Ball', sub: 'Small', name: 'Small ball', info: 'A small rolling ball.', c: 50, g: 0, kind: 2 },
+  { cat: 'blocks', id: 'ball2', max: 120, card: 'Ball', sub: 'Big', name: 'Big ball', info: 'A big rolling ball.', c: 100, g: 0, kind: 3 },
+  { cat: 'gadgets', id: 'gate', max: 40, card: 'Gate', sub: 'Pressure plate', name: 'Gate', info: 'A tall gate with a trigger plate.', c: 200, g: 2, gate: 7 },
+  { cat: 'gadgets', id: 'gateB', max: 40, card: 'Gate', sub: 'Button', name: 'Button gate', info: 'A tall gate with a red button: press it and the gate stays open for a minute.', c: 200, g: 2, gate: 7, btn: 1 },
+  { cat: 'gadgets', id: 'see', max: 25, card: 'Teeter-totter', sub: 'Small', name: 'Small teeter-totter', info: 'A plank that tips.', c: 500, g: 5, misc: 'see' },
+  { cat: 'gadgets', id: 'seeb', max: 25, card: 'Teeter-totter', sub: 'Big', name: 'Big teeter-totter', info: 'A long plank that tips and flings.', c: 500, g: 5, misc: 'see', big: true },
   { cat: 'gadgets', id: 'rope', max: 40, name: 'Rope bridge', info: 'A bridge to the next ground.', c: 1000, g: 1, misc: 'rope' },
-  { cat: 'gadgets', id: 'elv', max: 10, name: 'Elevator', info: 'Rides from the ground up to a ledge and back. One button, where you like.', c: 1500, g: 3, misc: 'elv', btnN: 1 },   // (v255)
-  { cat: 'gadgets', id: 'elv2', max: 10, name: 'Elevator, two buttons', info: 'The same, with a button for each end, where you like.', c: 2000, g: 4, misc: 'elv', btnN: 2 },
+  { cat: 'gadgets', id: 'elv', max: 10, name: 'Elevator', card: 'Elevator', sub: 'One button', info: 'Rides from the ground up to a ledge and back. Its button goes where you like.', c: 1500, g: 3, misc: 'elv', btnN: 1, minV: 255 },   // (v255)
+  { cat: 'gadgets', id: 'elv2', max: 10, name: 'Two-button elevator', card: 'Elevator', sub: 'Two buttons', info: 'The same, with a button for each end, where you like.', c: 2000, g: 4, misc: 'elv', btnN: 2, minV: 255 },
   { cat: 'gadgets', id: 'pad', max: 100, name: 'Floor booster', info: 'Throws you forward.', c: 100, g: 0, misc: 'pad' },
   { cat: 'travel', id: 'portal', max: 2, name: 'Portals', info: 'Go in one, come out the other.', c: 1000, g: 20, portal: true },
-  { cat: 'gadgets', id: 'bnc', max: 100, name: 'Ground spring', info: 'Bounces you up from the ground.', c: 100, g: 0, misc: 'spr' },
-  { cat: 'gadgets', id: 'bncS', max: 60, name: 'Super ground spring', info: 'Set into the ground. Bounces you as high as the super spring.', c: 200, g: 0, misc: 'spr', sup: 1 },
+  { cat: 'gadgets', id: 'bnc', max: 100, card: 'Ground spring', sub: 'Normal', name: 'Ground spring', info: 'Bounces you up from the ground.', c: 100, g: 0, misc: 'spr' },
+  { cat: 'gadgets', id: 'bncS', max: 60, card: 'Ground spring', sub: 'Super', name: 'Super ground spring', info: 'Set into the ground. Bounces you as high as the super spring.', c: 200, g: 0, misc: 'spr', sup: 1 },
   { cat: 'terrain', id: 'lava', max: 300, name: 'Lava', info: 'Turns ground into lava.', c: 150, g: 7, misc: 'ter', ter: 'lava' },
   { cat: 'terrain', id: 'ice', max: 300, name: 'Ice', info: 'Turns ground into slippery ice.', c: 150, g: 7, misc: 'ter', ter: 'ice' },
   { cat: 'terrain', id: 'dirt', max: 3000, name: 'Dirt', info: 'Adds ground next to other ground.', c: 70, g: 3, misc: 'ter', ter: 'dirt' },
@@ -6205,25 +6257,26 @@ const canShop = () => !inHome && !paused && S.mode === 'play' && !!S.b && !S.awa
 let shopOpen = false;
 function shopRender() {
   { let k = $('shopKeys'); if (!k) { k = document.createElement('div'); k.id = 'shopKeys'; k.className = 'small dim'; $('shopList').parentNode.appendChild(k); } const L = a => ((settings.mkeys || {})[a] || []).slice(0, 2).map(keyLabel).join('/') || '–'; k.textContent = L('tprev') + ' ' + L('tnext') + ' tab   ' + L('mup') + ' ' + L('mdown') + ' item   1–9 or ' + L('mok') + ': buy   ' + [((settings.keys.build || [])[0] && keyLabel(settings.keys.build[0])), 'Esc'].filter(Boolean).join(' or ') + ': close'; k.classList.toggle('hide', touchActive()); }
-  $('shopWallet').innerHTML = '<span>' + ico('gcoin') + fmtW(wallet.c) + '</span><span>' + ico('gem') + fmtW(wallet.g) + '</span>';
+  $('shopWallet').innerHTML = '<span class="wc">' + ico('gcoin') + fmtW(wallet.c) + '</span><span class="wg">' + ico('gem') + fmtW(wallet.g) + '</span>';
   { let n = $('shopMod'); if (!n) { n = el('div', 'amnote shopmod', 'A game admin turned off building for you.'); n.id = 'shopMod'; $('shopList').parentNode.insertBefore(n, $('shopList')); } n.classList.toggle('hide', modBuildOk()); }   // (an admin stopped this player building)
   const T = $('shopTabs'); T.innerHTML = '';
   if (shopTab === 'gates') shopTab = 'gadgets';
   if (shopTab === 'games' && !mgDevNow()) shopTab = 'blocks';
-  SHOP_TABS.filter(([id]) => id !== 'games' || mgDevNow()).forEach(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.className = id === shopTab ? 'on' : ''; b.onclick = () => { shopTab = id; sfx('ui'); shopRender(); const l = $('shopList'); l.scrollTop = 0; }; T.appendChild(b); });
+  SHOP_TABS.filter(([id]) => id !== 'games' || mgDevNow()).forEach(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span class="stn"></span>'; b.lastChild.textContent = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === shopTab ? 'true' : 'false'); b.className = id === shopTab ? 'on' : '';   /* (v256: tabs say which is open to screen readers too) */ b.onclick = () => { shopTab = id; sfx('ui'); shopRender(); const l = $('shopList'); l.scrollTop = 0; }; T.appendChild(b); });
   $('shopKeep').classList.remove('hide'); $('setKeep').checked = !!settings.terrKeep;
   const L = $('shopList'); L.innerHTML = ''; L.classList.toggle('dense', shopTab === 'terrain');   // (five terrain cards: names and prices only on a narrow phone, so the card never has to scroll)
   SHOP.filter(it => it.cat === shopTab && !(it.give && unlimitedNow())).forEach(it => {   // (nothing to trade for when coins never run out)
-    const row = document.createElement('div'); row.className = 'shopitem';
-    const full = atLimit(it), ok = wallet.c >= it.c && wallet.g >= it.g && !full;
-    row.innerHTML = '<div class="sico">' + shopIcon(it.id) + '</div><div class="sinfo"><b>' + it.name + (it.max && !capsOff() ? ' <span class="lim' + (full ? ' full' : '') + '">' + ownCount(it) + '/' + it.max + '</span>' : '') + '</b><small>' + it.info + '</small></div>';
+    const row = document.createElement('div');
+    const full = atLimit(it), ok = wallet.c >= it.c && wallet.g >= it.g && !full; row.className = 'shopitem' + (full ? ' full' : ok ? '' : ' cant');   // (v256: a card you cannot buy right now looks it)
+    row.innerHTML = '<div class="sico">' + shopIcon(it.id) + '</div><div class="sinfo"><b>' + (it.card || it.name) + (it.max && !capsOff() ? ' <span class="lim' + (full ? ' full' : '') + '">' + ownCount(it) + '/' + it.max + '</span>' : '') + '</b>' + (it.sub ? '<span class="svar">' + it.sub + '</span>' : '') + '<small>' + it.info + '</small></div>';   // (v256: the kind of it, small, under its name: Gate / Button, Ball / Big)
     let sb = null; if (settings.scOn && !it.give) {   // a small bolt beside the buy button: tap it to put this on one of your build shortcuts (shows the number when it is on one)
       const at = scList().findIndex(q => q && q.id === it.id); sb = document.createElement('button'); sb.type = 'button'; sb.className = 'scset' + (at >= 0 ? ' on' : '');
       sb.innerHTML = ic('bolt') + (at >= 0 ? '<b>' + (at + 1) + '</b>' : ''); sb.setAttribute('aria-label', at >= 0 ? it.name + ' is on shortcut ' + (at + 1) + ': change' : 'Put ' + it.name + ' on a shortcut');
       sb.onclick = e => { e.stopPropagation(); e.preventDefault(); sfx('ui'); scAsk(it); };
     }
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sbuy'; b.disabled = !ok || !modBuildOk();
-    b.innerHTML = (it.c ? '<span class="pr">' + ico('gcoin') + it.c + '</span>' : '') + (it.g ? '<span class="pr">' + ico('gem') + it.g + '</span>' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sbuy' + (ok && modBuildOk() ? ' prim' : ''); b.disabled = !ok || !modBuildOk();
+    b.innerHTML = (it.c ? '<span class="pr' + (wallet.c < it.c ? ' short' : '') + '">' + ico('gcoin') + fmtW(it.c) + '</span>' : '') + (it.g ? '<span class="pr' + (wallet.g < it.g ? ' short' : '') + '">' + ico('gem') + fmtW(it.g) + '</span>' : '');   // (the part you are short of is red)
+    b.setAttribute('aria-label', (full ? it.name + ': you have the most you can build' : 'Buy ' + it.name + (it.sub ? ', ' + it.sub : '')) + (it.c ? ', ' + it.c + ' coins' : '') + (it.g ? ', ' + it.g + ' diamonds' : ''));
     b.onclick = () => buyItem(it);
     if (sb) { const br = document.createElement('div'); br.className = 'sbuyrow'; br.appendChild(b); br.appendChild(sb); row.appendChild(br); } else row.appendChild(b);   // (the card stays the same size: the bolt sits beside the buy button)
     L.appendChild(row);
@@ -6535,7 +6588,7 @@ const underSomething = (cx, half, gr) => {   // is something built right above t
 function elvSpot(side) {   // (v255) an elevator: at the edge of the dirt you stand on, its shaft going down from there until it meets solid ground
   const w = S.world, b = S.b, s = side < 0 ? -1 : 1, T = (x, y) => P.tile(w, x, y), cx = Math.floor(b.x / TS), fr = Math.floor((b.y + R + 4) / TS), gnd = t => t === 1 || t === 3;
   let a = null;
-  for (let dx = 0; dx <= 2 && !a; dx++) for (const r of [fr, fr + 1]) { const tx = cx + s * dx; if (gnd(T(tx, r)) && T(tx, r - 1) === 0 && T(tx + s, r) === 0) { a = [tx, r]; break; } }
+  for (let dx = 0; dx <= 2 && !a; dx++) { const tx = cx + s * dx; if (gnd(T(tx, fr)) && T(tx, fr - 1) === 0 && T(tx + s, fr) === 0) a = [tx, fr]; }   // (v256: only the ground you stand on: its top is exactly level with it)
   if (!a) return { why: 'Go to the very edge of the dirt you are on' };
   const c0 = s > 0 ? a[0] + 1 : a[0] - P.ELV_W; let r = a[1];
   while (r - a[1] <= 41 && T(c0, r) === 0 && T(c0 + 1, r) === 0) r++;
@@ -6544,20 +6597,24 @@ function elvSpot(side) {   // (v255) an elevator: at the edge of the dirt you st
   if (r - a[1] > 40) why = 'Too deep: 40 blocks at most';
   else if (!gnd(T(c0, r)) || !gnd(T(c0 + 1, r))) why = (T(c0, r) === 2 || T(c0 + 1, r) === 2 ? 'It would land on lava' : T(c0, r) === 5 || T(c0 + 1, r) === 5 || T(c0, r) === 7 || T(c0 + 1, r) === 7 ? 'It would land in water' : 'It needs solid dirt or ice below');
   else if (r - a[1] < 3) why = 'Not deep enough: 3 blocks at least';
+  else if (!(gnd(T(c0 - 1, r)) && T(c0 - 1, r - 1) === 0 && T(c0 - 1, r - 2) === 0) && !(gnd(T(c0 + P.ELV_W, r)) && T(c0 + P.ELV_W, r - 1) === 0 && T(c0 + P.ELV_W, r - 2) === 0)) why = 'At the bottom it needs flat ground beside it, to roll straight off';
   else if (!P.elvOk(w, q, true)) why = 'The whole shaft needs a clear space, with nothing in it';
+  else if (elvZoneHit(q)) why = 'Not in the no-build zone';
+  else if (P.recInGames && P.recInGames(w, 'm', q)) why = 'Not in a mini game';
   else if (startBlock((e.x0 + e.x1) / 2, e.top) || startBlock((e.x0 + e.x1) / 2, e.bot - 4)) why = 'Not in the no-build zone';
   else if (playerIn(e.x0, e.top - 2 * TS, e.x1, e.bot)) why = 'Somebody is in the way';
   else { for (const g2 of (S.world.games || [])) if (e.x1 > g2.x0 * TS && e.x0 < g2.x1 * TS && e.bot > g2.y0 * TS && e.top - 2 * TS < (g2.y1 + 1) * TS) { why = 'Not in a mini game'; break; } }
   if (!why) for (let k = 0; k < 2; k++) { const x = (c0 + k + 0.5) * TS; if (otherBase(x, e.top) || otherBase(x, e.bot - 4)) { why = 'That is somebody else\'s base'; break; } }
   return { q, e, bad: !!why, why };
 }
+const elvZoneHit = q => { for (let c = q[1]; c < q[1] + P.ELV_W; c++) for (let y = q[2] - 2; y <= q[3]; y++) if (mapTile(c, y)) return true; for (let i = 4; i + 1 < q.length; i += 2) if (mapTile(q[i], q[i + 1] - 1)) return true; return false; };   // (v256: exactly the server's own rule, tile by tile, so it never takes one the server then turns away)
 function elvBtnSpot(g) {   // (v255) one of a new elevator's buttons: on the ground right where you stand
   const w = S.world, b = S.b, e = g.ee, tx = Math.floor(b.x / TS), gr = Math.floor((b.y + R + 4) / TS), T = (x, y) => P.tile(w, x, y);
   if (!(T(tx, gr) === 1 || T(tx, gr) === 3) || T(tx, gr - 1) !== 0) return { why: 'Stand on the ground where its button goes' };
   const [x, yt, yb] = e.q, btn = [tx, gr];
   let why = '';
   if (!P.elvBtnOk(w, x, yt, yb, tx, gr, g.eb)) why = tx >= x - 20 && tx <= x + P.ELV_W + 20 && gr >= yt - 8 && gr <= yb + 8 ? 'Not here: it needs its own spot on dirt or ice, with nothing on it, and not in the shaft' : 'Too far: within 20 blocks of the elevator';
-  else if (startBlock((tx + 0.5) * TS, gr * TS - 4)) why = 'Not in the no-build zone';
+  else if (startBlock((tx + 0.5) * TS, gr * TS - 4) || mapTile(tx, gr - 1)) why = 'Not in the no-build zone';
   else if (otherBase((tx + 0.5) * TS, gr * TS - 4)) why = 'That is somebody else\'s base';
   return { btn, why, bad: !!why };
 }
@@ -6872,7 +6929,7 @@ function finishPlacing() {
   } else if (it.misc === 'rope') { const q = g.rq.slice(); addMisc(S.world, q); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');
   } else if (it.misc === 'elv' && g.stage === 1) { g.eS = g.eq.slice(); g.eeS = g.ee; g.eb = []; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;   // (v255: now its button, or its two)
   } else if (it.misc === 'elv' && g.stage <= (it.btnN || 1)) { g.eb.push(g.ebn.slice()); g.stage++; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;
-  } else if (it.misc === 'elv') { g.eb.push(g.ebn.slice()); const q = g.eS.slice(0, 4).concat(...g.eb); if (!P.elvOk(S.world, q)) { notice('Something is in the way now. Try again', 'urgent'); sfx('warn'); cancelPlacing(true); return; } addMisc(S.world, q, true); { const ne = S.world.elv[S.world.elv.length - 1]; if (ne && S.b && P.elvBtnAt(ne, S.b) >= 0) S.elvBtn = ne.uid + ':' + P.elvBtnAt(ne, S.b); }   // (the builder stands on its button: that is not a press)
+  } else if (it.misc === 'elv') { g.eb.push(g.ebn.slice()); const q = g.eS.slice(0, 4).concat(...g.eb); S.elvPend = { t: Date.now(), c: it.c, g: it.g, id: it.id };   /* (v256: kept a moment: should the server turn it away, it is given back, with why) */ if (!P.elvOk(S.world, q)) { notice('Something is in the way now. Try again', 'urgent'); sfx('warn'); cancelPlacing(true); return; } addMisc(S.world, q, true); { const ne = S.world.elv[S.world.elv.length - 1]; if (ne && S.b && P.elvBtnAt(ne, S.b) >= 0) S.elvBtn = ne.uid + ':' + P.elvBtnAt(ne, S.b); }   // (the builder stands on its button: that is not a press)
     S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');   // (v255)
   } else if (it.misc) {
     const q = [it.misc === 'ter' ? 'tl' : it.sup && it.misc === 'spr' ? 'sspr' : it.misc, g.mtx, g.mgr, it.misc === 'ter' ? g.mto : it.misc === 'pad' ? ((g.mside || g.side) < 0 ? -1 : 1) : it.misc === 'spr' ? g.mr0 : it.big ? 1 : 0];
@@ -6934,6 +6991,7 @@ function placeFlagAt(tx, found) {   // on the ground where the ghost stood: it i
 function buyItem(it) {
   if (!canShop() || !it) return;
   if (!modBuildOk()) { notice('A game admin turned off building for you', 'urgent'); return; }   // (the server would turn it away anyway)
+  if (it.minV && (shared() || party) && srvGameV && srvGameV < it.minV) { sfx('warn'); notice('The game server is still updating to the newest version. Try again in a minute', 'urgent'); return; }   // (v256: something new that an older server does not know yet would only be on this screen, and go)
   if (wallet.c < it.c || wallet.g < it.g) { notice('Not enough yet', 'urgent'); shopRender(); return; }
   if (it.give) { wallet.g -= it.g; wallet.c += it.give; saveWallet(); sfx('gem'); try { achBuilt(it); } catch (e) {} shopRender(); return; }   // a trade, not a thing: the shop stays open
   if (atLimit(it)) { notice(limitNote(it), 'urgent'); shopRender(); return; }
@@ -9126,10 +9184,23 @@ const achSave = () => { try { localStorage.setItem(ACH_K, JSON.stringify(achS));
 const famOn = () => settings.family !== false;
 const achInfo = id => { const a = ACH_BY.get(id); if (a) return { id, name: a[1], about: a[2], fam: !!a[3] }; if (typeof id === 'string' && id.startsWith('c:')) { const c = achChat.find(x => x[0] === id); return { id, name: id.slice(2), about: c ? c[2] : '', fam: !!(c && c[3]), wh: c && (c[4] === 'pub' || c[4] === 'priv') ? c[4] : 'any' }; } return null; };
 const achShown = id => { const a = achInfo(id); return !!a && !(a.fam && famOn()); };   // (Friendly family mode never shows the hidden ones, yours or anybody's)
+/* (v256) a new achievement: its own card at the top of the screen, gold, with its picture, its name and what it was for. It shows even with pop-up messages
+   off (it is something you did), one at a time if several come at once, and a tap puts it away */
+const achTQ = []; let achTOn = false;
+function achToast(id) { achTQ.push(id); if (!achTOn) achTNext(); }
+function achTNext() {
+  const id = achTQ.shift(); if (!id) { achTOn = false; return; } achTOn = true;
+  let e = $('achToast'); if (!e) { e = document.createElement('div'); e.id = 'achToast'; e.setAttribute('role', 'status'); e.innerHTML = '<span class="atico"></span><span class="attx"><small>Achievement unlocked</small><b></b><span class="atab"></span></span><i class="atsh"></i>'; document.body.appendChild(e); e.addEventListener('pointerdown', ev => { ev.stopPropagation(); clearTimeout(achTNext.t); e.classList.remove('show'); setTimeout(achTNext, 380); }); }
+  const a = achInfo(id) || { name: id, about: '' };
+  e.querySelector('.atico').innerHTML = achIcon(id); e.querySelector('b').textContent = a.name; e.querySelector('.atab').textContent = a.about || '';
+  e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+  try { sfx('big'); setTimeout(() => { try { sfx('gem'); } catch (er) {} }, 220); } catch (er) {}
+  clearTimeout(achTNext.t); achTNext.t = setTimeout(() => { e.classList.remove('show'); setTimeout(achTNext, 380); }, 4600);
+}
 function achGet(id, quiet) {
   if (!ACH_BY.has(id) || achS.got[id]) return; achS.got[id] = Date.now(); achSave();
   try { wsSend({ t: 'ach', ids: [id] }); } catch (e) {}
-  if (!quiet && achShown(id)) { try { notice('Achievement: ' + achInfo(id).name, 'win'); sfx('big'); } catch (e) {} }
+  if (!quiet && achShown(id)) { try { achToast(id); } catch (e) {} }
   try { if (profPub === '@me') profRender(); } catch (e) {}
 }
 const achMine = () => Object.keys(achS.got).filter(achShown);
@@ -9139,7 +9210,7 @@ function achNum(k, add, tiers) {   // a running count, and the achievements for 
 }
 function achFromServer(ids, chat) {   // (what the server has for you: from another device of yours, or given by the server itself)
   if (Array.isArray(chat)) { achChat = chat.filter(c => Array.isArray(c) && typeof c[0] === 'string').slice(0, 300); try { localStorage.setItem(ACHC_K, JSON.stringify(achChat)); } catch (e) {} }
-  let ch = false; for (const id of ids || []) if (typeof id === 'string' && (ACH_BY.has(id) || id.startsWith('c:')) && !achS.got[id]) { achS.got[id] = Date.now(); ch = true; if (chat === undefined && achShown(id)) { try { notice('Achievement: ' + achInfo(id).name, 'win'); sfx('big'); } catch (e) {} } }
+  let ch = false; for (const id of ids || []) if (typeof id === 'string' && (ACH_BY.has(id) || id.startsWith('c:')) && !achS.got[id]) { achS.got[id] = Date.now(); ch = true; if (chat === undefined && achShown(id)) { try { achToast(id); } catch (e) {} } }
   if (ch) { achSave(); try { if (profPub === '@me') profRender(); } catch (e) {} }
   if (achLast && !$('achModal').classList.contains('hide') && (ch || Array.isArray(chat))) { try { achOpen(achLast.me ? achMine() : achLast.ids, achLast.me, true); } catch (e) {} }   // (v250: the window open: redrawn with the new list)
   if ((ch || Array.isArray(chat)) && typeof curTab !== 'undefined' && curTab === 'ach' && !$('settings').classList.contains('hide')) achPane(true);
@@ -9362,6 +9433,7 @@ function achFill(L, sub, ids, me) {   // the list itself, into the window or the
   all.sort((a, b) => (have.has(b) - have.has(a)));   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
   for (const id of all) row(id);
   sub.textContent = me ? have.size + ' of ' + all.length + ' earned' : have.size + ' earned';
+  if (me && all.length) { const bar = el('span', 'achbar'), f = el('i'); f.style.width = Math.round(100 * have.size / all.length) + '%'; bar.appendChild(f); sub.appendChild(bar); }   // (v256: how far through them you are)
 }
 const achAsk = () => { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'achq' })); } catch (e) {} };   // (the server sends its chat list back: always the newest)
 function achOpen(ids, me, quiet) {   // the window: yours shows every achievement (earned ones first, the rest greyed); somebody else's only what they have. v250: the chat ones in their own section, each marked with where it counts
@@ -9373,7 +9445,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -9676,7 +9748,9 @@ function onMsg(m) {
     case 'mgno': { const pd = mgC.pend; mgC.pend = null; if (pd && Date.now() - pd.at < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); wDirty = true; }   // (v242: the server said no: what it cost comes back, and why)
       notice('Could not build ' + (pd ? pd.name : 'that') + ' there: ' + ({ dev: 'only with the games code', flat: 'the floor is not flat enough', room: 'something is in the way of the walls', game: 'too close to another game', zone: 'too close to the start, the finish or a base', thing: 'something is in the way', edge: 'too near the edge of the map', one: 'you already have one' }[m.why] || 'it does not fit') + '. You got your coins back', ''); return; }
     case 'update': forceUpdate(); return;   // the server only lets people with the same version in
-    case 'elvs': try { elvStIn(m.l); } catch (e) {} break;   // (v255: an elevator started, or got 5 minutes more)
+    case 'elvs': try { elvStIn(m.l); } catch (e) {} break;
+    case 'elvno': { const pd = S.elvPend; S.elvPend = null; if (pd && Date.now() - pd.t < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); if (S.own && S.own[pd.id] > 0) S.own[pd.id]--; }   // (v256: the server could not take that elevator: you get it back, and why)
+      notice({ room: 'The elevator could not go there: something is in its way now. You got it back', zone: 'The elevator could not go there: part of it is in a no-build zone. You got it back', base: 'The elevator could not go there: its button is in somebody else\'s base. You got it back', game: 'The elevator could not go there: it is in a mini game. You got it back' }[m.why] || 'The elevator could not go there. You got it back', 'urgent'); sfx('warn'); break; }   // (v255: an elevator started, or got 5 minutes more)
     case 'achgot': try { achFromServer(m.ids); } catch (e) {} break;
     case 'achc': try { achFromServer([], m.chat); } catch (e) {} break;   // (v250: the chat achievements list changed, or was asked for)   // (v249: the server gave you one: the only finisher of a map, or something said in the chat)
     case 'achall': try { achFromServer(m.ids, m.chat); const mine = Object.keys(achS.got).filter(id => !(m.ids || []).includes(id) && !id.startsWith('c:')); if (mine.length) wsSend({ t: 'ach', ids: mine.slice(0, 50) }); } catch (e) {} break;
@@ -9685,7 +9759,7 @@ function onMsg(m) {
       if (mgDevOn && !m.lobby) setTimeout(() => wsSend({ t: 'mgdev', c: 'devgames', q: 1 }), 300);   // (v242: the games code, again for this server)
       if (Number.isFinite(m.v) && m.v !== srvGameV) { srvGameV = m.v; try { devRender(); } catch (e) {} }   // (the server's version: Dev tools says when it is not this game's)
       elvSt.clear(); try { elvStIn(m.elv); } catch (e) {}   // (v255: the elevators running in this world)
-      pickTaken = new Map(Array.isArray(m.taken) ? m.taken : []); pickPend.clear(); S.jks = Number.isFinite(m.jks) ? m.jks >>> 0 : undefined; jdr.clear(); jdrAdd(m.jdr);   // (v250: this game's jackpots, and any fountain still lying about) if (Number.isFinite(m.now)) clockOff = m.now - Date.now(); pickTaken.forEach((t, k) => pickMem(k, t));
+      pickTaken = new Map(Array.isArray(m.taken) ? m.taken : []); pickPend.clear(); S.jks = Number.isFinite(m.jks) ? m.jks >>> 0 : undefined; jdr.clear(); jdrAdd(m.jdr);   /* (v250: this game's jackpots, and any fountain still lying about) */ if (Number.isFinite(m.now)) clockOff = m.now - Date.now(); pickTaken.forEach((t, k) => pickMem(k, t));   // (v256: these two had been hidden inside the comment before them)
       { let u = null; try { u = JSON.parse(localStorage.getItem('ballrun4_use') || 'null'); } catch (e) {} if (u && u.m) setTimeout(() => wsSend({ t: 'use', u }), 600); }   // (the server's monthly counts, kept here in case it restarted and forgot them)
       { let c = null; try { c = JSON.parse(localStorage.getItem('ballrun4_fsub') || 'null'); } catch (e) {} if (c && typeof c === 'object') { const l = Object.keys(c).slice(0, 64).map(k => [k, c[k]]); if (l.length) setTimeout(() => wsSend({ t: 'fsubs', l }), 400); } }
       if (m.lobby) {   // connected from the main menu: friends work, but you are not in a world
@@ -10336,11 +10410,7 @@ function drawGadgets(camL, camT, vw, vh, dt) {
     const h = q.on ? 3 : 11;
     ctx.beginPath(); ctx.moveTo(x - 10, y - 5); ctx.quadraticCurveTo(x, y - 5 - h * 2, x + 10, y - 5); ctx.closePath();
     ctx.fillStyle = q.on ? '#7a3b34' : '#ff5b4a'; ctx.fill(); ctx.stroke();
-    if (q.on) {   // a little red ring above it winds down until it pops back up
-      const f = Math.max(0, Math.min(1, (q.left === undefined ? P.BTN_T : q.left) / P.BTN_T)), cy = y - 22;
-      ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,17,30,.55)'; ctx.beginPath(); ctx.arc(x, cy, 7, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#ff5b4a'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, cy, 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke(); ctx.restore();
-    }
+    if (q.on) { const left = q.left === undefined ? P.BTN_T : q.left; drawTimer(x, y - 30, left / P.BTN_T, left * 1000, '#ff5b4a'); }   // a ring above it winds down, with the time left, until it pops back up
   }
   // doors (gates): bars slide up when open
   for (let i = 0; i < w.doors.length; i++) {
@@ -10426,10 +10496,18 @@ function drawElv(e, camL, camT, vw, vh, ghost) {
   for (const B of (e.btns || [])) { if (!B) continue; const bx = (B[0] + 0.5) * TS, by = B[1] * TS;   // (its two buttons: red while it rests, green with a ring that winds down while it runs)
     ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.fillStyle = '#555'; ctx.fillRect(bx - 12, by - 5, 24, 5); ctx.strokeRect(bx - 12, by - 5, 24, 5);
     ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 5 - (run ? 8 : 20), bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : run ? '#3fd37a' : '#ff5b4a'; ctx.fill(); ctx.stroke();
-    if (run && left > 0) { const f = Math.min(1, left / Math.max(1, (e.end || 0) - (e.s0 || 0))), cy = by - 24; ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,17,30,.55)'; ctx.beginPath(); ctx.arc(bx, cy, 7, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#3fd37a'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(bx, cy, 7, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.restore(); }
+    if (run && left > 0) drawTimer(bx, by - 32, left / Math.max(1, (e.end || 0) - (e.s0 || 0)), left, '#3fd37a');
     if (!run && !ghost) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(bx, by - 34); ctx.lineTo(bx - 5, by - 27); ctx.lineTo(bx + 5, by - 27); ctx.closePath(); ctx.moveTo(bx, by - 18); ctx.lineTo(bx - 5, by - 25); ctx.lineTo(bx + 5, by - 25); ctx.closePath(); ctx.fill(); }   // (an up-and-down sign over it while it rests)
   }
   ctx.restore();
+}
+/* (v256) the time left on a button (a gate's, an elevator's): a dark disc with a ring that winds down in the button's colour and the seconds (or minutes) left, big enough to read at a glance */
+function drawTimer(x, y, f, ms, col) {
+  const r = 14, t = Math.max(0, Math.ceil(ms / 1000)), txt = t >= 60 ? Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : String(t);
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r + 2, 0, TAU); ctx.fillStyle = 'rgba(16,12,24,.82)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.arc(x, y, r - 2, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, r - 2, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0, Math.min(1, f))); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '700 ' + (txt.length > 3 ? 10 : 12) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5); ctx.restore();
 }
 function drawRope(r, camL, camT, vw, vh, ghost) {   // a rope bridge: two posts, a hand rope on each side, and wooden slats that sag and swing with the rope
   if (r.gone || r.bx < camL - 40 || r.ax > camL + vw + 40 || Math.max(r.ay, r.by) < camT - 120 || Math.min(r.ay, r.by) > camT + vh + 160) return;
@@ -11717,6 +11795,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [256, 'A better shop, steadier elevators', ['A new look for the shop: clearer cards, what you have at the top, a green buy button when you can afford something, and the part you are short of in red when you cannot.', 'Kinds of the same thing (a normal or super spring, a gate with a pressure plate or a button, small or big) are now a line under the name.', 'Elevators are much steadier: the top is level with the ground you build it from, and the bottom sits on flat ground, so you roll straight on and off at both ends. If one cannot go where you built it, you are told why and get it back.', 'Gate and elevator buttons show a bigger timer with the time left on it.', 'Earning an achievement now shows a gold card with its picture, and the achievements list has a bar showing how far through them you are.']],
   [255, 'Elevators', ['Elevators: build one at the edge of a ledge, and it rides from the ground below up to the ledge and back. Press its button and it runs for 5 minutes, then goes back down and waits at the bottom. Players, crates and balls all ride it, and it is solid: do not be under it when it comes down. There is a one-button and a two-button kind, and you put the buttons where you like. A few are already on every map.', 'Rope bridges are solid from below now: jump into one and you bump into it.', 'Ground springs now throw crates, balls and springs up too, straight up as they throw you. A big stack is too heavy to throw, and boosters cannot push a heavy stack either.', 'Lots of new achievements: building as many of something as a map allows, mini games, elevators, and plenty of silly ones.', 'Chat achievements no longer say which chat they count in.', 'A dropped connection no longer stops your game: you keep playing while it reconnects, usually without a loading screen. An update no longer reloads the game in the middle of a run: it waits for the main menu.']],
   [254, 'Tidier pop-ups and maps', ['Every pop-up now closes when you tap the space around it.', 'The big map no longer changes size when you set or clear a waypoint.', 'The mini map\'s corners now follow the rounded card it sits in, instead of poking out past it.', 'Chat achievements only count when somebody else is there to see the message (with chat on and you not muted).']],
   [253, 'Back to the top', ['Every window and page now opens at its top, so you never have to scroll back up.']],
