@@ -58,7 +58,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 253;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 254;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -472,6 +472,11 @@ function chatAchCheck(p, txt, where) {   // where: 'pub' (the public world's cha
 /* (v249) no player chat for some players: under 18, or turned off. Said in every hello (nochat) and on change (chatmode), kept with the player
    (known.noChat) so it holds while they are away too. They send no chat, emojis or friend messages, and get none: nothing is even queued for them */
 const noChatOf = pub => { const q = byPub.get(pub); if (q && live(q)) return !!q.noChat; return !!(known.get(pub) || {}).noChat; };
+/* (v254) a chat achievement counts only when somebody else is there to see the message: another player in that world, or the friend it went to, who is on
+   right now, has chat on, and has not muted it (the whole chat muted, or that player). Each device says what it does not show (cm, mu) in its hello and chatmode */
+function seeSet(p, m) { if (!m || typeof m !== 'object') return; if (m.cm != null) p.chatMu = !!m.cm; if (Array.isArray(m.mu)) { const s = new Set(); for (const k of m.mu.slice(0, 500)) if (typeof k === 'string' && PUB.test(k)) s.add(k); p.muSet = s; } }
+const seesFrom = (q, p, world) => !!q && q !== p && live(q) && q.ws.readyState === 1 && !q.noChat && !(world && q.chatMu) && !(p.pub && q.muSet && q.muSet.has(p.pub)) && !(p.pub && q.pub && blocked(p.pub, q.pub));
+const seenInRoom = (p, r) => { if (!r) return false; for (const q of r.players.values()) if (seesFrom(q, p, true)) return true; return false; };
 function noChatSet(p, off) { p.noChat = !!off; const k = p.pub && known.get(p.pub); if (k && !!k.noChat !== !!off) { k.noChat = off ? 1 : 0; knownDirty = true; linksDirty = true; } }
 const peerInfo = (pub, viewer) => {   // what one player is told about another: their name and ball always, the rest only as far as they share it
   const k = known.get(pub) || {}, q = byPub.get(pub), sh = shareOf(pub), pr = viewer ? pairT.get(pairK(pub, viewer)) : null, on = live(q);
@@ -1517,7 +1522,7 @@ wss.on('connection', (ws, req) => {
       if (!nm && !lobby) nm = (p.pub && known.get(p.pub) && known.get(p.pub).name) || randomName();   // everybody has a name once they play
       if (!nm && lobby) nm = (p.pub && known.get(p.pub) && known.get(p.pub).name) || '';          // (a brand-new visitor on the menu has not picked one yet: that first pick stays free)
       const nameLeft = setName(p, nm);
-      noChatSet(p, !!m.nochat);
+      noChatSet(p, !!m.nochat); seeSet(p, m);
       if (p.pub) { if (Array.isArray(m.ach)) achAdd(p.pub, m.ach.slice(0, ACH_MAX), false); send(p, { t: 'achall', ids: (known.get(p.pub) || {}).ach || [], chat: chatAchInfo() }); }
       if (p.pub) { const k = known.get(p.pub); k.color = p.color; k.color2 = p.color2; k.pat = p.pat | 0; k.last = Date.now(); if (m.beat != null) k.beat = Math.max(0, Math.min(999, m.beat | 0)); knownDirty = true; if (Array.isArray(m.w) && m.w.length >= 3 && m.w.length <= 6) { const w = m.w, ch = w.length === 6 ? [w[2] ? 'inf' : '', w[3] ? 'nc' : '', w[4] >= 0 ? 'mon' : ''] : null; walNote(p, w[0], w[1], w[2], ch, w.length === 6 && w[4] >= 0 ? [w[4], w[5]] : null); } }   // (w: their public-world money, as their device has it)
       if (room) {
@@ -2037,7 +2042,7 @@ wss.on('connection', (ws, req) => {
       { const why = P.piiCheck(txt); if (why) { send(p, { t: 'pii', why }); return; } }   // (phone numbers, emails, addresses, links and other apps never go out)
       const now = Date.now(); p.txT = (p.txT || []).filter(t => now - t < 10000); if (p.txT.length >= 6) { send(p, { t: 'texthold' }); return; } p.txT.push(now);   // (no more than 6 messages in 10 seconds)
       bcastFrom(r, p, { t: 'text', id: p.id, pub: p.pub, name: p.name, color: p.color, dv: dvOf(p), s: txt, at: now });
-      try { chatAchCheck(p, txt, r.priv ? 'priv' : 'pub'); } catch (e) {}   // (v250: public or private, as each achievement says)
+      try { if (seenInRoom(p, r)) chatAchCheck(p, txt, r.priv ? 'priv' : 'pub'); } catch (e) {}   // (v250: public or private, as each achievement says; v254: only with somebody there to see it)
       if (r.bots && r.bots.length) { const k = P.askKind('text', txt); if (k) roomCtx(r).asks.push({ kind: k, x: p.x, y: p.y, id: p.id }); }
     } else if (m.t === 'dm') {   // a message to one friend, from anywhere (a game or the main menu): only to a friend, never to or from someone blocked, and never with personal info
       if (!p.pub || !live(p) || typeof m.to !== 'string' || !PUB.test(m.to) || typeof m.s !== 'string') return;
@@ -2056,7 +2061,7 @@ wss.on('connection', (ws, req) => {
       const xid = mid || m._xid || dmNewId(); dmKeep(p.pub, m.to, { f: p.pub, s: txt, at: now, id: xid });   // (kept for good, for every device of both)
       if (here) send(q, { t: 'dm', from: p.pub, name: p.name, color: p.color, dv: dvOf(p), s: txt, at: now, id: xid });
       send(p, { t: 'dmok', to: m.to, s: txt, at: now, c: m.c | 0, id: mid, q: here ? 0 : 1 });
-      try { chatAchCheck(p, txt, 'priv'); } catch (e) {}   // (v250: a message to a friend is a private chat)
+      try { if (here && seesFrom(q, p, false)) chatAchCheck(p, txt, 'priv'); } catch (e) {}   // (v250: a message to a friend is a private chat; v254: only when that friend is on to see it)
       if (isFr(m.to, p.pub)) pushTo(m.to, 'd', [p.name || 'A friend', txt], 'dm-' + p.pub, p.pub);   // (only reaches them if they are away from the game, and only from somebody they have as a friend too)
     } else if (m.t === 'dmclr') {   // (v243) wipe the chat with one friend, for both of you, on every device: what was kept, and what is still waiting for them
       if (!p.pub || !live(p) || typeof m.to !== 'string' || !PUB.test(m.to) || m.to === p.pub) return;
@@ -2072,7 +2077,7 @@ wss.on('connection', (ws, req) => {
       for (const w of fr) { if (blocked(p.pub, w)) continue; const l = dmHist.get(pairKey(p.pub, w)); if (!l) continue; for (let i = l.length - 1; i >= 0 && l[i].at > since; i--) out.push({ w, f: l[i].f, s: l[i].s, at: l[i].at, id: l[i].id }); }
       out.sort((a, b) => a.at - b.at); const clr = {}; for (const w of fr) { const v = pairT.get(pairK(p.pub, w)); if (v && v.c) clr[w] = v.c; } send(p, { t: 'dmsync', list: out.slice(-600), now, clr });   // (v243: chats wiped since: gone from this device too)
     } else if (m.t === 'chatmode') {   // (v249) chat turned on or off on their device
-      noChatSet(p, !!m.off);
+      noChatSet(p, !!m.off); seeSet(p, m);
     } else if (m.t === 'achq') {   // (v250) the achievements window opened: the list as the server has it now
       if (p.achqT && Date.now() - p.achqT < 3000) return; p.achqT = Date.now(); send(p, { t: 'achc', chat: chatAchInfo() });
     } else if (m.t === 'ach') {   // (v249) achievements this device just got

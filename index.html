@@ -371,6 +371,7 @@
   .mpdesc{font-size:14px;opacity:.85;margin:0 2px 8px;line-height:1.35}
   #mm{pointer-events:auto;cursor:zoom-in}
   #mmbig .card{width:min(96vw,1240px);max-width:min(96vw,1240px);padding:10px 12px}
+  #mmbigNote{display:grid}#mmbigNote>span{grid-area:1/1;visibility:hidden}#mmbigNote>span.on{visibility:visible}   /* (v254: all the notes in one spot, so the height never changes) */
   #mmbigc{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:var(--wob);background:#14111c}
   .mmtitle{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:18px}.mmtitle .dim{margin-left:auto;font-size:13px}
   #tpArrow{margin-left:auto;display:inline-flex;transition:transform .2s}#tpArrow svg{width:26px;height:26px;color:#ffd23d}
@@ -648,7 +649,8 @@
   #hl>.hudcard{width:var(--hlw);box-sizing:border-box;flex:none;align-self:flex-start}
   .hudcard{position:relative;pointer-events:none;display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--line);border-radius:var(--wob);box-shadow:3px 4px 0 rgba(0,0,0,.35)}
   .hudcard #info{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0}
-  .hudcard #mm{border:0!important;border-top:2px solid var(--line)!important;border-radius:0 0 calc(var(--wob,12px) - 2px) calc(var(--wob,12px) - 2px)!important;margin:0!important;width:100%!important;height:auto!important;aspect-ratio:170/110}
+  /* (v254) the map's bottom corners take the card's own curve, so its square corners never poke out past the card (the hand-drawn look has a different curve on every corner, which a sum like calc(var(--wob) - 2px) cannot use) */
+  .hudcard #mm{border:0!important;border-top:2px solid var(--line)!important;border-radius:0!important;border-bottom-left-radius:inherit!important;border-bottom-right-radius:inherit!important;margin:0!important;width:100%!important;height:auto!important;aspect-ratio:170/110}
   .hudcard #mm.hide,.hudcard #mm[hidden]{display:none}
   #hudCard,#corner,#stLine{transform-origin:top left}#corner{transform-origin:top right}
   #songBar{display:flex;align-items:center;gap:4px;padding:3px 4px 5px;border-top:2px solid var(--line);pointer-events:auto;font-size:12px;min-width:0;position:relative}
@@ -1202,7 +1204,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 253; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 254; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2154,8 +2156,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=253"></script>
-<script src="physics.js?v=253"></script>
+<script src="maps.js?v=254"></script>
+<script src="physics.js?v=254"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -7740,6 +7742,14 @@ const BACK = {   // what Back does to each window: the same as its back arrow, o
   settings: () => closeSettingsNow(), pause: () => resumeGame(),
   netGate: () => { if (inHome) askExit(); else askLeave(); }
 };
+/* (v254) every pop-up closes when you tap the dimmed space around it, like most already did. These are the ones that had no such tap: the same as their X
+   (a question: its No, or its OK when it has only that). The age check and "the game is down" are left out on purpose: they need an answer */
+const OUTSIDE = {
+  confirm: () => { if ($('cfNo').classList.contains('hide')) $('cfYes').click(); else $('cfNo').click(); },
+  quickModal: () => $('qmNo').click(), shopPop: () => toggleShop(false), bugModal: () => $('bgClose').click(), intro: () => $('btnOk').click(),
+  shIn: () => $('shInX').click(), descModal: () => dsClose(false), codeBox: () => $('cbClose').click(), giveModal: () => BACK.giveModal()
+};
+document.addEventListener('pointerdown', e => { const t = e.target; if (!t || !t.id || !OUTSIDE[t.id] || !isUp(t.id)) return; e.preventDefault(); try { OUTSIDE[t.id](); } catch (er) { t.classList.add('hide'); } }, true);
 function topWin() {   // the window on top: the highest one on the screen (the later one in the page when two are level)
   let best = null, bz = -1e9;
   for (const id in BACK) { if (!isUp(id) || (id === 'pause' && inHome)) continue; const e = $(id), z = parseInt(getComputedStyle(e).zIndex, 10) || 0;
@@ -9213,6 +9223,7 @@ const helloMsg = lobby => {
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = 1; }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
   if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()) }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
   o.nochat = chatOk() ? 0 : 1;   // (v249: no player chat for this device: the server sends none and takes none)
+  try { const v = chatSee(); o.cm = v.cm; o.mu = v.mu; chatSeeSig = JSON.stringify(v); } catch (e) {}   // (v254: what this device does not show, for chat achievements)
   try { o.ach = Object.keys(achS.got).filter(id => !id.startsWith('c:')).slice(0, 300); } catch (e) {}   // (v249: your achievements, kept with your profile)
   if (!lobby && !party && wantW > 0) o.pw = wantW;   // (joining a friend's public world from their profile)
   return JSON.stringify(o);
@@ -11237,7 +11248,16 @@ function drawMinimapBig() {
   const px = X(S.b.x / TS), py = Y(S.b.y / TS), pulse = 6 + Math.sin(performance.now() / 180) * 1.8;
   g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.fillStyle = settings.color; g.beginPath(); g.arc(px, py, pulse, 0, TAU); g.fill(); g.stroke();
   $('mmbigName').textContent = m.name;
-  $('mmbigNote').textContent = bon ? (privWorld() ? 'The gold flag is the finish.' : 'The beacon is on: the gold flag is the finish.') : (wpOn() ? 'Tap the map again to take the waypoint away.' : 'Drag to look around. Tap to set a waypoint. Scroll, pinch or use + and − to zoom.');
+  mmNoteSet(bon ? (privWorld() ? 0 : 1) : (wpOn() ? 2 : 3));
+}
+/* (v254) the note under the big map: every one of its lines is there at once, in the same spot, and only the right one shows, so the window is always the
+   height of the longest and nothing jumps when a tap sets or clears the waypoint */
+const MM_NOTES = ['The gold flag is the finish.', 'The beacon is on: the gold flag is the finish.', 'Tap the map again to take the waypoint away.', 'Drag to look around. Tap to set a waypoint. Scroll, pinch or use + and − to zoom.'];
+let mmNoteK = -1;
+function mmNoteSet(k) {
+  const box = $('mmbigNote'); if (!box) return;
+  if (box.children.length !== MM_NOTES.length) { box.textContent = ''; for (const t of MM_NOTES) { const s = document.createElement('span'); s.textContent = t; box.appendChild(s); } mmNoteK = -1; }
+  if (k === mmNoteK) return; mmNoteK = k; [...box.children].forEach((s, i) => s.classList.toggle('on', i === k));
 }
 function toggleMmBig(on) {
   mmBigOn = on; $('mmbig').classList.toggle('hide', !on);
@@ -11407,7 +11427,12 @@ try {
    and no player chat at all (the server keeps it from them too). Settings, More: Age asks again, and anyone 18 or older can turn chat off */
 const AGEKEY = 'ballrun4_age18';
 function ageOk() { try { const v = localStorage.getItem(AGEKEY); return v === '1' || v === 'u'; } catch (e) { return false; } }
-function chatModeSend() { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'chatmode', off: chatOk() ? 0 : 1 })); } catch (e) {} }
+/* (v254) what this device does not show: the whole chat muted, and the players muted to silent. The server needs it only for chat achievements, which count
+   only when somebody else really sees the message. Sent with every hello and here, and again whenever it changes (looked at every 2 s, so every way of muting is covered) */
+function chatSee() { const mu = []; try { for (const k in mutes) if (/^[0-9a-f]{16}$/.test(k)) mu.push(k); for (const l of lks) if (l && l.mute >= 2 && !mu.includes(l.pub)) mu.push(l.pub); } catch (e) {} return { cm: chatMuted ? 1 : 0, mu: mu.slice(0, 500) }; }
+let chatSeeSig = '';
+function chatModeSend() { try { if (ws && ws.readyState === 1) { const v = chatSee(); chatSeeSig = JSON.stringify(v); ws.send(JSON.stringify({ t: 'chatmode', off: chatOk() ? 0 : 1, cm: v.cm, mu: v.mu })); } } catch (e) {} }
+setInterval(() => { try { if (!ws || ws.readyState !== 1) return; if (JSON.stringify(chatSee()) !== chatSeeSig) chatModeSend(); } catch (e) {} }, 2000);
 function chatGone() {   // (no chat now: whatever is open of it closes)
   try { if (chatOpen) toggleChat(false); } catch (e) {}
 }
@@ -11436,6 +11461,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [254, 'Tidier pop-ups and maps', ['Every pop-up now closes when you tap the space around it.', 'The big map no longer changes size when you set or clear a waypoint.', 'The mini map\'s corners now follow the rounded card it sits in, instead of poking out past it.', 'Chat achievements only count when somebody else is there to see the message (with chat on and you not muted).']],
   [253, 'Back to the top', ['Every window and page now opens at its top, so you never have to scroll back up.']],
   [252, 'Gold', ['Every achievement picture is gold now, like a trophy, each still its own shape.']],
   [251, 'One list', ['Achievements for saying things in chat are in the same list as all the others.']],
