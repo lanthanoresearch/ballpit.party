@@ -54,7 +54,7 @@ module.exports = {
      phrases: ['faggot'],
      match: 'contains',
      hideInFamily: true
-  }
+  },
 
   ],
 
