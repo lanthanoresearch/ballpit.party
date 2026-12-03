@@ -797,6 +797,7 @@
     for (const g of gamesOf(w)) { const nx = Math.max(g.x0 * TS, Math.min(g.x1 * TS, cx)), ny = Math.max(g.y0 * TS, Math.min((g.y1 + 1) * TS, cy)); if ((nx - cx) ** 2 + (ny - cy) ** 2 < BASE_R * BASE_R) return false; }   // (v238: a base never reaches into a mini game)
     return true;
   }
+  const FLAG_CX = 76, FLAG_CY = 152;   // (v249: the middle of the finish's checkered flag, from the foot of its pole: as drawFinishFlag draws it)
   function noBuild(o) {   // the places where nothing can be built or left: around where everybody appears, around the finish flag, and every player's base. (o: a world, or just a map)
     if (!o) return [];
     if (!o.rects) { const w = o, base = noBuild(w.map); if (!w.bases || !w.bases.length) return base; if (w._nbK === w._nbv && w._nbA) return w._nbA; w._nbK = w._nbv; w._nbA = base.concat(w.bases.filter(b => !b.gone)); return w._nbA; }
@@ -804,7 +805,7 @@
     if (map._nb) return map._nb;
     const z = [], st = map.start, fl = map.flag;
     if (st) { const sx = Math.floor(st[0] / TS), sy = Math.floor(st[1] / TS); z.push({ tx0: sx - 2, tx1: sx + 2, ty0: sy - 3, ty1: sy + 1, k: 's', cx: (sx + 0.5) * TS, cy: (sy - 0.5) * TS, r: 7.5 * TS }); }
-    if (fl) { const fx = Math.floor(fl[0]), fy = Math.round(fl[1]); z.push({ tx0: fx - 1, tx1: fx + 4, ty0: fy - 5, ty1: fy, k: 'f', cx: (fx + 2) * TS, cy: (fy - 2) * TS, r: 9 * TS }); }
+    if (fl) { const px = fl[0] * TS + FLAG_CX, fx = Math.floor(px / TS), fy = Math.round(fl[1]); z.push({ tx0: fx - 2, tx1: fx + 2, ty0: fy - 5, ty1: fy, k: 'f', cx: px, cy: fy * TS - FLAG_CY, r: 9 * TS }); }   // (v249: centred on the checkered flag itself, which is what the eye goes to)
     try { Object.defineProperty(map, '_nb', { value: z, enumerable: false }); } catch (e) {}
     return z;
   }
@@ -868,9 +869,10 @@
     for (const q of L.misc || []) if (recHit(g, 'm', q)) return true;
     return false;
   }
+  const lockSet = (map, k) => { k = Math.max(0, Math.min(27, k | 0)); const set = map.gsets[k & 3] || [], n = k < 4 ? 99 : (k >> 2) - 1; return n >= set.length ? set : set.filter(g => (g.r === undefined ? set.indexOf(g) : g.r) < n); };   // (v249: a locked world keeps its layout and how many: see BallMaps.gkSplit)
   const mgNear = (a, b) => a.x0 - 2 < b.x1 && a.x1 + 2 > b.x0 && a.y0 - 1 - MGB_H < b.y1 + 1 && a.y1 + 1 > b.y0 - 1 - MGB_H;   // (v243: billboards included)
   function liveGames(map, L) {
-    L = L || {}; const out = [], dels = L.dels || [], lk = mgLockOf(L), set = lk >= 0 && map && map.gsets && map.gsets[lk] ? map.gsets[lk] : map && map.games;
+    L = L || {}; const out = [], dels = L.dels || [], lk = mgLockOf(L), set = lk >= 0 && map && map.gsets ? lockSet(map, lk) : map && map.games;
     for (const g0 of set || []) {
       const tx = g0.x0 + ((g0.x1 - g0.x0) >> 1), ty = g0.y1 - 2;
       if (dels.some(d => Array.isArray(d) && d[0] === 'mg' && d[1] === tx && d[2] === ty)) continue;   // (deleted)
@@ -1428,7 +1430,7 @@
   const ACC = 1800;   // about 0.15 s to top speed: crisp, but a very short tap still only moves you a few pixels
   const SJ_MUL = 1.42, JM_FILL = 0.345, JM_DRAIN = 7, JM_GRACE = 0.13, JM_HOLD = 0.2;   // the tall jump is about twice as high (height grows with speed squared). Two quick jumps fill the meter; it waits half a second at full
   const BOOST_T = 1.6, BOOST_V = MAXV * 2;   // seconds of steady rolling to fill the ring, and the boosted top speed (double)
-  const ev = { lava: false, jumped: false, landed: false, down: false, bounced: false, splat: false, boosted: false, superJump: false, pad: false, portal: false };
+  const ev = { lava: false, jumped: false, landed: false, down: false, bounced: false, splat: false, boosted: false, superJump: false, pad: false, portal: false, wetSave: false };
 
   /* ---------- floor boosters: a strip set into the ground that throws whatever rolls over it ---------- */
   const PAD_V = MAXV * 2.1;
@@ -1460,7 +1462,7 @@
   // ax: -1/0/1, jheld: jump button held. Set b.jbuf = 0.12 on a jump press.
   function step(b, w, ax, jheld, dt) {
     b.inVx = ax * (b.boost ? BOOST_V : MAXV); b.pressing = false; b.pushing = false;   // (how fast you are trying to go: when a shared crate holds you back, the server is told this, and pushes it for you)
-    ev.lava = false; ev.jumped = false; ev.landed = false; ev.down = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false;
+    ev.lava = false; ev.jumped = false; ev.landed = false; ev.down = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false; ev.wetSave = false;
     const tx = Math.floor(b.x / TS), ty = Math.floor(b.y / TS);
     const water = tile(w, tx, ty) === 5;
     b.water = water;
@@ -1552,7 +1554,7 @@
     if (w.see.length) { seeBody(b, w, PLAYER_WT); if (!b.ghost) seeGuard(w, b, R); }
     if (w.ropes.length && !b.ghost) ropeBody(b, w, PLAYER_WT / 60);
     const wet = water || tile(w, Math.floor(b.x / TS), Math.floor(b.y / TS)) === 5 || tile(w, Math.floor(b.x / TS), Math.floor((b.y + R * 0.8) / TS)) === 5;   // (checked again after moving: you can land in a shallow pool in the very same step)
-    if (b.ground || wet) { if (!wasGround && !wet && !b.bnc && b.fall >= FALL_DIE) ev.splat = true; b.fall = 0; }
+    if (b.ground || wet) { if (!wasGround && !wet && !b.bnc && b.fall >= FALL_DIE) ev.splat = true; else if (wet && !wasGround && !b.bnc && b.fall >= FALL_DIE) ev.wetSave = true; b.fall = 0; }   // (v249: wetSave, a fall that would have killed you, caught by water)
     else if (b.vy > 300) b.fall += dt; else if (b.vy < 0) b.fall = 0;
     if (b.bnc && !water) {   // thrown out along the spring's top: that way at full speed, and what you had across it kept (only so much of it)
       const V = b.bncV || (jheld ? BOUNCE_HELD : BOUNCE), ux = b.bnx, uy = b.bny, vu = b.vx * ux + b.vy * uy;
@@ -2206,7 +2208,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 248, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 249, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

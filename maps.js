@@ -1821,7 +1821,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
         if (!best) continue;
         if (best[2] > 10) { best[0] += Math.floor((best[2] - 10) / 2); best[2] = 10; }
         if (best[2] > 6) { best[0]++; best[2] -= 2; }   // (not right at the edge)
-        if (far(best, st) < 40) continue;
+        if (far(best, st) < Math.max(150, W * 0.22)) continue;   // (v248: a good way from the start, never just round the corner from it)
         good.push(best);
       }
       for (const lim of [70, 40, 22]) for (const c of good) { if (fins.length >= 4) break; if (fins.every(f => far(f, c) > lim)) fins.push(c); }
@@ -1945,14 +1945,14 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
         (gad.btns || []).some(q => inR(q[0], q[1], a)) || (gad.see || []).some(q => inR(q[0], q[1], [a[0] - q[2], a[1] - 2, a[2] + q[2], a[3] + 2])) || cps.some(q => inR(q[0], q[1], a)) ||
         (chainsOut || []).some(c => c.some(e => inR(e[0], e[1], [a[0] - 1, a[1] - 1, a[2] + 1, a[3] + 1]) || inR(e[0] + (e[2] || 0), e[1], a)));
       for (let set = 0; set < NSET; set++) {
-        const rn = rnd(), howMany = set === none ? 0 : rn < 0.45 ? 1 : rn < 0.82 ? 2 : rn < 0.95 ? 3 : 4, order = want.slice(), games = [];
+        rnd(); const howMany = want.length, order = want.slice(), games = []; void none;   // (v249: every layout places every kind it has room for, in its own order. How many of them a world plays is its own setting: the first ones of that order)
         for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }   // (each layout its own kinds, never the same kind twice)
         for (let n = 0; n < order.length && games.length < howMany; n++) {   // (in order, until the layout has its number: a kind with no room here lets the next one try)
           const q = want.indexOf(order[n]), k = want[q], aw = dim[q][0], ah = dim[q][1], cand = cands[q];
           let got = null; for (let t = 0; t < 80 && cand.length && !got; t++) { const cc = cand[Math.floor(rnd() * cand.length)], c = [Math.floor(cc / 4096), cc % 4096], a = [c[0] - 1, c[1] - ah - 5, c[0] + aw + 1, c[1]];
             if (games.some(o => c[0] < o.x1 + 14 && c[0] + aw > o.x0 - 14 && c[1] - ah - 4 < o.y1 + 10 && c[1] > o.y0 - 14)) continue; if (!clash(a)) got = c; }   // (well apart from each other)
           if (!got) continue;
-          const g = { k, x0: got[0], x1: got[0] + aw, y0: got[1] - ah, y1: got[1], seed: (idx * 977 + set * 53 + games.length * 131 + 7) >>> 0 };
+          const g = { k, r: games.length, x0: got[0], x1: got[0] + aw, y0: got[1] - ah, y1: got[1], seed: (idx * 977 + set * 53 + games.length * 131 + 7) >>> 0 };
           if (k === 'soc') g.bx = g.x0 + ((g.x1 - g.x0) >> 1);   // (the ball's spot: the middle block)
           games.push(g);
         }
@@ -2033,15 +2033,19 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     try { if (!cooked._fc) Object.defineProperty(cooked, '_fc', { value: fc, enumerable: false }); fc[k | 0] = res; } catch (e) {}
     return res;
   }
-  // (v243) the same map with mini game layout k (0 to 3; one of the four has none)
+  /* (v249) which mini games a world plays, in one number gk: the layout (0 to 3, where they go) and how many (0 to all, the first ones of that layout's own
+     order). gk = layout + 4 * (how many + 1); 0 to 3 alone (from before) is that layout with all of its games */
+  const GSETS = 4, GK_MAX = 4 * 7 - 1;
+  const gkSplit = k => { k = Math.max(0, Math.min(GK_MAX, k | 0)); return [k & 3, k < 4 ? 99 : (k >> 2) - 1]; };
+  const gkMake = (lay, n) => (Math.max(0, Math.min(3, lay | 0))) + 4 * (Math.max(0, Math.min(5, n | 0)) + 1);
+  const gamesFor = (m, k) => { const gs = m && m.gsets; if (!gs) return (m && m.games) || []; const [l, n] = gkSplit(k), set = gs[l] || []; return n >= set.length ? set : set.filter(g => (g.r === undefined ? set.indexOf(g) : g.r) < n); };
   function withGames(m, k) {
-    const gs = m.gsets; k = k | 0; if (!gs || !gs[k] || m.games === gs[k]) return m;
-    const gc = m._gc || {}; if (gc[k]) return gc[k];
-    const res = Object.assign({}, m, { games: gs[k], gk: k });
+    const gs = m.gsets; k = k | 0; if (!gs) return m;
+    const gc = m._gc || {}; if (gc[k]) return gc[k]; if (gamesFor(m, k) === m.games) return m;
+    const res = Object.assign({}, m, { games: gamesFor(m, k), gk: k });
     try { if (!m._gc) Object.defineProperty(m, '_gc', { value: gc, enumerable: false }); gc[k] = res; } catch (e) {}
     return res;
   }
-  const GSETS = 4;
   /* (v248) jackpots: up to 5 places on every map, each a big pile of coins (some with lots of diamonds). Where they are and what they hold come from
      the map itself, so every device and the server agree. Each sits on one of the map's own coin spots (a place you can reach), away from the start,
      away from every mini game layout, and far apart. How many are out: 1 to 5 at random per map, or what a private game's maker chose */
@@ -2062,7 +2066,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     return out;
   }
   const jackCount = m => 1 + (jackHash(m) % 5);   // (how many are out when it is left to chance: 1 to 5, the same for everyone on this map)
-  const api = { TS, R, count: DEFS.length, names: DEFS.map(d => d.name), meta, themes: THEMES, generate, withFin, withGames, GSETS, slotOf, slotStart, SLOT_LEN, jackList, jackCount, JACK_MAX };
+  const api = { TS, R, count: DEFS.length, names: DEFS.map(d => d.name), meta, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, JACK_MAX };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallMaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);
