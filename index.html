@@ -1202,7 +1202,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 250; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 251; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2154,8 +2154,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=250"></script>
-<script src="physics.js?v=250"></script>
+<script src="maps.js?v=251"></script>
+<script src="physics.js?v=251"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -9125,14 +9125,13 @@ function achIcon(id) {
 function achFill(L, sub, ids, me) {   // the list itself, into the window or the Achievements tab in Settings
   L.textContent = ''; const have = new Set(ids.filter(achShown));
   const all = me ? ACH.map(a => a[0]).concat(achChat.map(c => c[0])).filter(achShown) : [...have];
-  const main = all.filter(id => !id.startsWith('c:')), chat = all.filter(id => id.startsWith('c:'));
+
   const row = id => { const a = achInfo(id), got = have.has(id), r = el('div', 'achrow' + (got ? ' got' : ''));
     r.innerHTML = '<span class="achico">' + achIcon(id) + (got ? '' : '<span class="achlk">' + ic('lock') + '</span>') + '</span>'; const t = el('div'), h = el('b', '', a.name); t.appendChild(h);
     if (a.wh) h.appendChild(el('span', 'achwh', ACH_WH[a.wh] || 'Chat'));
     t.appendChild(el('small', '', (a.about || (a.wh ? 'Said the right thing' : '')) + (me && got && achS.got[id] ? '. Earned ' + dateOf(achS.got[id]) : ''))); r.appendChild(t); L.appendChild(r); };
-  for (const grp of [main, chat]) grp.sort((a, b) => (have.has(b) - have.has(a)));
-  for (const id of main) row(id);
-  if (chat.length) { const h = el('div', 'achsec'); h.innerHTML = ic('chat'); h.appendChild(el('span', '', 'Said in chat')); L.appendChild(h); for (const id of chat) row(id); }
+  all.sort((a, b) => (have.has(b) - have.has(a)));   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
+  for (const id of all) row(id);
   sub.textContent = me ? have.size + ' of ' + all.length + ' earned' : have.size + ' earned';
 }
 const achAsk = () => { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'achq' })); } catch (e) {} };   // (the server sends its chat list back: always the newest)
@@ -11413,7 +11412,8 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
-  [250, 'Jackpot fountains', ['Open a jackpot and it bursts into a huge fountain of coins and diamonds, all over the place. Grab what you can: anybody can.', 'Jackpots are somewhere new every game, and so are random mini games. Private games: New each game switches for both.', 'Chat turned off (or under 18)? The chat button gives coins: tap it to give coins and diamonds to players in your world.', 'Beyond the Wall now counts when you go past the edge of the map.', 'Settings has an Achievements tab, and every achievement has its own picture. Achievements for saying things in chat have their own section, marked with the chat they count in.', ['dev', "What's new shows lines about dev tools and cheats only to owners and devs (like this one)."]]],
+  [251, 'One list', ['Achievements for saying things in chat are in the same list as all the others.']],
+  [250, 'Jackpot fountains', ['Open a jackpot and it bursts into a huge fountain of coins and diamonds, all over the place. Grab what you can: anybody can.', 'Jackpots are somewhere new every game, and so are random mini games. Private games: New each game switches for both.', 'Chat turned off (or under 18)? The chat button gives coins: tap it to give coins and diamonds to players in your world.', 'Beyond the Wall now counts when you go past the edge of the map.', 'Settings has an Achievements tab, and every achievement has its own picture. Achievements for saying things in chat are marked with the chat they count in.', ['dev', "What's new shows lines about dev tools and cheats only to owners and devs (like this one)."]]],
   [249, 'Achievements, and choosing your mini games', ['Achievements: over 90 to earn, some of them silly. See yours from the main menu, in Settings, More, and on any player\'s profile.', 'Private games: pick how many mini games (none to all) and where they go (layout 1 to 4), or leave either to chance.', 'The finish is always a good way from the start now, its no-build circle sits around the flag, and the flag waves.', 'Under 18? Play the whole game with chat turned off. Anyone can turn chat off in Settings, More.', 'This window. It shows what changed after each update.', ['dev', 'New code forevacheats: public cheats kept through rounds and leaving. The codes window lists every code.'], ['dev', 'Public cheats now end with the round and when you leave.']]],
   [248, 'Jackpots', ['Every map hides 1 to 5 treasure chests full of coins, some with lots of diamonds. They fill up again after half an hour. Private games pick how many.', 'Coins you collect stay collected when you leave and come back.', ['dev', 'Cheat codes renamed: infinitycoins and tenscoins. New: cheatsgone turns every cheat off.'], 'Settings tidied up: every tab looks the same and keeps its size.', 'A steadier game server.']],
   [247, 'Cleaner look', ['No emoji anywhere: the game uses its own icons.', 'Mini game arenas clear out anything built inside them, and get it back if the game goes.', 'Billboards over mini games show who is waiting, the countdown and the score.']],
