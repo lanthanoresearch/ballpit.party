@@ -57,7 +57,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 247;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 248;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -874,10 +874,20 @@ const phys = { cost: 0.012, busy: 1, busyN: 0, bud: 600 };   // (bud: how many m
 let testBud = TEST_HOOKS ? +process.env.PHYS_BUD || 0 : 0;
 function physBudget(room) { if (testBud > 0) return testBud; const b = Math.max(30, Math.min(600, Math.floor(phys.bud / phys.busy))); return room && room.priv && (health.level >= 1 || phys.bud < 400) ? Math.max(30, b >> 1) : b; }   // (v227: when the server is short of processor, private worlds give way first, so the public world everybody shares stays smooth)   // (PHYS_BUD: tests only, a server pretending to be very busy)   // (shared between the worlds where a lot is moving)
 const privHold = (r, now) => !r.priv.ready ? now - (r.priv.at || 0) < 4000 : !!(r.priv.seedAt && !r.priv.seeded && now - r.priv.seedAt < 3000);   // (never more than a few seconds, in case the host's device is an old one or a part goes missing)
+/* (v248) errors are written down at most a few times a minute, so one that repeats every update cannot fill the log and the CPU. A public world that keeps
+   failing is built again from its map; a private one is left to its host's device to send again */
+const errSaid = new Map();
+function errLog(k, e) { const now = Date.now(), q = errSaid.get(k) || { t: 0, n: 0 }; q.n++; if (now - q.t > 30000) { try { console.log(k + (q.n > 1 ? ' (x' + q.n + ' in the last 30 s)' : ''), e && e.stack || e); } catch (x) {} q.t = now; q.n = 0; } errSaid.set(k, q); if (errSaid.size > 500) errSaid.clear(); }
+function roomFail(room, e) {
+  errLog('sim error in ' + String(room && room.id), e);
+  const now = Date.now(); if (!room.failT || now - room.failT > 60000) { room.failT = now; room.failN = 0; }
+  if (++room.failN >= 120) { room.failN = 0; room.failT = now; if (!room.priv) { try { console.log('world ' + room.id + ' kept failing: built again from its map'); room.world = null; room.acc = 0; } catch (x) {} } }
+}
 function simTick() {
   const now = Date.now(), dtReal = Math.min(0.2, (now - simLast) / 1000); simLast = now;
   phys.busy = Math.max(1, phys.busyN); phys.busyN = 0;
   for (const room of rooms.values()) {
+    try {
     const act = room.actL || (room.actL = []); act.length = 0; for (const p of room.players.values()) { if (p.has && !p.dead && !p.hidden && p.ws.readyState === 1) { act.push(p); p._act = room.tk + 1; } }   // (who is really playing here right now; reused, nothing new made each update)
     if (act.length) room.aloneT = 0; else room.aloneT = (room.aloneT || 0) + dtReal;
     if (!act.length && !(room.world && room.world.nAct > 0 && room.aloneT < 30)) continue;   // (with nobody there, the world still runs until everything that was moving has come to rest, and never more than 30 seconds)
@@ -1018,6 +1028,7 @@ function simTick() {
       if (p.readyDue) { p.readyDue = false; plankSend(room, w.see, p); p.ws.send('{"t":"ready"}'); }   // (planks told once more right before, so nothing is shown at an old angle)   // (the whole world around them has been sent: the loading screen can go)
     }
     if (sendNow) { chg.length = 0; room.fullAll = false; room.cw = (room.cw | 0) + 1; }   // (between updates that go out, what changed keeps gathering)
+      } catch (e) { roomFail(room, e); }   // (v248: one world going wrong never stops the others)
   }
 }
 function topScored(L, cap) {   // the cap highest scores, highest first (picked out without sorting the whole list: hundreds can be waiting, a few dozen go)
@@ -1046,15 +1057,17 @@ function bcastFrom(room, from, obj) {   // something said by one player: to ever
   for (const q of room.players.values()) if (q !== from && q.ws.readyState === 1 && !(from.pub && q.pub && blocked(from.pub, q.pub))) q.ws.send(s);
 }
 /* ---------- coins, diamonds, sushi and flowers are shared in a world: whoever touches one first gets it, and it is gone for everybody until it comes back 10 minutes later ---------- */
-const PICK_BACK = 10 * 60000;
+const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000;
+const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(5, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
 const takenList = r => { const now = Date.now(), out = []; if (r.taken) for (const [k, t] of r.taken) { if (t > now) out.push([k, t]); else r.taken.delete(k); } return out; };
-const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + PICK_BACK + 60000) m.set(e[0], e[1]); return m; };
+const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + JACK_BACK + 60000) m.set(e[0], e[1]); return m; };
 const privTaken = new Map();   // what was taken in each player's own private world, kept while it is closed (it comes back 10 minutes after it was taken, as everywhere): leave and come straight back, and it is still gone
 function privTakenKeep(r) { if (!r || !r.priv || !r.priv.hostPub) return; const L = takenList(r); if (L.length) privTaken.set(privKey(r.priv.hostPub), { idx: r.priv.idx, L }); else privTaken.delete(privKey(r.priv.hostPub)); if (privTaken.size > 5000) privTaken.delete(privTaken.keys().next().value); }
 function privTakenGet(r) { const e = r && r.priv && r.priv.hostPub ? privTaken.get(privKey(r.priv.hostPub)) : null; return e && e.idx === r.priv.idx ? takenFrom(e.L) : new Map(); }
 function pickPos(r, k) {   // where a pick-up is: k is 'c<n>' (a coin or diamond of the map), 'w<n>' (sushi or flowers of the map) or 'p<tx>,<ty>' (power-ups somebody set down)
   const m = roomMap(r);
   if (/^c\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; return c ? [c[0], c[1]] : null; }
+  if (/^j[0-4]$/.test(k)) { const q = maps.jackList(m)[+k.slice(1)]; return q ? [q.x, q.y] : null; }   // (v248: a jackpot)
   if (/^w\d{1,4}$/.test(k)) { const q = (m.powers || [])[+k.slice(1)]; return q ? [q[0], q[1]] : null; }
   if (/^p-?\d{1,6},-?\d{1,6}$/.test(k)) { const [tx, ty] = k.slice(1).split(',').map(Number); const w = r.world; if (!w) return [(tx + 0.5) * P.TS, (ty + 0.5) * P.TS]; const pw = (w.pwrs || []).find(q => q.tx === tx && q.ty === ty && !q.gone); return pw ? [pw.x, pw.y] : null; }
   return null;
@@ -1422,12 +1435,12 @@ wss.on('connection', (ws, req) => {
         if (!p.pub) { send(p, { t: 'jno', why: 'nodev' }); return; }
         const key = privKey(p.pub), lv = m.host.m | 0;
         const hr0 = rooms.get(key);
-        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = !!m.host.bots; hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
+        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = !!m.host.bots; hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.jk = jkOf(m.host.jk); room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
         else if (hr0) { send(p, { t: 'jno', why: 'busy' }); return; }
         else {
         if (privFull()) { send(p, { t: 'jno', why: 'load' }); return; }   // (too many private games for this server to run well: the public world and offline games are still there)
         const props = [], gates = [], misc = [], cps = [], dels = [];   // (what the host built arrives right after, in small pieces)
-        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min((genMap(Math.max(0, Math.min(maps.count - 1, lv))).fins || [1]).length - 1, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GSETS - 1, m.host.gk | 0)), botsOn: !!m.host.bots, fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + Math.max(0, Math.min(maps.count - 1, lv)), idx: Math.max(0, Math.min(maps.count - 1, lv)), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
+        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min((genMap(Math.max(0, Math.min(maps.count - 1, lv))).fins || [1]).length - 1, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GSETS - 1, m.host.gk | 0)), botsOn: !!m.host.bots, fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, jk: jkOf(m.host.jk), priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + Math.max(0, Math.min(maps.count - 1, lv)), idx: Math.max(0, Math.min(maps.count - 1, lv)), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
         rooms.set(key, room); p.room = room; fr = { full: [] }; room.taken = privTakenGet(room);   // (coins taken here a moment ago, before the world closed, are still taken)
         }
       } else if (!lobby && typeof m.join === 'string' && PUB.test(m.join)) {   // go to a friend's world
@@ -1456,7 +1469,7 @@ wss.on('connection', (ws, req) => {
         send(p, {
           t: 'welcome', v: GAME_V, taken: takenList(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
           name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: rslot(room), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
-          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0 } : undefined,
+          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, jk: room.jk } : undefined,
           players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeOf(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
         });
         p.dver = null; if (room.world) { send(p, doorPacket(room)); plankSend(room, room.world.see, p); }
@@ -1524,7 +1537,7 @@ wss.on('connection', (ws, req) => {
       const pos = pickPos(r, m.k); if (!pos) { send(p, { t: 'tookno', k: m.k }); return; }
       const tk = r.taken || (r.taken = new Map());
       if ((tk.get(m.k) || 0) > now || Math.hypot(pos[0] - p.x, pos[1] - p.y) > 420) { send(p, { t: 'tookno', k: m.k, back: tk.get(m.k) || 0 }); return; }
-      const back = now + PICK_BACK; tk.set(m.k, back);
+      const back = now + (m.k[0] === 'j' ? JACK_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again)
       broadcast(r, { t: 'took', k: m.k, back }, p); send(p, { t: 'took', k: m.k, back, mine: 1 });
     } else if (m.t === 'shup') {   // sharing one of your maps with friends: it comes in parts, then it is kept for each friend you picked
       if (!p.pub || typeof m.sid !== 'string' || !/^[a-z0-9]{6,16}$/.test(m.sid) || !Number.isFinite(m.n) || !Number.isFinite(m.i) || m.n < 1 || m.n > 30 || m.i < 0 || m.i >= m.n || typeof m.c !== 'string') return;
@@ -1935,7 +1948,7 @@ wss.on('connection', (ws, req) => {
       r.botsOn = !!m.on; if (m.fill !== undefined) r.fill = fillOf(m.fill); r.botT = Math.min(r.botT || 0, 0.5);   // (the bots come or go to match at once)
     } else if (m.t === 'rules') {   // the host of a private world changes its game settings ("no cheats", unlimited coins): everyone there is told
       const r = p.room; if (!r || !r.priv || r.priv.owner !== p.id) return;
-      if (m.nc !== undefined) r.noCheats = !!m.nc; if (m.ul !== undefined) r.unl = !!m.ul; if (m.mb !== undefined) r.mgb = !!m.mb; broadcast(r, { t: 'rules', nc: r.noCheats ? 1 : 0, ul: r.unl ? 1 : 0, mb: r.mgb ? 1 : 0 });
+      if (m.nc !== undefined) r.noCheats = !!m.nc; if (m.ul !== undefined) r.unl = !!m.ul; if (m.mb !== undefined) r.mgb = !!m.mb; if (m.jk !== undefined) r.jk = jkOf(m.jk); broadcast(r, { t: 'rules', nc: r.noCheats ? 1 : 0, ul: r.unl ? 1 : 0, mb: r.mgb ? 1 : 0, jk: r.jk });
     } else if (m.t === 'gift') {   // coins and diamonds from one player to another in the same world (the giver's device takes them off first)
       const gid = typeof m.gid === 'string' && /^[a-z0-9]{6,16}$/.test(m.gid) ? m.gid : '', c = Math.max(0, Math.min(1e6, Math.floor(+m.c || 0))), g = Math.max(0, Math.min(1e4, Math.floor(+m.g || 0)));   // (never more than a million coins and ten thousand diamonds at once)
       const seen = p.pub ? (giftSeen.get(p.pub) || (giftSeen.set(p.pub, []), giftSeen.get(p.pub))) : [];
@@ -2115,7 +2128,7 @@ let useRot = 0;
 setInterval(() => { useRoll(); const u = Object.assign({}, usage); delete u.days; const msg = JSON.stringify({ t: 'use', u }), all = []; for (const r of rooms.values()) for (const p of r.players.values()) if (p.ws.readyState === 1) all.push(p); if (!all.length) return; for (let k = 0; k < Math.min(4, all.length); k++) all[(useRot + k) % all.length].ws.send(msg); useRot = (useRot + 4) % Math.max(1, all.length); }, 30000).unref();   // (the month's counts go to a few players each time, in turn: their devices hand them back if the server restarts. Each day's highs are kept by the dev's device, from the status page)   // (every player's device keeps a copy of the month's counts)
 let lastTickAt = Date.now();
 setInterval(() => { const t0 = Date.now(), late = Math.max(0, t0 - lastTickAt - TICK_MS); lastTickAt = t0; const h0 = process.hrtime.bigint();
-  corkAll(true); try { simTick(); } catch (e) { console.log('sim error', e && e.stack); } try { relayTick(); } catch (e) { console.log('relay error', e && e.stack); } corkAll(false);
+  corkAll(true); try { simTick(); } catch (e) { errLog('sim error', e); } try { relayTick(); } catch (e) { errLog('relay error', e); } corkAll(false);
   health.tickMs.push(Number(process.hrtime.bigint() - h0) / 1e6); health.late.push(late); if (health.tickMs.length > 600) health.tickMs.shift(); if (health.late.length > 600) health.late.shift(); health.lastTick = Date.now();   // (how long each update takes, and how late it came: the last ten seconds)
 }, TICK_MS);
 

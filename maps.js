@@ -2042,7 +2042,27 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     return res;
   }
   const GSETS = 4;
-  const api = { TS, R, count: DEFS.length, names: DEFS.map(d => d.name), meta, themes: THEMES, generate, withFin, withGames, GSETS, slotOf, slotStart, SLOT_LEN };
+  /* (v248) jackpots: up to 5 places on every map, each a big pile of coins (some with lots of diamonds). Where they are and what they hold come from
+     the map itself, so every device and the server agree. Each sits on one of the map's own coin spots (a place you can reach), away from the start,
+     away from every mini game layout, and far apart. How many are out: 1 to 5 at random per map, or what a private game's maker chose */
+  const JACK_MAX = 5;
+  function jackHash(m) { let h = 2166136261 >>> 0; const cs = m.coins || []; h = Math.imul(h ^ cs.length, 16777619) >>> 0; for (let i = 0; i < cs.length; i += 7) { h = Math.imul(h ^ (cs[i][0] | 0), 16777619) >>> 0; h = Math.imul(h ^ (cs[i][1] | 0), 16777619) >>> 0; } return h >>> 0; }
+  function jackRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function jackList(m) {   // [{ i (its coin spot), x, y, c (coins), d (diamonds), big (a diamond jackpot) }], always the same 5 (or fewer on a tiny map), in a fixed order
+    if (!m) return []; if (m._jk) return m._jk;
+    const cs = m.coins || [], h = jackHash(m), rnd = jackRnd(h), sx = m.start ? m.start[0] : 0, sy = m.start ? m.start[1] : 0;
+    const rects = [].concat(...(m.gsets || [m.games || []])).filter(Boolean);
+    const inGame = (x, y) => { const tx = x / TS, ty = y / TS; return rects.some(r => tx >= r.x0 - 2 && tx <= r.x1 + 2 && ty >= r.y0 - 2 && ty <= r.y1 + 2); };
+    const cand = []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (Math.hypot(c[0] - sx, c[1] - sy) < 14 * TS || inGame(c[0], c[1])) continue; cand.push(i); }
+    for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
+    const out = [];
+    for (const gap of [40, 24, 12, 4]) { for (const i of cand) { if (out.length >= JACK_MAX) break; const c = cs[i]; if (out.some(o => o.i === i || Math.hypot(o.x - c[0], o.y - c[1]) < gap * TS)) continue; out.push({ i, x: c[0], y: c[1] }); } if (out.length >= JACK_MAX) break; }
+    for (const o of out) { const big = rnd() < 0.35; o.big = big; o.c = big ? 150 + Math.floor(rnd() * 251) : 600 + Math.floor(rnd() * 1401); o.d = big ? 40 + Math.floor(rnd() * 81) : Math.floor(rnd() * 6); }
+    try { Object.defineProperty(m, '_jk', { value: out, enumerable: false }); } catch (e) {}
+    return out;
+  }
+  const jackCount = m => 1 + (jackHash(m) % 5);   // (how many are out when it is left to chance: 1 to 5, the same for everyone on this map)
+  const api = { TS, R, count: DEFS.length, names: DEFS.map(d => d.name), meta, themes: THEMES, generate, withFin, withGames, GSETS, slotOf, slotStart, SLOT_LEN, jackList, jackCount, JACK_MAX };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallMaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);

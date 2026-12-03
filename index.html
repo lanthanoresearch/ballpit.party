@@ -253,6 +253,7 @@
   .tabs button.locked{display:none!important}
   .overlay>.card,#settings,#top,#home>.card,#liveHud,#editbar,#homeWallet,#homeShare,#homeUpd{zoom:var(--uis,1)}#home .hbox{zoom:var(--uish,1)}   /* (only the outermost box: a box inside another would be made bigger twice) */
   html body #settings{max-height:min(var(--uih,90vh),800px)!important;width:min(580px,var(--uiw,calc(100vw - 20px)))!important}
+  html body #settings{height:800px}   /* (v248: the settings window keeps one size on every tab, so it never jumps as you switch: max-height still fits it to the screen) */
   .overlay>.card,#home .card{max-height:var(--uihc,100%);max-width:var(--uiw,100%)}
   .kbf{outline:3px solid #ffd23d!important;outline-offset:2px;border-radius:8px}.csel-list>.kbf{outline-offset:-3px}
   .shopitem.kb{outline:3px solid #ffd23d;outline-offset:-2px;border-radius:12px;background:rgba(255,210,61,.08)}
@@ -1031,7 +1032,7 @@
   #lvlModal .lvsel{min-height:0;gap:6px;align-items:flex-start}.lvstat{font-size:14px;opacity:.85}
   #lvOptSlot #lvOptBox{margin:0;border:0;padding:0;display:flex;flex-direction:column;gap:10px}
   #lvOptSlot .gsh{margin:6px 0 0}#lvOptSlot .gsnote{margin:-8px 0 0;font-size:12px}
-  .gsh{display:flex;align-items:center;gap:6px}.gsh .ic{width:15px;height:15px}#lvOptSlot .gsh,.mssec h4{font-size:13px;letter-spacing:1px;text-transform:uppercase;opacity:.6;font-weight:400}.pane .gsnote{margin:-2px 0 6px}
+  .gsh{display:flex;align-items:center;gap:6px}.gsh .ic{width:15px;height:15px}#lvOptSlot .gsh,.mssec h4{font-size:14px;letter-spacing:1.4px;text-transform:uppercase;opacity:1;font-weight:700;color:var(--accent)}   /* (v248: the same section headings as the settings) */.pane .gsnote{margin:-2px 0 6px}
   /* Map settings: what belongs to one level (how it is kept, its description, sharing it, starting it over). A row that opens it, then a pop-up of its own */
   .msrow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border:2px solid rgba(232,220,192,.35);border-radius:14px;background:#2c2644;color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
   .msrow:hover,.msrow:focus-visible{border-color:var(--line)}.msrow:active{transform:translateY(1px)}
@@ -1181,7 +1182,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 247; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 248; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1568,6 +1569,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <p class="small dim">Other players see your changes with a little sparkle.</p>
     </section>
     <section class="pane on" data-pane="controls">
+      <h4><span data-ic="pad"></span> Input</h4>
       <div class="row"><span class="lbl"><span data-ic="pad"></span> Play with</span><div id="selInput"></div><div class="small dim" id="inputDesc" style="margin-top:4px"></div></div>
 
       <div class="dep" data-dep="touch"><div>
@@ -1677,6 +1679,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <div class="small dim" id="fsNote"></div>
     </section>
     <section class="pane" data-pane="sound">
+      <h4><span data-ic="sound"></span> Sound effects</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="sound"></span><span><b>Sound effects</b><small>Jumps, coins, doors, splashes and more</small></span></span><input type="checkbox" id="setSfx"><i></i></label>
       <div class="dep sub" data-dep="sfx"><div><div class="row slrow"><span data-ic="sound"></span><input type="range" id="setSfxVol" min="0" max="1" step="0.05"></div></div></div>
       <h4><span data-ic="music"></span> Music</h4>
@@ -1686,6 +1689,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <label class="sw2 ic2"><span class="ti"><span data-ic="skip"></span><span><b>Song buttons in the game</b><small>The song name under the map, with buttons for the one before and the next one</small></span></span><input type="checkbox" id="setSongBar"><i></i></label></div></div>
     </section>
     <section class="pane" data-pane="online">
+      <h4><span data-ic="globe"></span> Mode</h4>
       <input type="checkbox" id="setMp" hidden>
       <div class="mpdesc" id="mpDesc"></div>
       <div class="small dim" id="mpstats"></div>
@@ -1705,6 +1709,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
         <div class="small dim" id="todDesc"></div>
         <div class="row todrow"><span data-ic="flag"></span><div id="selFin"></div><label class="sw2 finroll" id="lvRollRow" title="Draw a new finish spot every time a game starts"><span>New each game</span><input type="checkbox" id="lvRoll"><i></i></label></div>
         <div class="row todrow"><span data-ic="dice"></span><div id="selMgs"></div></div>
+        <div class="row todrow"><span data-ic="gcoin"></span><div id="selJk"></div></div>
         <div class="small dim hide" id="mgsLock">The mini games on this level were changed, so it keeps the ones it has</div>
       </div>
       <div class="dep" data-dep="botsPriv"><div>
@@ -1749,6 +1754,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <h4 id="lpBlkH" class="hide"><span data-ic="lock"></span> Blocked</h4><div id="lpBlk" class="plist"></div>
     </section>
     <section class="pane" data-pane="notify">
+      <h4><span data-ic="bell"></span> Notifications</h4>
       <div class="small dim" style="margin:2px 0 8px">Get a notification on this device, even when the game is closed. Off until you turn it on. On iPhone and iPad, add the game to your Home Screen first (Share, then Add to Home Screen) and open it from there.</div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bell"></span><span><b>Notifications</b><small id="ntSub">Reach you here, even when the game is closed</small></span></span><input type="checkbox" id="setNotify"><i></i></label>
       <div class="amnote hide" id="ntApp"></div>
@@ -1794,6 +1800,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <div id="devStats"><label class="sw2 ic2"><span class="ti"><span data-ic="search"></span><span><b>Show stats</b><small>Tiny numbers in the corner, under the map</small></span></span><input type="checkbox" id="setStats"><i></i></label><div class="dep sub" data-dep="stats"><div><label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Frame rate</b><small>How many pictures a second your screen draws</small></span></span><input type="checkbox" id="setStFps"><i></i></label><label class="sw2 ic2"><span class="ti"><span data-ic="globe"></span><span><b>Ping</b><small>How long a message takes to the server and back</small></span></span><input type="checkbox" id="setStPing"><i></i></label><label class="sw2 ic2"><span class="ti"><span data-ic="clock"></span><span><b>Buffer</b><small>How far behind other players and things are shown, to keep them smooth</small></span></span><input type="checkbox" id="setStBuf"><i></i></label><label class="sw2 ic2"><span class="ti"><span data-ic="down"></span><span><b>Connection speed</b><small>Data coming in and going out each second</small></span></span><input type="checkbox" id="setStData"><i></i></label><label class="sw2 ic2"><span class="ti"><span data-ic="gear"></span><span><b>Server load</b><small>How hard the game server is working</small></span></span><input type="checkbox" id="setStSrv"><i></i></label><label class="sw2 ic2"><span class="ti"><span data-ic="warn"></span><span><b>Conflicts</b><small>Times your screen and the server did not match</small></span></span><input type="checkbox" id="setStConf"><i></i></label></div></div></div>
     </section>
     <section class="pane" data-pane="more">
+      <h4><span data-ic="help"></span> Help</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="help"></span><span><b>Show the welcome popup at start</b><small>The how-to-play card</small></span></span><input type="checkbox" id="setIntro"><i></i></label>
       <button class="btn full" id="btnWelcome"><span data-ic="help"></span>How to play</button>
       <button class="btn full hide" id="btnInstall"><span data-ic="install"></span>Install the app</button>
@@ -2101,8 +2108,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=247"></script>
-<script src="physics.js?v=247"></script>
+<script src="maps.js?v=248"></script>
+<script src="physics.js?v=248"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2230,6 +2237,7 @@ function normalize() {
   if (['live', 'morning', 'midday', 'night'].indexOf(settings.tod) < 0) settings.tod = 'live';
   settings.botFill = Math.max(2, Math.min(20, Math.round(+settings.botFill) || 12));   // (how full the host wants their private world: players and bots together)
   settings.scN = Math.max(2, Math.min(5, Math.round(+settings.scN) || 3)); settings.sc = [0, 1, 2, 3, 4].map(i => { const v = Array.isArray(settings.sc) ? settings.sc[i] : null; return typeof v === 'string' && v.length < 16 ? v : null; });   // (the three build shortcuts: which item each holds)
+  settings.jkN = Number.isInteger(settings.jkN) && settings.jkN >= 0 && settings.jkN <= 5 ? settings.jkN : -1; delete settings.jkL;   // (v248: jackpots on your levels, 0 to 5, or -1: 1 to 5 by the map)
   settings.soloLen = 0;   // your own world never runs out: it stays until you reset that level
   settings.btnSize = 1;   // (there is no 'size of all buttons' any more: each button is sized in the button editor)
   if (['auto', 'keyboard', 'touch'].indexOf(settings.inputMode) < 0) settings.inputMode = 'auto';
@@ -3372,9 +3380,20 @@ const unlimitedSet = () => !!settings.unl;   // (Unlimited coins and diamonds: a
 const cheatsOff = () => !settings.mp && !offlineOn() && (party ? (party.role === 'host' ? !!settings.noCheats : !!party.nc) : !!settings.noCheats);   // (a private game whose maker said "no cheats": no codes, no unlimited money)
 const unlimitedNow = () => !settings.mp && (party && party.role === 'guest' ? !!party.ul : unlimitedSet());   // (in a friend's game, their game settings decide. No cheats only blocks the codes)
 const purseNow = () => settings.mp ? purseP : purseOf(lvKey());
-let infMoney = false; try { infMoney = localStorage.getItem('ballrun4_inf') === '1'; } catch (e) {}   // (the code "themaker1": coins and diamonds never run out again, on this device)
+/* (v248) cheats from codes belong to where you typed them: the public world keeps its own until you turn them off (map changes, leaving and reloading
+   do not take them away), and each private map keeps its own, used only on that map and only while that game allows cheats. "cheatsgone" ends them all */
+const CHK = 'ballrun4_cheats';
+const chScope = () => (settings.mp && !party) ? 'pub' : (party && party.role === 'guest') ? 'g:' + String(party.host || '') : 'v' + lvKey();
+function chAll() { try { const o = JSON.parse(localStorage.getItem(CHK) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function chPut(o) { try { for (const k in o) if (!o[k] || (!o[k].i && !o[k].n)) delete o[k]; if (Object.keys(o).length) localStorage.setItem(CHK, JSON.stringify(o)); else localStorage.removeItem(CHK); } catch (e) {} }
+(() => { try { const i = localStorage.getItem('ballrun4_inf') === '1', n = localStorage.getItem('ballrun4_nocap') === '1';   // (from before v248: what was on then becomes the public world's)
+  if (i || n) { const o = chAll(); o.pub = { i: i ? 1 : 0, n: n ? 1 : 0 }; chPut(o); } ['ballrun4_inf', 'ballrun4_nocap', 'ballrun4_pcheat'].forEach(k => localStorage.removeItem(k)); } catch (e) {} })();
+const chOn = k => { try { const q = chAll()[chScope()]; return !!(q && q[k]); } catch (e) { return false; } };
+function chSet(k, on) { const o = chAll(), s = chScope(), q = o[s] || (o[s] = {}); q[k] = on ? 1 : 0; chPut(o); }
+function chOffAll(k) { const o = chAll(); for (const s in o) if (o[s]) o[s][k] = 0; chPut(o); }
+const infOn = () => chOn('i');   // (the code "infinitycoins": coins and diamonds never run out, here)
 let perkC = false, perkB = false, perkG = false; try { const o = JSON.parse(localStorage.getItem('ballrun4_perk') || 'null'); perkC = !!(o && o.c); perkB = !!(o && o.b); perkG = !!(o && o.g); } catch (e) {}   // (given for good by a game admin, on every device of yours: unlimited coins and diamonds, no building limits. The server says so on every hello)
-const moneyFree = () => ((infMoney || perkC) && !cheatsOff()) || unlimitedNow();
+const moneyFree = () => ((infOn() || perkC) && !cheatsOff()) || unlimitedNow();
 const wallet = {
   get c() { return moneyFree() ? 1e9 : purseNow().c; }, set c(v) { if (!moneyFree()) purseNow().c = v; },
   get g() { return moneyFree() ? 1e9 : purseNow().g; }, set g(v) { if (!moneyFree()) purseNow().g = v; }
@@ -3389,24 +3408,9 @@ loadPurses();
 if (typeof settings.unl !== 'boolean') { settings.unl = !!(purseV[soloLevel()] && purseV[soloLevel()].u); save(); }   // (from before: if the level you played last had unlimited coins, every level has them now)
 function cheatPre(p) { if (!p.pre) p.pre = { c: p.c, g: p.g }; }
 const cheatMonPre = () => purseP.pre && (purseP.c > purseP.pre.c || purseP.g > purseP.pre.g) ? purseP.pre : null;   // (public money a code gave: more than you had before it. That is what goes back when the code goes)
-const cheatList = () => { const L = []; if (infMoney) L.push('inf'); try { if (noCaps) L.push('nc'); } catch (e) {} if (cheatMonPre()) L.push('mon'); return L; };   // (the codes on this device now, for a game admin's page)
-function pckSet(k) { try { const o = JSON.parse(localStorage.getItem(PCK) || 'null'); if (o && o[k]) { o[k] = 0; localStorage.setItem(PCK, JSON.stringify(o)); } } catch (e) {} }   // (a code turned off stays off when you come back to this public map, too)   // (the money you had before the first money code of this game, so it can go back at the next one)
-/* Cheats used in a public game last until that public map changes (every 3 hours): leaving, reloading, an update, or a trip to a private world and back
-   does not take them away. A private game still starts without them. */
-const PCK = 'ballrun4_pcheat';
+const cheatList = () => { const L = []; if (infOn()) L.push('inf'); if (ncOn()) L.push('nc'); if (cheatMonPre()) L.push('mon'); return L; };   // (the codes on this device now, for a game admin's page)
 const pubNow = () => !!settings.mp && !party && !offlineOn();
-const pubSlotNow = () => BallMaps.slotOf(nowMs());
-function pubCheat() { try { const o = JSON.parse(localStorage.getItem(PCK) || 'null'); return o && o.slot === pubSlotNow() ? o : null; } catch (e) { return null; } }
-function notePubCheat() { if (!pubNow()) return; try { localStorage.setItem(PCK, JSON.stringify({ slot: pubSlotNow(), inf: infMoney ? 1 : 0, nc: (typeof noCaps !== 'undefined' && noCaps) ? 1 : 0 })); } catch (e) {} }
-function resetCheats() {   // a new game starts without cheats: no unlimited money, building limits back on, money codes undone (you keep what you have, but never more than before the code)
-  const keep = pubCheat();
-  const setFlags = (inf, nc) => { infMoney = inf; try { noCaps = nc; } catch (e) {} try { if (inf) localStorage.setItem('ballrun4_inf', '1'); else localStorage.removeItem('ballrun4_inf'); if (nc) localStorage.setItem('ballrun4_nocap', '1'); else localStorage.removeItem('ballrun4_nocap'); } catch (e) {} };
-  if (keep && pubNow()) setFlags(!!keep.inf, !!keep.nc);   // (back in public on the same map: your cheats are still on)
-  else setFlags(false, false);
-  let ch = false; for (const p of [purseP, ...Object.values(purseV)]) if (p.pre && !(keep && p === purseP)) { p.c = Math.min(p.c, p.pre.c); p.g = Math.min(p.g, p.pre.g); delete p.pre; ch = true; }   // (the public money codes stay until the map changes)
-  if (!keep) { try { localStorage.removeItem(PCK); } catch (e) {} }
-  if (ch) saveWallet();
-}
+function resetCheats() {}   // (v248: a new map or game no longer takes cheats away. Each place keeps its own, see chScope, until you turn them off)
 const saveWallet = () => { try { localStorage.setItem(WALKEY, JSON.stringify(purseP)); const o = {}; for (const k in purseV) { const q = purseV[k]; if (q.c || q.g || q.u) o[k] = q; } localStorage.setItem(walPrivKey(), JSON.stringify(o)); } catch (e) {} };
 const resetPurseOf = i => { const q = purseOf(i); q.c = 0; q.g = 0; saveWallet(); };
 const isBeaten = idx => { try { return !!JSON.parse(localStorage.getItem(BEATKEY) || '{}')[idx]; } catch (e) { return false; } };
@@ -3429,18 +3433,30 @@ function touchFlags() {   // checkpoint flags: touch one and your next fall brin
   }
 }
 /* power-ups: sushi = a minute of always-full boost, a flower bouquet = a minute of extra tall jumps */
-const POW_T = 60000, PICK_BACK = 10 * 60000;   // (coins, diamonds, sushi and flowers all come back 10 minutes after they are taken)
+const POW_T = 60000, PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000;   // (v248: a jackpot takes half an hour to fill up again)   // (coins, diamonds, sushi and flowers all come back 10 minutes after they are taken)
 const POW_INFO = [['Sushi!', 'Your boost is full for a minute: boost any time'], ['Flowers!', 'Super jumps for a minute']];
 const powName = k => settings.altPow ? (k ? 'Coke' : 'Shroom') : (k ? 'Flowers' : 'Sushi');   // (v244: what the two power-ups are called on this screen: Party power-ups changes their look and names)
 /* pick-ups are shared in an online world: once somebody takes one it is gone for everyone until it comes back (the server says who got it first) */
 let pickTaken = new Map(); const pickPend = new Map();
 const pickShared = () => !!(online && ws && ws.readyState === 1 && shared() && S.slot >= 0 && !inHome);
+/* (v248) what you took is also kept on this device per map, apart from the world's save, so it stays taken when you leave and come back, on every
+   kind of map (a standard level never saves its world, so before this its coins were all back the moment you returned) */
+const PKS = 'ballrun4_picks';
+let pickSt = null;
+const pickSK = () => S.slot < 0 ? '' : (S.slot < SOLO_BASE ? 'p' : S.guest ? 'g' : 'v') + S.slot;
+function pickStLoad() { if (pickSt) return pickSt; try { const o = JSON.parse(localStorage.getItem(PKS) || 'null'); pickSt = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { pickSt = {}; } return pickSt; }
+function pickStPut(k, t) {
+  const sk = pickSK(); if (!sk || !Number.isFinite(t)) return; const o = pickStLoad(), q = o[sk] || (o[sk] = {}); if (!(q[k] >= t)) q[k] = Math.round(t);
+  const nw = Date.now(); for (const m in o) { const e = o[m]; let n = 0; for (const j in e) { if (!(e[j] > nw) || e[j] > nw + JACK_BACK + 60000) delete e[j]; else n++; } if (!n) delete o[m]; }
+  try { localStorage.setItem(PKS, JSON.stringify(o)); } catch (e) {}
+}
+const pickStGone = k => { const sk = pickSK(); if (!sk) return false; const q = pickStLoad()[sk]; return !!(q && q[k] > Date.now()); };
 function pkGone(k) {   // (in a shared world: what the server says, and what this device remembers being taken here, so nothing you took ever shows again before it is due back)
   if (pickShared()) { if (pickPend.has(k)) return true; const t = pickTaken.get(k); if (t && t > nowMs()) return true; }
-  const t = S.pickLoc && S.pickLoc[k]; return !!t && t > Date.now();
+  const t = S.pickLoc && S.pickLoc[k]; return (!!t && t > Date.now()) || pickStGone(k);
 }
-function pickMem(k, back) { if (!Number.isFinite(back)) return; const t = back - clockOff; if (t <= Date.now() || t > Date.now() + PICK_BACK + 60000) return; S.pickLoc = S.pickLoc || {}; if (!(S.pickLoc[k] >= t)) { S.pickLoc[k] = t; wDirty = true; } }   // (the server's time for it to come back, as this device's clock has it)
-function pickLocal(k, award) { S.pickLoc = S.pickLoc || {}; S.pickLoc[k] = Date.now() + PICK_BACK; wDirty = true; award(); }
+function pickMem(k, back) { if (!Number.isFinite(back)) return; const t = back - clockOff; if (t <= Date.now() || t > Date.now() + JACK_BACK + 60000) return; S.pickLoc = S.pickLoc || {}; if (!(S.pickLoc[k] >= t)) { S.pickLoc[k] = t; wDirty = true; } pickStPut(k, t); }   // (the server's time for it to come back, as this device's clock has it)
+function pickLocal(k, award) { S.pickLoc = S.pickLoc || {}; S.pickLoc[k] = Date.now() + (k[0] === 'j' ? JACK_BACK : PICK_BACK); wDirty = true; pickStPut(k, S.pickLoc[k]); award(); }
 function pickGet(k, award) {   // the burst and sound come at once; what you get is given when the server says you were first
   if (!pickShared()) { pickLocal(k, award); return; }
   pickPend.set(k, { award, t: Date.now() }); try { sendPos(true); } catch (e) {} wsSend({ t: 'take', k });   // (where you are goes first, so the server sees you right by it even straight after a portal or a fast move)
@@ -3474,12 +3490,34 @@ function buriedAt(x, y) {   // built ground (dirt, ice and the rest) over a coin
   const w = S.world; if (!w) return false; const t = P.tile(w, Math.floor(x / TS), Math.floor(y / TS));
   return t === 1 || t === 3 || t === 4 || t === 6 || t === 9;
 }
+/* (v248) jackpots: 1 to 5 on every map (a private game's maker picks how many for each of their levels), each a chest full of coins, some with lots of
+   diamonds. Shared like every coin: the first one there gets it, and it fills up again half an hour later */
+const jkLv = i => { const v = settings.jkN; return Number.isInteger(v) && v >= 0 && v <= 5 ? v : -1; };   // (a game setting like the mini games, the same on every level of yours. -1: left to chance, 1 to 5 by the map)
+function jackN() {
+  const m = S.map; if (!m || S.slot < 0) return 0;
+  if (party && party.role === 'guest') { const v = party.jk; return Number.isInteger(v) && v >= 0 && v <= 5 ? v : BallMaps.jackCount(m); }
+  if (S.slot >= SOLO_BASE && !S.guest) { const v = jkLv(lvOfK(S.slot - SOLO_BASE)); return v >= 0 ? v : BallMaps.jackCount(m); }
+  return BallMaps.jackCount(m);
+}
+let jackC = { m: null, n: -1, L: [], at: new Set() };
+function jacksNow() { const m = S.map, n = jackN(); if (jackC.m !== m || jackC.n !== n) { let L = []; try { L = BallMaps.jackList(m).slice(0, n); } catch (e) {} jackC = { m, n, L, at: new Set(L.map(o => o.i)) }; } return jackC.L; }
+const jackAt = i => { jacksNow(); return jackC.at.has(i); };
+function collectJacks() {
+  const L = jacksNow(), b = S.b; if (!L.length || !b) return;
+  for (let j = 0; j < L.length; j++) {
+    const q = L[j], dx = q.x - b.x, dy = q.y - b.y; if (dx * dx + dy * dy > 40 * 40 || pkGone('j' + j) || buriedAt(q.x, q.y)) continue;
+    pickGet('j' + j, () => { S.coinN += q.c; wallet.c += q.c; if (q.d) wallet.g += q.d; saveWallet(); wDirty = true; notice('Jackpot! ' + fmtN(q.c) + ' coins' + (q.d ? ' and ' + q.d + (q.d === 1 ? ' diamond' : ' diamonds') : ''), ''); });
+    sfx('big'); setTimeout(() => { try { sfx('gem'); } catch (e) {} }, 180);
+    burst(q.x, q.y, q.big ? ['#7af0ff', '#fff', '#c58bff', '#ffd23d'] : ['#ffd23d', '#fff3a0', '#ffb020'], 40, 320, 80); ring(q.x, q.y, q.big ? '#7af0ff' : '#ffd23d', 8, 90, 0.6);
+  }
+}
 function collectCoins() {
+  try { collectJacks(); } catch (e) {}
   const cs = S.map.coins, b = S.b; if (!cs.length) return;
   let lo = 0, hi = cs.length; const x0 = b.x - 36;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid][0] < x0) lo = mid + 1; else hi = mid; }
   for (let i = lo; i < cs.length && cs[i][0] <= b.x + 36; i++) {
-    if (pkGone('c' + i)) continue;
+    if (pkGone('c' + i) || jackAt(i)) continue;
     const c = cs[i], dx = c[0] - b.x, dy = c[1] - b.y; if (dx * dx + dy * dy <= 32 * 32 && buriedAt(c[0], c[1])) continue;
     if (dx * dx + dy * dy > 32 * 32) continue;
     const v = c[2] === 2 ? 25 : c[2] === 1 ? 5 : 1, gem = c[2] === 2;
@@ -3945,7 +3983,7 @@ function restoreWorld(slot) {
     else if (!pubW) (o.doors || []).forEach((v, i) => { if (v && w.doors[i]) { w.doors[i].latched = true; P.setDoorTiles(w, w.doors[i], true); } });
     if (!pubW && Array.isArray(o.btnP)) { for (const p of o.btnP) { const b = Array.isArray(p) && w.btns.find(e => e.x === p[0] && e.y === p[1]); if (b) b.on = true; } }
     else if (!pubW) (o.btns || []).forEach((v, i) => { if (v && w.btns[i]) w.btns[i].on = true; });
-    { const nw = Date.now(); S.pickLoc = {}; if (o.pickT && typeof o.pickT === 'object') for (const k in o.pickT) if (+o.pickT[k] > nw && +o.pickT[k] < nw + PICK_BACK + 60000) S.pickLoc[k] = +o.pickT[k]; }   // (what you took comes back 10 minutes later, even across a reload)
+    { const nw = Date.now(); S.pickLoc = {}; if (o.pickT && typeof o.pickT === 'object') for (const k in o.pickT) if (+o.pickT[k] > nw && +o.pickT[k] < nw + JACK_BACK + 60000) S.pickLoc[k] = +o.pickT[k]; }   // (what you took comes back 10 minutes later, even across a reload)
     if (!pubW) (o.dels || []).forEach(q => { if (!P.coordDel(q) && validDel(q)) { key('d', q); applyDelRec(q); S.dels.push(ownSet(q.slice(), who('d', q))); } });   // what you deleted stays deleted (in a public world the server has all of it: this device only mirrors it)
     S.seed = null;
 
@@ -6135,8 +6173,8 @@ addEventListener('resize', () => { if (scRingOn) scRingClose(); scAskClose(); })
 $('shopClose').onclick = () => toggleShop(false);
 $('chatClose').onclick = () => toggleChat(false);
 const ownCount = it => ownTally()[it.id] | 0;   // how many of this you have built on this map, counted from who built what (what others built does not count; leaving and coming back changes nothing)
-let noCaps = false; try { noCaps = localStorage.getItem('ballrun4_nocap') === '1'; } catch (e) {}   // (the code "unlimitedpower": no building limits at all, on this device)
-const capsOff = () => (noCaps || perkB) && !cheatsOff();   // (the code "unlimitedpower", or no building limits given for good by a game admin)
+const ncOn = () => chOn('n');   // (the code "unlimitedpower": no building limits at all, here)
+const capsOff = () => (ncOn() || perkB) && !cheatsOff();   // (the code "unlimitedpower", or no building limits given for good by a game admin)
 const atLimit = it => it.base ? !!myBase() : it.mgk ? !mgDevNow() : !capsOff() && !!it.max && ownCount(it) >= it.max;
 const limitNote = it => it.base ? 'You already have a base. Delete its glowing centre to put it somewhere else' : it.mgk ? 'Mini games can only be built with the games code' : it.ter === 'dig' ? 'You have deleted the most you can on this map (' + it.max + ')' : it.portal ? 'You have both portal pairs. Delete one to move it' : it.id === 'flag' ? 'You already have a checkpoint flag. Delete it to put one somewhere else' : 'You have built the most ' + it.name + ' you can on this map (' + it.max + ')';   // every item has its own limit: using up one never uses up another
 /* ----- building: a bought item becomes a see-through "ghost" next to you. It follows you (right of you when you move right, left when you move left) until you tap Place. ----- */
@@ -7821,7 +7859,7 @@ $('amDev').onchange = () => { const o = admOne; if (!o) return; const on = $('am
   else askConfirm('Take ' + admNm(o) + ' off the dev team?', 'Their dev tools go away at once, on all their devices.', 'Take off', () => { o.dev = null; wsSend({ t: 'admdev', pub: o.pub, on: 0 }); admOneRender(); }, { no: 'Cancel', yesClass: 'danger' });
 };
 document.querySelectorAll('#amDevPerms [data-perm]').forEach(x => x.onchange = () => { const o = admOne; if (!o || !o.dev) return; sfx(x.checked ? 'on' : 'off'); const p = devPermsNow(); o.dev = { p }; wsSend({ t: 'admdev', pub: o.pub, on: 1, p }); });
-const walMsg = () => { const pre = cheatMonPre(); return { t: 'mwal', c: purseP.c | 0, g: purseP.g | 0, inf: infMoney ? 1 : 0, pk: perkC ? 1 : 0, ch: cheatList(), pre: pre ? [pre.c | 0, pre.g | 0] : null }; };   // (this device's public money and the codes it has on, for a game admin's page)
+const walMsg = () => { const pre = cheatMonPre(); return { t: 'mwal', c: purseP.c | 0, g: purseP.g | 0, inf: infOn() ? 1 : 0, pk: perkC ? 1 : 0, ch: cheatList(), pre: pre ? [pre.c | 0, pre.g | 0] : null }; };   // (this device's public money and the codes it has on, for a game admin's page)
 function admMoneyRender() {   // a player's money on their page: what they have (live from their device, or as it last said), and whether they play with unlimited money just now
   const o = admOne; if (!o || $('amMoneyBox').classList.contains('hide')) return;
   const me = !!o.me, live = o.wl && Date.now() - o.wl.at < 12000 ? o.wl : null, w = live || o.mw || null;
@@ -7839,7 +7877,7 @@ function admMoneyRender() {   // a player's money on their page: what they have 
 const admPkNow = o => { const pk = Object.assign({}, o.pk || {}), pd = o.pkPend || {}; for (const k of ['c', 'b']) if (pd[k] && Date.now() - pd[k].at < 6000) pk[k] = pd[k].on; return pk; };   // (just switched: shown as you set it until the server has it)
 const admChSrc = o => { const live = o.wl && Date.now() - o.wl.at < 12000 && Array.isArray(o.wl.ch) ? o.wl : null; return live || (o.mw && Array.isArray(o.mw.ch) ? o.mw : null); };   // (the codes on their device: as it says now, or as it last said)
 const admChNow = o => { const s = admChSrc(o), off = o.chOff || {}; return s ? s.ch.filter(k => !(off[k] && Date.now() - off[k] < 8000)) : []; };
-const CH_TXT = { inf: ['gem', 'Unlimited coins and diamonds', 'From a code (themaker#1), until this public map changes'], nc: ['plus', 'No building limits', 'From a code (unlimitedpower), until this public map changes'], mon: ['gcoin', 'Money set by a code', ''], pkc: ['gem', 'Unlimited coins and diamonds', 'For good, given by a game admin, on every device of theirs'], pkb: ['plus', 'No building limits', 'For good, given by a game admin, on every device of theirs'] };
+const CH_TXT = { inf: ['gem', 'Unlimited coins and diamonds', 'From a code (infinitycoins), until it is turned off'], nc: ['plus', 'No building limits', 'From a code (unlimitedpower), until it is turned off'], mon: ['gcoin', 'Money set by a code', ''], pkc: ['gem', 'Unlimited coins and diamonds', 'For good, given by a game admin, on every device of theirs'], pkb: ['plus', 'No building limits', 'For good, given by a game admin, on every device of theirs'] };
 function admCheatRender() {   // the cheats a player has on now: codes on their device and extras given for good, each with an X that turns it off for them
   const o = admOne, L = $('amChList'); if (!o || !L || $('amPerkBox').classList.contains('hide')) return;
   const me = !!o.me, src = admChSrc(o), ch = admChNow(o), pk = admPkNow(o), un = o.unch || {}, mOk = canDo('m'), bOk = canDo('b'), rows = [];
@@ -7897,7 +7935,7 @@ let modState = (() => { try { const o = JSON.parse(lsGet(MOD_K) || 'null'); retu
 const modBuildOk = () => modState.b !== 0 || offlineOn() || (!settings.mp && !party);   // (stops building where others play: the public world and private games with friends. Offline and on your own it is your own world)
 const modCodesOk = () => modState.c !== 0;
 function modCheatsOff() {   // codes turned off by an admin: whatever codes were on stop now, and money from them goes back to what it was before
-  try { infMoney = false; noCaps = false; ['ballrun4_inf', 'ballrun4_nocap', PCK].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { localStorage.removeItem(CHK); } catch (e) {}   // (every place's codes, public and private)
   for (const q of [purseP, ...Object.values(purseV)]) if (q.pre) { q.c = Math.min(q.c, q.pre.c); q.g = Math.min(q.g, q.pre.g); delete q.pre; }
   saveWallet(); try { homeWalletRender.k = ''; homeWalletRender(); } catch (e) {} try { if (shopOpen) shopRender(); } catch (e) {}
 }
@@ -7957,7 +7995,7 @@ function admIn(m) {   // messages for the admin tools, and the ones an admin sen
         if (c !== wc) notice(c ? 'A game admin gave you unlimited coins and diamonds, for good' : 'Your unlimited coins and diamonds have ended', '');
         if (b !== wb) notice(b ? 'A game admin took away your building limits, for good: build as much as you like' : 'Your building limits are back', '');
       }
-      if (modState.c === 0 && (was.c !== 0 || infMoney || noCaps)) { modCheatsOff(); }
+      if (modState.c === 0 && (was.c !== 0 || infOn() || ncOn())) { modCheatsOff(); }
       if (modState.b === 0) { try { if (placing && !modBuildOk()) cancelPlacing(true); } catch (e) {} }
       if (m.again) notice('A game admin turned off building for you', 'urgent');
       else { if (was.b !== modState.b) notice(modState.b ? 'You can build again' : 'A game admin turned off building for you', modState.b ? '' : 'urgent'); if (was.c !== modState.c) notice(modState.c ? 'You can use codes again' : 'A game admin turned off codes for you', modState.c ? '' : 'urgent'); }
@@ -7967,8 +8005,8 @@ function admIn(m) {   // messages for the admin tools, and the ones an admin sen
     case 'mwal': wsSend(walMsg()); return true;   // (an admin is looking: the public money on this device, and the codes it has on)
     case 'unch': {   // a game admin turned off one of the codes on this device
       const k = m.k; let what = '';
-      if (k === 'inf' && infMoney) { infMoney = false; try { localStorage.removeItem('ballrun4_inf'); } catch (e) {} pckSet('inf'); what = 'unlimited coins and diamonds'; }
-      else if (k === 'nc' && noCaps) { noCaps = false; try { localStorage.removeItem('ballrun4_nocap'); } catch (e) {} pckSet('nc'); what = 'no building limits'; }
+      if (k === 'inf' && infOn()) { chOffAll('i'); what = 'unlimited coins and diamonds'; }
+      else if (k === 'nc' && ncOn()) { chOffAll('n'); what = 'no building limits'; }
       else if (k === 'mon' && purseP.pre) { purseP.c = Math.min(purseP.c, purseP.pre.c); purseP.g = Math.min(purseP.g, purseP.pre.g); delete purseP.pre; saveWallet(); what = 'the money from a code'; }
       try { homeWalletRender.k = ''; homeWalletRender(); } catch (e) {} try { if (shopOpen) shopRender(); } catch (e) {}
       if (what && !m.self) notice('A game admin turned off ' + what, '');
@@ -8502,7 +8540,7 @@ $('lvUnl').onchange = () => {   // unlimited coins and diamonds: a game setting,
   settings.unl = on; save(); sfx(on ? 'on' : 'off'); $('lvMoney').textContent = lvMoneyText(optIdx()); rulesSend();
   lastCoinShown = lastGemShown = -1; homeWalletRender.k = ''; if (shopOpen) shopRender();
 };
-function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0, mb: settings.mgBuild ? 1 : 0 })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
+function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0, mb: settings.mgBuild ? 1 : 0, jk: jkLv(soloLevel()) })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
 /* where the finish is: spot 1 to 4, or Random (a spot drawn for each level and kept, or drawn again every game). A game setting too: the same on every level */
 let finChg = false;
 const selFin = makeSelect($('selFin'), [{ v: 's0', label: 'Finish: Spot 1' }, { v: 's1', label: 'Finish: Spot 2' }, { v: 's2', label: 'Finish: Spot 3' }, { v: 's3', label: 'Finish: Spot 4' }, { v: 'r', label: 'Finish: Random' }], v => {
@@ -8519,7 +8557,11 @@ const selMgs = makeSelect($('selMgs'), [{ v: 'r', label: 'Mini games: Random' },
   if (soloGk(soloLevel()) !== was) finChg = true;
 });
 $('lvRoll').onchange = () => { if (party && party.role === 'guest') { finRow(); return; } const g = finG(); settings.fin = { k: g.k, roll: $('lvRoll').checked ? 1 : 0 }; save(); sfx(settings.fin.roll ? 'on' : 'off'); };
-function finRow() { const g = finG(), mg = mgsG(); selMgs.set(mg === 'r' ? 'r' : 's' + mg); { let lk = false; try { lk = !!(S.world && S.slot >= SOLO_BASE && lvOfK(S.slot - SOLO_BASE) === optIdx() && P.mgLockOf({ misc: S.boughtMisc }) >= 0); } catch (e) {} $('mgsLock').classList.toggle('hide', !lk); } selFin.set(g.k === 'r' ? 'r' : 's' + g.k); $('lvRoll').checked = !!g.roll; $('lvRollRow').classList.toggle('hide', g.k !== 'r'); }
+const selJk = makeSelect($('selJk'), [{ v: 'r', label: 'Jackpots: Random (1 to 5)' }, { v: 'n0', label: 'Jackpots: None' }, { v: 'n1', label: 'Jackpots: 1' }, { v: 'n2', label: 'Jackpots: 2' }, { v: 'n3', label: 'Jackpots: 3' }, { v: 'n4', label: 'Jackpots: 4' }, { v: 'n5', label: 'Jackpots: 5' }], v => {   // (v248) how many jackpots your levels have, in your own and private games
+  if (party && party.role === 'guest') { finRow(); return; }
+  settings.jkN = v === 'r' ? -1 : Math.max(0, Math.min(5, +v.slice(1) | 0)); save(); sfx('ui'); rulesSend(); finRow();
+});
+function finRow() { const g = finG(), mg = mgsG(); selMgs.set(mg === 'r' ? 'r' : 's' + mg); { const n = jkLv(optIdx()); selJk.set(n < 0 ? 'r' : 'n' + n); } { let lk = false; try { lk = !!(S.world && S.slot >= SOLO_BASE && lvOfK(S.slot - SOLO_BASE) === optIdx() && P.mgLockOf({ misc: S.boughtMisc }) >= 0); } catch (e) {} $('mgsLock').classList.toggle('hide', !lk); } selFin.set(g.k === 'r' ? 'r' : 's' + g.k); $('lvRoll').checked = !!g.roll; $('lvRollRow').classList.toggle('hide', g.k !== 'r'); }
 $('setAutoInv').onchange = () => { settings.autoInv = $('setAutoInv').checked; save(); sfx(settings.autoInv ? 'on' : 'off'); if (settings.autoInv && party && party.role === 'host') autoInvite(); };
 function autoInvite() {   // (v234) every friend who is online gets an invite (a little apart: the server takes one at a time)
   if (!settings.autoInv || !party || party.role !== 'host' || offlineOn()) return; const done = party.invited = party.invited || new Set();
@@ -8678,11 +8720,12 @@ function openCode() { if (!codeOk()) return; $('cdIn').value = ''; $('cdIn').cla
 function closeCode() { $('codeModal').classList.add('hide'); try { $('cdIn').blur(); } catch (e) {} }
 /* the codes: this list is what the Codes window shows, and every one of them is handled just below (a test checks the two never drift apart) */
 const CODE_LIST = [
-  ['themaker#1', 'Unlimited coins and diamonds', 'Buy and build anything, as much as you like.'],
-  ['maker', '10,000 coins and 500 diamonds', 'Sets your money to exactly that, and turns unlimited off.'],
-  ['zeros', 'Back to zero', 'Your coins and diamonds go to 0, and unlimited turns off.'],
-  ['unlimitedpower', 'No building limits', 'Build as many of every item as you like. Type it again to turn the limits back on.'],
+  ['infinitycoins', 'Unlimited coins and diamonds', 'Buy and build anything, as much as you like. Only where you typed it: the public world, or that one private map.'],
+  ['tenscoins', '10,000 coins and 500 diamonds', 'Sets your money here to exactly that, and turns unlimited off.'],
+  ['zeros', 'Back to zero', 'Your coins and diamonds here go to 0, and unlimited turns off.'],
+  ['unlimitedpower', 'No building limits', 'Build as many of every item as you like, here. Type it again to turn the limits back on.'],
   ['devgames', 'Build mini games', 'Shows the Games tab: place mini games anywhere they fit, for free, and take any away. Type it again to lock them.'],
+  ['cheatsgone', 'Every cheat off', 'Turns off every code, everywhere: unlimited money, no building limits and mini game building. Money from codes goes back to what it was.'],
   ['codes', 'See all the codes', 'Shows this list. It changes nothing.']
 ];
 function codesRender() { const L = $('csList'); L.textContent = ''; for (const [c, t, d] of CODE_LIST) { const r = el('div', 'csrow'); r.appendChild(el('code', '', c)); const w = el('div'); w.appendChild(el('b', '', t)); w.appendChild(el('span', '', d)); r.appendChild(w); L.appendChild(r); } }
@@ -8692,20 +8735,25 @@ function submitCode() {
     mgDevOn = !mgDevOn; try { if (mgDevOn) localStorage.setItem('ballrun4_mgdev', '1'); else localStorage.removeItem('ballrun4_mgdev'); } catch (e) {}
     if (mgDevOn && ws && ws.readyState === 1) wsSend({ t: 'mgdev', c: v });
     sfx('big'); closeCode(); notice(mgDevOn ? 'Games unlocked: build and take away mini games from the Games tab' : 'Games locked again', ''); try { shopRender(); } catch (e) {} return; }
+  if (v === 'cheatsgone') {   // (v248) every cheat off, everywhere. Always allowed: it only ever takes cheats away
+    const had = infOn() || ncOn() || mgDevOn || Object.keys(chAll()).length || [purseP, ...Object.values(purseV)].some(q => q.pre);
+    modCheatsOff(); if (mgDevOn) { mgDevOn = false; try { localStorage.removeItem('ballrun4_mgdev'); } catch (e) {} }
+    try { if (ws && ws.readyState === 1) wsSend(walMsg()); } catch (e) {}
+    sfx('big'); closeCode(); notice(had ? 'Every cheat is off' : 'No cheats were on', ''); try { shopRender(); } catch (e) {} return; }
   if (v === 'codes') { closeCode(); codesRender(); $('codesModal').classList.remove('hide'); sfx('ready'); return; }   // (only shows the list of codes)
-  const known = v === 'themaker#1' || v === 'maker' || v === 'zeros' || v === 'unlimitedpower';
+  const known = v === 'infinitycoins' || v === 'tenscoins' || v === 'zeros' || v === 'unlimitedpower';
   if (!known) { const raw = $('cdIn').value.trim(); if (!tryKey(raw)) codeBad(v); return; }   // (not one of the codes: perhaps the server's key, for dev tools)
   if (!modCodesOk()) { $('cdNote').textContent = 'A game admin turned off codes for you.'; sfx('warn'); return; }
-  if (cheatsOff() && (v === 'unlimitedpower' || v === 'themaker#1' || v === 'maker' || v === 'zeros')) { $('cdNote').textContent = 'This private game is set to no cheats. Codes do nothing here.'; sfx('warn'); return; }
-  if (v === 'unlimitedpower') { if (noCaps) { noCaps = false; try { localStorage.removeItem('ballrun4_nocap'); } catch (e) {} notePubCheat(); sfx('big'); closeCode(); notice('Building limits are back on', ''); try { shopRender(); } catch (e) {} return; }   // (the same code again turns it off)
-    noCaps = true; try { localStorage.setItem('ballrun4_nocap', '1'); } catch (e) {} notePubCheat(); sfx('big'); closeCode(); notice('No building limits: build as much of everything as you like', ''); try { shopRender(); } catch (e) {} return; }
-  if (v === 'themaker#1' || v === 'maker' || v === 'zeros') {   // the three money codes. They only ever change your own money on this device, and never a private world whose maker set its money to unlimited
-    const done = t => { saveWallet(); notePubCheat(); homeWalletRender.k = ''; homeWalletRender(); sfx('big'); closeCode(); notice(t, ''); };
-    const setInf = on => { infMoney = on; try { if (on) localStorage.setItem('ballrun4_inf', '1'); else localStorage.removeItem('ballrun4_inf'); } catch (e) {} };
+  if (cheatsOff() && (v === 'unlimitedpower' || v === 'infinitycoins' || v === 'tenscoins' || v === 'zeros')) { $('cdNote').textContent = 'This private game is set to no cheats. Codes do nothing here.'; sfx('warn'); return; }
+  if (v === 'unlimitedpower') { if (ncOn()) { chSet('n', false); sfx('big'); closeCode(); notice('Building limits are back on', ''); try { shopRender(); } catch (e) {} return; }   // (the same code again turns it off)
+    chSet('n', true); sfx('big'); closeCode(); notice('No building limits: build as much of everything as you like', ''); try { shopRender(); } catch (e) {} return; }
+  if (v === 'infinitycoins' || v === 'tenscoins' || v === 'zeros') {   // the three money codes. They only ever change your own money on this device, and never a private world whose maker set its money to unlimited
+    const done = t => { saveWallet(); homeWalletRender.k = ''; homeWalletRender(); sfx('big'); closeCode(); notice(t, ''); };
+    const setInf = on => chSet('i', on);
     if (unlimitedNow()) { $('cdNote').textContent = 'This world is already set to unlimited money. The code cannot change that.'; sfx('warn'); return; }
-    if (v === 'themaker#1') { if (infMoney) { $('cdNote').textContent = 'You already have unlimited coins and diamonds.'; sfx('warn'); return; } setInf(true); done('Unlimited coins and diamonds'); return; }
+    if (v === 'infinitycoins') { if (infOn()) { $('cdNote').textContent = 'You already have unlimited coins and diamonds.'; sfx('warn'); return; } setInf(true); done('Unlimited coins and diamonds'); return; }
     setInf(false);
-    if (v === 'maker') { cheatPre(purseNow()); wallet.c = 10000; wallet.g = 500; done('Your money is set to 10,000 coins and 500 diamonds'); return; }
+    if (v === 'tenscoins') { cheatPre(purseNow()); wallet.c = 10000; wallet.g = 500; done('Your money is set to 10,000 coins and 500 diamonds'); return; }
     cheatPre(purseNow()); wallet.c = 0; wallet.g = 0; done('Your coins and diamonds are back to zero'); return;
   }
   $('cdIn').classList.remove('bad'); void $('cdIn').offsetWidth; $('cdIn').classList.add('bad'); $('cdNote').textContent = v ? "That code doesn't work" : 'Type a code first'; sfx('warn');
@@ -8746,6 +8794,8 @@ $('shBack').onclick = () => { sfx('ui'); shClose(); };
 $('setBack').onclick = () => { sfx('ui'); closeSettingsNow(); };
 $('chatBack').onclick = () => { sfx('ui'); toggleChat(false); };
 backRender();
+
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -8800,9 +8850,9 @@ function setMultiplayer(on) {
    Pressing Play then sends a second hello on the same connection, and that puts you into the shared world. Solo play closes the connection (a private world is private). */
 const helloMsg = lobby => {
   const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), b: window.__BUILD || '' };
-  try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infMoney ? 1 : 0, noCaps ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
+  try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infOn() ? 1 : 0, ncOn() ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = 1; }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
-  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0 }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
+  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, jk: jkLv(soloLevel()) }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
   if (!lobby && !party && wantW > 0) o.pw = wantW;   // (joining a friend's public world from their profile)
   return JSON.stringify(o);
 };
@@ -9064,7 +9114,7 @@ function onMsg(m) {
       bots.length = 0; S.welcomeAt = performance.now(); S.gotDyn = false; S.dynFull = false; S.gateWait = 0; S.worldReady = false;
       if (m.priv && !party) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a friend's world we are no longer going to)
       if (party && !m.priv) { partyOver(''); return; }
-      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
+      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
       net.online = m.online; net.peak = m.peak;
       myCode = m.code || myCode; try { if (m.code) localStorage.setItem('ballrun4_code', m.code); } catch (e) {} showMyCode(); nameServer(m.name, m.nameLeft | 0, false);
       lastSent = infoMsg();
@@ -9112,7 +9162,7 @@ function onMsg(m) {
     case 'pclose': { const was = party; partyOver(''); if (was && was.role === 'guest' && !inHome) quitToHome(); { const nm = who(m.name), tell = () => askConfirm('This game has closed', nm + ' made this private game and left it, so it closed for everyone. You are back on the main menu.', 'OK', null, { single: true, yesClass: 'go' }); if (typeof saveBusy !== 'undefined' && saveBusy) { saveAfter = tell; notice('The game closed. Your copy is safe: finish saving it', ''); } else tell(); } break; }
     case 'hostaway': notice(who(m.name) + "'s connection dropped. Their game stays open while they come back", ''); break;
     case 'hostback': notice(who(m.name) + ' is back', ''); break;
-    case 'rules': if (party) { const was = !!party.nc, wu = !!party.ul; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
+    case 'rules': if (party) { const was = !!party.nc, wu = !!party.ul; if (m.jk !== undefined) party.jk = Number.isInteger(m.jk) ? m.jk : -1; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
     case 'baseno': notice(m.why === 'ground' ? 'Your base has to stand on dirt or ice' : 'Clear the land first: there is ' + m.why + ' that is not yours in the circle', 'urgent'); break;
     case 'gift': onGift(m); break;
     case 'giftok': giftOk(m); break;
@@ -9817,11 +9867,30 @@ function drawCoins(camL, camT, vw, vh) {
   while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid][0] < xa) lo = mid + 1; else hi = mid; }
   const t = S.t; ctx.lineWidth = 2; ctx.strokeStyle = INK;
   for (let i = lo; i < cs.length && cs[i][0] <= camL + vw + 30; i++) {
-    if (pkGone('c' + i)) continue;
+    if (pkGone('c' + i) || jackAt(i)) continue;
     if (buriedAt(cs[i][0], cs[i][1])) continue;   // (under built ground: hidden until it is dug out)
     const c = cs[i], y = c[1] + Math.sin(t * 3 + c[0] * 0.05) * 2.5;
     if (y < camT - 30 || y > camT + vh + 30) continue;
     pickArt(c[0], y, c[2], Math.abs(Math.cos(t * 3.2 + c[0] * 0.03)) * 0.8 + 0.2);
+  }
+}
+function drawJacks(camL, camT, vw, vh) {   // (v248) jackpots: a glowing chest heaped with coins (and diamonds on the diamond ones)
+  const L = jacksNow(); if (!L.length) return; const t = S.t;
+  for (let j = 0; j < L.length; j++) {
+    const q = L[j]; if (q.x < camL - 80 || q.x > camL + vw + 80 || q.y < camT - 80 || q.y > camT + vh + 80) continue;
+    if (pkGone('j' + j) || buriedAt(q.x, q.y)) continue;
+    const x = q.x, y = q.y + Math.sin(t * 2 + j) * 2, gw = 0.45 + 0.2 * Math.sin(t * 3 + j), col = q.big ? '122,240,255' : '255,210,61';
+    const gl = ctx.createRadialGradient(x, y, 3, x, y, 46); gl.addColorStop(0, 'rgba(' + col + ',' + gw + ')'); gl.addColorStop(1, 'rgba(' + col + ',0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 46, 0, TAU); ctx.fill();
+    ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.lineJoin = 'round';
+    ctx.fillStyle = '#9a5a2a'; ctx.beginPath(); ctx.rect(x - 17, y - 4, 34, 18); ctx.fill(); ctx.stroke();   // (the chest)
+    ctx.fillStyle = '#ffd23d'; ctx.fillRect(x - 17, y + 2, 34, 4); ctx.strokeRect(x - 17, y + 2, 34, 4); ctx.fillRect(x - 3, y - 1, 6, 8); ctx.strokeRect(x - 3, y - 1, 6, 8);
+    ctx.fillStyle = '#ffd23d'; ctx.beginPath(); ctx.ellipse(x, y - 5, 18, 9, 0, Math.PI, TAU); ctx.closePath(); ctx.fill(); ctx.stroke();   // (heaped with coins)
+    for (let k = 0; k < 5; k++) { const cx = x - 12 + k * 6, cy = y - 8 - (k % 2) * 4; ctx.beginPath(); ctx.ellipse(cx, cy, 4, 3, 0, 0, TAU); ctx.fillStyle = k % 2 ? '#ffb020' : '#fff1a0'; ctx.fill(); ctx.lineWidth = 1; ctx.stroke(); ctx.lineWidth = 2; }
+    if (q.big) for (let k = 0; k < 3; k++) { const gx = x - 8 + k * 8, gy = y - 15 - (k === 1 ? 4 : 0); ctx.beginPath(); ctx.moveTo(gx, gy - 6); ctx.lineTo(gx + 4.5, gy); ctx.lineTo(gx, gy + 6); ctx.lineTo(gx - 4.5, gy); ctx.closePath(); ctx.fillStyle = '#6ee7ff'; ctx.fill(); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const a = t * 1.3 + k * 1.57 + j, sx = x + Math.cos(a) * 30, sy = y - 4 + Math.sin(a) * 20, z = 3 + 2 * Math.sin(t * 5 + k); ctx.beginPath(); ctx.moveTo(sx - z, sy); ctx.lineTo(sx + z, sy); ctx.moveTo(sx, sy - z); ctx.lineTo(sx, sy + z); ctx.stroke(); }
+    ctx.restore();
   }
 }
 function pickArt(x, y, k, sp) {   // a coin (k 0), a five-coin (1) or a diamond (2), exactly as on the map (v244: mini games use it too)
@@ -10521,7 +10590,7 @@ function renderInner(dt, nowT) {
     if (camT < -E) ctx.fillRect(camL - 10, camT - 10, vw + 20, -E - camT); }
   safe('gamesBack', () => drawGamesBack(camL, camT, vw, vh));
   drawTiles(camL, camT, vw, vh);
-  drawSpawn(); drawCheckpoints(camL, camT, vw, vh); drawDeathMark(); drawFinishFlag(); drawGadgets(camL, camT, vw, vh, dt); drawCoins(camL, camT, vw, vh); drawPowers(camL, camT, vw, vh); drawDyn(camL, camT, vw, vh); drawGhost(dt, nowT);
+  drawSpawn(); drawCheckpoints(camL, camT, vw, vh); drawDeathMark(); drawFinishFlag(); drawGadgets(camL, camT, vw, vh, dt); drawCoins(camL, camT, vw, vh); safe('jk', () => drawJacks(camL, camT, vw, vh)); drawPowers(camL, camT, vw, vh); drawDyn(camL, camT, vw, vh); drawGhost(dt, nowT);
   if (S.beaconOn && beaconOK()) safe('beacon', () => drawBeacon(camL, camT, vw, vh, sc, 'w'));   // (the beacon's light, behind everybody)
   safe('gamesFront', () => drawGamesFront(camL, camT, vw, vh, nowT));
   S.view = { l: camL, t: camT, w: vw, h: vh };
@@ -10936,7 +11005,7 @@ applyZoomRange(); syncUI(); applyTouchUI();
     loadMap(ls, S.nextAt);
   }
 }
-if (params && params.get('test')) window.__d = { mgC, mgInp: inp, mgP: P, lists: () => ownLists(), myId: () => myId, NET, addGate, pk: { buriedAt, pkGone, allPowers, pickShared, pend: () => pickPend.size, wal: () => wallet.c, purse: () => [purseP.c, purseP.g, purseP.pre ? [purseP.pre.c, purseP.pre.g] : null, infMoney ? 1 : 0, noCaps ? 1 : 0] },  SONGS, ui: { start: () => startEdit(true), end: () => endEdit(), sel: (k, c) => uiSelect(k, c), size: v => uiResize(v), move: (k, x, y) => uiMoveBy(k, x, y), push: on => { settings.uiPush = on; relayUi(); }, rects: () => { const o = {}; for (const k in UIP) { const r = pieceRects(k)[0]; o[k] = r ? r.map(Math.round) : null; } o.feedTop = Math.round($("feed").getBoundingClientRect().top); o.lay = JSON.stringify(settings.uiL); return o; } }, mus: () => ({ style: AU.style, target: AU.target, song: AU.song && AU.song.name, hush: !!AU.hush, bar: AU.bar, t0: AU.songT0, ct: AU.ctx && AU.ctx.currentTime, prog: ($('npProg') || {}).style ? $('npProg').style.width : '', sbp: $('sbProg').style.width, npt: $('npTime').textContent, I: Math.round(musI * 100) / 100, far: !!AU.far, np: $('nowPlaying').textContent, near: musNear, moving: musMoving }), musSet: (i, far) => { musI = i; musFarT = far ? 99 : 0; }, musSkip: () => musicSkip(), musRender: async (kind, idx, bars) => {   // (test only: plays one song into a silent recorder and hands back the sound)
+if (params && params.get('test')) window.__d = { mgC, mgInp: inp, mgP: P, lists: () => ownLists(), myId: () => myId, NET, addGate, pk: { buriedAt, pkGone, allPowers, pickShared, pend: () => pickPend.size, wal: () => wallet.c, purse: () => [purseP.c, purseP.g, purseP.pre ? [purseP.pre.c, purseP.pre.g] : null, infOn() ? 1 : 0, ncOn() ? 1 : 0] },  SONGS, ui: { start: () => startEdit(true), end: () => endEdit(), sel: (k, c) => uiSelect(k, c), size: v => uiResize(v), move: (k, x, y) => uiMoveBy(k, x, y), push: on => { settings.uiPush = on; relayUi(); }, rects: () => { const o = {}; for (const k in UIP) { const r = pieceRects(k)[0]; o[k] = r ? r.map(Math.round) : null; } o.feedTop = Math.round($("feed").getBoundingClientRect().top); o.lay = JSON.stringify(settings.uiL); return o; } }, mus: () => ({ style: AU.style, target: AU.target, song: AU.song && AU.song.name, hush: !!AU.hush, bar: AU.bar, t0: AU.songT0, ct: AU.ctx && AU.ctx.currentTime, prog: ($('npProg') || {}).style ? $('npProg').style.width : '', sbp: $('sbProg').style.width, npt: $('npTime').textContent, I: Math.round(musI * 100) / 100, far: !!AU.far, np: $('nowPlaying').textContent, near: musNear, moving: musMoving }), musSet: (i, far) => { musI = i; musFarT = far ? 99 : 0; }, musSkip: () => musicSkip(), musRender: async (kind, idx, bars) => {   // (test only: plays one song into a silent recorder and hands back the sound)
     const sg = SONGS[kind][idx], sr = 22050, secs = bars * songBeats(sg) * 60 / sg.bpm + 1.5, oc = new OfflineAudioContext(1, Math.ceil(sr * secs), sr);
     if (!AU.noiseBuf) auInit();
     const keep = { ctx: AU.ctx, mus: AU.mus, song: AU.song, style: AU.style, bar: AU.bar, melody: AU.melody };
