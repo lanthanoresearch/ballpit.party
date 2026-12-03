@@ -41,6 +41,21 @@ module.exports = {
     //   hideInFamily: false
     // },
 
+    {
+     name: 'My Nigga',
+     about: 'For those who say the forbidden word in public',
+     phrases: ['nigger', 'nigga'],
+     match: 'contains',
+     hideInFamily: true
+   },
+  {
+     name: 'F-Bomb',
+     about: 'Drop that other F word in public for this one',
+     phrases: ['faggot'],
+     match: 'contains',
+     hideInFamily: true
+  }
+
   ],
 
   privateChat: [
