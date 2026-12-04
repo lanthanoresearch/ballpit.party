@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 263;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 264;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -742,7 +742,7 @@ function srvGate(w, q) { P.addBuiltGate(w, q); }   // (a gate and its plate, or 
 const mapMemo = new Map();   // maps made here and kept: making one is the single most expensive thing the server does, so the public map (and a few private ones) are made once and kept
 const PUB_SEED = TEST_HOOKS && /^\d+$/.test(process.env.PUB_SEED || '') ? maps.seedClamp(+process.env.PUB_SEED) : -1;   // (tests only: every public round on this seed)
 const seedOfSlot = slot => slot >= PRIV_BASE ? maps.seedClamp(slot - PRIV_BASE) : PUB_SEED >= 0 ? PUB_SEED : maps.pubSeed(slot);   // (v263: a public round's map is one of the million seeds; a private world's slot is PRIV_BASE + its seed)
-const memoTrim = (...keep) => { const pub = seedOfSlot(curSlot); for (const k of mapMemo.keys()) { if (mapMemo.size <= 6) break; if (k !== pub && !keep.includes(k)) mapMemo.delete(k); } };   // (the oldest go first, never the public one)
+const memoTrim = (...keep) => { const pub = seedOfSlot(curSlot); for (const k of mapMemo.keys()) { if (mapMemo.size <= 4) break; if (k !== pub && !keep.includes(k)) mapMemo.delete(k); } };   // (the oldest go first, never the public one)
 function genMap(i) {   // a seed's map (v263: any of the million)
   i = maps.seedClamp(i);
   let m = mapMemo.get(i); if (m) { mapMemo.delete(i); mapMemo.set(i, m); return m; }
@@ -856,14 +856,14 @@ const savedWorlds = new Map(), WORLDS_KEEP = 40; let worldsDirty = false;
 try {
   const o = JSON.parse(fs.readFileSync(WORLD_FILE, 'utf8'));
   if (o && o.maps) for (const k in o.maps) { const v = o.maps[k]; if (v && Array.isArray(v.dyn) && /^\d+:\d+$/.test(k)) savedWorlds.set(k, v); }   // (every map keeps what was built on it, for good: it comes back with the map)
-  else if (o && Number.isFinite(o.slot)) for (const k in (o.rooms || {})) { const v = o.rooms[k]; if (v && Array.isArray(v.dyn)) savedWorlds.set(seedOfSlot(o.slot) + ':' + k, v); }   // (the older kind of file: one map only)
+  else if (o && Number.isFinite(o.slot)) for (const k in (o.rooms || {})) { const v = o.rooms[k]; if (v && Array.isArray(v.dyn)) savedWorlds.set(maps.worldKey(seedOfSlot(o.slot)) + ':' + k, v); }   // (the older kind of file: one map only)
   console.log('Restored ' + savedWorlds.size + ' worlds from ' + WORLD_FILE);
 } catch (e) {}
 function snapRoom(r) {
   const w = r.world; if (!w) return r.snapDyn !== undefined ? { build: r.build || null, tk: takenList(r), dyn: r.snapDyn, see: r.snapSee } : r.build ? { build: r.build, tk: takenList(r), dyn: [], see: [] } : null;
   return { build: r.build || null, tk: takenList(r), dyn: w.dyn.map(d => d.burn >= 1e9 ? [0, 0, 0, d.uid >>> 0, 1] : [Math.round(d.x * 100) / 100, Math.round(d.y * 100) / 100, Math.round(d.rot * 10000) / 10000, d.uid >>> 0]), see: w.see.map(q => [q.uid >>> 0, Math.round(q.ang * 1000) / 1000]) };   // (each thing by its name, so nothing can ever be put back in another's place; teeter-totters too)
 }
-const wkey = id => seedOfSlot(curSlot) + ':' + id;   // a public world is remembered by its map and its room, never by when it was played
+const wkey = id => maps.worldKey(seedOfSlot(curSlot)) + ':' + id;   // a public world is remembered by its map and its room, never by when it was played
 const worldStr = new Map();   // each remembered world, already written out as text: only the worlds people are in are written out again
 let worldFileStr = '';
 function keepWorlds(sync) { const t0 = performance.now(); try { keepWorlds0(sync); } finally { if (performance.now() - t0 > 15) noteEv('the worlds were saved'); } }   // (noted only when it took a while)
@@ -1140,7 +1140,7 @@ function bcastFrom(room, from, obj) {   // something said by one player: to ever
 /* ---------- coins, diamonds, sushi and flowers are shared in a world: whoever touches one first gets it, and it is gone for everybody. v261: coins and diamonds stay
    gone for the rest of the game (3 hours, as long as a public map lasts; a new map has them all again); sushi and flowers come back 10 minutes later ---------- */
 const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = 3 * 3600000, BACK_MAX = COIN_BACK + 60000;
-const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(5, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
+const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(16, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
 const takenList = r => { const now = Date.now(), out = []; if (r.taken) for (const [k, t] of r.taken) { if (t > now) out.push([k, t]); else r.taken.delete(k); } return out; };
 const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + BACK_MAX) m.set(e[0], e[1]); return m; };
 const privTaken = new Map();   // what was taken in each player's own private world, kept while it is closed (it comes back 10 minutes after it was taken, as everywhere): leave and come straight back, and it is still gone
@@ -1151,7 +1151,7 @@ function privTakenGet(r) { const e = r && r.priv && r.priv.hostPub ? privTaken.g
 const jackSeedOf = r => (r && r.priv ? (r.jks >>> 0) : (seedOfSlot(curSlot) >>> 0));   // (v263: a public round's jackpots are where its map's seed puts them)
 const JDR_LIFE = 10 * 60000;
 function jackBurst(r, p, k, now) {
-  const m = roomMap(r), sd = jackSeedOf(r), q = maps.jackList(m, sd)[+k[1]]; if (!q) return;
+  const m = roomMap(r), sd = jackSeedOf(r), q = maps.jackList(m, sd)[parseInt(k.slice(1), 10)]; if (!q) return;
   const w = roomWorld(r); if (!w) return; const jdr = r.jdr || (r.jdr = new Map());
   for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
   const recs = P.jackFountain(w, q.x, q.y, q.c, q.d, r.jdn | 0); r.jdn = (r.jdn | 0) + recs.length + 1;
@@ -1162,7 +1162,7 @@ const jdrSnap = (r, now) => { const L = []; if (r.jdr) for (const o of r.jdr.val
 function pickPos(r, k) {   // where a pick-up is: k is 'c<n>' (a coin or diamond of the map), 'w<n>' (sushi or flowers of the map) or 'p<tx>,<ty>' (power-ups somebody set down)
   const m = roomMap(r);
   if (/^c\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; return c ? [c[0], c[1]] : null; }
-  if (/^j[0-4]x[0-9a-z]{1,7}$/.test(k)) { const sd = jackSeedOf(r); if (k !== maps.jackKey(+k[1], sd)) return null; const q = maps.jackList(m, sd)[+k[1]]; return q ? [q.x, q.y] : null; }   // (v248: a jackpot; v250: of this game)
+  if (/^j\d{1,2}x[0-9a-z]{1,7}$/.test(k)) { const sd = jackSeedOf(r), ji = parseInt(k.slice(1), 10); if (k !== maps.jackKey(ji, sd)) return null; const q = maps.jackList(m, sd)[ji];   /* (v264: up to 16 in a world) */ return q ? [q.x, q.y] : null; }   // (v248: a jackpot; v250: of this game)
   if (/^q\d{1,7}$/.test(k)) { const o = r.jdr && r.jdr.get(+k.slice(1)); return o && Date.now() >= o.land - 150 ? [o.x, o.y] : null; }   // (v250: a coin or diamond from a jackpot's fountain, once it has landed)
   if (/^w\d{1,4}$/.test(k)) { const q = (m.powers || [])[+k.slice(1)]; return q ? [q[0], q[1]] : null; }
   if (/^p-?\d{1,6},-?\d{1,6}$/.test(k)) { const [tx, ty] = k.slice(1).split(',').map(Number); const w = r.world; if (!w) return [(tx + 0.5) * P.TS, (ty + 0.5) * P.TS]; const pw = (w.pwrs || []).find(q => q.tx === tx && q.ty === ty && !q.gone); return pw ? [pw.x, pw.y] : null; }
@@ -1495,8 +1495,8 @@ wss.on('connection', (ws, req) => {
     if (++p.msgs > 200 || p.bytes > 6e6) return;      // simple flood protection (positions alone can be 60 a second; a whole world sent back after a restart is a few MB). Far past that, the connection is closed
     if (isBinary) {                                   // a position update: [0x70][slot u16][x/2 u16][y u16 (65535 = dead)][vx/5 i8][vy/20 i8][time u15 | grounded<<15]
       if (!p.room || (raw.length < 11 || raw.length > 14) || raw[0] !== 0x70 || raw.readUInt16LE(1) !== (rslot(p.room) & 0xFFFF)) return;
-      const x = Math.min(33000000, (raw.readUInt16LE(3) + (raw.length >= 14 ? raw[13] * 65536 : 0)) * 2) - P.POFF,   /* (v263: a 14th byte, the high bits of x on a very wide map) */ yr = raw.readUInt16LE(5), d = yr === 65535 ? 1 : 0;   // (shifted: see P.POFF)
-      const y = d ? p.y : Math.min(65533, yr) - P.POFF, vx = raw.readInt8(7) * 5, vy = raw.readInt8(8) * 20, st = raw.readUInt16LE(9);
+      const hb = raw.length >= 14 ? raw[13] : 0, x = (raw.readUInt16LE(3) + (hb & 15) * 65536) * 2 - P.POFF,   /* (v263/v264: a 14th byte, the high bits of x (low half) and of y (high half) on a very big map) */ yr = raw.readUInt16LE(5), d = !(hb >> 4) && yr === 65535 ? 1 : 0;   // (shifted: see P.POFF)
+      const y = d ? p.y : ((hb >> 4) ? yr + (hb >> 4) * 65536 : Math.min(65533, yr)) - P.POFF, vx = raw.readInt8(7) * 5, vy = raw.readInt8(8) * 20, st = raw.readUInt16LE(9);
       if (p.moved && p.has && !p.dead && !d && p.st !== st) { const h = p.hist || (p.hist = []); if (h.length < 16) h.push([p.x, p.y, p.vx, p.vy, p.st]); }   // (several updates came in at once, after a hiccup on their connection: the ones in between are passed on too, so everyone still sees the whole path of a jump)
       if (p.x !== x || p.y !== y || p.dead !== d || p.vx !== vx || p.vy !== vy || p.st !== st || !p.has) p.moved = true;
       if (p.has && !d && !p.dead && !(p.st & 0x8000) && (st & 0x8000) && p.vy >= 300) p.mgLand = true;   // (v238: they have just come down from a jump, for target practice)
@@ -2235,13 +2235,13 @@ function relayTick() {   // (runs right after each world update, in the same pac
       }
       if (!hits.length) continue;
       let extra = 0; for (const h of hits) if (!h[1] && !h[0].dead && h[0].hist) extra += h[0].hist.length;
-      let wide = false; for (const h of hits) { if (((h[0].x + P.POFF) >> 1) > 65535) wide = true; if (h[0].hist) for (const q of h[0].hist) if (((q[0] + P.POFF) >> 1) > 65535) wide = true; }   /* (v263: someone far along a very wide map: type 11, the same with a 13th byte for the high bits of x) */
-      const RL = wide ? 13 : 12, XW = v => Math.max(0, Math.min(0xFFFFFF, (v + P.POFF) >> 1)), buf = Buffer.allocUnsafe(3 + (hits.length + extra) * RL);
+      let wide = false; for (const h of hits) { if (((h[0].x + P.POFF) >> 1) > 65535 || h[0].y + P.POFF > 65533) wide = true; if (h[0].hist) for (const q of h[0].hist) if (((q[0] + P.POFF) >> 1) > 65535 || q[1] + P.POFF > 65533) wide = true; }   /* (v264: or that deep) */   /* (v263: someone far along a very wide map: type 11, the same with a 13th byte for the high bits of x) */
+      const RL = wide ? 13 : 12, XW = v => Math.max(0, Math.min(0xFFFFF, (v + P.POFF) >> 1)), YW = v => Math.max(0, Math.min(0xFFFFF, Math.round(v) + P.POFF)), HB = (x, y) => ((XW(x) >> 16) & 15) | (((YW(y) >> 16) & 15) << 4), YL = v => { const q = YW(v); return q > 65535 ? q & 0xFFFF : Math.min(65533, q); }, buf = Buffer.allocUnsafe(3 + (hits.length + extra) * RL);
       buf[0] = wide ? 11 : 1; buf.writeUInt16LE(rslot(room) & 0xFFFF, 1);
       for (const h of hits) {
-        if (!h[1] && !h[0].dead && h[0].hist) for (const q of h[0].hist) { const o = 3 + k * RL; k++; buf.writeUInt32LE(h[0].id, o); buf.writeUInt16LE(XW(q[0]) & 0xFFFF, o + 4); if (wide) buf[o + 12] = XW(q[0]) >> 16; buf.writeUInt16LE(Math.max(0, Math.min(65533, q[1] + P.POFF)), o + 6); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[2] / 5))), o + 8); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[3] / 20))), o + 9); buf.writeUInt16LE(q[4] & 0xFFFF, o + 10); }   // per player: id u32, x/2 u16, y u16 (65535 = just died, 65534 = out of range), vx/5 i8, vy/20 i8, time+grounded u16
+        if (!h[1] && !h[0].dead && h[0].hist) for (const q of h[0].hist) { const o = 3 + k * RL; k++; buf.writeUInt32LE(h[0].id, o); buf.writeUInt16LE(XW(q[0]) & 0xFFFF, o + 4); if (wide) buf[o + 12] = HB(q[0], q[1]); buf.writeUInt16LE(wide ? YL(q[1]) : Math.max(0, Math.min(65533, q[1] + P.POFF)), o + 6); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[2] / 5))), o + 8); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[3] / 20))), o + 9); buf.writeUInt16LE(q[4] & 0xFFFF, o + 10); }   // per player: id u32, x/2 u16, y u16 (65535 = just died, 65534 = out of range), vx/5 i8, vy/20 i8, time+grounded u16
         const p = h[0], o = 3 + k * RL, gone = h[1] || p.dead; k++;
-        buf.writeUInt32LE(p.id, o); buf.writeUInt16LE(XW(p.x) & 0xFFFF, o + 4); if (wide) buf[o + 12] = XW(p.x) >> 16; buf.writeUInt16LE(h[1] ? 65534 : p.dead ? 65535 : Math.max(0, Math.min(65533, p.y + P.POFF)), o + 6);
+        buf.writeUInt32LE(p.id, o); buf.writeUInt16LE(XW(p.x) & 0xFFFF, o + 4); if (wide) buf[o + 12] = h[1] || p.dead ? (XW(p.x) >> 16) & 15 : HB(p.x, p.y); buf.writeUInt16LE(h[1] ? 65534 : p.dead ? 65535 : wide ? YL(p.y) : Math.max(0, Math.min(65533, p.y + P.POFF)), o + 6);
         buf.writeInt8(gone ? 0 : Math.max(-127, Math.min(127, Math.round((p.rvx === undefined ? p.vx : p.rvx) / 5))), o + 8);   // (someone pressing against a crate is shown standing against it: never carried on into it)
         buf.writeInt8(gone ? 0 : Math.max(-127, Math.min(127, Math.round(p.vy / 20))), o + 9); buf.writeUInt16LE(p.st & 0xFFFF, o + 10);
       }

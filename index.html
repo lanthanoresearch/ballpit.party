@@ -1268,12 +1268,18 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 .achrow>div{flex:1 1 auto;min-width:0}.achpr{display:grid;grid-template-columns:minmax(0,1fr) 7.6em;align-items:center;gap:10px;margin-top:5px}.achprog{height:7px;border-radius:99px;background:#13101d;border:1px solid rgba(232,220,192,.28);overflow:hidden}.achprog i{display:block;height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,#f5b52e,#ffe07a);transition:width .4s}.achpn{font-size:12px;opacity:.85;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}   /* (v258: how far along a counted achievement is) */
 
   /* v263: seeds in the map picker */
-  .lvseed{display:flex;align-items:center;gap:6px;margin:0 0 8px}.lvseed label{font-weight:800;font-size:14px;color:var(--acc,#ffd23d)}
-  .lvseed input{flex:1 1 auto;min-width:0;height:36px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
-  .lvseed .btn{height:36px;min-width:44px;padding:0 12px;margin:0;display:inline-flex;align-items:center;justify-content:center}.lvseed .btn .ic{width:20px;height:20px}
-  .lvseed input.bad{border-color:#ff5b4a}
+  /* v264: a new map at the foot of the list: the dice, or a number you pick */
+  .lvnew{flex:none;margin:8px 0 0;padding:10px;border-radius:14px;border:2px solid rgba(232,220,192,.18);background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px}
+  .lvnewh{display:flex;flex-direction:column;gap:1px}.lvnewh b{font-size:15px}.lvnewh small{font-size:12px;opacity:.75;line-height:1.3}
+  .lvnewrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+  .lvnew .btn{height:40px;margin:0;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.lvnew .btn .ic{width:20px;height:20px;flex:none}
+  .lvnew .lvdice{flex:1 1 140px}
+  .lvnum{flex:1 1 170px;display:flex;gap:6px;min-width:0}
+  .lvnum input{flex:1 1 auto;min-width:0;width:0;height:40px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:inherit;font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+  .lvnum input.bad{border-color:#ff5b4a}
+  #lvlModal .lvb .lnum{width:auto;min-width:34px;padding:0 8px;border-radius:17px;font-size:13px;white-space:nowrap}
   #lvGrid .lvhead{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:10px 4px 4px}#lvGrid .lvhead:first-child{margin-top:0}
-  #lvGrid .lvb .lsz{font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:6px;background:rgba(255,255,255,.12)}#lvGrid .lvb .lsz.huge{background:#7a3dd6;color:#fff}#lvGrid .lvb .lsz.big{background:#2e7be6;color:#fff}
+  #lvGrid .lvb .lsz{font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:6px;background:rgba(255,255,255,.12);white-space:nowrap}
   #lvGrid .lnum{font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -1287,7 +1293,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 263; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 264; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2073,9 +2079,13 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   <div class="chead"><button id="lvBack" class="btn dmback hide" type="button" aria-label="Back to all levels"><svg class="ic"><use href="#i-left"/></svg></button><h3 id="lvTitle">Maps</h3><button id="lvX" class="xbtn" type="button" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div class="lvl">
     <div class="lvleft">
-      <div class="lvseed" id="lvSeedBar"><label for="lvSeedIn">Seed</label><input id="lvSeedIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" enterkeyhint="go" placeholder="0 to 999999" aria-label="A seed, 0 to 999999"><button type="button" id="lvSeedGo" class="btn">Show</button><button type="button" id="lvSeedRnd" class="btn" aria-label="A random seed" title="A random seed"><svg class="ic"><use href="#i-dice"/></svg></button></div>
       <div class="lvfil" id="lvFil" role="group" aria-label="Show"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="mine"><i class="k mine"></i>Saved maps</button><button type="button" data-f="got"><i class="k got"></i>From friends</button><button type="button" data-f="beat"><span data-ic="crown"></span>Beaten</button></div>
       <div id="lvGrid" role="listbox" aria-label="Levels"></div>
+      <div class="lvnew" id="lvSeedBar" role="group" aria-labelledby="lvNewH">
+        <div class="lvnewh"><b id="lvNewH">Play a new map</b><small>Every number from 0 to 999,999 is a map of its own, the same every time.</small></div>
+        <div class="lvnewrow"><button type="button" id="lvSeedRnd" class="btn lvdice"><svg class="ic"><use href="#i-dice"/></svg><span>Roll the dice</span></button>
+          <div class="lvnum"><input id="lvSeedIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" enterkeyhint="go" placeholder="Number" aria-label="Pick a number, 0 to 999,999"><button type="button" id="lvSeedGo" class="btn">Go</button></div></div>
+      </div>
     </div>
     <div class="lvright">
       <div class="lvhero"><div class="lvstrip" id="lvStrip"></div><div class="lvhn"><span id="lvNum"></span><b id="lvName"></b></div><div class="lvtags" id="lvTags"></div></div>
@@ -2241,8 +2251,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=263"></script>
-<script src="physics.js?v=263"></script>
+<script src="maps.js?v=264"></script>
+<script src="physics.js?v=264"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3679,7 +3689,7 @@ function jackSeed() {
 }
 function jackN() {
   const m = S.map; if (!m || S.slot < 0) return 0; const sd = jackSeed();
-  if (party && party.role === 'guest') { const v = party.jk; return Number.isInteger(v) && v >= 0 && v <= 5 ? v : BallMaps.jackCount(m, sd); }
+  if (party && party.role === 'guest') { const v = party.jk; return Number.isInteger(v) && v >= 0 && v <= 16 ? v : BallMaps.jackCount(m, sd); }
   if (S.slot >= SOLO_BASE && !S.guest) { const v = jkLv(lvOfK(S.slot - SOLO_BASE)); return v >= 0 ? v : BallMaps.jackCount(m, sd); }
   return BallMaps.fixedOf(S.seed | 0).jk;   // (v263)
 }
@@ -4089,7 +4099,7 @@ function saveSnap(m) {
 }
 function offerSnap(slot, roomId) {   // the server knows nothing of this world: give it this device's copy
   let all = {}; try { all = JSON.parse(localStorage.getItem(WSKEY) || '{}') || {}; } catch (e) { return; }
-  const k = seedOfSlot(slot) + ':' + roomId, e = all[k]; if (!e || !e.b || !e.w) return;
+  const k = BallMaps.worldKey(seedOfSlot(slot)) + ':' + roomId, e = all[k]; if (!e || !e.b || !e.w) return;
   const str = JSON.stringify({ b: e.b, w: e.w }), CH = 60000, n = Math.ceil(str.length / CH); if (n > 40) return;
   for (let i = 0; i < n; i++) setTimeout(() => { if (ws && ws.readyState === 1 && online) { try { ws.send(JSON.stringify({ t: 'wseed', k, n, i, c: str.slice(i * CH, (i + 1) * CH) })); } catch (x) {} } }, 150 + i * 80);
 }
@@ -6268,7 +6278,7 @@ const mgDevNow = () => mgDevOn || perkG || privMgBuild();
 const privMgBuild = () => !settings.mp && (party ? (party.role === 'host' ? !!settings.mgBuild : !!party.mb) : !!settings.mgBuild);   // (v246: your own game, or a private game whose maker turned on Build mini games)   // (v243: the games code on this device, or a game admin let this player build mini games)
 let mgDevOn = false; try { mgDevOn = localStorage.getItem('ballrun4_mgdev') === '1'; } catch (e) {}   // (v242: the games code was typed on this device: the Games tab shows, and mini games can be built and taken away)
 const SHOP_TABS = [['blocks', 'Blocks'], ['gadgets', 'Gadgets'], ['travel', 'Special'], ['games', 'Games'], ['terrain', 'Terrain'], ['coins', 'More']];   // (v240: the mini games have a tab of their own)
-let shopTab = 'blocks';
+let shopTab = 'blocks', shopScr = {}, shopBusy = false;   // (v264: the page you were on and how far down it, kept until you go back to the main menu)
 for (const it of SHOP) if (it.pwr !== undefined) { const k = it.pwr; Object.defineProperty(it, 'name', { get: () => powName(k), enumerable: true }); }   // (v244: Sushi and Flowers, or Shroom and Coke with Party power-ups on)
 function powSvg(k) { const c = document.createElement('canvas'); c.width = c.height = 80; const g = c.getContext('2d'); try { drawPowerIcon(g, 40, 44, k, 46, 0); } catch (e) {} return '<img alt="" src="' + c.toDataURL() + '" style="width:100%;height:100%">'; }
 const shopIcon = id => {
@@ -6318,7 +6328,7 @@ function shopRender() {
   if (shopTab === 'games' && !mgDevNow()) shopTab = 'blocks';
   SHOP_TABS.filter(([id]) => id !== 'games' || mgDevNow()).forEach(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span class="stn"></span>'; b.lastChild.textContent = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === shopTab ? 'true' : 'false'); b.className = id === shopTab ? 'on' : '';   /* (v256: tabs say which is open to screen readers too) */ b.onclick = () => { shopTab = id; sfx('ui'); shopRender(); const l = $('shopList'); l.scrollTop = 0; }; T.appendChild(b); });
   $('shopKeep').classList.remove('hide'); $('setKeep').checked = !!settings.terrKeep;
-  const L = $('shopList'); L.innerHTML = ''; L.classList.toggle('dense', shopTab === 'terrain');   // (five terrain cards: names and prices only on a narrow phone, so the card never has to scroll)
+  const L = $('shopList'); shopBusy = true; L.innerHTML = ''; L.classList.toggle('dense', shopTab === 'terrain');   // (five terrain cards: names and prices only on a narrow phone, so the card never has to scroll)
   SHOP.filter(it => it.cat === shopTab && !(it.give && unlimitedNow())).forEach(it => {   // (nothing to trade for when coins never run out)
     const row = document.createElement('div');
     const full = atLimit(it), ok = wallet.c >= it.c && wallet.g >= it.g && !full; row.className = 'shopitem' + (full ? ' full' : ok ? '' : ' cant');   // (v256: a card you cannot buy right now looks it)
@@ -6335,7 +6345,10 @@ function shopRender() {
     if (sb) { const br = document.createElement('div'); br.className = 'sbuyrow'; br.appendChild(b); br.appendChild(sb); row.appendChild(br); } else row.appendChild(b);   // (the card stays the same size: the bolt sits beside the buy button)
     L.appendChild(row);
   });
+  L.scrollTop = shopScr[shopTab] || 0; shopBusy = false;   // (back where you were on this page)
 }
+$('shopList').addEventListener('scroll', () => { if (!shopBusy) shopScr[shopTab] = $('shopList').scrollTop; }, { passive: true });
+function shopReset() { shopTab = 'blocks'; shopScr = {}; }   // (a new session: leaving to the main menu)
 function toggleShop(on) {
   if (on && !canShop()) return;
   shopOpen = on; $('shopPop').classList.toggle('hide', !on);
@@ -6676,7 +6689,7 @@ function elvBtnSpot(g) {   // (v255) one of a new elevator's buttons. v259: like
   else if (otherBase((tx + 0.5) * TS, gr * TS - 4)) why = 'That is somebody else\'s base';
   return { btn, why, bad: !!why };
 }
-function ropeSpot(side) {   // a rope bridge: tied to the edge of the dirt you stand on, to the nearest dirt across (up to 20 blocks away, less than 6 up or down)
+function ropeSpot(side) {   // a rope bridge: tied to the edge of the dirt you stand on, to the nearest dirt across (up to P.ROPE_MAX, 40 blocks, away, less than 6 up or down)
   const w = S.world, b = S.b, s = side < 0 ? -1 : 1, T = (x, y) => P.tile(w, x, y), cx = Math.floor(b.x / TS), fr = Math.floor((b.y + R + 4) / TS);
   let a = null;
   for (let dx = 0; dx <= 2 && !a; dx++) for (const r of [fr, fr + 1]) { const tx = cx + s * dx; if (T(tx, r) === 1 && T(tx, r - 1) === 0 && T(tx + s, r) === 0) { a = [tx, r]; break; } }
@@ -6685,7 +6698,7 @@ function ropeSpot(side) {   // a rope bridge: tied to the edge of the dirt you s
   // straight across first, as far as it reaches: only when nothing level is in reach does it look a little up or down, then a little more. Of the ledges at the same height, the nearest one it can really reach (nothing in the way) is taken
   let first = null;
   for (const dy of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5]) {
-    for (let gp = 1; gp <= 20 && !f; gp++) { const col = a[0] + s * (gp + 1), row = a[1] + dy; if (T(col, row) === 1 && T(col, row - 1) === 0 && T(col - s, row) === 0) { if (!first) first = [col, row]; if (P.ropeOk(w, ['rope', a[0], a[1], col, row])) f = [col, row]; } }
+    for (let gp = 1; gp <= P.ROPE_MAX && !f; gp++) { const col = a[0] + s * (gp + 1), row = a[1] + dy; if (T(col, row) === 1 && T(col, row - 1) === 0 && T(col - s, row) === 0) { if (!first) first = [col, row]; if (P.ropeOk(w, ['rope', a[0], a[1], col, row])) f = [col, row]; } }
     if (f) break;
   }
   if (!f) f = first;
@@ -7696,6 +7709,7 @@ function enterGame(auto) {
 }
 function quitToHome() {
   try { fogSave(true); } catch (e) {}   // (v262: what you uncovered is kept)
+  try { shopReset(); } catch (e) {}   // (v264: the build menu starts again at the top of its first page)
   if (settings.mp && !party) { try { resetCheats(); } catch (e) {} }   // (v249: leaving the public world ends its cheats)
   toLobby();   // leave the world, stay connected for friends
   if (party) { if (party.role === 'guest') S.slot = -1; party = null; }   // (a host leaving closes the world for everyone in it)
@@ -8821,7 +8835,7 @@ function lvlRender() {
 }
 let lvF = 'all';   // which kind of levels the picker shows
 const biomeOf = id => THEMES.find(t => t.id === id);
-const lvLen = i => { const mt = BallMaps.metaOf(i), n = mt ? mt.len : 0; return mt && mt.size === 2 ? 'Huge' : mt && mt.size === 1 ? 'Big' : n && n < 350 ? 'Short' : n && n < 480 ? 'Medium' : n && n < 620 ? 'Long' : n ? 'Very long' : ''; };
+const lvLen = i => { const mt = BallMaps.metaOf(i), n = mt ? mt.len : 0; return mt && mt.size === 3 ? mt.kind : mt && mt.size === 2 ? 'Huge' : mt && mt.size === 1 ? 'Big' : n && n < 350 ? 'Short' : n && n < 480 ? 'Medium' : n && n < 620 ? 'Long' : n ? 'Very long' : ''; };
 let lvOpen = new Set();   // (v235) the levels whose saved maps are showing (closed until you open them)
 /* (v263) the map picker: a seed box (any of the million, or a random one), then your saved maps, the seeds you looked at lately, and the 50 classic seeds */
 const SEED_RECENT = 'ballrun4_seedrec';
@@ -8829,8 +8843,8 @@ const seedRecent = () => { try { const a = JSON.parse(localStorage.getItem(SEED_
 function seedRemember(n) { if (!(Number.isInteger(n) && n >= BallMaps.CLASSIC && n < BallMaps.SEEDS)) return; const a = seedRecent().filter(x => x !== n); a.unshift(n); try { localStorage.setItem(SEED_RECENT, JSON.stringify(a.slice(0, 12))); } catch (e) {} }
 function lvRowSeed(i, cur) {   // one seed, as it is
   const k = stdKey(i), mt = BallMaps.metaOf(i), b = document.createElement('button'); b.type = 'button'; b.className = 'lvb' + (k === cur ? ' cur' : ''); b.setAttribute('data-i', k); b.setAttribute('role', 'option');
-  const th = (mt.th || []).map(biomeOf).filter(Boolean).slice(0, 5), sz = mt.size === 2 ? '<span class="lsz huge">Huge</span>' : mt.size === 1 ? '<span class="lsz big">Big</span>' : '';
-  b.innerHTML = '<span class="lnum">' + i + '</span><span class="lt"><span class="nm"></span><span class="dots">' + th.map(t => '<i style="background:' + t.top + '"></i>').join('') + sz + '</span></span><span class="lst">' + (k === cur ? '<span class="lvtag cur">Playing</span>' : '') + (isBeaten(i) ? ico('crown') : '') + '</span>';
+  const th = (mt.th || []).map(biomeOf).filter(Boolean).slice(0, 5), sz = mt.size === 3 ? '<span class="lsz">' + mt.kind + '</span>' : '';   /* (v264: a world shows its character) */
+  b.innerHTML = '<span class="lnum">' + (i >= 1000 ? i.toLocaleString('en-US') : i) + '</span><span class="lt"><span class="nm"></span><span class="dots">' + th.map(t => '<i style="background:' + t.top + '"></i>').join('') + sz + '</span></span><span class="lst">' + (k === cur ? '<span class="lvtag cur">Playing</span>' : '') + (isBeaten(i) ? ico('crown') : '') + '</span>';
   b.querySelector('.nm').textContent = mt.name; b.setAttribute('aria-label', mt.name + ', seed ' + i); b.setAttribute('data-k', isBeaten(i) ? 'beat' : ''); return b;
 }
 function lvBuild() {
@@ -8845,14 +8859,15 @@ function lvBuild() {
     } }
   const rec = seedRecent(), cs = lvOfK(cur); if (isStd(cur) && cs >= BallMaps.CLASSIC && !rec.includes(cs)) rec.unshift(cs);
   if (typeof lvSel === 'number' && isStd(lvSel) && lvOfK(lvSel) >= BallMaps.CLASSIC && !rec.includes(lvOfK(lvSel))) rec.unshift(lvOfK(lvSel));
-  if (rec.length) { head('Seeds you looked at'); for (const i of rec) g.appendChild(lvRowSeed(i, cur)); }
-  head('Classic seeds'); for (let i = 0; i < BallMaps.CLASSIC; i++) g.appendChild(lvRowSeed(i, cur));
+  if (rec.length) { head('Maps you picked lately'); for (const i of rec) g.appendChild(lvRowSeed(i, cur)); }
+  head('The classic maps'); for (let i = 0; i < BallMaps.CLASSIC; i++) g.appendChild(lvRowSeed(i, cur));
   lvFilter();
 }
 function lvSeedGo(n) {   // show a seed (typed, or a random one) and pick it
   n = Math.floor(+n); const box = $('lvSeedIn'); if (!(n >= 0 && n < BallMaps.SEEDS)) { box.classList.add('bad'); sfx('err'); return; }
   box.classList.remove('bad'); box.value = String(n); seedRemember(n); sfx('ui'); lvSel = stdKey(n); lvBuild(); lvSelect(lvSel);
   const b = document.querySelector('#lvGrid .lvb[data-i="' + lvSel + '"]'); if (b) b.scrollIntoView({ block: 'nearest' });
+  if (!lvSplit()) { lvStep = 'detail'; lvLayout(); }   // (v264: on a phone, straight to that map, with Play)
 }
 $('lvSeedGo').onclick = () => lvSeedGo($('lvSeedIn').value.trim());
 $('lvSeedRnd').onclick = () => lvSeedGo(Math.floor(Math.random() * BallMaps.SEEDS));
@@ -9024,7 +9039,7 @@ const lvSplit = () => (innerWidth >= 760 && innerHeight >= 520) || (innerWidth >
 function lvLayout() {   // phones: the list, then one level (with a back arrow). A big screen: both at once
   const c = document.querySelector('#lvlModal .lvpick'), sp = lvSplit(), det = !sp && lvStep === 'detail';
   c.classList.toggle('split', sp); c.classList.toggle('detail', det); $('lvBack').classList.toggle('hide', !det && !(typeof stacked === 'function' && stacked('lvlModal')));
-  $('lvTitle').textContent = det ? (isStd(lvSel) ? 'Level ' + (lvSel + 1) : savedName(lvSel)) : inHome ? 'Pick a map' : 'Maps';
+  $('lvTitle').textContent = det ? (isStd(lvSel) ? BallMaps.nameOf(lvOfK(lvSel)) : savedName(lvSel)) : inHome ? 'Pick a map' : 'Maps';   /* (v264: by its name, not a level number) */
 }
 $('lvBack').onclick = () => { sfx('ui'); if (lvStep !== 'detail' || lvSplit()) { closeLevels(); return; } lvStep = 'list'; lvLayout(); setTimeout(() => { const s = document.querySelector('#lvGrid .lvb.sel'); if (s) try { s.scrollIntoView({ block: 'center' }); } catch (e) {} }, 0); };
 addEventListener('resize', () => { if (!$('lvlModal').classList.contains('hide')) lvLayout(); });
@@ -9549,7 +9564,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { mbState: () => mb, mbClamp: () => mbClamp(), shopState: () => ({ tab: shopTab, top: $('shopList').scrollTop, scr: shopScr }), chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -9784,7 +9799,7 @@ function onBin(buf) {   // compact position update: [1][slot u16] then per playe
   for (let off = 3; off + RL <= buf.byteLength; off += RL) {
     const id = dv.getUint32(off, true);
     if (id === myId) continue;
-    const x = (dv.getUint16(off + 4, true) + (RL === 13 ? dv.getUint8(off + 12) * 65536 : 0)) * 2 - P.POFF, yv = dv.getUint16(off + 6, true), y = yv >= 65534 ? yv : yv - P.POFF, vx = dv.getInt8(off + 8) * 5, vy = dv.getInt8(off + 9) * 20, st = dv.getUint16(off + 10, true);
+    const hb = RL === 13 ? dv.getUint8(off + 12) : 0, x = (dv.getUint16(off + 4, true) + (hb & 15) * 65536) * 2 - P.POFF, yv0 = dv.getUint16(off + 6, true), yv = (hb >> 4) ? yv0 + (hb >> 4) * 65536 : yv0, y = !(hb >> 4) && yv0 >= 65534 ? yv0 : yv - P.POFF,   /* (v264: the 13th byte: high bits of x, then of y) */ vx = dv.getInt8(off + 8) * 5, vy = dv.getInt8(off + 9) * 20, st = dv.getUint16(off + 10, true);
     let o = others.get(id);
     if (!o) { o = newOther('', '#ccc', '#fff', 0); others.set(id, o); }
     if (y === 65534) { if (o.seen) { o.mx = o.cx; o.my = o.cy; o.mt = t; } o.seen = 0; o.dead = 0; o.t0 = 0; continue; }   // moved out of range: hide, no effects
@@ -10050,8 +10065,8 @@ function sendPos(force) {   // share my position as a tiny packet, and only when
     }
   }
   lastSend = { x: x, y: y, vx: qx, vy: qy, g: g, d: d, t: t, pr: pr, pv: pv };
-  const X = clamp((x + P.POFF) >> 1, 0, 0xFFFFFF), buf = new ArrayBuffer(X > 65534 ? 14 : 13), dv = new DataView(buf);   /* (v263: past 65,534 a 14th byte carries the high bits of x: maps wider than about 3,100 blocks) */
-  dv.setUint8(0, 0x70); dv.setUint16(1, wireSlot(S.slot) & 0xFFFF, true); dv.setUint16(3, X & 0xFFFF, true); if (X > 65534) dv.setUint8(13, X >> 16); dv.setUint16(5, d ? 65535 : clamp(y + P.POFF, 0, 65533), true);   // (shifted by P.POFF, so the open air left of and above the map fits)
+  const X = clamp((x + P.POFF) >> 1, 0, 0xFFFFF), Yv = d ? 65535 : clamp(Math.round(y) + P.POFF, 0, 0xFFFFF), Yl = Yv > 65535 ? Yv & 0xFFFF : Math.min(Yv, d ? 65535 : 65533), wide = X > 65534 || (!d && Yv > 65533), buf = new ArrayBuffer(wide ? 14 : 13), dv = new DataView(buf);   /* (v263/v264: a 14th byte, the high bits of x (low half) and of y (high half), for a world wider than about 3,100 blocks or deeper than about 1,500) */
+  dv.setUint8(0, 0x70); dv.setUint16(1, wireSlot(S.slot) & 0xFFFF, true); dv.setUint16(3, X & 0xFFFF, true); if (wide) dv.setUint8(13, ((X >> 16) & 15) | ((d ? 0 : (Yv >> 16) & 15) << 4)); dv.setUint16(5, Yl, true);   // (shifted by P.POFF, so the open air left of and above the map fits)
   dv.setInt8(7, qx / 5); dv.setInt8(8, qy / 20); dv.setUint16(9, (Math.round(t) & 0x7FFF) | (g ? 0x8000 : 0), true); dv.setUint8(11, pr | (pv && !d ? 2 : 0)); dv.setInt8(12, d ? 0 : clamp(Math.round(rvx / 5), -127, 127));   // (2: that speed is how hard you push something that holds you back, not how fast you move: the server pushes with it, everybody else sees you standing against it)
   ws.send(buf);
 }
@@ -10383,7 +10398,12 @@ function inCave(tx, ty) {
   for (let i = 0; i < zs.length; i++) { const z = zs[i]; if (tx >= z[0] && tx < z[2] && ty >= z[1] && ty < z[3]) c = !!THEMES[z[4]].cave; }
   return c;
 }
+function zoneCv(m) {   // (v264) a world's places as one small picture (a pixel for every 30 blocks), stretched smooth wherever it is drawn: no edges between places
+  if (mbZ.cv && mbZ.m === m) return mbZ.cv; const k = 30, cw2 = Math.ceil(m.W / k), ch2 = Math.ceil(m.H / k); mbZ.cv = document.createElement('canvas'); mbZ.cv.width = cw2; mbZ.cv.height = ch2; mbZ.m = m; const zg = mbZ.cv.getContext('2d');
+  for (const q of m.zones) { zg.fillStyle = THEMES[q[4]].bg; zg.fillRect(q[0] / k, q[1] / k, (q[2] - q[0]) / k, (q[3] - q[1]) / k); } return mbZ.cv; }
 function drawZones(camL, camT, vw, vh) {
+  if (S.map.world) { const zc = zoneCv(S.map), k = 30 * TS, sx = Math.max(0, camL / k - 1), sy = Math.max(0, camT / k - 1), sw = Math.min(zc.width - sx, vw / k + 2), sh = Math.min(zc.height - sy, vh / k + 2);
+    if (sw > 0 && sh > 0) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(zc, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); ctx.restore(); } return; }
   const zs = S.map.zones;
   for (let i = 0; i < zs.length; i++) {
     const z = zs[i], x = z[0] * TS, y = z[1] * TS, w = (z[2] - z[0]) * TS, h = (z[3] - z[1]) * TS;
@@ -11495,7 +11515,8 @@ function renderInner(dt, nowT) {
    (smoothed, so its edges fade). Kept on this device per map (pickSK: the public round, your own map, a friend's game), in ballrun4_fog. */
 const FOG_C = 4, FOG_MX = 40, FOG_MT = 24, FOG_MB = 90, FOG_RX = 74, FOG_RY = 54, FOG_SOFT = 0.24, FOG_KEY = 'ballrun4_fog', FOG_KEEP = 30;
 const FOG = { k: null, a: null, cw: 0, ch: 0, cv: null, im: null, d: null, at: 0, chg: false, savedAt: 0, x0: 1e9, y0: 1e9, x1: -1, y1: -1 };
-function fogOn() { if (!S.map || S.slot < 0) return false; if (!privWorld()) return true; if (party && party.role === 'guest') return party.sh !== false; return settings.shroud !== false; }
+function fogFull() { if (!S.map || S.slot < 0) return false; if (!privWorld()) return true; if (party && party.role === 'guest') return party.sh !== false; return settings.shroud !== false; }   // the real shroud: uncovered as you go
+function fogOn() { return !!(S.map && S.slot >= 0); }   /* (v264) the shroud is always drawn: with it off (a private game's setting) the whole map and a little round it is uncovered from the start, and the dark only marks where the world ends */
 function fogStore() { try { const o = JSON.parse(localStorage.getItem(FOG_KEY) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 function fogEnc(a) { let out = '', i = 0; while (i < a.length) { const v = a[i] >> 4; let n = 1; while (i + n < a.length && (a[i + n] >> 4) === v && n < 1295) n++; out += v.toString(16) + n.toString(36) + '.'; i += n; } return out; }   // (16 shades are plenty: runs of the same shade, as text)
 function fogDec(s, n) { const a = new Uint8Array(n); if (typeof s !== 'string') return a; let i = 0; for (const part of s.split('.')) { if (!part) continue; const v = parseInt(part[0], 16), c = parseInt(part.slice(1), 36); if (!(c > 0) || !(v >= 0)) break; a.fill(v === 15 ? 255 : v * 17, i, Math.min(n, i + c)); i += c; if (i >= n) break; } return a; }
@@ -11511,11 +11532,16 @@ function fogPaint(x0, y0, x1, y1) {   // the canvas follows the cells (only the 
   const a = FOG.a, d = FOG.d, cw = FOG.cw; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) d[(y * cw + x) * 4 + 3] = 255 - a[y * cw + x];
   FOG.cv.getContext('2d').putImageData(FOG.im, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
 }
-function fogLoad() {   // the shroud for the map you are on now: what you uncovered here before, or all dark
+function fogLoad() {   // the shroud for the map you are on now: what you uncovered here before, or all dark (v264: with the shroud off, all of the map uncovered)
   const w = S.world; if (!w || !S.map) { FOG.k = null; return; }
-  const k = pickSK() + ':' + w.W + 'x' + w.H, cw = Math.ceil(w.W / FOG_C) + 2 * FOG_MX, ch = Math.ceil(w.H / FOG_C) + FOG_MT + FOG_MB;
+  const full = fogFull(), k = (full ? '' : 'open:') + pickSK() + ':' + w.W + 'x' + w.H, cw = Math.ceil(w.W / FOG_C) + 2 * FOG_MX, ch = Math.ceil(w.H / FOG_C) + FOG_MT + FOG_MB;
   if (FOG.k === k && FOG.a) return; fogSave(true);
-  FOG.k = k; FOG.cw = cw; FOG.ch = ch; const e = fogStore()[k]; FOG.a = e && e.w === cw && e.h === ch ? fogDec(e.d, cw * ch) : new Uint8Array(cw * ch);
+  FOG.k = k; FOG.cw = cw; FOG.ch = ch; FOG.open = !full;
+  if (full) { const e = fogStore()[k]; FOG.a = e && e.w === cw && e.h === ch ? fogDec(e.d, cw * ch) : new Uint8Array(cw * ch); }
+  else {   // the map, and a few blocks round it, fading out: a box without a box
+    FOG.a = new Uint8Array(cw * ch); const x0 = FOG_MX, y0 = FOG_MT, x1 = FOG_MX + Math.ceil(w.W / FOG_C), y1 = FOG_MT + Math.ceil(w.H / FOG_C), M = 3, F = 5;
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const dx = Math.max(0, x0 - M - x, x - (x1 + M)), dy = Math.max(0, y0 - M - y, y - (y1 + M)), d = Math.hypot(dx, dy), u = Math.max(0, 1 - d / F); FOG.a[y * cw + x] = Math.round(255 * u * u * (3 - 2 * u)); }
+  }
   if (!FOG.cv) FOG.cv = document.createElement('canvas'); FOG.cv.width = cw; FOG.cv.height = ch;
   const g = FOG.cv.getContext('2d'); FOG.im = g.createImageData(cw, ch); FOG.d = FOG.im.data;
   for (let i = 0; i < cw * ch; i++) { const o = i * 4; FOG.d[o] = 13; FOG.d[o + 1] = 11; FOG.d[o + 2] = 22; }   // (a deep night blue, not flat black)
@@ -11532,7 +11558,7 @@ function fogStamp(px, py) {   // uncover a wide oval around a spot (px): a littl
   if (cx1 < 0) return false; fogPaint(cx0, cy0, cx1, cy1); return true;
 }
 function fogTick() {   // a few times a second: uncover around you, and around every friend in this world with you (what they find shows on your map too)
-  if (!fogOn() || S.mode !== 'play' || !S.b || !isFinite(S.b.x)) return; fogLoad(); if (!FOG.a) return;
+  if (!fogOn() || S.mode !== 'play' || !S.b || !isFinite(S.b.x)) return; fogLoad(); if (!FOG.a || FOG.open) return;
   const now = performance.now(); if (now - FOG.at < 140) return; FOG.at = now;
   let chg = fogStamp(S.b.x, S.b.y);
   try { for (const e of friendsOnMap().values()) { const x = e.sx == null ? e.x : e.sx, y = e.sy == null ? e.y : e.sy; if (Number.isFinite(x) && Number.isFinite(y) && fogStamp(x, y)) chg = true; } } catch (e) {}
@@ -11546,12 +11572,14 @@ function fogDraw(g, X, Y, z, cw, ch) {   // over a map drawn with X(tile x) / Y(
   if (!fogOn() || !FOG.cv || !FOG.a) return;
   const L = X(-FOG_MX * FOG_C), T = Y(-FOG_MT * FOG_C), Wd = FOG.cw * FOG_C * z, Hd = FOG.ch * FOG_C * z;
   g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(FOG.cv, L, T, Wd, Hd);
-  g.fillStyle = 'rgb(13,11,22)'; if (L > 0) g.fillRect(0, 0, L, ch); if (L + Wd < cw) g.fillRect(L + Wd, 0, cw - L - Wd, ch); if (T > 0) g.fillRect(0, 0, cw, T); if (T + Hd < ch) g.fillRect(0, T + Hd, cw, ch - T - Hd);
+  const e = Math.ceil(FOG_C * z) + 1;   /* (v264: the dark beyond the grid reaches a cell in over its edge, where the stretched picture fades out, so nothing under it ever shows as a line there) */
+  g.fillStyle = 'rgb(13,11,22)'; if (L + e > 0) g.fillRect(0, 0, L + e, ch); if (L + Wd - e < cw) g.fillRect(L + Wd - e, 0, cw - L - Wd + e, ch); if (T + e > 0) g.fillRect(0, 0, cw, T + e); if (T + Hd - e < ch) g.fillRect(0, T + Hd - e, cw, ch - T - Hd + e);
   g.restore();
 }
 function fogShare() { if (!FOG.a) return 0; let n = 0; const a = FOG.a, cw = FOG.cw; for (let y = FOG_MT; y < FOG_MT + Math.ceil(S.world.H / FOG_C); y++) for (let x = FOG_MX; x < cw - FOG_MX; x++) if (a[y * cw + x] > 127) n++; return n / ((cw - 2 * FOG_MX) * Math.ceil(S.world.H / FOG_C)); }   // (how much of the map itself you have uncovered, 0 to 1)
-function mapCoins(g, X, Y, z, L, T, Rr, B) {   // (v262) coins, diamonds, power-ups and jackpots still there, on both maps at any zoom (a speck when far out)
+function mapCoins(g, X, Y, z, L, T, Rr, B, lod) {   // (v262) coins, diamonds, power-ups and jackpots still there (v264: lod 1 or 2 on the big map zoomed out: no coins; 2 no power-ups either)
   const m = S.map, cs = m.coins; if (!cs || !cs.length) return;
+  if (!(lod > 0)) {
   const r = Math.max(0.8, Math.min(5, z * 0.22)), sq = r < 1.6, x0 = (L - 1) * TS; let lo = 0, hi = cs.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid][0] < x0) lo = mid + 1; else hi = mid; }
   const COL = ['#ffd23d', '#ffb02e', '#7af0ff'];
@@ -11560,7 +11588,8 @@ function mapCoins(g, X, Y, z, L, T, Rr, B) {   // (v262) coins, diamonds, power-
       if (pkGone('c' + i) || buriedAt(q[0], q[1])) continue; const x = X(tx), y = Y(ty), rr = k === 2 ? r * 1.25 : r;
       if (sq) g.fillRect(x - rr, y - rr, rr * 2, rr * 2); else { g.moveTo(x + rr, y); g.arc(x, y, rr, 0, TAU); } }
     if (!sq) g.fill(); }
-  try { const ps = allPowers(), pr = Math.max(1, Math.min(6, z * 0.26)); for (const p of ps) { if (pkGone(p[3])) continue; const tx = p[0] / TS, ty = p[1] / TS; if (tx < L - 1 || tx > Rr + 1 || ty < T - 1 || ty > B + 1) continue;
+  }
+  if (!(lod > 1)) try { const ps = allPowers(), pr = Math.max(1, Math.min(6, z * 0.26)); for (const p of ps) { if (pkGone(p[3])) continue; const tx = p[0] / TS, ty = p[1] / TS; if (tx < L - 1 || tx > Rr + 1 || ty < T - 1 || ty > B + 1) continue;
     if (pr >= 3.5) drawPowerIcon(g, X(tx), Y(ty), p[2], pr * 2, 0); else { g.fillStyle = p[2] ? '#ff7ab8' : '#7ff0ff'; g.fillRect(X(tx) - pr, Y(ty) - pr, pr * 2, pr * 2); } } } catch (e) {}
   try { const J = jacksNow(), jr = Math.max(2, Math.min(7, z * 0.5)); for (let j = 0; j < J.length; j++) { const q = J[j]; if (pkGone(jackK(j)) || buriedAt(q.x, q.y)) continue; const tx = q.x / TS, ty = q.y / TS; if (tx < L - 1 || tx > Rr + 1 || ty < T - 1 || ty > B + 1) continue;
     const x = X(tx), y = Y(ty); g.fillStyle = q.big ? '#7af0ff' : '#ffd23d'; g.strokeStyle = '#3a2208'; g.lineWidth = 1; g.fillRect(x - jr, y - jr * 0.8, jr * 2, jr * 1.6); if (jr > 2.5) g.strokeRect(x - jr, y - jr * 0.8, jr * 2, jr * 1.6); } } catch (e) {}
@@ -11640,13 +11669,13 @@ function drawMinimap() {
   }
   g.fillStyle = settings.color; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, h / 2, 4, 0, TAU); g.fill(); g.stroke();
 }
-function drawThings(g, X, Y, z, L, T, Rr, B) {   // toys and items, on both maps: crates, balls, springs, boosters, teeter-totters and portals
+function drawThings(g, X, Y, z, L, T, Rr, B, lod) {   // toys and items, on both maps: crates, balls, springs, boosters, teeter-totters and portals
   const w = S.world; if (!w) return;
   for (const gm of w.games || []) {   // (v240) the mini games: their area in their own colour, an outline, and (zoomed in enough) their name, so they can be found
     if (gm.x1 < L - 2 || gm.x0 > Rr + 2 || gm.y1 < T - 2 || gm.y0 > B + 2) continue; const c = MGCOL[gm.k], x0 = X(gm.x0), x1 = X(gm.x1), y0 = Y(gm.y0), y1 = Y(gm.y1);
     g.fillStyle = mgA(c, 0.28); g.fillRect(x0, y0, x1 - x0, y1 - y0); g.strokeStyle = c; g.lineWidth = Math.max(1.2, z * 0.18); g.strokeRect(x0, y0, x1 - x0, y1 - y0);
   }
-  const dyn = w.dyn;
+  const dyn = lod > 0 ? [] : w.dyn;   // (v264: zoomed well out, no crates and balls)
   for (let i = 0; i < dyn.length; i++) {
     const d = dyn[i]; if (d.burn > 0) continue;
     const tx = d.x / TS, ty = d.y / TS; if (tx < L - 2 || tx > Rr + 2 || ty < T - 2 || ty > B + 2) continue;
@@ -11689,10 +11718,10 @@ const mbCanvas = () => $('mmbigc');
 function mbFit() { const c = mbCanvas(), m = S.map; return Math.min(c.width / m.W, c.height / m.H); }
 function mbClamp() {
   const c = mbCanvas(), m = S.map, fit = mbFit();
-  mb.z = clamp(mb.z, fit * 0.98, 16);
-  const hw = c.width / (2 * mb.z), hh = c.height / (2 * mb.z);
-  mb.cx = hw * 2 >= m.W ? m.W / 2 : clamp(mb.cx, hw, m.W - hw);
-  mb.cy = hh * 2 >= m.H ? m.H / 2 : clamp(mb.cy, hh, m.H - hh);
+  mb.z = clamp(mb.z, fit * 0.95, 16);   /* (v264: out to a little more than the whole map) */
+  const hw = c.width / (2 * mb.z), hh = c.height / (2 * mb.z), mx = m.W * 0.5, my = m.H * 0.5;   // (v264: you can look a long way past its edges, into the dark: nothing there shows where the world ends)
+  mb.cx = clamp(mb.cx, Math.min(m.W / 2, hw - mx), Math.max(m.W / 2, m.W - hw + mx));
+  mb.cy = clamp(mb.cy, Math.min(m.H / 2, hh - my), Math.max(m.H / 2, m.H - hh + my));
 }
 function mbFind() { const c = mbCanvas(); mb.cx = S.b.x / TS; mb.cy = S.b.y / TS; mb.z = Math.max(mbFit(), c.width / 150); mbClamp(); }
 function mbZoomAt(f, px, py) {   // zoom by f, keeping the map point under (px, py) fixed
@@ -11705,7 +11734,7 @@ function mbSize() {
   if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; return true; } return false;
 }
 /* the big map's land: one pixel per tile, coloured straight from the live grid, so it is the same at every zoom and always shows built land, dug holes, doors, water, lava and ice */
-const mbT = { cv: null, key: '', at: 0, rgb: null };
+const mbT = { cv: null, key: '', at: 0, rgb: null }, mbZ = { cv: null, m: null };
 function mbRgb() {
   if (mbT.rgb) return mbT.rgb;
   const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });
@@ -11713,26 +11742,34 @@ function mbRgb() {
   mbT.rgb = { top: THEMES.map(t => px(t.top)), solid: THEMES.map(t => px(t.solid)), lava: px(LAVA), ice: px(ICE), water: px('#2e7be6'), pad: px('#3bd1c0'), spad: px('#9b5cf0'), fin: px('#ffd23d'), door: px('#8a5a2b'), rock: px('#80858f') };
   return mbT.rgb;
 }
-function mbTilesBuild() {
-  const w = S.world, W = w.W, H = w.H, gr = w.grid, rk = w.rock, tg = S.tg, C = mbRgb();
-  if (!mbT.cv || mbT.cv.width !== W || mbT.cv.height !== H) { mbT.cv = document.createElement('canvas'); mbT.cv.width = W; mbT.cv.height = H; }
-  const g = mbT.cv.getContext('2d'), im = g.createImageData(W, H), d = im.data;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, t = gr[i]; if (!t) continue;
+function mbTilesBuild(vx0, vy0, vx1, vy1) {   // (v264) the whole map, one pixel for every block (or every 2 by 2 on a very big one); or, given a box, just that part, sharp
+  const w = S.world, W = w.W, H = w.H, gr = w.grid, rk = w.rock, tg = S.tg, C = mbRgb(), part = vx0 !== undefined, sc = part ? 1 : (W * H > 2e6 ? 2 : 1);
+  const X0 = part ? vx0 : 0, Y0 = part ? vy0 : 0, CWd = part ? vx1 - vx0 : Math.ceil(W / sc), CHd = part ? vy1 - vy0 : Math.ceil(H / sc), T = part ? mbV : mbT;
+  if (!T.cv || T.cv.width !== CWd || T.cv.height !== CHd) { T.cv = document.createElement('canvas'); T.cv.width = Math.max(1, CWd); T.cv.height = Math.max(1, CHd); }
+  T.sc = sc; T.x0 = X0; T.y0 = Y0;
+  const g = T.cv.getContext('2d'), im = g.createImageData(Math.max(1, CWd), Math.max(1, CHd)), d = im.data;
+  for (let py = 0; py < CHd; py++) for (let px = 0; px < CWd; px++) {
+    let x = X0 + px * sc, y = Y0 + py * sc, i = y * W + x, t = gr[i];
+    if (sc > 1 && !t) { if (gr[i + 1]) { i++; x++; } else if (y + 1 < H && gr[i + W]) { i += W; y++; } else if (y + 1 < H && gr[i + W + 1]) { i += W + 1; x++; y++; } t = gr[i]; }   // (any block of the 2 by 2 that is not open air)
+    if (!t) continue;
     let c;
     if (t === 1) { if (rk && rk[i]) c = C.rock; else { const th = tg ? tg[i] : 0, up = y > 0 ? gr[i - W] : 1; c = (up === 1 || up === 4 || up === 9 ? C.solid : C.top)[th] || C.solid[0]; } }
     else if (t === 2) c = C.lava; else if (t === 3) c = C.ice; else if (t === 4) { const th = tg ? tg[i] : 0, up = y > 0 ? gr[i - W] : 1; c = (up === 1 || up === 4 || up === 9 ? C.solid : C.top)[th] || C.solid[0]; } else if (t === 5) c = C.water; else if (t === 6) c = w.sspr && w.sspr.has(i) ? C.spad : C.pad; else if (t === 9) c = C.door; else continue;
-    const o = i * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    const o = (py * CWd + px) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
   }
-  g.putImageData(im, 0, 0); mbT.at = performance.now();
+  g.putImageData(im, 0, 0); T.at = performance.now();
 }
+const mbV = { cv: null, at: 0, key: '' };   // (v264: the part of a big map in view, sharp, when zoomed in)
 function mbTilesDraw(g, L, T, Rr, B, z, cw, ch) {
   const w = S.world; if (!w) return; const W = w.W, H = w.H;
   if (!mbT.cv || performance.now() - mbT.at > (W * H > 1.5e6 ? 4000 : 500) || mbT.key !== S.slot + ':' + W + 'x' + H) {   /* (v263: a big map's picture is made again less often: every pixel of it each time) */ mbT.key = S.slot + ':' + W + 'x' + H; mbTilesBuild(); }
   const sx0 = Math.max(0, Math.floor(L)), sy0 = Math.max(0, Math.floor(T)), sx1 = Math.min(W, Math.ceil(Rr)), sy1 = Math.min(H, Math.ceil(B));
   if (sx1 <= sx0 || sy1 <= sy0) return;
   g.imageSmoothingEnabled = z < 1; if (z < 1) g.imageSmoothingQuality = 'high';
-  g.drawImage(mbT.cv, sx0, sy0, sx1 - sx0, sy1 - sy0, (sx0 - L) * z, (sy0 - T) * z, (sx1 - sx0) * z, (sy1 - sy0) * z);
+  if ((mbT.sc || 1) > 1 && z >= 1.6) {   // (v264: zoomed in on a very big map: the part in view, every block of it)
+    const k = sx0 + ',' + sy0 + ',' + sx1 + ',' + sy1; if (mbV.key !== k || performance.now() - mbV.at > 600) { mbV.key = k; mbTilesBuild(sx0, sy0, sx1, sy1); }
+    g.drawImage(mbV.cv, 0, 0, sx1 - sx0, sy1 - sy0, (sx0 - L) * z, (sy0 - T) * z, (sx1 - sx0) * z, (sy1 - sy0) * z);
+  } else { const k = mbT.sc || 1; g.drawImage(mbT.cv, sx0 / k, sy0 / k, (sx1 - sx0) / k, (sy1 - sy0) / k, (sx0 - L) * z, (sy0 - T) * z, (sx1 - sx0) * z, (sy1 - sy0) * z); }
   g.imageSmoothingEnabled = true;
   const X = v => (v - L) * z, Y = v => (v - T) * z;
   /* (v262: no walls or ceiling drawn: the map fades into the dark and the lava below, never a box) */
@@ -11752,15 +11789,19 @@ function drawMinimapBig() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#100d18'; g.fillRect(0, 0, cw, ch);
   const X = v => Math.round((v - L) * z), Y = v => Math.round((v - T) * z);
   mapUnder(g, X, Y, z, L, Rr, T, B, cw, ch);   // (v262: the lava under the level, stretching out)
-  for (const q of m.zones) {   // coloured regions, so you can tell the biomes apart
+  if (m.world) {   // (v264) a world's regions: one small picture of them, stretched smooth, so places blend into each other with no edges
+    zoneCv(m);
+    g.save(); g.globalAlpha = 0.5; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(mbZ.cv, X(0), Y(0), m.W * z, m.H * z); g.restore();
+  } else for (const q of m.zones) {   // coloured regions, so you can tell the biomes apart
     if (q[2] < L || q[0] > Rr || q[3] < T || q[1] > B) continue;
     g.globalAlpha = 0.55; g.fillStyle = THEMES[q[4]].bg; const x0 = X(q[0]), y0 = Y(q[1]); g.fillRect(x0, y0, X(q[2]) - x0, Y(q[3]) - y0);
   }
   g.globalAlpha = 1;
   mbTilesDraw(g, L, T, Rr, B, z, cw, ch);
-  drawThings(g, X, Y, z, L, T, Rr, B);
-  mapCoins(g, X, Y, z, L, T, Rr, B);   // (v262: coins, diamonds, power-ups and jackpots at every zoom)
-  if (m.checkpoints) m.checkpoints.forEach((c, i) => { const x = X(c[0] + 0.5), y = Y(c[1]); if (x < 0 || y < 0 || x > cw || y > ch) return; g.fillStyle = S.cpArmed === i ? '#3fd37a' : '#ff8a1f'; g.fillRect(x - 0.8, y - 12, 2, 12); g.beginPath(); g.moveTo(x + 1, y - 12); g.lineTo(x + 10, y - 9); g.lineTo(x + 1, y - 6); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 0.8; g.stroke(); });
+  const lod = z >= 1.5 ? 0 : z >= 0.6 ? 1 : 2;   /* (v264) less as you zoom out: crates, balls and coins go first, then power-ups; jackpots, flags, mini games and lifts stay */
+  drawThings(g, X, Y, z, L, T, Rr, B, lod);
+  mapCoins(g, X, Y, z, L, T, Rr, B, lod);
+  if (m.checkpoints) m.checkpoints.forEach((c, i) => { const x = X(c[0] + 0.5), y = Y(c[1]); if (x < 0 || y < 0 || x > cw || y > ch) return; if (lod > 1 && S.cpArmed !== i) { g.fillStyle = 'rgba(255,138,31,.7)'; g.fillRect(x - 1, y - 3, 2, 3); return; }   /* (v264: zoomed well out, a flag is a speck)*/ g.fillStyle = S.cpArmed === i ? '#3fd37a' : '#ff8a1f'; g.fillRect(x - 0.8, y - 12, 2, 12); g.beginPath(); g.moveTo(x + 1, y - 12); g.lineTo(x + 10, y - 9); g.lineTo(x + 1, y - 6); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 0.8; g.stroke(); });
   fogDraw(g, X, Y, z, cw, ch);   // (v262: the shroud over all of the map you have not been near; players, pins and the finish are drawn over it)
   { const dr = tinyR(z), fr = friendsOnMap();   /* everybody else is drawn to scale, tiny when zoomed out */
     const dotAt = (x, y, col, sp, big, fa) => { const a = fa === undefined ? fogVis(x, y) : fa; if (a <= 0.05) return; g.globalAlpha = a; dotAt0(x, y, col, sp, big); g.globalAlpha = 1; };   // (v262: bots and other players fade into the shroud; friends pass fa = 1)
@@ -11820,7 +11861,7 @@ $('mmbig').addEventListener('pointerdown', e => { if (e.target === $('mmbig')) {
   const up = e => {   // (a tap, not a drag: sets a waypoint there, or takes the one there is away)
     const tp = mb.tap; mb.tap = null;
     if (e.type === 'pointerup' && tp && tp.id === e.pointerId && mb.ptr.size === 1 && performance.now() - tp.t < 600) {
-      if (S.wp) S.wp = null; else { const m = S.map; S.wpFrom = S.b ? [S.b.x, S.b.y] : null; S.wp = [clamp(mb.cx + (tp.x - c.width / 2) / mb.z, 0, m.W) * TS, clamp(mb.cy + (tp.y - c.height / 2) / mb.z, 0, m.H) * TS, S.slot]; }
+      if (S.wp) S.wp = null; else { const m = S.map; S.wpFrom = S.b ? [S.b.x, S.b.y] : null; S.wp = [clamp(mb.cx + (tp.x - c.width / 2) / mb.z, -m.W, m.W * 2) * TS, clamp(mb.cy + (tp.y - c.height / 2) / mb.z, -m.H, m.H * 2) * TS, S.slot];   /* (v264: anywhere you can tap, out into the dark too: the arrow keeps pointing there) */ }
       sfx('ui'); drawMinimapBig(); drawMinimap();
     }
     mb.ptr.delete(e.pointerId); mb.pd = 0; if (!mb.ptr.size) c.classList.remove('drag'); };
@@ -11993,6 +12034,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [264, 'Whole worlds', ['Every map past the 50 classics is now a whole world, about 2,700 blocks across and 1,800 high, and you start right in the middle of it.', 'Ground of every size is scattered all over: single blocks, little steps, long slabs, pillars and floating islands, with big masses of land and dirt to dig through, and lakes, seas and lava pools sitting in their basins.', 'Every world has a character of its own: continents, oceans, caverns, sky, islands, wild, crowded or open frontier, each with its own number of flags and jackpots (up to 16).', 'The map picker is clearer: your saved maps, the maps you picked lately and the classics, with Roll the dice and Pick a number at the bottom.', 'The big map zooms out a little past the whole world, shows less detail when zoomed out and every block when zoomed in, and you can put a waypoint anywhere, even far out in the dark.', 'With the shroud off in your private game the whole world is uncovered, with the dark only round its edges.', 'The build menu opens on the page you were on, scrolled where you left it, until you go back to the main menu.', 'Rope bridges reach up to 40 blocks; elevators go down up to 150.', ['dev', 'Maps you saved on seeds 50 and up in v263 now sit on the new worlds. Positions on the wire: type 11 and the 14-byte message carry the high bits of y too. Server: things at rest far from everybody are looked at every 8th moment.']]],
   [263, 'A million maps', ['There are now a million maps, each with its own seed number and name. Type any seed in the map picker, or roll the dice for a random one.', 'Most new maps are big, and some are huge: two to three times the size of the old ones, with more of everything.', 'Every seed has its own finish, mini games and jackpots, the same every time you play it.', 'The public world plays a new seed every round, shown by name.', 'The 50 maps you know are the classic seeds 0 to 49, exactly as they were, and every map you saved stays just the same. Maps you save now show the seed they came from.', 'Jackpots are placed away from lava, so their fountain lands where you can grab it.', ['dev', 'Keys: 1,000,000 + seed for a seed as it is; saved maps keep their keys and carry sd. PUB_SEED for tests. Public worlds kept on the server: newest 40. Positions past 3,170 blocks carry a byte more (type 11).']]],
   [262, 'The shroud', ['Your map starts dark and you uncover it as you explore: a wide area around you is revealed wherever you go, with soft edges, and stays revealed. A new map starts dark again.', 'The public world always has the shroud. In your private games it is on unless you turn it off in the game settings (Shroud the map); your guests play the way you choose.', 'Other players and bots fade into the dark parts of your map. Friends always show, and while a friend is in the same game, what they uncover is uncovered on your map too.', 'Both maps show coins, diamonds, power-ups and jackpots at any zoom, and the lava stretching out under the level instead of hard red edges.', 'Pressure plate gates shut almost the moment you step off; button gates stay open for exactly a minute.']],
   [261, 'Endless elevators, and lava eats treasure', ['Elevators have no height limit any more: build one as deep as the ground goes. They speed up to a steady top speed and keep to it, so a tall one just takes longer instead of racing.', 'Coins and diamonds can never be in lava: any that land in it from a jackpot are gone, and none sit inside it. In water they sink to the bottom, where you can still grab them.', 'Coins and diamonds you collect stay collected for the rest of the game, instead of coming back after 10 minutes.', 'Crates, balls and springs left on ground that turns to lava sink in and burn up.', 'The game runs at its real speed on slower phones too (it used to slow down when the screen could not keep up).']],

@@ -122,33 +122,46 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   function procDef(k, sz) {   // (v263: sz = [how much wider, how many more levels up, how many more down] for a seed past the classic 50; the classic ones never pass it, so they stay exactly as they were)
     const r = rng(7001 + k * 7919), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), rf = (a, b) => a + r() * (b - a), pk = a => a[Math.floor(r() * a.length)];
     let half = ri(380, 900), up = ri(5, 12), dn = ri(2, 5), nb = ri(3, 6), flip = r() < 0.5;
-    if (sz) { half = Math.round(half * sz[0]); up = Math.min(17, up + sz[1]); dn = Math.min(8, dn + sz[2]); nb = Math.min(12, Math.round(nb * Math.sqrt(sz[0]))); }
-    const LR = rng(31000 + k * 17), LK = ['full', 'taper', 'flare', 'diamond', 'hourglass', 'stair', 'ragged'], lk = LK[(k * 5 + (k >> 3)) % LK.length];
+    const WK = sz ? sz[3] : '';   // (v264: a world's character: see WORLDS)
+    if (sz) { half = Math.round(sz[4]); up = sz[1]; dn = sz[2]; nb = Math.max(6, Math.round(half / 150) + ri(-1, 1)); }   /* (v264: the size and the levels up and down a world says, the start in the middle; an area of its own every 300 blocks or so) */
+    const LR = rng(31000 + k * 17), LK = ['full', 'taper', 'flare', 'diamond', 'hourglass', 'stair', 'ragged'], lk = sz ? (LR() < 0.6 ? 'full' : 'ragged') : LK[(k * 5 + (k >> 3)) % LK.length];
     const lay = { k: lk, lo: 0.88 + LR() * 0.12, w: 0.9, sgn: LR() < 0.5 ? -1 : 1, j: LR() < 0.5 ? 0.04 + LR() * 0.06 : 0 };
     
     const style = pk(['mix', 'alt', 'mix']);
+    /* (v264) every area of a world has a character, drawn from what its world likes, never the same twice side by side unless the world is mostly one thing */
+    const AW = sz ? WORLDS[WK].w : null, AWK = AW ? Object.keys(AW) : null, AWT = AW ? AWK.reduce((q, x) => q + AW[x], 0) : 0;
+    const barch = []; if (AW) for (let i = 0; i < nb; i++) { let t = AWK[0], u = r() * AWT; for (const x of AWK) { u -= AW[x]; if (u < 0) { t = x; break; } } if (t === barch[i - 1] && AWK.length > 2 && r() < 0.6) { u = r() * AWT; for (const x of AWK) { u -= AW[x]; if (u < 0) { t = x; break; } } } barch.push(t); }
+    const AKS = { lava: ['desert', 'wasteland', 'ashland', 'dunes', 'ruins'], ocean: ['swamp', 'jungle', 'meadow', 'forest'], frost: ['snow', 'snow', 'meadow'], deep: ['ruins', 'autumn', 'forest', 'desert'], sky: ['meadow', 'forest', 'autumn', 'jungle'] };
     // the journey: a few kinds of ground in a row, never the same twice in a row
-    const seq = []; while (seq.length < nb) { const t = pk(GKEYS); if (t !== seq[seq.length - 1]) seq.push(t); }
+    const seq = []; while (seq.length < nb) { const AK = sz ? AKS[barch[seq.length]] : null, t = pk(AK || GKEYS); if (t !== seq[seq.length - 1] || (AK && AK.every(q => q === t))) seq.push(t); }
     const lava = rf(0.8, 2.6), water = rf(0.5, 2.6), ice = rf(0.5, 2.2);
     const wide = r() < 0.3, swamp = r() < 0.25;   // some levels have huge swaths of lava or of water
     const bands = seq.map((th, i) => {
-      const P = GPROF[th], w = Object.assign({}, P.w);
-      if (w.lava) w.lava = Math.max(1, Math.round(w.lava * lava)); if (w.pond) w.pond = Math.max(1, Math.round(w.pond * water)); if (w.ice) w.ice = Math.max(1, Math.round(w.ice * ice));
+      const P = GPROF[th], w = Object.assign({}, P.w), ba = sz ? barch[i] : '';
+      const mL = ba === 'lava' ? 2.4 : ba === 'ocean' || ba === 'frost' ? 0.3 : 1, mW = ba === 'ocean' ? 3 : ba === 'lava' ? 0.3 : 1, mI = ba === 'frost' ? 3 : 1;
+      if (w.lava) w.lava = Math.max(1, Math.round(w.lava * lava * mL)); if (w.pond || mW > 1) w.pond = Math.max(1, Math.round((w.pond || 2) * water * mW)); if (w.ice || mI > 1) w.ice = Math.max(1, Math.round((w.ice || 2) * ice * mI));
       if (r() < 0.4) w.chasm = (w.chasm || 0) + ri(1, 2);
       const g = { th, amp: P.amp + ri(-1, 2), w, rooms: P.rooms };
-      if (wide) g.lw = [8, 22]; if (swamp) g.pw = [14, 30];
+      if (wide || ba === 'lava') g.lw = ba === 'lava' ? [14, 40] : [8, 22]; if (swamp || ba === 'ocean') g.pw = ba === 'ocean' ? [34, 90] : [14, 30];   /* (v264: a lava area has lakes of it, an ocean area seas) */
       const a = P.surf[0], b = P.surf[1], un = P.under;
-      const lane = style === 'alt'
+      const UG = ['cave', 'crystal', 'mushroom', un, un === 'volcano' ? 'volcano' : 'cave'], ug = j => UG[(((i + j) % UG.length) + UG.length) % UG.length];
+      const lane0 = style === 'alt'
         ? (rr => { const q = rr < -3 ? -3 : rr > 7 ? 7 : rr; return ALT[q][i % 3]; })
         : (rr => rr >= up - 1 && up >= 5 ? 'night' : rr === up - 2 && up >= 5 ? 'sky' : rr <= -2 ? un : (rr & 1) ? a : b);
-      return { x1: i === nb - 1 ? 9999 : Math.round(-half + (2 * half * (i + 1)) / nb + ri(-30, 30)), g, lane };
+      const lane = !sz ? lane0   /* (v264) in a world the sky is up top and the caves deep down; a deep area is caves almost all the way up, a sky area sky and night above the middle */
+        : ba === 'deep' || ba === 'dirt' ? (rr => rr >= up - 3 ? (rr >= up - 1 ? 'night' : 'sky') : rr >= -1 && rr <= 1 ? lane0(rr) : ug(rr >> 2))
+        : ba === 'sky' ? (rr => rr >= 3 ? ((rr >> 2) & 1 ? 'night' : 'sky') : rr <= -up * 0.5 ? ug(rr >> 2) : lane0(rr))
+        : ba === 'lava' ? (rr => rr >= up * 0.75 ? 'sky' : rr <= -2 ? (((rr >> 2) & 1) ? 'volcano' : un) : lane0(rr))
+        : (rr => rr >= up * 0.8 ? (rr >= up - 2 ? 'night' : 'sky') : rr <= -dn * 0.4 ? ug(rr >> 2) : rr <= -2 ? un : lane0(((rr % 6) + 6) % 6 - 2));
+      const WDO = [[2, 4], [3, 7], [5, 10], [8, 16], [3, 7], [5, 10]], laneW = !sz ? lane : (rr => { const v = lane(rr), h = (Math.imul(i * 977 + k, 2654435761) ^ Math.imul(rr + 500, 2246822519)) >>> 0; return [Array.isArray(v) ? v[0] : v, Object.assign({}, Array.isArray(v) ? v[1] : {}, { wd: WDO[(h >>> 7) % WDO.length] }, rr > -dn + 2 ? { cave: 0, lavasea: 0 } : {})]; });   /* (no tunnel roofs on the levels of a world's middle: they would block the way between its levels; the land masses make its caves) */   /* (v264: in a world every level of every area has its own size of platform: single blocks, little steps, long stretches of land) */
+      return { x1: i === nb - 1 ? 9999 : Math.round(-half + (2 * half * (i + 1)) / nb + ri(-30, 30)), g, lane: laneW, arch: ba };
     });
     const unders = ['round', 'ragged', 'legs', 'flat', 'stem', 'stalac'].filter(() => r() < 0.7); if (!unders.length) unders.push('round');
     const rw = {}; ['vines', 'tramp', 'isle', 'columns', 'bridge', 'play', 'pit', 'vault', 'gauntlet', 'arch', 'oasis'].forEach(n => { if (r() < 0.55) rw[n] = ri(3, 12); });
-    return { name: N_ADJ[(k * 7 + ri(0, 3)) % N_ADJ.length] + ' ' + N_NOUN[(k * 11 + ri(0, 5)) % N_NOUN.length], seed: 9000 + k * 131, mirror: flip, xl: -half, xr: half, ls: ri(19, 27), up, dn, gOff: 0, cu: 9, cd: 8, ladder: 60, br: [2, 4],
+    return { name: N_ADJ[(k * 7 + ri(0, 3)) % N_ADJ.length] + ' ' + N_NOUN[(k * 11 + ri(0, 5)) % N_NOUN.length], seed: 9000 + k * 131, mirror: flip, xl: -half, xr: half, ls: sz ? (ri(19, 27), WLS) : ri(19, 27), up, dn, gOff: 0, cu: 9, cd: 8, ladder: 60, br: [2, 4],
       lo: { wd: pk([[5, 10], [3, 7], [4, 9], [6, 12]]), un: unders, drift: ri(3, 5), see: rf(0.035, 0.08), oo: r() < 0.4 ? [-3, -2, -2, -1, 0, 0, 1, 2, 3, 3] : undefined },
       hz: { lava: rf(1.6, 3), water: rf(0.8, 2), pillar: rf(1, 2.2), narrow: rf(0.8, 1.8) },
-      rw, mainStruct: rf(0.15, 0.4), bands, lay };
+      rw, mainStruct: rf(0.15, 0.4), bands, lay, wk: WK, big: !!sz };
   }
   for (let k = 2; k < 50; k++) DEFS.push(procDef(k));
   { const used = {}; DEFS.forEach((d, i) => { let n = d.name; while (used[n]) n += ' II'; used[n] = 1; d.name = n; }); }
@@ -169,14 +182,17 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   const defMemo = new Map();
   function defOf(s) {   // the recipe of a seed's map
     s = seedClamp(s); if (s < CLASSIC) return DEFS[s]; if (defMemo.has(s)) return defMemo.get(s);
-    const z = sizeOf(s), u = sHash(s, 7) / 4294967296, sz = z === 2 ? [3 + u * 0.6, 4 + (sHash(s, 8) % 3), 2 + (sHash(s, 9) % 2)] : z === 1 ? [2 + u * 0.7, 2 + (sHash(s, 8) % 3), 1 + (sHash(s, 9) % 2)] : [1 + u * 0.35, sHash(s, 8) % 2, 0];
+    const T = Math.round((WTH - 150) / WLS) + (sHash(s, 8) % 3) - 1, upN = Math.ceil((T + 3) / 2);   /* (v264: about 1,800 blocks tall, the start in the middle) */
+    const sz = [1, upN, T - upN, worldKind(s), WTW / 2 - 8 + (sHash(s, 7) % 30) - 15];
     const d = procDef(CLASSIC + (sHash(s, 1) % 999983), sz); d.name = nameOf(s); d.seed = 20000 + (sHash(s, 2) % 9000000);
     defMemo.set(s, d); if (defMemo.size > 64) defMemo.delete(defMemo.keys().next().value); return d;
   }
   function fixedOf(s) {   // (v263) what a seed fixes besides its ground: u picks the finish among its finish spots, gk its mini games (layout and how many), and its jackpot count 1 to 5
     s = seedClamp(s); const a = sHash(s, 21), b = sHash(s, 22), c = sHash(s, 23);
     const n = b % 10 < 2 ? 0 : b % 10 < 6 ? 1 : b % 10 < 9 ? 2 : 3;   // (mostly one or two mini games, sometimes none, now and then three)
-    return { u: (a >>> 8) / 16777216, gk: (b >>> 12) % 4 + 4 * (n + 1), jk: 1 + (c % 5) };
+    if (s < CLASSIC) return { u: (a >>> 8) / 16777216, gk: (b >>> 12) % 4 + 4 * (n + 1), jk: 1 + (c % 5) };
+    const J = WORLDS[worldKind(s)].jk, n2 = b % 10 < 1 ? 0 : b % 10 < 4 ? 2 : b % 10 < 7 ? 3 : b % 10 < 9 ? 4 : 5;   // (v264: a world has more room: two to five mini games most of the time, and its own number of jackpots)
+    return { u: (a >>> 8) / 16777216, gk: (b >>> 12) % 4 + 4 * (n2 + 1), jk: J[0] + (c % (J[1] - J[0] + 1)) };
   }
   const pubSeed = slot => sHash(Math.floor(slot) >>> 0, 41) % SEEDS;   // (v263: the public map for each 3-hour round: one of the million)
   // sensible hazards for each kind of place
@@ -382,7 +398,12 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   function generate(idx) {
     idx = seedClamp(idx);   // (v263: any seed)
     if (cache[idx]) return cache[idx];
-    const d = defOf(idx);
+    const map = idx < CLASSIC ? build(idx, DEFS[idx]) : scatter(idx);   // (v264: a classic level exactly as it was; any other seed a whole world)
+    cache[idx] = map; cacheOrder.push(idx);
+    while (cacheOrder.length > 2) delete cache[cacheOrder.shift()];   // (big maps would add up: only the latest few are kept)
+    return map;
+  }
+  function build(idx, d) {   // one level (a classic one, or one region of a world) from its recipe
     const occ = Occ(), occB = Occ();   // occ: platforms + their jump room; occB: just the solid bodies (for floating districts)
     let ABS = null;
     const rects = [], gz = {};
@@ -1537,8 +1558,14 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
         (lanePw[r] = lanePw[r] || []).push(...L.pw); all.push(...L.pw); e = L.end;
         if (li === nLanes - 1) break;
         const nr = r + rSign, ndir = -dir;
-        const cp = connect(e, dir, rSign > 0, nr, main);
-        if (!cp) break;
+        let cp = connect(e, dir, rSign > 0, nr, main);
+        if (!cp && d.big) for (let t = 2; !cp && t <= 14 && t <= L.pw.length; t += 2) { const ee = L.pw[L.pw.length - t]; cp = connect(ee, dir, rSign > 0, nr, main); }   /* (v264, a world: the way to the next level could not go from the end of this one: it goes from a little before it instead, so a tall world never stops halfway) */
+        if (!cp && d.big) {   /* (v264, a world: still no way from this level to the next: a landing a level further on, under (or over) the end of this one, and the way goes on from there) */
+          const th = laneOf(bandAt(e[0]), nr).th, ty = e[1] - rSign * LS, gid = gidN++;
+          for (const dx of [0, -12, 12, -24, 24, -40, 40]) { const x = Math.max(xl + 6, Math.min(xr - 16, e[0] + (dir > 0 ? e[2] - 10 : 0) + dx)); if (!occ.free(x - 2, ty - 7, x + 12, ty + 3)) continue;
+            addRect([x, ty, 10, 2, 1, TH[th] === undefined ? 0 : TH[th], gid]); const np = [x, ty, 10, TH[th] === undefined ? 0 : TH[th], 0, gid, 0, 2, 0, 1, 0, 0, 0]; np.box = occ.add(x - 1, ty - 6, x + 11, ty + 2); np.bb = occB.add(x - 1, ty - 1, x + 11, ty + 3); cp = [np]; break; }
+        }
+        if (!cp) { if (typeof process !== 'undefined' && process.env.SNKDBG) console.log('snake stop', rSign, 'lane', r, 'of', nLanes, 'at', e[0], e[1], 'dir', dir, 'xl', xl, 'xr', xr, 'pw', L.pw.length); break; }
         all.push(...cp); e = cp[cp.length - 1]; dir = ndir; r = nr;
       }
       return { all, end: e, dir };
@@ -1689,7 +1716,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
         const LA = (lanePw[r] || []).filter(e => e[4] === 0 && !e[12] && e[2] >= 14 && e[9] === 1);
         for (let i = LA.length - 1; i > 0; i--) { const j = Math.floor(BR() * (i + 1)); const t = LA[i]; LA[i] = LA[j]; LA[j] = t; }
         const done = []; let made = 0;
-        for (let t = 0; t < LA.length && made < 16; t++) {
+        for (let t = 0; t < LA.length && made < (d.big ? Math.max(16, Math.round(NW / 45)) : 16); t++) {   /* (v264: a wide seed has ways up between its levels all along, not just every so often) */
           const A = LA[t]; let near = false;
           for (const x of done) if (Math.abs(x - A[0]) < 22) { near = true; break; }
           if (near) continue;
@@ -1838,6 +1865,44 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     // keep coins out of solid ground, and out of the doors' way
     const gridT = new Uint8Array(W * H);
     for (const r of rects) for (let yy = r[1]; yy < r[1] + r[3]; yy++) { if (yy < 0 || yy >= H) continue; for (let xx = r[0]; xx < r[0] + r[2]; xx++) if (xx >= 0 && xx < W) gridT[yy * W + xx] = r[4]; }
+    if (d.big) {   /* (v264) a world's big shapes: masses of land and dirt of every size, blob-shaped (from a smooth noise over the whole world, so they never follow
+       straight lines), with the way along each level left open through them as a tunnel; and in ocean worlds a sea from a few levels under the middle to the bottom */
+      const WD = WORLDS[d.wk] || WORLDS.continents, SR = rng(d.seed + 5151), nz = (() => { const S0 = d.seed >>> 0, hv = (x, y, o) => { let h = (Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(o + 7, 2246822519) ^ S0) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+        const v = (x, y, c, o) => { const gx = x / c, gy = y / c, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+          const a = hv(x0, y0, o), b = hv(x0 + 1, y0, o), c2 = hv(x0, y0 + 1, o), d2 = hv(x0 + 1, y0 + 1, o); return a + (b - a) * sx + (c2 - a) * sy + (a - b - c2 + d2) * sx * sy; };
+        const f = (x, y) => v(x, y, 150, 1) * 0.55 + v(x, y, 60, 2) * 0.3 + v(x, y, 22, 3) * 0.15, CW = Math.ceil(W / 2) + 2, CH = Math.ceil(H / 2) + 2, memo = new Map();
+        return (x, y) => { const ox2 = x >= 7000 ? 1 : 0; let g = memo.get(ox2); if (!g) { g = new Float32Array(CW * CH); for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) g[j * CW + i] = f(i * 2 + ox2 * 7919, j * 2 + ox2 * 3571); memo.set(ox2, g); }   /* (worked out once every two blocks, and looked up: quick) */
+          const i = Math.min(CW - 1, (x - ox2 * 7919) >> 1), j = Math.min(CH - 1, (y - ox2 * 3571) >> 1); return g[j * CW + i]; }; })();
+      const thr = (typeof process !== 'undefined' && process.env.MAPNOMASS) ? 9 : { caverns: 0.5, wild: 0.6, frontier: 0.63, continents: 0.64, crowded: 0.68, skyward: 0.7, oceanic: 0.72, archipelago: 0.7 }[d.wk] || 0.65;
+      const solid = v => v === 1 || v === 3 || v === 4 || v === 6 || v === 9, sx = ox + 1, sy = oy;
+      const fade = (xx, yy) => { const dx = (xx - sx) / 80, dy = (yy - sy) / 40, c = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)), e = Math.min(1, xx / 70, (W - xx) / 70, yy / 70); return c * c * 0.9 + (1 - e) * (1 - e) * 0.6; };   // (none right round the start, and less and less towards the edges of the world, so nothing stops in a straight line)
+      const walk = (xx, yy) => { for (let k = 1; k <= 5; k++) { const v = yy + k < H ? gridT[(yy + k) * W + xx] : 1; if (solid(v)) return true; if (v === 2 || v === 5) return false; } return false; };
+      for (let yy = 2; yy < maxBottom; yy++) {
+        const deep = yy > sy ? Math.min(1, (yy - sy) / (maxBottom - sy)) : 0, up = yy < sy ? Math.min(1, (sy - yy) / Math.max(1, sy)) : 0, bias = deep * 0.12 - up * 0.04;   // (more of it deep down, a little less up high)
+        let a = -1, th = 0;
+        for (let xx = 4; xx <= W - 4; xx++) {
+          let o = false;
+          if (xx < W - 4 && gridT[yy * W + xx] === 0) { const n = nz(xx, yy) + bias - fade(xx, yy); if (n > thr && !walk(xx, yy)) o = true; }
+          if (o && a < 0) { a = xx; th = TH[bands[bandAt(xx - ox)].g.th]; } else if (!o && a >= 0) { rects.push([a, yy, xx - a, 1, 1, th, startGid]); for (let q = a; q < xx; q++) gridT[yy * W + q] = 1; a = -1; }
+        }
+      }
+      {   /* water: seas and lakes of every shape (another smooth noise, on a grid of 2 by 2 blocks), more of it the deeper you go, a lot of it in an ocean world. Each body
+           of water is level on top (the top part of its shape stays open air) and sits in a basin: what is open under it and beside it is made ground, two blocks thick
+           (never across the way along a level, so you can still walk in) */
+        const wthr = { oceanic: 0.5, archipelago: 0.52, wild: 0.6 }[d.wk] || 0.68, CW2 = Math.ceil(W / 2), CH2 = Math.ceil(H / 2), mk = new Int32Array(CW2 * CH2).fill(-1), msk = new Uint8Array(CW2 * CH2);
+        for (let j = 1; j < CH2 - 1; j++) { const yy = j * 2, deep = yy > sy ? Math.min(1, (yy - sy) / (maxBottom - sy)) : 0, bias = deep * 0.22 - (yy < sy ? 0.08 + 0.25 * (sy - yy) / sy : 0);
+          for (let i = 2; i < CW2 - 2; i++) { const xx = i * 2; if (yy < maxBottom && nz(xx + 7919, yy + 3571) + bias - fade(xx, yy) > wthr) msk[j * CW2 + i] = 1; } }
+        const lev = []; { const st = []; for (let c0 = 0; c0 < msk.length; c0++) { if (!msk[c0] || mk[c0] >= 0) continue; const id = lev.length; let top = 1e9, bot = -1, n = 0; st.push(c0); mk[c0] = id;
+          while (st.length) { const c = st.pop(), j = (c / CW2) | 0, i = c - j * CW2; n++; if (j < top) top = j; if (j > bot) bot = j; for (const q of [c - 1, c + 1, c - CW2, c + CW2]) if (q >= 0 && q < msk.length && msk[q] && mk[q] < 0) { mk[q] = id; st.push(q); } }
+          lev.push(n < 10 ? 1e9 : (top + Math.ceil((bot - top) * 0.3)) * 2); } }   // (the water line of each body: three tenths of the way down its shape; little ones are left out)
+        const ov = new Uint8Array(W * H);
+        for (let yy = 2; yy < maxBottom; yy++) for (let xx = 4; xx < W - 4; xx++) { const c = mk[(yy >> 1) * CW2 + (xx >> 1)]; if (c >= 0 && yy >= lev[c] && gridT[yy * W + xx] === 0) ov[yy * W + xx] = 5; }
+        for (let yy = 2; yy < maxBottom; yy++) for (let xx = 4; xx < W - 4; xx++) { if (ov[yy * W + xx] !== 5) continue;
+          for (const [dx, dy] of [[0, 1], [0, 2], [-1, 0], [-2, 0], [1, 0], [2, 0], [-1, 1], [1, 1]]) { const x2 = xx + dx, y2 = yy + dy; if (x2 < 3 || x2 >= W - 3 || y2 >= H - 1) continue; const k2 = y2 * W + x2; if (ov[k2] || gridT[k2] !== 0 || walk(x2, y2)) continue; ov[k2] = 1; } }
+        for (let yy = 2; yy < H - 1; yy++) { let a = -1, t = 0; for (let xx = 3; xx <= W - 3; xx++) { const v = xx < W - 3 ? ov[yy * W + xx] : 0; if (v !== t || xx === W - 3) { if (t && a >= 0) { rects.push([a, yy, xx - a, 1, t, t === 5 ? TH.swamp : TH[bands[bandAt(a - ox)].g.th], startGid]); for (let q = a; q < xx; q++) gridT[yy * W + q] = t; } a = xx; t = v; } } }
+      }
+      { const FR = rng(d.seed + 6161); for (let q = cps.length - 1; q >= 0; q--) { const c = cps[q], up = (c[1] - 1) * W + c[0]; if (gridT[up] !== 0 || FR() > WD.flags) cps.splice(q, 1); } }   // (flags: how many this world has, and none under water or buried)
+    }
     let map_cleaned = 0;
     // a finish spot must be solid ground all the way across, with clear air above it (the widest such stretch of each platform, and spread out: far from each other and from the start)
     {
@@ -2011,11 +2076,194 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
       const R2 = map.rects, at = (x, y) => { for (let k = R2.length - 1; k >= 0; k--) { const r = R2[k]; if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) return r[4]; } return 0; };
       for (const f of (map.fins || [])) for (let y = f[1] - 4; y < f[1]; y++) for (let x = f[0]; x < f[0] + Math.max(3, Math.min(6, f[2] || 3)); x++) if (at(x, y) !== 0) R2.push([x, y, 1, 1, 0, 0, 0]);
     }
-    cache[idx] = finClean(map); cacheOrder.push(idx);
-    while (cacheOrder.length > 3) delete cache[cacheOrder.shift()];   // (50 big maps would add up: only the latest few are kept)
-    return cache[idx];
+    return finClean(map);
   }
 
+  /* (v264) a world: every seed past the classic 50 is one level about 2,700 blocks wide and 1,800 tall (3 to 2), the start in the middle. Across it, areas
+     of their own character blend into each other (each band of the level has one: open, crowded, ocean, deep caves, sky, lava, frost, solid dirt to dig through),
+     and the world as a whole has a character too (WORLDS): which kinds of area it likes, and how many flags and jackpots it has. */
+  const WORLDS = {
+    continents: { w: { mix: 4, open: 2, dense: 2, frost: 1, deep: 1, lava: 0.6 }, flags: 0.8, jk: [4, 9] },
+    oceanic:    { w: { ocean: 4, mix: 2, open: 2, sky: 1 }, flags: 0.7, jk: [5, 10] },
+    caverns:    { w: { dirt: 3, deep: 3, mix: 2, lava: 1 }, flags: 0.6, jk: [9, 16] },
+    skyward:    { w: { sky: 4, mix: 2, open: 2, frost: 1 }, flags: 0.7, jk: [4, 8] },
+    archipelago:{ w: { ocean: 3, open: 3, mix: 2, sky: 1 }, flags: 0.55, jk: [6, 12] },
+    wild:       { w: { mix: 1, open: 1, dense: 1, ocean: 1, deep: 1, sky: 1, lava: 1, frost: 1, dirt: 1 }, flags: 0.9, jk: [10, 16] },
+    crowded:    { w: { dense: 4, mix: 2, deep: 1, frost: 1 }, flags: 1, jk: [6, 12] },
+    frontier:   { w: { open: 4, mix: 2, frost: 1, lava: 1, dirt: 1 }, flags: 0.35, jk: [2, 5] }
+  };
+  const WORLD_NAMES = { continents: 'Continents', oceanic: 'Oceans', caverns: 'Caverns', skyward: 'Skyward', archipelago: 'Islands', wild: 'Wild', crowded: 'Crowded', frontier: 'Frontier' };
+  const WKEYS = Object.keys(WORLDS), WLS = 25, WTW = 2700, WTH = 1800;   // (WLS: the height of one level of a world, in blocks)
+  function worldKind(s) { return WKEYS[sHash(s, 61) % WKEYS.length]; }
+  /* (v264) a world (every seed past the classic 50): one level about 2,700 blocks wide and 1,800 tall (3 to 2), the start in the middle. No rows of levels:
+     ground of every size scattered all over (single blocks, little steps, long slabs, pillars, floating islands), grown outward from the start so every piece
+     can be reached by a jump from one already there (never more than 4 up and 4 across), thicker in some places and thinner in others (a smooth noise, so it
+     blends). Big masses of land and dirt (another noise) here and there, with lakes and seas sitting in basins in them, and lava pools in their basins too.
+     Its look (sky up high, caves deep down, every kind of place in between) follows a third noise, so nothing changes in a straight line. */
+  function scatter(s) {
+    const idx = s, WK = worldKind(s), WD = WORLDS[WK], R0 = rng(sHash(s, 70)), rf = (a, b) => a + R0() * (b - a), ri = (a, b) => a + Math.floor(R0() * (b - a + 1));
+    const W = WTW + ri(-12, 12), H = WTH + ri(-10, 10), S0 = sHash(s, 71);
+    const hv = (x, y, o) => { let h = (Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(o + 7, 2246822519) ^ S0) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+    const vn = (x, y, c, o) => { const gx = x / c, gy = y / c, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), a = hv(x0, y0, o), b = hv(x0 + 1, y0, o), c2 = hv(x0, y0 + 1, o), d2 = hv(x0 + 1, y0 + 1, o); return a + (b - a) * sx + (c2 - a) * sy + (a - b - c2 + d2) * sx * sy; };
+    const CW = (W >> 1) + 2, CH = (H >> 1) + 2, field = (f) => { const g = new Float32Array(CW * CH); for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) g[j * CW + i] = f(i * 2, j * 2); return (x, y) => g[Math.max(0, Math.min(CH - 1, y >> 1)) * CW + Math.max(0, Math.min(CW - 1, x >> 1))]; };
+    const DEN = field((x, y) => vn(x, y, 260, 1) * 0.6 + vn(x, y, 90, 2) * 0.4);   // how thick the ground is scattered here
+    const MAS = field((x, y) => vn(x, y, 170, 3) * 0.55 + vn(x, y, 60, 4) * 0.3 + vn(x, y, 20, 5) * 0.15);   // land masses
+    const BIO = field((x, y) => vn(x, y, 320, 6) * 0.7 + vn(x, y, 80, 7) * 0.3);   // what kind of place
+    const sx0 = W >> 1, sy0 = H >> 1;
+    const fade = (x, y) => { const dx = (x - sx0) / 90, dy = (y - sy0) / 45, c = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)), e = Math.min(1, x / 80, (W - x) / 80, y / 80); return c * c + (1 - e) * (1 - e) * 0.7; };
+    // the look of each place: sky and night up high, caves deep down, the kinds of ground in between, the world's own favourites more often
+    const LOOK = { mix: ['meadow', 'forest', 'autumn', 'jungle', 'ruins', 'desert'], open: ['meadow', 'dunes', 'autumn'], dense: ['jungle', 'forest', 'ruins'], ocean: ['swamp', 'jungle', 'meadow'], deep: ['cave', 'crystal', 'mushroom'], sky: ['sky', 'night', 'meadow'], lava: ['ashland', 'wasteland', 'volcano', 'desert'], frost: ['snow', 'icecave', 'snow'], dirt: ['ruins', 'autumn', 'cave'] };
+    const AWK = Object.keys(WD.w), AWT = AWK.reduce((q, k) => q + WD.w[k], 0), likeAt = u => { let t = u * AWT; for (const k of AWK) { t -= WD.w[k]; if (t < 0) return k; } return AWK[0]; };
+    const lookAt = (x, y) => { const b = BIO(x, y), hgt = y / H, k = likeAt(Math.min(0.999, b)), L = LOOK[k] || LOOK.mix, j = Math.floor(vn(x, y, 140, 8) * L.length * 0.999);
+      if (hgt < 0.12 + b * 0.1) return hgt < 0.06 + b * 0.06 ? 'night' : 'sky'; if (hgt > 0.86 - b * 0.08) return ['cave', 'crystal', 'mushroom', 'volcano', 'icecave'][Math.floor(vn(x, y, 200, 9) * 4.99)]; return L[j]; };
+    const kindAt = (x, y) => likeAt(Math.min(0.999, BIO(x, y)));
+    const thAt = (x, y) => TH[lookAt(x, y)] | 0;
+    // the grid: 0 open, 1 ground, 2 lava, 3 ice, 5 water, 6 bounce pad
+    const g = new Uint8Array(W * H), gth = new Uint8Array(W * H), at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : g[y * W + x]);
+    const fill = (x0, y0, w, h, t, th) => { for (let y = Math.max(0, y0); y < Math.min(H, y0 + h); y++) for (let x = Math.max(0, x0); x < Math.min(W, x0 + w); x++) { g[y * W + x] = t; gth[y * W + x] = th; } };
+    // the ground at the very bottom: rolling, with lava under the world's floor in places
+    const bot = new Int16Array(W); for (let x = 0; x < W; x++) bot[x] = H - 14 - Math.round(vn(x, 0, 120, 10) * 40 + vn(x, 0, 30, 11) * 12);
+    for (let x = 0; x < W; x++) for (let y = bot[x]; y < H; y++) { g[y * W + x] = 1; gth[y * W + x] = thAt(x, y); }
+    // the land masses (none right round the start, fewer near the edges); the thresholds are the world's own: a cavern world is mostly land, a sky world mostly air
+    const mthr = { caverns: 0.56, wild: 0.6, frontier: 0.63, continents: 0.62, crowded: 0.67, skyward: 0.72, oceanic: 0.66, archipelago: 0.64 }[WK] || 0.65;
+    for (let y = 4; y < H; y++) { const deep = Math.max(0, (y - sy0) / (H - sy0)), up = Math.max(0, (sy0 - y) / sy0), bias = deep * 0.14 - up * 0.06;
+      for (let x = 4; x < W - 4; x++) { const i = y * W + x; if (g[i]) continue; if (MAS(x, y) + bias - fade(x, y) > mthr) { g[i] = 1; gth[i] = thAt(x, y); } } }
+    // the outer walls
+    fill(0, 0, 3, H, 1, TH.cave); fill(W - 3, 0, 3, H, 1, TH.cave);
+    // an ocean world's sea: level, from a good way under the middle down to the ground at the bottom (the world's walls and floor hold it)
+    const SEA = WK === 'oceanic' ? Math.round(H * rf(0.62, 0.7)) : WK === 'archipelago' ? Math.round(H * rf(0.74, 0.8)) : 0;
+    // the scattered ground, grown out from the start
+    const P = [], cell = new Map(), CS = 32, key = (cx, cy) => cx * 65536 + cy;
+    const boxOf = p => [p.x - 1, p.y - 6, p.x + p.w + 1, p.y + p.h + 1];   // (the ground itself and the room over it to stand and jump: nothing else may be in there)
+    const free = (b) => { for (let cx = Math.floor(b[0] / CS); cx <= Math.floor(b[2] / CS); cx++) for (let cy = Math.floor(b[1] / CS); cy <= Math.floor(b[3] / CS); cy++) { const L = cell.get(key(cx, cy)); if (L) for (const q of L) { const c = q.b; if (b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]) return false; } }
+      for (let y = Math.max(0, b[1]); y < Math.min(H, b[3]); y += 2) for (let x = Math.max(0, b[0]); x < Math.min(W, b[2]); x += 2) if (g[y * W + x]) return false; return true; };
+    const addP = (p) => { p.b = boxOf(p); P.push(p); for (let cx = Math.floor(p.b[0] / CS); cx <= Math.floor(p.b[2] / CS); cx++) for (let cy = Math.floor(p.b[1] / CS); cy <= Math.floor(p.b[3] / CS); cy++) { const k = key(cx, cy); let L = cell.get(k); if (!L) cell.set(k, L = []); L.push(p); } };
+    const shape = () => { const u = R0(); if (u < 0.12) return [ri(1, 2), ri(1, 2), 'block']; if (u < 0.42) return [ri(3, 6), 1, 'slab']; if (u < 0.7) return [ri(7, 14), R0() < 0.7 ? 1 : 2, 'slab']; if (u < 0.82) return [ri(15, 30), ri(1, 3), 'slab'];
+      if (u < 0.88) return [ri(1, 2), ri(3, 9), 'pillar']; if (u < 0.96) return [ri(10, 26), ri(4, 10), 'island']; return [ri(30, 60), ri(6, 16), 'island']; };
+    const start = { x: sx0 - 8, y: sy0, w: 16, h: 3, k: 'slab', d: 0 }; addP(start);
+    /* grown like a tree that reaches out to random spots all over the world (so it fills it evenly, and every piece hangs off one you can already get to): a spot
+       (more often where the ground is thick), the nearest piece to it, and a new piece a jump from that one, towards the spot */
+    const CAP = 24000, PG = new Map(), PGS = 24;   // (a second grid with each piece once, by its middle, to find the nearest one quickly)
+    const pgAdd = q => { const k = key(Math.floor((q.x + q.w / 2) / PGS), Math.floor(q.y / PGS)); let L = PG.get(k); if (!L) PG.set(k, L = []); L.push(q); };
+    const nearest = (tx, ty) => { const cx = Math.floor(tx / PGS), cy = Math.floor(ty / PGS); let best = null, bd = 1e18;
+      const look = (i, j) => { const L = PG.get(key(i, j)); if (L) for (const q of L) { const d = (q.x + q.w / 2 - tx) ** 2 + ((q.y - ty) * 1.5) ** 2; if (d < bd) { bd = d; best = q; } } };
+      for (let r = 0; r < 12; r++) { if (!r) look(cx, cy); else { for (let i = cx - r; i <= cx + r; i++) { look(i, cy - r); look(i, cy + r); } for (let j = cy - r + 1; j < cy + r; j++) { look(cx - r, j); look(cx + r, j); } } if (best && r >= 1) return best; }
+      return best; };
+    pgAdd(start);
+    const SCD = { free: 0, acc: 0 };
+    let miss = 0;
+    for (let it = 0; it < 160000 && P.length < CAP && miss < 20000; it++) {
+      const tx = 8 + R0() * (W - 16), ty = 16 + R0() * (H - 30), D = DEN(Math.floor(tx), Math.floor(ty)); if (R0() > 0.15 + 0.85 * D) { SCD.acc++; continue; }   // (thin here, thick there)
+      if (g[Math.floor(ty) * W + Math.floor(tx)]) { SCD.acc++; continue; }   // (a spot inside the land: another one)
+      const p = nearest(tx, ty); if (!p) { miss++; continue; } miss = 0; const [w, h, k] = shape(), cxp = p.x + p.w / 2, side = Math.abs(tx - cxp) < 3 ? (R0() < 0.5 ? -1 : 1) : Math.sign(tx - cxp), gap = ri(1, 4);
+      const want = ty - p.y, dy = Math.abs(want) < 2 ? ri(-1, 1) : Math.sign(want) * ri(Math.abs(want) > 8 ? 2 : 1, 4);
+      const x = side > 0 ? p.x + p.w + gap : p.x - gap - w, y = p.y + dy;
+      if (x < 6 || x + w > W - 6 || y < 14 || y + h > H - 6) continue;
+      const q = { x, y, w, h, k, d: p.d + 1, par: p }; if (!free(boxOf(q))) { SCD.free++; continue; }
+      addP(q); pgAdd(q);
+    }
+    { const n0 = P.length; for (let it = 0; it < 30000 && P.length < n0 + 4000; it++) {   // pockets nobody can get into yet (a cave sealed in the land, say) get a little something too: dig in and find it
+      const x = ri(8, W - 70), y = ri(20, H - 30); if (g[y * W + x]) continue; let nb = false; for (let i = Math.floor(x / CS) - 1; i <= Math.floor(x / CS) + 1 && !nb; i++) for (let j = Math.floor(y / CS) - 1; j <= Math.floor(y / CS) + 1 && !nb; j++) if (cell.get(key(i, j))) nb = true; if (nb) continue; const [w, h, k] = shape(), q = { x, y, w, h, k, d: 999, par: null }; if (free(boxOf(q))) addP(q); } }
+    if (typeof process !== 'undefined' && process.env.SCDBG) console.log('grown', P.length, JSON.stringify(SCD), 'start', start.x, start.y, 'g at start', g[(start.y) * W + start.x], DEN(start.x, start.y));
+    const rects = [], coins = [], props = [], decor = [], gad = { doors: [], plates: [], btns: [], see: [] };
+    const coin = (x, y, k) => coins.push([x, y, k || 0]);
+    for (const p of P) {
+      const th = thAt(p.x + (p.w >> 1), p.y), look = THEMES[th] ? THEMES[th].id : 'meadow', icy = look === 'snow' || look === 'icecave', kd = kindAt(p.x, p.y);
+      if (p.k === 'island') {   // a floating island: flat on top, tapering to a point underneath, never quite symmetrical
+        let L = p.x, Rr = p.x + p.w; for (let r = 0; r < p.h; r++) { if (Rr - L < 2) break; fill(L, p.y + r, Rr - L, 1, 1, th); if (r > 0) { L += ri(0, 2); Rr -= ri(0, 2); } }
+      } else fill(p.x, p.y, p.w, p.h, icy && R0() < 0.6 ? 3 : 1, th);
+      // what is on it: pools of lava or water sunk into wide thick ground (they sit in it), bounce pads, coins, toys
+      if (p.w >= 10 && p.h >= 2 && p !== start) { const u = R0(), lw = Math.min(p.w - 6, ri(3, 9)), lx = p.x + 3 + ri(0, p.w - 6 - lw);
+        if (u < (kd === 'lava' ? 0.35 : 0.08)) fill(lx, p.y, lw, 1, 2, th); else if (u < (kd === 'lava' ? 0.4 : kd === 'ocean' ? 0.4 : 0.15)) fill(lx, p.y, lw, Math.min(2, p.h - 1), 5, th); }
+      if (p.w >= 5 && p !== start && p.k !== 'island' && R0() < (kd === 'lava' || kd === 'ocean' ? 0.3 : 0.17)) {   // (v264) little puddles of lava or water sunk into the ground here and there, one to three blocks, like the classic levels: the ground is made two thick under them, so they always sit in something
+        const lw = Math.min(p.w - 4, ri(1, 3)), lx = p.x + 2 + ri(0, p.w - 4 - lw), t = kd === 'lava' ? (R0() < 0.75 ? 2 : 5) : kd === 'ocean' ? (R0() < 0.8 ? 5 : 2) : kd === 'frost' ? (R0() < 0.6 ? 3 : 5) : (R0() < 0.5 ? 2 : 5);
+        if (p.h < 2) fill(p.x, p.y + 1, p.w, 1, 1, th); fill(lx, p.y, lw, 1, t, th); }
+      if (p.w >= 4 && p.h >= 1 && R0() < 0.035 && p !== start) fill(p.x + ri(1, p.w - 3), p.y, 2, 1, 6, th);
+      if (p.w >= 3 && R0() < 0.55) { const n = Math.min(8, p.w - 1), y = p.y - 1.4 - (R0() < 0.3 ? 2 : 0); for (let i = 0; i < n; i++) if (R0() < 0.8) coin(p.x + 0.5 + i * (p.w - 1) / Math.max(1, n - 1), y, R0() < 0.03 ? 1 : 0); }
+      else if (p.w < 3 && R0() < 0.5) coin(p.x + p.w / 2, p.y - 1.6, R0() < 0.06 ? 1 : 0);
+      if (p.w >= 4 && R0() < (kd === 'dense' ? 0.45 : kd === 'open' ? 0.08 : 0.22) && p !== start) { const n = R0() < 0.3 ? ri(2, 4) : 1; for (let i = 0; i < n; i++) props.push([[0, 0, 2, 2, 7, 7, 3, 5, 4][Math.floor(R0() * 9)], p.x + 0.5 + R0() * (p.w - 1.5), p.y]); }
+    }
+    // lakes and seas sitting in the land masses, and lava pools in their basins: dug down into the top of the land, the land around them left as their walls
+    { const lavaW = { caverns: 0.25, wild: 0.3, frontier: 0.3 }[WK] || 0.15, nb = Math.round(W * H / (WK === 'oceanic' || WK === 'archipelago' ? 9000 : 22000));
+      for (let n = 0; n < nb; n++) { const x = ri(30, W - 60), wd = ri(12, WK === 'oceanic' ? 140 : 60); let y = -1; for (let yy = 20; yy < H - 20; yy++) if (g[yy * W + x] === 1 && g[(yy - 1) * W + x] === 0 && g[(yy - 1) * W + x + wd] === 0 && g[yy * W + x + wd] === 1) { y = yy; break; }
+        if (y < 0) continue; const dep = Math.max(3, Math.round(wd * rf(0.15, 0.35))), t = R0() < lavaW ? 2 : 5; let okB = true;
+        for (let c = 0; c < wd && okB; c++) { const d0 = Math.round(dep * Math.sin(Math.PI * (c + 0.5) / wd)); for (let r = 0; r <= d0 + 2; r++) if (g[(y + r) * W + x + c] !== 1) { okB = false; break; } }   // (solid all round under it: a real basin)
+        if (!okB) continue;
+        for (let c = 0; c < wd; c++) { const d0 = Math.round(dep * Math.sin(Math.PI * (c + 0.5) / wd)); for (let r = 0; r < d0; r++) { g[(y + r) * W + x + c] = t; } if (t === 5 && d0 > 1 && R0() < 0.05) coin(x + c + 0.5, y + d0 - 0.6, 0); } } }
+    if (SEA) for (let y = SEA; y < H; y++) for (let x = 3; x < W - 3; x++) if (!g[y * W + x]) { g[y * W + x] = 5; gth[y * W + x] = TH.swamp; }
+    // the start: clear round it, a good wide piece of ground
+    for (let y = sy0 - 12; y < sy0; y++) for (let x = sx0 - 14; x < sx0 + 14; x++) if (g[y * W + x] && !(y >= start.y && y < start.y + start.h)) g[y * W + x] = 0;
+    fill(start.x, start.y, start.w, start.h, 1, thAt(sx0, sy0));
+    // the grid becomes rows of rectangles (what the game is made from)
+    for (let y = 0; y < H; y++) { let a = 0, t = g[y * W], th = gth[y * W]; for (let x = 1; x <= W; x++) { const v = x < W ? g[y * W + x] : -1, vt = x < W ? gth[y * W + x] : -1; if (v !== t || (t && vt !== th)) { if (t) rects.push([a, y, x - a, 1, t, th, 0]); a = x; t = v; th = vt; } } }
+    // flags, the finish, a route for the bots
+    const cps = []; { const C = P.filter(p => p.w >= 5 && p.h <= 4 && p !== start), seen = []; for (let i = C.length - 1; i > 0; i--) { const j = Math.floor(R0() * (i + 1)); const t = C[i]; C[i] = C[j]; C[j] = t; }
+      for (const p of C) { const x = p.x + (p.w >> 1), y = p.y; if (g[(y - 1) * W + x] !== 0 || g[(y - 2) * W + x] !== 0 || g[y * W + x] !== 1) continue; if (seen.some(q => ((q[0] - x) / 140) ** 2 + ((q[1] - y) / 76) ** 2 < 1)) continue; if (Math.abs(x - sx0) < 40 && Math.abs(y - sy0) < 20) continue; seen.push([x, y]); if (R0() < WD.flags) cps.push([x, y]); } }
+    const flat = p => { for (let x = p.x; x < p.x + Math.min(p.w, 6); x++) { if (g[p.y * W + x] !== 1) return false; for (let r = 1; r <= 6; r++) if (g[(p.y - r) * W + x]) return false; } return true; };
+    const far = P.filter(p => p.w >= 6 && p.h <= 6 && flat(p)).map(p => ({ p, d: Math.hypot(p.x - sx0, (p.y - sy0) * 1.6) })).filter(q => q.d > 700).sort((a, b) => hv(a.p.x, a.p.y, 12) - hv(b.p.x, b.p.y, 12));
+    const finsP = []; for (const q of far) { if (finsP.length >= 4) break; if (finsP.some(o => Math.hypot(o.x - q.p.x, o.y - q.p.y) < 600)) continue; finsP.push(q.p); }
+    if (!finsP.length) finsP.push(P[P.length - 1]);
+    const fins = finsP.map(p => [p.x, p.y, Math.min(p.w, 6)]), fin = fins[0];
+    rects.push([fin[0], fin[1], fin[2], 1, 4, gth[fin[1] * W + fin[0]] | 0, 0]);
+    const path = []; { let p = finsP[0]; const L = []; while (p) { L.push(p); p = p.par; } L.reverse(); for (const q of L) path.push([q.x, q.y, q.w, 0]); }
+    // the look of the background: big soft patches that follow the same noise
+    const zones = []; for (let y = -45; y < H; y += 90) for (let x = -45; x < W; x += 90) { const j = q => Math.floor(hv(x, y, 20 + q) * 50); zones.push([x - j(1), y - j(2), x + 120 + j(3), y + 120 + j(4), thAt(x + 60, y + 60)]); }   // (overlapping and uneven, so one kind of place runs into the next with no straight line)
+    const coinsOut = []; { const seen = new Set(); for (const q of coins) { const tx = Math.floor(q[0]), ty = Math.floor(q[1]); if (tx < 0 || tx >= W || ty < 0 || ty >= H) continue; const t = g[ty * W + tx]; if (t === 1 || t === 3 || t === 4 || t === 6) continue; const k = Math.round(q[0] * 2) * 100003 + Math.round(q[1] * 2); if (seen.has(k)) continue; seen.add(k); coinsOut.push([Math.round(q[0] * TS), Math.round(q[1] * TS), q[2]]); } coinsOut.sort((a, b) => a[0] - b[0]); }
+    const floorY = new Int16Array(W).fill(H + 60);   // (well past the world's floor: no lava line shows under it)
+    const chainsOut = [];
+    const map = { idx: s, name: nameOf(s), bg: '#0c0c16', TS, W, H, rects, path, zones, props, coins: coinsOut, gadgets: gad, decor, floorY, checkpoints: cps, shortcuts: [], ug: { list: [] }, cleaned: 0,
+      start: [(sx0 + 0.5) * TS, sy0 * TS - R - 1], finish: fin, flag: [fin[0] + fin[2] / 2, fin[1]], fins, killY: (H + 60) * TS, chains: chainsOut, world: WK };
+    /* (v238) mini games: on flat open ground, a good way from the start and from every place the finish can be. Each level has its own set (none, some or all
+       three: soccer, the blaster arena, target practice), always the same for that level, at its own spots. Nothing of the level stays inside one (coins, toys,
+       little things), and nothing can be built there. A game never moves or stops a player: its edges are only drawn. */
+    { let h = (idx * 2246822519 + 3266489917) >>> 0; const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+      const want = ['soc', 'sht', 'tgt', 'gem', 'tag']; for (let i = want.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = want[i]; want[i] = want[j]; want[j] = t; }   // (v240: the kinds in this level's own order)
+      /* (v243) four layouts for every level, like the finish's four spots: one with no games at all, the others with 1 to 4 (1 or 2 most of the time, 3 or 4 rarely),
+         each at its own places. A world plays one of them (a public world draws one each round; a private game picks one, or Random) */
+      const SZ = { soc: [35, 43, 10, 11], sht: [22, 30, 13, 14], tgt: [18, 26, 9, 10], gem: [22, 30, 9, 10], tag: [30, 38, 11, 12] }, NSET = 4, gsets = [], none = Math.floor(rnd() * NSET);
+      const dim = want.map(k => { const z = SZ[k]; let aw = z[0] + Math.floor(rnd() * (z[1] - z[0] + 1)); if (k === 'soc' && !(aw & 1)) aw++; return [aw, z[2] + Math.floor(rnd() * (z[3] - z[2] + 1))]; }), cands = want.map(() => []);   // (a soccer field is always an odd number of blocks wide: its ball sits right in the middle)
+      { const g8 = new Uint8Array(W * H); for (const r of rects) for (let yy = Math.max(0, r[1]); yy < Math.min(H, r[1] + r[3]); yy++) g8.fill(r[4], yy * W + Math.max(0, r[0]), yy * W + Math.min(W, r[0] + r[2]));
+        const air = new Uint16Array(W * H);   // (air: how many open blocks are right above each block)
+        for (let y = 1; y < H; y++) { const o = y * W, u = o - W; for (let x = 0; x < W; x++) air[o + x] = g8[u + x] === 0 ? Math.min(60000, air[u + x] + 1) : 0; }   // (row by row: quick)
+        const st = [map.start[0] / TS, map.start[1] / TS], fz = (fins || []).concat([fin]).filter(Boolean).map(f => [f[0] + (f[2] || 2) / 2, f[1]]);
+        const nK = want.length, run = new Int32Array(nK);   // (one pass over the level for all of them: flat solid ground with open air above (the arena, its billboard and a block more), a good way from the start and the finishes)
+        for (let fy = 5; fy < H - 1; fy++) { run.fill(0); let rz = true; const o = fy * W; for (let x = 1; x < W - 1; x++) {
+          const t = g8[o + x], ok = t === 1 || t === 3, a = air[o + x];
+          if (!ok) { if (!rz) { run.fill(0); rz = true; } continue; } rz = false;   /* (v263: not ground: every run is 0, the same as below, without the sums: big maps are made much quicker) */
+          for (let q = 0; q < nK; q++) { const aw = dim[q][0], ah = dim[q][1]; run[q] = ok && a >= ah + 4 && fy > ah + 7 ? run[q] + 1 : 0;
+            if (run[q] < aw + 2 || x % 3) continue; const x0 = x - aw;
+            const cx = x0 + aw / 2, cy = fy - ah / 2, dS = 60 + aw / 2, dF = 45 + aw / 2; if ((cx - st[0]) ** 2 + (cy - st[1]) ** 2 < dS * dS) continue; let nf = false; for (let f = 0; f < fz.length && !nf; f++) nf = (cx - fz[f][0]) ** 2 + (cy - fz[f][1]) ** 2 < dF * dF; if (nf) continue;
+            cands[q].push(x0 * 4096 + fy); } } } }
+      const inR = (x, y, a) => x >= a[0] && x < a[2] && y >= a[1] && y < a[3];
+      const clash = a => (gad.doors || []).some(d => d[0] < a[2] && d[0] + d[2] > a[0] && d[1] < a[3] && d[1] + d[3] > a[1]) || (gad.plates || []).some(q => inR(q[0], q[1], a) || inR(q[0] + q[2], q[1], a)) ||
+        (gad.btns || []).some(q => inR(q[0], q[1], a)) || (gad.see || []).some(q => inR(q[0], q[1], [a[0] - q[2], a[1] - 2, a[2] + q[2], a[3] + 2])) || cps.some(q => inR(q[0], q[1], a)) ||
+        (chainsOut || []).some(c => c.some(e => inR(e[0], e[1], [a[0] - 1, a[1] - 1, a[2] + 1, a[3] + 1]) || inR(e[0] + (e[2] || 0), e[1], a)));
+      for (let set = 0; set < NSET; set++) {
+        rnd(); const howMany = want.length, order = want.slice(), games = []; void none;   // (v249: every layout places every kind it has room for, in its own order. How many of them a world plays is its own setting: the first ones of that order)
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }   // (each layout its own kinds, never the same kind twice)
+        for (let n = 0; n < order.length && games.length < howMany; n++) {   // (in order, until the layout has its number: a kind with no room here lets the next one try)
+          const q = want.indexOf(order[n]), k = want[q], aw = dim[q][0], ah = dim[q][1], cand = cands[q];
+          let got = null; for (let t = 0; t < 80 && cand.length && !got; t++) { const cc = cand[Math.floor(rnd() * cand.length)], c = [Math.floor(cc / 4096), cc % 4096], a = [c[0] - 1, c[1] - ah - 5, c[0] + aw + 1, c[1]];
+            if (games.some(o => c[0] < o.x1 + 14 && c[0] + aw > o.x0 - 14 && c[1] - ah - 4 < o.y1 + 10 && c[1] > o.y0 - 14)) continue; if (!clash(a)) got = c; }   // (well apart from each other)
+          if (!got) continue;
+          const g = { k, r: games.length, x0: got[0], x1: got[0] + aw, y0: got[1] - ah, y1: got[1], seed: (idx * 977 + set * 53 + games.length * 131 + 7) >>> 0 };
+          if (k === 'soc') g.bx = g.x0 + ((g.x1 - g.x0) >> 1);   // (the ball's spot: the middle block)
+          games.push(g);
+        }
+        gsets.push(games.sort((a, b) => a.x0 - b.x0));
+      }
+      const all = [].concat(...gsets);
+      if (all.length) {   // nothing of the level's own stays where a game of any layout can be (the soccer ball comes with its field, in the world)
+        const inG = (x, y) => all.some(g => x >= g.x0 - 1 && x < g.x1 + 1 && y >= g.y0 - 2 && y < g.y1 + 0.5);
+        map.props = (map.props || []).filter(p => !inG(p[1] + 0.5, p[2] - 0.5));   // (the coins stay where they were: saved games count them in order)
+        map.decor = (map.decor || []).filter(q => q[0] !== 0 || !inG(q[1], q[2]));
+      }
+      map.gsets = gsets; map.games = gsets[0]; }
+
+    { const P2 = []; const rnd = rng(sHash(s, 72)); const zs = startZone(map.start); for (const c of map.coins) { if (c[2] || P2.length > 60) continue; if (rnd() > 0.002) continue; const tx = c[0] / TS, ty = c[1] / TS; if (inZone(zs, tx, ty, 3) || P2.some(p => Math.abs(p[0] - c[0]) < 400)) continue; P2.push([c[0], c[1] - 4, rnd() < 0.5 ? 0 : 1]); } map.powers = P2.sort((a, b) => a[0] - b[0]); }   // power-ups: a few, far apart, where coins were
+    try { Object.defineProperty(map, '_raw', { value: map, enumerable: false }); } catch (e) {}
+    return finClean(map);
+  }
   /* The public maps change every 3 hours on the clock in US Central time (12, 3, 6, 9, 12, 3, 6, 9), summer time included. */
   const SLOT_LEN = 3 * 3600 * 1000, HR = 3600000;
   /* Nothing at all stands in the wide no-build circles: around the spawn (7.5 blocks) and around the finish flag (9 blocks), wherever the finish is this round.
@@ -2083,7 +2331,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   /* (v248) jackpots: up to 5 places on every map, each a big pile of coins (some with lots of diamonds). Where they are and what they hold come from
      the map itself, so every device and the server agree. Each sits on one of the map's own coin spots (a place you can reach), away from the start,
      away from every mini game layout, and far apart. How many are out: 1 to 5 at random per map, or what a private game's maker chose */
-  const JACK_MAX = 5;
+  const JACK_MAX = 5, JACK_MAXW = 16;   // (v264: up to 16 in a world)
   const JHC = typeof WeakMap === 'function' ? new WeakMap() : null;   // (v255: worked out once per map: it was asked for every coin on every frame)
   function jackHash(m) { const cs = m.coins || []; if (JHC) { const c = JHC.get(m); if (c && c.cs === cs && c.n === cs.length) return c.h; } const h = jackHash0(m); if (JHC) JHC.set(m, { cs, n: cs.length, h }); return h; }
   function jackHash0(m) { let h = 2166136261 >>> 0; const cs = m.coins || []; h = Math.imul(h ^ cs.length, 16777619) >>> 0; for (let i = 0; i < cs.length; i += 7) { h = Math.imul(h ^ (cs[i][0] | 0), 16777619) >>> 0; h = Math.imul(h ^ (cs[i][1] | 0), 16777619) >>> 0; } return h >>> 0; }
@@ -2101,16 +2349,21 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     for (let yy = Math.max(0, ty - 14); yy < Math.min(H, ty + 19); yy++) for (let xx = Math.max(0, tx - 16); xx < Math.min(W, tx + 17); xx++) if (g[yy * W + xx] === 2) return true;
     return false;
   }
+  function openBelow(m, x, y) {   // (v264) a world has wide open drops: a jackpot on a ledge over one would pour most of itself into the void. Most columns either side need ground (not lava) within 50 blocks below
+    const g = m._lg; if (!g || (m.idx | 0) < CLASSIC) return false; const W = m.W, H = m.H, tx = Math.floor(x / TS), ty = Math.floor(y / TS); let bad = 0, n = 0;
+    for (let xx = tx - 18; xx <= tx + 18; xx += 2) { n++; let hit = 0; if (xx < 0 || xx >= W) { bad++; continue; } for (let yy = Math.max(0, ty - 3); yy < Math.min(H, ty + 50); yy++) { const v = g[yy * W + xx]; if (v && v !== 9) { hit = v; break; } } if (!hit || hit === 2) bad++; }
+    return bad > n * 0.2;
+  }
   function jackList(m, seed) {   // [{ i (its coin spot), x, y, c (coins), d (diamonds), big (a diamond jackpot) }]: 5 (or fewer on a tiny map). v250: seed = the game (a public round, or a private game): a new game, new places and new amounts
     if (!m) return []; seed = (seed >>> 0) || 0; const ck = m._jk || null; if (ck && ck.s === seed) return ck.L;
     const cs = m.coins || [], h = (jackHash(m) ^ Math.imul(seed + 0x9E37, 2654435761)) >>> 0, rnd = jackRnd(h), sx = m.start ? m.start[0] : 0, sy = m.start ? m.start[1] : 0;
     const rects = [].concat(...(m.gsets || [m.games || []])).filter(Boolean);
     const inGame = (x, y) => { const tx = x / TS, ty = y / TS; return rects.some(r => tx >= r.x0 - 2 && tx <= r.x1 + 2 && ty >= r.y0 - 2 && ty <= r.y1 + 2); };
-    const lv = lavaSpots(m), cand = []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (lv.has(i)) continue; if (Math.hypot(c[0] - sx, c[1] - sy) < 14 * TS || inGame(c[0], c[1])) continue; cand.push(i); }
+    const lv = lavaSpots(m), cand = []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (lv.has(i)) continue; if (Math.hypot(c[0] - sx, c[1] - sy) < 14 * TS || inGame(c[0], c[1])) continue; if ((m.idx | 0) >= CLASSIC && (c[0] < 90 * TS || c[0] > (m.W - 90) * TS || c[1] < 30 * TS)) continue; cand.push(i); }   /* (v264: in a world, never right by its edges: a jackpot there would pour itself off the world) */
     for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
     const out = [];
-    const nl = new Map(), near = i => { let v = nl.get(i); if (v === undefined) { v = nearLava(m, cs[i][0], cs[i][1]); nl.set(i, v); } return v; };   /* (v263: spots away from lava first; next to it only if a map has no other room) */
-    for (const far of [true, false]) { for (const gap of [40, 24, 12, 4]) { for (const i of cand) { if (out.length >= JACK_MAX) break; const c = cs[i]; if (far && near(i)) continue; if (out.some(o => o.i === i || Math.hypot(o.x - c[0], o.y - c[1]) < gap * TS)) continue; out.push({ i, x: c[0], y: c[1] }); } if (out.length >= JACK_MAX) break; } if (out.length >= JACK_MAX) break; }
+    const nl = new Map(), near = i => { let v = nl.get(i); if (v === undefined) { v = nearLava(m, cs[i][0], cs[i][1]) || openBelow(m, cs[i][0], cs[i][1]); nl.set(i, v); } return v; };   /* (v263: spots away from lava first; next to it only if a map has no other room) */
+    const JM = (m.idx | 0) >= CLASSIC ? JACK_MAXW : JACK_MAX; for (const far of [true, false]) { for (const gap of [40, 24, 12, 4]) { for (const i of cand) { if (out.length >= JM) break; const c = cs[i]; if (far && near(i)) continue; if (out.some(o => o.i === i || Math.hypot(o.x - c[0], o.y - c[1]) < gap * TS)) continue; out.push({ i, x: c[0], y: c[1] }); } if (out.length >= JM) break; } if (out.length >= JM) break; }
     for (const o of out) { const big = rnd() < 0.35; o.big = big; o.c = big ? 150 + Math.floor(rnd() * 251) : 600 + Math.floor(rnd() * 1401); o.d = big ? 40 + Math.floor(rnd() * 81) : Math.floor(rnd() * 6); }
     try { Object.defineProperty(m, '_jk', { value: { s: seed, L: out }, enumerable: false, writable: true, configurable: true }); } catch (e) { try { m._jk = { s: seed, L: out }; } catch (x) {} }
     return out;
@@ -2119,12 +2372,14 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   const jackKey = (i, seed) => 'j' + i + 'x' + ((seed >>> 0) % 2176782336).toString(36);   // (v250: a jackpot's pick-up name carries its game, so one taken in an earlier game never hides this game's)
   function metaOf(s) {   // (v263) what the picker shows for any seed without making its map: name, how long a run it is, which kinds of ground, and its size (0 classic, 1 big, 2 huge)
     s = seedClamp(s); if (s < CLASSIC) return Object.assign({ name: DEFS[s].name, size: 0 }, meta[s]);
-    const d = defOf(s); return { name: d.name, len: Math.round((d.xr - d.xl) * 0.6), th: [...new Set((d.bands || []).map(b => b.g && b.g.th).filter(Boolean))], size: sizeOf(s) };
+    const wk = worldKind(s), W = WORLDS[wk], fav = Object.keys(W.w).sort((a, b) => W.w[b] - W.w[a]), LK = { mix: 'meadow', open: 'dunes', dense: 'jungle', ocean: 'swamp', deep: 'crystal', sky: 'sky', lava: 'ashland', frost: 'snow', dirt: 'ruins' };
+    return { name: nameOf(s), len: 0, th: fav.slice(0, 4).map(k => LK[k]).filter(Boolean), size: 3, arch: wk, kind: WORLD_NAMES[wk] || 'World', jk: fixedOf(s).jk };   /* (v264: a world: its character and the kinds of place it likes) */
   }
   function finOf(s) {   // (v263) which of its finish spots a seed's finish is at, for good (a classic level: where it always was)
     s = seedClamp(s); if (s < CLASSIC) return 0; const m = generate(s), n = (m.fins || [1]).length; return Math.min(n - 1, Math.floor(fixedOf(s).u * n));
   }
-  const api = { TS, R, count: DEFS.length, CLASSIC, SEEDS, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
+  const worldKey = sd => (sd = seedClamp(sd), sd < CLASSIC ? sd : sd + 3000000);   // (v264: what a public world is remembered under: the seeds' maps changed in v264, so what was built on them in v263 is left behind)
+  const api = { worldKey, TS, R, count: DEFS.length, CLASSIC, SEEDS, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallMaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);
