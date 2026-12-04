@@ -1245,6 +1245,26 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 .achrow.got{border-color:rgba(255,204,61,.6);background:linear-gradient(180deg,rgba(255,204,61,.13),rgba(255,204,61,.05))}
 .achrow:not(.sm)>.achico{width:48px;height:48px;padding:4px;box-sizing:border-box;border-radius:12px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.12),rgba(255,255,255,.02) 72%);box-shadow:inset 0 0 0 1.5px rgba(232,220,192,.14)}
 .achrow b{font-size:16.5px}.achrow small{opacity:.7;font-size:13px;line-height:1.25}
+/* v257: every shop card laid out the same: the name; under it, on one line of its own, the kind and how many you have built (that line is there on every card, empty or not); then what it does (at most two lines); the buy button at the bottom */
+.shopitem .sinfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopitem .sinfo .smeta{display:flex;align-items:center;gap:6px;min-height:19px;margin-top:2px;flex-wrap:nowrap;min-width:0}
+.shopitem .sinfo .smeta .svar{display:inline;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.shopitem .sinfo .smeta .lim{margin:0;vertical-align:0;flex:none}
+.shopitem .sinfo small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:699px) and (max-aspect-ratio:1/1){.shopitem .sinfo .smeta{justify-content:center}.shopitem .sinfo small{min-height:2.4em}.shopitem .sbuyrow,.shopitem>.sbuy{margin-top:auto}}
+@media (max-width:699px) and (max-aspect-ratio:1/1) and (max-height:759px){.shopitem .sinfo small{display:none}}
+@media (max-height:520px) and (min-aspect-ratio:1/1){.shopitem .sinfo .smeta{justify-content:center;min-height:16px;margin-top:0}.shopitem .sinfo .svar{font-size:11.5px}.shopitem .lim{font-size:10.5px;line-height:15px}.shopitem .sinfo small{display:none}.shopitem .sbuyrow,.shopitem>.sbuy{margin-top:auto}}
+#shopList.dense .shopitem .sinfo small{display:none}
+/* v257: the rest of the game in the shop's look: the open tab in every window is the same bright pill, buttons have the same soft light from above, and rows are the same soft cards */
+.tabs button.on,.ctabs button.on,.bgtabs button.on,.amtabs button.on{background:var(--accent);border-color:var(--accent);color:#1d1708;opacity:1}
+.tabs button.on svg,.ctabs button.on svg,.bgtabs button.on svg,.amtabs button.on svg{color:#1d1708}
+.btn{background-image:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 55%,rgba(0,0,0,.08))}
+.btn:disabled{background-image:none}
+.fcard{background:linear-gradient(180deg,#2d2747,#241e3b);border-color:rgba(232,220,192,.45)}
+.lvb:not(.sel):not(.mine):not(.got):not(.lvsub){background:linear-gradient(180deg,#2d2747,#241e3b)}
+.pane h4{border-bottom-color:rgba(255,204,61,.3)}
+#settings .tabs{background:#13101d;border:2px solid rgba(232,220,192,.4);border-radius:16px;margin:2px 8px 8px;padding:4px}#settings .tabs button{border-radius:12px;border-color:transparent}   /* (v257: the settings tabs in the same dark track as the shop's) */
+@media (max-height:520px) and (min-aspect-ratio:1/1){#settings .tabs{margin:4px 0 4px 6px}}
 </style>
 </head>
 <body>
@@ -1257,7 +1277,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 256; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 257; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2208,8 +2228,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=256"></script>
-<script src="physics.js?v=256"></script>
+<script src="maps.js?v=257"></script>
+<script src="physics.js?v=257"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -4165,12 +4185,12 @@ addEventListener('pagehide', () => { if (party && ws && ws.readyState === 1) { t
 addEventListener('pagehide', () => saveWorld(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(true); });   // (whatever way you leave, the world is kept exactly as it is)
 
 /* leaving the screen = you are gone; coming back = fresh start at the spawn */
-/* (v255) elevators: rolling over one of its buttons starts it (or gives it 5 minutes more). Online the server decides; this screen starts it at once and the server's word follows */
+/* (v255) elevators: rolling over one of its buttons sends it to the other end (v257: one trip per press). Online the server decides; this screen starts it at once and the server's word follows */
 function elvTick(w, b) {
   if (w._elvV !== elvStV || w._elvN !== w.elv.length) elvStApply();
   let on = '';
   if (!(S.dead > 0) && !S.away) for (const e of w.elv) { if (e.gone) continue; const k = P.elvBtnAt(e, b); if (k < 0) continue; on = e.uid + ':' + k; const at = P.elvBtnEnd(e, k);   // (a button nearer the top calls it up; one nearer the ground calls it down)
-    if (S.elvBtn !== on) { if (shared() || netNeed()) { if (netDown()) break; const r = P.elvPress(w, e, at, w.clk); elvSt.set(e.uid >>> 0, r); try { sendPos(true); } catch (er) {} wsSend({ t: 'elvp', u: e.uid >>> 0, s: k, t0: Math.round(w.clk) }); } else { const r = P.elvPress(w, e, at, w.clk); elvSt.set(e.uid >>> 0, r); } sfx('ui'); }
+    if (S.elvBtn !== on) { const r = P.elvPress(w, e, at, w.clk); if (r) { elvSt.set(e.uid >>> 0, r); sfx('ui'); } if ((shared() || netNeed()) && !netDown()) { try { sendPos(true); } catch (er) {} wsSend({ t: 'elvp', u: e.uid >>> 0, s: k, t0: Math.round(w.clk) }); } }   // (v257: one press, one trip; on its way already, a press does nothing. Online the server has the last word either way)
     break; }
   S.elvBtn = on;
 }
@@ -6198,8 +6218,8 @@ const SHOP = [
   { cat: 'gadgets', id: 'see', max: 25, card: 'Teeter-totter', sub: 'Small', name: 'Small teeter-totter', info: 'A plank that tips.', c: 500, g: 5, misc: 'see' },
   { cat: 'gadgets', id: 'seeb', max: 25, card: 'Teeter-totter', sub: 'Big', name: 'Big teeter-totter', info: 'A long plank that tips and flings.', c: 500, g: 5, misc: 'see', big: true },
   { cat: 'gadgets', id: 'rope', max: 40, name: 'Rope bridge', info: 'A bridge to the next ground.', c: 1000, g: 1, misc: 'rope' },
-  { cat: 'gadgets', id: 'elv', max: 10, name: 'Elevator', card: 'Elevator', sub: 'One button', info: 'Rides from the ground up to a ledge and back. Its button goes where you like.', c: 1500, g: 3, misc: 'elv', btnN: 1, minV: 255 },   // (v255)
-  { cat: 'gadgets', id: 'elv2', max: 10, name: 'Two-button elevator', card: 'Elevator', sub: 'Two buttons', info: 'The same, with a button for each end, where you like.', c: 2000, g: 4, misc: 'elv', btnN: 2, minV: 255 },
+  { cat: 'gadgets', id: 'elv', max: 10, name: 'Elevator', card: 'Elevator', sub: 'One button', info: 'Rides between the ground and a ledge: each press sends it to the other end. Its button goes where you like.', c: 1500, g: 3, misc: 'elv', btnN: 1, minV: 257 },   // (v255; v257: one press, one trip)
+  { cat: 'gadgets', id: 'elv2', max: 10, name: 'Two-button elevator', card: 'Elevator', sub: 'Two buttons', info: 'A button for each end, so you can send it or call it from the top or the bottom.', c: 2000, g: 4, misc: 'elv', btnN: 2, minV: 257 },
   { cat: 'gadgets', id: 'pad', max: 100, name: 'Floor booster', info: 'Throws you forward.', c: 100, g: 0, misc: 'pad' },
   { cat: 'travel', id: 'portal', max: 2, name: 'Portals', info: 'Go in one, come out the other.', c: 1000, g: 20, portal: true },
   { cat: 'gadgets', id: 'bnc', max: 100, card: 'Ground spring', sub: 'Normal', name: 'Ground spring', info: 'Bounces you up from the ground.', c: 100, g: 0, misc: 'spr' },
@@ -6268,7 +6288,7 @@ function shopRender() {
   SHOP.filter(it => it.cat === shopTab && !(it.give && unlimitedNow())).forEach(it => {   // (nothing to trade for when coins never run out)
     const row = document.createElement('div');
     const full = atLimit(it), ok = wallet.c >= it.c && wallet.g >= it.g && !full; row.className = 'shopitem' + (full ? ' full' : ok ? '' : ' cant');   // (v256: a card you cannot buy right now looks it)
-    row.innerHTML = '<div class="sico">' + shopIcon(it.id) + '</div><div class="sinfo"><b>' + (it.card || it.name) + (it.max && !capsOff() ? ' <span class="lim' + (full ? ' full' : '') + '">' + ownCount(it) + '/' + it.max + '</span>' : '') + '</b>' + (it.sub ? '<span class="svar">' + it.sub + '</span>' : '') + '<small>' + it.info + '</small></div>';   // (v256: the kind of it, small, under its name: Gate / Button, Ball / Big)
+    row.innerHTML = '<div class="sico">' + shopIcon(it.id) + '</div><div class="sinfo"><b>' + (it.card || it.name) + '</b><span class="smeta">' + (it.sub ? '<span class="svar">' + it.sub + '</span>' : '') + (it.max && !capsOff() ? '<span class="lim' + (full ? ' full' : '') + '" title="How many you have built, and the most you can">' + ownCount(it) + '/' + it.max + '</span>' : '') + '</span><small>' + it.info + '</small></div>';   // (v257: the name alone on its line; under it, always on its own line, the kind and how many you have built, so every card is laid out the same)   // (v256: the kind of it, small, under its name: Gate / Button, Ball / Big)
     let sb = null; if (settings.scOn && !it.give) {   // a small bolt beside the buy button: tap it to put this on one of your build shortcuts (shows the number when it is on one)
       const at = scList().findIndex(q => q && q.id === it.id); sb = document.createElement('button'); sb.type = 'button'; sb.className = 'scset' + (at >= 0 ? ' on' : '');
       sb.innerHTML = ic('bolt') + (at >= 0 ? '<b>' + (at + 1) + '</b>' : ''); sb.setAttribute('aria-label', at >= 0 ? it.name + ' is on shortcut ' + (at + 1) + ': change' : 'Put ' + it.name + ' on a shortcut');
@@ -7310,6 +7330,13 @@ function plainJ(o, d) {   // the server's figures, with every bit of text in the
   if (Array.isArray(o)) return o.slice(0, 400).map(v => plainJ(v, d + 1));
   const r = {}; for (const k of Object.keys(o).slice(0, 200)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') r[k] = plainJ(o[k], d + 1); return r;
 }
+const SS_KIND = { position: 'positions', hello: 'joining', pseed: 'private worlds opening', hbuild: 'private worlds opening', pobj: 'building', padd: 'building', del: 'deleting', text: 'chat', dm: 'friend messages', snap: 'worlds sent back' };
+function ssCost(c) {   // (v257) where the server's time went at the busiest moment: each a share of one processor over those 10 seconds
+  if (!c || c.ct === undefined) return ''; const pc = v => Math.round(Math.max(0, v || 0) * 100) + '%', send = Math.max(0, (c.ct || 0) - (c.cp || 0)), parts = [];
+  parts.push('working out the worlds ' + pc(c.cp)); parts.push('sending updates ' + pc(send)); parts.push('players\' messages ' + pc(c.cm) + (c.ck && c.ck.length ? ' (most: ' + c.ck.map(q => SS_KIND[q[0]] || q[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ') + ')' : ''));
+  parts.push('tidying memory ' + pc(c.cg)); if (c.op) parts.push(c.op + ' world' + (c.op === 1 ? '' : 's') + ' put together');
+  return ' Where the time went: ' + parts.join(', ') + '. The game itself was busy ' + pc(c.lp) + ' of the time.';
+}
 function ssMix(c) {   // (what was moving in the busiest world at that moment)
   if (!Array.isArray(c.mk) || !(c.mn + c.mf)) return '';
   const nm = ['small squares', 'big squares', 'small balls', 'big balls', 'pit balls', 'springs', 'super springs', 'tiny balls'];
@@ -7338,7 +7365,9 @@ function ssShow(st, err) {   // the server's figures that matter over time: how 
     tile('Highest server use', Math.round((pk.cpu || 0) * 100) + '%', pk.cpuAt ? day(pk.cpuAt) + ' · over 10 s' : 'this month · over 10 s') + tile('Most memory', ssFmtB(Math.max(pk.mem || 0, st.mem.used)), 'of ' + ssFmtB(st.mem.limit) + ' this month') +
     tile('Most worlds in use', pk.worlds || 0, day(pk.worldsAt)) + tile('Most things moving', fmtN(pk.moving || 0), (pk.things ? 'of up to ' + fmtN(pk.things) + ' in the worlds · ' : '') + day(pk.movingAt)) + tile('Most data going out', ssFmtB(pk.outPerSec || 0) + '/s', day(pk.outAt)) + tile('Right now', (st.players || 0) + ' playing', (st.rooms || 0) + ' world' + (st.rooms === 1 ? '' : 's') + ' · ' + fmtN(st.moving || 0) + ' moving') + '</div>';
   if (pk.ctx && pk.cpu) { const c = pk.ctx, lv = ['', 'sending 20 updates a second instead of 30', 'sending 15 updates a second', 'also working the world out in coarser steps'][c.lv | 0];   // the busiest moment, and what was going on then
-    html += '<div class="sspeak"><b>The busiest moment: ' + Math.round(pk.cpu * 100) + '% on ' + day(pk.cpuAt) + '</b><span>' + c.pl + ' playing in ' + c.rm + ' world' + (c.rm === 1 ? '' : 's') + ', ' + fmtN(c.mv) + ' things moving (of ' + fmtN(c.th) + '), ' + ssFmtB(c.out) + '/s going out.' + (c.ev && c.ev.length ? ' At that moment: ' + c.ev.join(', ') + '.' : '') + (lv ? ' To keep up, the server was ' + lv + '.' : '') + ssMix(c) + '</span></div>'; }
+    html += '<div class="sspeak"><b>The busiest moment: ' + Math.round(pk.cpu * 100) + '% on ' + day(pk.cpuAt) + '</b><span>' + c.pl + ' playing in ' + c.rm + ' world' + (c.rm === 1 ? '' : 's') + ', ' + fmtN(c.mv) + ' things moving (of ' + fmtN(c.th) + '), ' + ssFmtB(c.out) + '/s going out.' + (c.ev && c.ev.length ? ' At that moment: ' + c.ev.join(', ') + '.' : '') + (lv ? ' To keep up, the server was ' + lv + '.' : '') + ssMix(c) + ssCost(c) + '</span></div>'; }
+  if (st.cpu && st.cpu.loop !== undefined) { const lp = st.cpu.loop, cu = st.cpu.used / (st.cpu.limit || 1);   // (v257: right now, the two honest figures: how busy the game's own thread is, and the whole server against what it is allowed)
+    html += ssBar('Server right now', 'game ' + Math.round(lp * 100) + '% busy · processor ' + Math.round(cu * 100) + '%', Math.max(lp, cu), 'Over the last 10 seconds. The game runs on one thread: past about 80% busy it eases off so play stays smooth. The machine has ' + st.cpu.cores + ' processor core' + (st.cpu.cores === 1 ? '' : 's') + (st.cpu.known ? ' and the server is allowed ' + (st.cpu.limit < 1 ? Math.round(st.cpu.limit * 100) + '% of one' : st.cpu.limit) : '') + '.'); }
   if (Array.isArray(st.days) && st.days.length) {   // each day this month: its busiest moment, most players, most moving
     const ds = st.days.slice(-14).reverse(); html += '<div class="ssdays"><b>Each day</b>' + ds.map(e => { const f = Math.max(0, Math.min(1, e[1] || 0)), cl = f >= 0.97 ? 'x' : f >= 0.85 ? 'h' : f >= 0.7 ? 'w' : ''; const d = new Date(e[0] + 'T12:00:00Z'); return '<div class="ssday"><span>' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><i class="ssbar"><i class="' + cl + '" style="width:' + (f * 100).toFixed(0) + '%"></i></i><em>' + Math.round(f * 100) + '%</em><small>' + (e[2] | 0) + ' playing · ' + fmtN(e[3] | 0) + ' moving · ' + ssFmtB(e[4] || 0) + '</small></div>'; }).join('') + '</div>'; }
   html += ssBar('Data this month', ssFmtB(bw.used) + ' of ' + ssFmtB(bw.limit) + ' · ' + Math.max(0, Math.round(100 - bwF * 100)) + '% left', bwF, lasts + ' · about ' + ssFmtB(bw.perDayLeft) + ' a day for the ' + ssFmtD(st.daysLeft) + ' left');
@@ -9234,7 +9263,7 @@ function achStep(b, ev) { try {
   }
   if (b.ground || b.vy < 0) S.achTop = b.y; else if (S.achTop === undefined || b.y < S.achTop) S.achTop = b.y;   // (where a fall started: its highest point)
   if (b.vx * b.vx + b.vy * b.vy > 2000 * 2000) achGet('top_speed');
-  if (b._elvOn && S.world && S.world.elv) { const e = S.world.elv.find(o => o.uid === b._elvOn); if (e) { const s2 = P.elvAt(S.world, e, S.world.clk || Date.now()); if (s2.st === 0 || s2.st === 1) S.elvRide = e.uid; else if (s2.st === 2 && S.elvRide === e.uid) { S.elvRide = 0; achGet('elv_ride'); achNumQ('elvr', 1, [[100, 'elv_100']]); } } } else if (b.ground) S.elvRide = 0;
+  if (b._elvOn && S.world && S.world.elv) { const e = S.world.elv.find(o => o.uid === b._elvOn); if (e) { const s2 = P.elvAt(S.world, e, S.world.clk || Date.now()); if (s2.st === 0 || s2.st === 1) S.elvRide = e.uid; else if (s2.st === 5 && S.elvRide === e.uid) { S.elvRide = 0; achGet('elv_ride'); achNumQ('elvr', 1, [[100, 'elv_100']]); } } } else if (b.ground) S.elvRide = 0;
   const w = S.world; if (!w || !b || !(w.W > 0)) return; const O = Number.isFinite(P.OOB) ? P.OOB : 100;   // (v250: the width is the world's, w.W: the map has none, which left this never counting)
   if (b.x < -3 * TS || b.x > (w.W + 3) * TS) achGet('beyond_wall');   // (three blocks or more past the map's own left or right edge)
   if (b.y - R <= -O * TS + 6) achGet('ceiling_king');   // (the very top of the world: its ceiling)
@@ -10496,8 +10525,8 @@ function drawElv(e, camL, camT, vw, vh, ghost) {
   for (const B of (e.btns || [])) { if (!B) continue; const bx = (B[0] + 0.5) * TS, by = B[1] * TS;   // (its two buttons: red while it rests, green with a ring that winds down while it runs)
     ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.fillStyle = '#555'; ctx.fillRect(bx - 12, by - 5, 24, 5); ctx.strokeRect(bx - 12, by - 5, 24, 5);
     ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 5 - (run ? 8 : 20), bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : run ? '#3fd37a' : '#ff5b4a'; ctx.fill(); ctx.stroke();
-    if (run && left > 0) drawTimer(bx, by - 32, left / Math.max(1, (e.end || 0) - (e.s0 || 0)), left, '#3fd37a');
-    if (!run && !ghost) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(bx, by - 34); ctx.lineTo(bx - 5, by - 27); ctx.lineTo(bx + 5, by - 27); ctx.closePath(); ctx.moveTo(bx, by - 18); ctx.lineTo(bx - 5, by - 25); ctx.lineTo(bx + 5, by - 25); ctx.closePath(); ctx.fill(); }   // (an up-and-down sign over it while it rests)
+    if (run && left > 0) drawTimer(bx, by - 32, left / Math.max(left, (e.end || 0) - (e.s0 || 0), 1), left, '#3fd37a');   // (v257: the time until it gets there)
+    if (!run && !ghost) { const dn = s.st === 5; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); if (dn) { ctx.moveTo(bx, by - 18); ctx.lineTo(bx - 7, by - 28); ctx.lineTo(bx + 7, by - 28); } else { ctx.moveTo(bx, by - 30); ctx.lineTo(bx - 7, by - 20); ctx.lineTo(bx + 7, by - 20); } ctx.closePath(); ctx.fill(); ctx.stroke(); }   // (v257: while it rests, an arrow over the button shows which way a press sends it)
   }
   ctx.restore();
 }
@@ -11795,6 +11824,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [257, 'Elevators you control, and a smoother server', ['Elevators now make one trip per press: if it is down it goes up, if it is up it comes down, and it stays there until the next press. While it is moving a press does nothing, so it never turns round half way. With two buttons you can send it or call it from the top or the bottom; with one, from where its button is. An arrow over the button shows which way it will go.', 'Every card in the shop is laid out the same way: the name, then the kind and how many you have built on the line under it.', 'The settings and other windows now have the same look as the shop.', 'Big piles of crates settle down properly after the server restarts, instead of jiggling and keeping the server busy, so play stays smoother.']],
   [256, 'A better shop, steadier elevators', ['A new look for the shop: clearer cards, what you have at the top, a green buy button when you can afford something, and the part you are short of in red when you cannot.', 'Kinds of the same thing (a normal or super spring, a gate with a pressure plate or a button, small or big) are now a line under the name.', 'Elevators are much steadier: the top is level with the ground you build it from, and the bottom sits on flat ground, so you roll straight on and off at both ends. If one cannot go where you built it, you are told why and get it back.', 'Gate and elevator buttons show a bigger timer with the time left on it.', 'Earning an achievement now shows a gold card with its picture, and the achievements list has a bar showing how far through them you are.']],
   [255, 'Elevators', ['Elevators: build one at the edge of a ledge, and it rides from the ground below up to the ledge and back. Press its button and it runs for 5 minutes, then goes back down and waits at the bottom. Players, crates and balls all ride it, and it is solid: do not be under it when it comes down. There is a one-button and a two-button kind, and you put the buttons where you like. A few are already on every map.', 'Rope bridges are solid from below now: jump into one and you bump into it.', 'Ground springs now throw crates, balls and springs up too, straight up as they throw you. A big stack is too heavy to throw, and boosters cannot push a heavy stack either.', 'Lots of new achievements: building as many of something as a map allows, mini games, elevators, and plenty of silly ones.', 'Chat achievements no longer say which chat they count in.', 'A dropped connection no longer stops your game: you keep playing while it reconnects, usually without a loading screen. An update no longer reloads the game in the middle of a run: it waits for the main menu.']],
   [254, 'Tidier pop-ups and maps', ['Every pop-up now closes when you tap the space around it.', 'The big map no longer changes size when you set or clear a waypoint.', 'The mini map\'s corners now follow the rounded card it sits in, instead of poking out past it.', 'Chat achievements only count when somebody else is there to see the message (with chat on and you not muted).']],

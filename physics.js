@@ -180,7 +180,7 @@
       } else if (s.ownT > 0) { s.ownT -= dt; s.kin = true; }   // (on the server: a player's device is turning this plank and says how; here it moves the way they say)
       else s.kin = false;   // (a plank of its own turns after the pushing is worked out, together with everything on it: see turnSee)
       if (s.kin || s.mineT > 0) seeLimit(s);
-      if (Math.abs(s.av) > 0.03) s.moving = 0.5; else if (s.moving > 0) s.moving -= dt;   // (while it moves, what rests on it is kept awake)
+      if (Math.abs(s.av) > 0.1) s.moving = 0.5; else if (s.moving > 0) s.moving -= dt;   // (while it moves, what rests on it is kept awake. v257: really moving, about 6 degrees a second: a plank under a pile that only quivers a hair used to keep the whole pile awake for ever, and the pile kept it quivering)
     }
   }
   function plankGap(s, d, ang, sd) {   // how far a plank at this angle is from a crate or ball (below 0: they overlap); sd: the side of the plank it is on
@@ -404,6 +404,7 @@
   const SPEC = 24, BSPEC = 1.5; let SPECX = BSPEC;   // (how far ahead a plank looks for what it is about to hit)
   const SLOP = 0.6, BAUM = 0.3, VEL_IT = 10, POS_IT = 4, PM = 4, PM_PUSH = 4, F_PUSH = 9000;   // PM: how heavy your ball is when it pushes things (a crate weighs 1, a big crate 4)
   const LIN_SLEEP = 8, ANG_SLEEP = 0.1, SLEEP_T = 0.5, MAXSPD = 1400, MAXAV = 28;
+  const CALM_T = 3;   // (v257: a pile reopened after a restart, or a jumbled one, could keep one piece forever just over the line for still (a corner nudge, a ball creeping a hair), and the whole pile stayed awake with it: on the server, tens of things worked out every moment for nothing. Nearly still (under twice the line) for 3 seconds counts as still)
   const SK_PX = 1, SK_NX = 2, SK_PY = 4, SK_NY = 8;   // tile faces that are hidden by a neighbouring solid tile (never pushed out through those)
   function shapeOf(d) { const c = Math.cos(d.rot || 0), s = Math.sin(d.rot || 0); return { x: d.x, y: d.y, hw: d.hw, hh: d.hh, c, s, ex: Math.abs(c) * d.hw + Math.abs(s) * d.hh, ey: Math.abs(s) * d.hw + Math.abs(c) * d.hh }; }
   function clipSeg(vIn, nx, ny, off, ce) {
@@ -739,7 +740,7 @@
      every device works out the very same place; the server says when a run starts. The record: ['elv', left column, top row, bottom row], two blocks wide.
      Players ride it from above (and pass up through it from below); crates, balls and springs ride it too, and anything under it as it comes down is pushed
      out of the shaft. ---------- */
-  const ELV_W = 2, ELV_V = 100, ELV_WAIT = 5000, ELV_TH = 12, ELV_MIN = 3, ELV_MAX = 40, ELV_RUN = 300000;
+  const ELV_W = 2, ELV_V = 100, ELV_WAIT = 3500, ELV_TH = 12, ELV_MIN = 3, ELV_MAX = 40, ELV_RUN = 300000;
   const elvGround = t => t === 1 || t === 3;   // (it stands on dirt or ice: never on lava, water, a spring or nothing at all)
   function elvQ(q) { return [Math.round(q[1]), Math.round(q[2]), Math.round(q[3])]; }
   function elvSides(w, x, yt, yb) {   // where its two buttons go: the top one on the ledge right by the shaft, the bottom one on the ground right beside the shaft (the side away from the ledge if it can)
@@ -807,30 +808,29 @@
     return e.bot;
   }
   const ELVP = { y: 0, vy: 0, st: 0 };
-  function elvAt(w, e, t) {   // where its top is at the moment t (ms, the server's clock), how fast it moves (px/s) and st: 0 waiting at the bottom, 1 going up, 2 waiting at the top, 3 going down (all while running), 4 at rest at the bottom, 5 at rest at the top
-    const d = e.bot - e.top, T = e.T, W0 = ELV_WAIT, cyc = e.cyc; let y, vy = 0, st;
-    if (!e.s0 || t < e.s0) { st = 4; y = e.bot; }   // (an elevator that is not running always rests at the bottom)
+  /* (v257) one press, one trip: a press sends it to the other end, and there it stays until the next press. While it is on its way (or about to leave) a press does nothing,
+     so it never turns round half way. Its trip is [s0: the moment it leaves, p0: the end it leaves from (0 the ground, 1 the ledge), end: the moment it gets there, r0: 2].
+     A record without r0 = 2 (from before 257, or never pressed) is resting at the bottom. */
+  function elvAt(w, e, t) {   // where its top is at the moment t (ms, the server's clock), how fast it moves (px/s) and st: 0 about to leave the bottom, 1 going up, 2 about to leave the top, 3 going down, 4 at rest at the bottom, 5 at rest at the top
+    const d = e.bot - e.top; let y, vy = 0, st;
+    if (e.r0 !== 2 || !e.s0) { st = 4; y = e.bot; }
     else {
-      const off = [0, W0, W0 + T, 2 * W0 + T][e.p0 & 3], u = t - e.s0 + off, ue = Math.max(off, e.end - e.s0 + off), k = Math.floor(ue / cyc), cm = ue - k * cyc;
-      const stS = 0, stopU = cm < W0 ? ue : (k + 1) * cyc;   // (once its time is up it always finishes at the bottom: waiting there already, it stops at once; anywhere else, it carries on round until it is back down)
-      if (u >= stopU) { st = stS ? 5 : 4; y = stS ? e.top : e.bot; }
-      else { const v = ((u % cyc) + cyc) % cyc;
-        if (v < W0) { y = e.bot; st = 0; }
-        else if (v < W0 + T) { const f = (v - W0) / T; y = e.bot - d * (1 - Math.cos(Math.PI * f)) / 2; vy = -d * Math.PI / (2 * T) * Math.sin(Math.PI * f) * 1000; st = 1; }
-        else if (v < 2 * W0 + T) { y = e.top; st = 2; }
-        else { const f = (v - 2 * W0 - T) / T; y = e.top + d * (1 - Math.cos(Math.PI * f)) / 2; vy = d * Math.PI / (2 * T) * Math.sin(Math.PI * f) * 1000; st = 3; } }
+      const up = !(e.p0 & 1), T = Math.max(1, e.end - e.s0);
+      if (t < e.s0) { st = up ? 0 : 2; y = up ? e.bot : e.top; }   // (waiting a moment so whoever pressed can get on)
+      else if (t >= e.end) { st = up ? 5 : 4; y = up ? e.top : e.bot; }   // (there: it stays)
+      else { const f = (t - e.s0) / T, s = (1 - Math.cos(Math.PI * f)) / 2, v = d * Math.PI / (2 * T) * Math.sin(Math.PI * f) * 1000;   // (eased: it starts and stops gently)
+        if (up) { y = e.bot - d * s; vy = -v; st = 1; } else { y = e.top + d * s; vy = v; st = 3; } }
     }
     const lo = elvLow(w, e); if (lo < e.bot && y > lo) { y = Math.max(e.top - ELV_TH, lo); vy = 0; }
     ELVP.y = y; ELVP.vy = vy; ELVP.st = st; return ELVP;
   }
-  function elvPress(w, e, at, t) {   // a button pressed (at: 0 called from the bottom, 1 from the top) at the moment t: it starts, or runs longer. Returns the run as [s0, p0, end, r0]
-    const s = elvAt(w, e, t);
-    if (s.st > 3) { e.r0 = 0; e.s0 = t; e.p0 = at ? 1 : 0; }   // (it rests at the bottom: pressed from down there it waits first, so you can get on; pressed from the top it comes up to you straight away)
-    const off = [0, ELV_WAIT, ELV_WAIT + e.T, 2 * ELV_WAIT + e.T][e.p0 & 3], k = Math.ceil((t + ELV_RUN - e.s0 + off) / e.cyc);
-    e.end = e.s0 - off + k * e.cyc;   // (about 5 minutes, timed to end exactly as it arrives back at the bottom; a press while it runs: about 5 minutes from now, the same way)
+  function elvPress(w, e, at, t) {   // a button pressed (at: 0 a button down by the ground, 1 one up by the ledge) at the moment t. Returns the new trip, or null when it is already on its way (nothing changes)
+    const s = elvAt(w, e, t); if (s.st < 4) return null;
+    const from = s.st === 5 ? 1 : 0, wait = at === from ? ELV_WAIT : 0;   // (pressed where it is: it waits a moment for you to get on; pressed at the other end: it comes to you straight away)
+    e.s0 = t + wait; e.p0 = from; e.end = e.s0 + e.T; e.r0 = 2;
     return [e.s0, e.p0, e.end, e.r0];
   }
-  function elvSet(e, r) { if (!Array.isArray(r) || r.length < 4 || !r.every(Number.isFinite)) return; e.s0 = r[0]; e.p0 = r[1] & 3; e.end = r[2]; e.r0 = r[3] ? 1 : 0; }
+  function elvSet(e, r) { if (!Array.isArray(r) || r.length < 4 || !r.every(Number.isFinite)) return; e.s0 = r[0]; e.p0 = r[1] & 3; e.end = r[2]; e.r0 = r[3] === 2 ? 2 : 0; }
   const elvRun = e => [e.s0, e.p0, e.end, e.r0];
   const elvClock = w => (Number.isFinite(w.clk) ? w.clk : Date.now());
   function elvBtnAt(e, b) {   // which of its buttons a ball is pressing now, if any (rolling over it on the ground)
@@ -1469,7 +1469,7 @@
       if (fol && !(d.mineT > 0 || d.keep > 0 || d.coast || d.pred > 0)) { d.sleep = true; continue; }
       if (fol && w.see.length && !d.coast) claimPlanks(w, d);   // (and a plank that something this device is moving is touching is turned here too: the two are worked out together, never one here and one on the server)   /* (in the shared world nothing moves here by itself, not even before the server has said where it is) */   // (in the shared world: only what you are touching is worked out here, at once; everything else is shown where the server has it)
       d.sleep = false;
-      if (d.nap && movingP.length && movingP.some(s => Math.abs(s.cx - d.x) < s.hl + 60 && Math.abs(s.cy - d.y) < s.hl + 80)) { d.nap = false; d.st = 0; }   // (a plank that moves wakes what rests on it)
+      if (d.nap && movingP.length && movingP.some(s => { if (Math.abs(s.cx - d.x) > s.hl + 60 || Math.abs(s.cy - d.y) > s.hl + 80) return false; const c = Math.cos(s.ang || 0), sn = Math.sin(s.ang || 0), ex = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42, a = (d.x - s.cx) * c + (d.y - s.cy) * sn, n = -(d.x - s.cx) * sn + (d.y - s.cy) * c; return Math.abs(a) < s.hl + ex + 8 && Math.abs(n) < ex + SEE_TH + 24; })) { d.nap = false; d.st = 0; }   // (a plank that moves wakes what rests on it or against it: v257, only what is right by the plank itself, not everything in a big box around it)
       if (d.nap && w.ropes.length && w.ropes.some(r => r.moving > 0 && !r.gone && d.x > r.ax - 40 && d.x < r.bx + 40 && Math.abs(ropeAt(r, d.x).y - d.y) < 90 && Math.abs(ropeAt(r, d.x).vy) > 15)) { d.nap = false; d.st = 0; }   // (and so does a rope bridge that swings)
       if (d.nap && w.elv && w.elv.length && elvMoving(w, d)) { d.nap = false; d.st = 0; }   // (v255: an elevator moving by wakes what is on it or in its shaft)
       if (d.nap && pbMove) { const pm = pbB ? pbB.get(Math.floor(d.x / PB)) || NONE : pbMove, e = (d.r || d.hw * 1.42) + R + 6; if (e > PB) { if (pbMove.some(p => Math.abs(p.x - d.x) < e && Math.abs(p.y - d.y) < e)) { d.nap = false; d.st = 0; } } else if (pm.some(p => Math.abs(p.x - d.x) < e && Math.abs(p.y - d.y) < e)) { d.nap = false; d.st = 0; } }   // (a player moving right by something resting on them or against them wakes it: it falls or rolls the moment they move away)
@@ -1559,6 +1559,7 @@
       d.dm = Math.abs(d.x - d._x0) + Math.abs(d.y - d._y0);
       const still = d.vx * d.vx + d.vy * d.vy < LIN_SLEEP * LIN_SLEEP && Math.abs(d.av) < ANG_SLEEP && (d._far || ((!d._pl || !plankMoving(w, d)) && !d._pad));
       d.st = still ? (d.st || 0) + dt : 0;
+      { const calm = d.gr && Math.abs(d.vy) < LIN_SLEEP && d.vx * d.vx + d.vy * d.vy < 4 * LIN_SLEEP * LIN_SLEEP && Math.abs(d.av) < 2 * ANG_SLEEP && (d._far || ((!d._pl || !plankMoving(w, d)) && !d._pad)); d.pcx = calm ? (d.pcx || 0) + dt : 0; }   // (v257: how long it has been nearly still: see CALM_T)
       const burn = lavaOf.has(d);
       const crushed = !!(w._elvCr && w._elvCr.size && w._elvCr.has(d)); if (crushed) w._elvCr.delete(d);   // (v255: crushed under an elevator)
       if (crushed || burn || d.y > killYAt(w, d.x) || d.x < -OOB * TS || d.x > (w.W + OOB) * TS || d.y < -OOB * TS || burnZone(w, d)) {   /* (lava, off the map, or into the start zone, where nothing may be left: it burns up for good) */ d.bx = d.x; d.by = d.y; d.bl = crushed || burn || zoneP(w.map, d.x, d.y, 0) ? 1 : 0; d.bfx = 0; d.burn = 1e9; d.x = -99999; d.y = -99999; d.vx = d.vy = 0; d.av = 0; d.st = 0; if (d.ownPub) (w.lost || (w.lost = [])).push(d); }   // lost for good: this map will not give it back
@@ -1567,7 +1568,7 @@
     const root = d => { while (d._uf !== d) { d._uf = d._uf._uf; d = d._uf; } return d; };   // (which pile each thing belongs to: every thing points the way to its pile's first piece)
     for (const d of act) { d._uf = d; d._isl = 1e9; }
     for (let k = 0; k < nCT; k++) { const c = CT[k]; if (c.a && c.a._dyn) { const ra = root(c.a), rb = root(c.b); if (ra !== rb) ra._uf = rb; } }
-    for (const d of act) { if (d.burn > 0) continue; const r = root(d), v = d.st || 0; if (v < r._isl) r._isl = v; }
+    for (const d of act) { if (d.burn > 0) continue; const r = root(d), v = (d.pcx || 0) >= CALM_T ? Math.max(d.st || 0, SLEEP_T) : d.st || 0; if (v < r._isl) r._isl = v; }   // (v257: a piece that has only been jiggling a hair for CALM_T counts as still, so one restless piece never keeps a whole pile awake for ever)
     for (const d of act) { if (d.burn > 0) continue; if (root(d)._isl >= SLEEP_T) { d.nap = true; d.vx = d.vy = 0; d.av = 0; } }
     for (const o of wake) { o.nap = false; o.st = 0; }
     turnSee(w, dt);
@@ -2453,7 +2454,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 256, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 257, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

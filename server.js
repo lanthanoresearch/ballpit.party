@@ -60,7 +60,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 256;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 257;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -125,6 +125,14 @@ const ctxWin = [];   // (the last 10 seconds: players, worlds in use, things mov
 function dayRec() { const d = usage.day; let e = usage.days[usage.days.length - 1]; if (!e || e[0] !== d) { e = [d, 0, 0, 0, 0]; usage.days.push(e); if (usage.days.length > 31) usage.days.shift(); } return e; }
 const netNow = { out: 0, in: 0, t: Date.now(), rOut: 0, rIn: 0 };
 const health = { tickMs: [], late: [], lastTick: Date.now(), cpu: 0, cpuNow: 0, cpuHist: [], cpuT: process.cpuUsage(), cpuAt: Date.now(), level: 0, levelAt: 0, awake: 0, physMs: 0, physAvg: 0 };
+/* (v257) where the time goes, so a busy moment says why. The game runs on one thread (its "loop"): how much of each second it was busy is what decides whether play stays smooth
+   (loop), whatever the machine has. The processor figure (cpu) is the whole server process, extra threads (tidying memory) included, against what the server is allowed (CPU_LIMIT).
+   Each second: the world updates (tick: physics and sending), messages from players (msg, and which kinds took longest), tidying memory (gc), worlds put together (opens) */
+const cost = { tick: 0, phys: 0, msg: 0, gc: 0, opens: 0, kinds: new Map() };
+let eluPrev = performance.eventLoopUtilization(); health.loop = 0; health.loopNow = 0; health.loopHist = [];
+const CORES = Math.max(1, (() => { try { return require('os').cpus().length; } catch (e) { return 1; } })());
+try { new (require('perf_hooks').PerformanceObserver)(l => { for (const e of l.getEntries()) cost.gc += e.duration; }).observe({ entryTypes: ['gc'] }); } catch (e) {}
+function msgTimed(fn) { return (raw, bin) => { const t0 = performance.now(); try { return fn(raw, bin); } finally { const ms = performance.now() - t0; cost.msg += ms; if (ms > 0.2) { let k = 'position'; if (!bin) { const m = /"t":"([a-z0-9]{1,12})"/.exec(String(raw).slice(0, 48)); k = m ? m[1] : '?'; } cost.kinds.set(k, (cost.kinds.get(k) || 0) + ms); } } }; }
 /* How hard it works: measured every second, but judged over the last 10 seconds. A single second can jump high and fall straight back (a new map being made,
    the JavaScript engine tuning itself up, tidying memory), and that is not the server being overloaded.
    Levels: 0 everything at full quality. 1 players hear about the world 20 times a second instead of 30. 2 also 15 a second. 3 also the world worked out in
@@ -133,24 +141,29 @@ setInterval(() => {
   useRoll(); usage.sec += 1;
   const t = Date.now(), dt = (t - netNow.t) / 1000; netNow.rOut = netNow.out / dt; netNow.rIn = netNow.in / dt; netNow.out = netNow.in = 0; netNow.t = t;
   const c = process.cpuUsage(health.cpuT), w = (t - health.cpuAt) * 1000; health.cpuNow = w > 0 ? (c.user + c.system) / w : 0; health.cpuT = process.cpuUsage(); health.cpuAt = t;
+  { const e = performance.eventLoopUtilization(eluPrev); eluPrev = performance.eventLoopUtilization(); health.loopNow = Math.max(0, Math.min(1, e.utilization || 0)); health.loopHist.push(health.loopNow); if (health.loopHist.length > 10) health.loopHist.shift(); health.loop = health.loopHist.reduce((a, b) => a + b, 0) / health.loopHist.length; }
   health.cpuHist.push(health.cpuNow); if (health.cpuHist.length > 10) health.cpuHist.shift();
   health.cpu = health.cpuHist.reduce((a, b) => a + b, 0) / health.cpuHist.length;
   health.physAvg += (health.physMs / Math.max(0.2, dt) / 1000 - health.physAvg) * 0.3; health.physMs = 0;
   const lateP = pct(health.late, 0.95), load = health.cpu / CPU_LIMIT, rss = process.memoryUsage().rss;
   { let rm = 0, mv = 0, th = 0; for (const r of rooms.values()) { if (r.players.size) rm++; if (r.world) { mv += r.world.nAct || 0; th += r.world.dyn.length; } }   // (how busy it is right now, every second)
-    ctxWin.push({ pl: online, rm, mv, th, out: netNow.rOut }); if (ctxWin.length > 10) ctxWin.shift();
+    const ws1 = dt * 1000, kTop = [...cost.kinds].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    ctxWin.push({ pl: online, rm, mv, th, out: netNow.rOut, lp: health.loopNow, ct: cost.tick / ws1, cp: cost.phys / ws1, cm: cost.msg / ws1, cg: cost.gc / ws1, op: cost.opens, ck: kTop.map(q => [q[0], q[1] / ws1]) }); if (ctxWin.length > 10) ctxWin.shift();
+    cost.tick = cost.phys = cost.msg = cost.gc = 0; cost.opens = 0; cost.kinds.clear();
     if (rm > (usage.pkRm || 0)) { usage.pkRm = rm; usage.pkRmAt = t; } if (mv > (usage.pkMv || 0)) { usage.pkMv = mv; usage.pkMvAt = t; } if (th > (usage.pkTh || 0)) usage.pkTh = th; if (netNow.rOut > (usage.pkOut || 0) && process.uptime() > 30) { usage.pkOut = Math.round(netNow.rOut); usage.pkOutAt = t; }
     const e = dayRec(); if (online > e[2]) e[2] = online; if (mv > e[3]) e[3] = mv; e[4] = usage.dayOut;
     if (health.cpuHist.length >= 10 && process.uptime() > 30 && load > e[1]) e[1] = +load.toFixed(3); }
   if (health.cpuHist.length >= 10 && load > usage.pkCpu && process.uptime() > 30) {   // (this month's highest, over 10 seconds; not counting the first half minute after a start, which is the engine warming up)
     usage.pkCpu = +load.toFixed(3); usage.pkCpuAt = t;
     const mx = k => ctxWin.reduce((a, c) => Math.max(a, c[k]), 0), evs = [...new Set(busyEv.filter(q => t - q[0] < 12000).map(q => q[1]))];
-    usage.pkCtx = { pl: mx('pl'), rm: mx('rm'), mv: mx('mv'), th: mx('th'), out: Math.round(mx('out')), lv: health.level, ev: evs.slice(0, 4), ...movingMix() };   // (what was going on at that moment)
+    const av = k => +(ctxWin.reduce((a, c) => a + (c[k] || 0), 0) / Math.max(1, ctxWin.length)).toFixed(3), kk = new Map(); for (const c of ctxWin) for (const [k, v] of c.ck || []) kk.set(k, (kk.get(k) || 0) + v / ctxWin.length);
+    usage.pkCtx = { pl: mx('pl'), rm: mx('rm'), mv: mx('mv'), th: mx('th'), out: Math.round(mx('out')), lv: health.level, ev: evs.slice(0, 4), ...movingMix(),
+      lp: av('lp'), ct: av('ct'), cp: av('cp'), cm: av('cm'), cg: av('cg'), op: ctxWin.reduce((a, c) => a + (c.op || 0), 0), ck: [...kk].sort((a, b) => b[1] - a[1]).slice(0, 3).map(q => [q[0], +q[1].toFixed(3)]) };   // (what was going on at that moment, and v257: where the time went)
   }
   if (rss > usage.pkMem) usage.pkMem = rss;
   { const n = health.cpuHist.length, l3 = health.cpuHist.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n || 1) / CPU_LIMIT, lt = health.late.slice(-60), lateNow = lt.length ? Math.max(...lt) : 0;
     const r3 = health.cpuHist.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n || 1);   // (v228: how busy the one thread that runs the game is, whatever the machine says its limit is: over 80% of one processor and the physics gives way, so play stays smooth)
-    const r1 = n ? health.cpuHist[n - 1] : 0;   // (v229: the last second alone. A world opening with a whole pile to settle swamps the server at once: the physics gives way within a second or two, not only once the three-second average catches up)
+    const r1 = Math.max(n ? health.cpuHist[n - 1] : 0, health.loopNow || 0);   // (v257: or the game's own thread, if that is busier: it is what decides whether play stays smooth)   // (v229: the last second alone. A world opening with a whole pile to settle swamps the server at once: the physics gives way within a second or two, not only once the three-second average catches up)
     if (r1 > 0.9) phys.bud = Math.max(30, phys.bud * 0.45);
     else if ((CPU_KNOWN && l3 > 0.85) || r3 > 0.8 || lateNow > 25) phys.bud = Math.max(30, phys.bud * 0.7);
     else if ((!CPU_KNOWN || l3 < 0.65) && r3 < 0.6 && lateNow < 8) phys.bud = Math.min(600 * Math.max(1, phys.busy), phys.bud * (r3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
@@ -177,7 +190,7 @@ function statusNow() {
   return { v: GAME_V, rating, why, level: health.level, now: t, month: usage.m, daysInMonth: dim, daysLeft: +daysLeft.toFixed(2),
     bandwidth: { used: usage.out, limit: bwLimit, inUsed: usage.in, today: usage.dayOut, perDayLeft: Math.max(0, (bwLimit - usage.out) / daysLeft), perDayAvg: perDay, lastsDays: +lasts.toFixed(1), outPerSec: Math.round(netNow.rOut), inPerSec: Math.round(netNow.rIn) },
     hours: { used: +(usage.sec / 3600).toFixed(2), limit: HOURS_LIMIT, upSec: Math.round(process.uptime()) },
-    cpu: { used: +health.cpu.toFixed(4), now: +health.cpuNow.toFixed(4), limit: CPU_LIMIT, known: CPU_KNOWN }, mem: { used: rss, limit: MEM_LIMIT },
+    cpu: { used: +health.cpu.toFixed(4), now: +health.cpuNow.toFixed(4), limit: CPU_LIMIT, known: CPU_KNOWN, loop: +health.loop.toFixed(4), loopNow: +health.loopNow.toFixed(4), cores: CORES }, mem: { used: rss, limit: MEM_LIMIT },
     peaks: { players: usage.pkPl, playersAt: usage.pkPlAt, cpu: usage.pkCpu, cpuAt: usage.pkCpuAt, mem: Math.max(usage.pkMem, rss), worlds: usage.pkRm || 0, worldsAt: usage.pkRmAt || 0, moving: usage.pkMv || 0, movingAt: usage.pkMvAt || 0, things: usage.pkTh || 0, outPerSec: usage.pkOut || 0, outAt: usage.pkOutAt || 0, ctx: usage.pkCtx || null }, days: usage.days || [], record: peak,
     capacity: { total: MAX_TOTAL, perWorld: MAX_PLAYERS, fullQuality: Math.max(1, Math.round(CPU_EFF * 40)) },
     tick: { ms: +tickMs.toFixed(2), budget: TICK_MS, lateMs: +lateP.toFixed(1), step: SIMDT > 0.01 ? 60 : 120 },
@@ -775,7 +788,7 @@ const MG_CAPS = new Map();   // (v240: what each player has earned from gem dash
 const gSigOf = B => B ? (B.props || []).length + '|' + (B.gates || []).length + '|' + (B.misc || []).length + '|' + (B.cps || []).length + '|' + (B.dels || []).length : '';   // (v238: anything built or deleted: which mini games there are is looked at again)
 function roomWorld(room) {
   if (room.world) return room.world;
-  const m = roomMap(room), w = P.makeWorld(m);
+  const m = roomMap(room), w = P.makeWorld(m); cost.opens++;
   w.orig = w.grid.slice(); w.closeDelay = 0.6; w.focus = []; w.follow = false;
   const B = bstate(room);
   owDiff(B, () => { P.normBuild(B); if (B.props) for (let i = B.props.length - 1; i >= 0; i--) if (P.zoneP(m, B.props[i][1], B.props[i][2], P.TS * 0.6)) B.props.splice(i, 1); });   // (nothing built stands in the no-build circles: the same rule every device uses)
@@ -972,7 +985,7 @@ function simTick() {
         w.dynBudget = physBudget(room); const pt0 = performance.now();
         w.clk = now - (n - 1 - k) * SIMDT * 1000;   // (v255: the moment this step stands for: the elevators move by it)
         P.stepDyn(w, SIMDT);
-        { const ms = performance.now() - pt0; health.physMs += ms; w.physFix = w.physFix === undefined ? ms : w.physFix; if (w.nAct < 8) w.physFix += (ms - w.physFix) * 0.05; else { if (w.nAct > 40) phys.cost += (Math.max(0.004, (ms - Math.min(w.physFix, ms * 0.8)) / w.nAct) - phys.cost) * 0.02; if (k === 0) phys.busyN++; } }   // (what each moving thing costs, apart from what the step costs anyway)
+        { const ms = performance.now() - pt0; health.physMs += ms; cost.phys += ms; w.physFix = w.physFix === undefined ? ms : w.physFix; if (w.nAct < 8) w.physFix += (ms - w.physFix) * 0.05; else { if (w.nAct > 40) phys.cost += (Math.max(0.004, (ms - Math.min(w.physFix, ms * 0.8)) / w.nAct) - phys.cost) * 0.02; if (k === 0) phys.busyN++; } }   // (what each moving thing costs, apart from what the step costs anyway)
         if (room.allIn && room.bots && room.bots.length && (SIMDT > 1 / 100 || (room.tk + k) % 2)) stepRoomBots(room, w, SIMDT > 1 / 100 ? SIMDT : SIMDT * 2);   // (bots think and move 60 times a second)
         const list = [];
         for (const p of act) {   // each player is a point that moves smoothly along their path (never jumping through a crate between two updates)
@@ -1446,6 +1459,7 @@ const ipCount = new Map();
 const MAX_CONN = parseInt(process.env.MAX_CONN, 10) || Math.max(300, MAX_TOTAL * 4);   // (every connection at once, players and main menus together: past this, nobody new until some go. Far above what the game ever needs)
 let findBudget = { n: 0, at: 0 };   // (searches for players, for the whole server: each one looks through everybody)
 wss.on('connection', (ws, req) => {
+  { const on0 = ws.on.bind(ws); ws.on = (ev, fn) => on0(ev, ev === 'message' ? msgTimed(fn) : fn); }   // (v257: every message's time is counted, by kind)
   if (movedTo) { ws.on('error', () => {}); tellMoved(ws); return; }   // (this server has moved: the game goes to the new one, and remembers it)
   const ip = ipOf(req);
   const c = (ipCount.get(ip) || 0) + 1;
@@ -2085,13 +2099,13 @@ wss.on('connection', (ws, req) => {
       const since = Math.max(0, +m.since || 0), cl = claimsOf.get(p.pub) || new Set(), fr = new Set([...linkSet(p.pub), ...cl]), out = [];
       for (const w of fr) { if (blocked(p.pub, w)) continue; const l = dmHist.get(pairKey(p.pub, w)); if (!l) continue; for (let i = l.length - 1; i >= 0 && l[i].at > since; i--) out.push({ w, f: l[i].f, s: l[i].s, at: l[i].at, id: l[i].id }); }
       out.sort((a, b) => a.at - b.at); const clr = {}; for (const w of fr) { const v = pairT.get(pairK(p.pub, w)); if (v && v.c) clr[w] = v.c; } send(p, { t: 'dmsync', list: out.slice(-600), now, clr });   // (v243: chats wiped since: gone from this device too)
-    } else if (m.t === 'elvp') {   // (v255) an elevator's button: only somebody right by it; it starts, or runs 5 minutes more, for everybody in the world
+    } else if (m.t === 'elvp') {   // (v255) an elevator's button: only somebody right by it. v257: one press, one trip to the other end, for everybody in the world
       const r = p.room, w = r && r.world; if (!w || !w.elv || !Number.isFinite(m.u)) return;
       const now = Date.now(); if (now - (p.elvT || 0) < 300) return; p.elvT = now;
       const e = w.elv.find(o => o.uid === (m.u >>> 0) && !o.gone); if (!e) return; const bi = Math.max(0, Math.min(e.btns.length - 1, m.s | 0)), B = e.btns[bi], at = P.elvBtnEnd(e, bi);
       if (!Number.isFinite(p.x) || Math.abs(p.x - (B[0] + 0.5) * P.TS) > 3 * P.TS || Math.abs(p.y - B[1] * P.TS) > 3 * P.TS) { send(p, { t: 'elvs', l: [[e.uid, ...P.elvRun(e)]] }); return; }   // (too far from it: this device is told how it really is)
       const t = Number.isFinite(m.t0) ? Math.max(now - 700, Math.min(now, m.t0)) : now;   // (the moment their screen started it, if it is not long ago: so the platform is where they saw it)
-      const run = P.elvPress(w, e, at, t); broadcast(r, { t: 'elvs', l: [[e.uid, ...run]] });
+      const run = P.elvPress(w, e, at, t); if (!run) { send(p, { t: 'elvs', l: [[e.uid, ...P.elvRun(e)]] }); return; }   /* (v257: already on its way: nothing changes, and this device is told how it really is) */ broadcast(r, { t: 'elvs', l: [[e.uid, ...run]] });
     } else if (m.t === 'chatmode') {   // (v249) chat turned on or off on their device
       noChatSet(p, !!m.off); seeSet(p, m);
     } else if (m.t === 'achq') {   // (v250) the achievements window opened: the list as the server has it now
@@ -2222,7 +2236,7 @@ setInterval(() => { useRoll(); const u = Object.assign({}, usage); delete u.days
 let lastTickAt = Date.now();
 setInterval(() => { const t0 = Date.now(), late = Math.max(0, t0 - lastTickAt - TICK_MS); lastTickAt = t0; const h0 = process.hrtime.bigint();
   corkAll(true); try { simTick(); } catch (e) { errLog('sim error', e); } try { relayTick(); } catch (e) { errLog('relay error', e); } corkAll(false);
-  health.tickMs.push(Number(process.hrtime.bigint() - h0) / 1e6); health.late.push(late); if (health.tickMs.length > 600) health.tickMs.shift(); if (health.late.length > 600) health.late.shift(); health.lastTick = Date.now();   // (how long each update takes, and how late it came: the last ten seconds)
+  { const tms = Number(process.hrtime.bigint() - h0) / 1e6; cost.tick += tms; health.tickMs.push(tms); } health.late.push(late); if (health.tickMs.length > 600) health.tickMs.shift(); if (health.late.length > 600) health.late.shift(); health.lastTick = Date.now();   // (how long each update takes, and how late it came: the last ten seconds)
 }, TICK_MS);
 
 // "N online / record" counter
