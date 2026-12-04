@@ -1278,7 +1278,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 258; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 259; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2229,8 +2229,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=258"></script>
-<script src="physics.js?v=258"></script>
+<script src="maps.js?v=259"></script>
+<script src="physics.js?v=259"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3559,8 +3559,15 @@ function resetCheats() {   // (v249) cheats in the public world last one round: 
   // and money a code gave there goes back to what it was. Private maps keep their own (see chScope). What a game admin gave for good is never touched
   if (chForever()) return;
   const o = chAll(); let ch = false; for (const k in o) if (k === 'pub') { delete o[k]; ch = true; } if (ch) chPut(o);
-  if (purseP.pre) { purseP.c = Math.min(purseP.c, purseP.pre.c); purseP.g = Math.min(purseP.g, purseP.pre.g); delete purseP.pre; saveWallet(); }
+  if (purseP.pre) { purseP.c = Math.min(purseP.c, purseP.pre.c); purseP.g = Math.min(purseP.g, purseP.pre.g); delete purseP.pre; saveWallet(); ch = true; }
+  try { if (typeof mgDevOn !== 'undefined' && mgDevOn) { mgDevOn = false; localStorage.removeItem('ballrun4_mgdev'); ch = true; if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'mgdev', off: 1 })); try { shopRender(); } catch (e) {} } } catch (e) {}   // (v259: the games code too: one public game, like the rest. A game admin's "Build mini games" for you stays)
+  if (ch) try { localStorage.setItem(CHOFF, '1'); } catch (e) {}   // (v259: say so the next time you are back in the public world)
 }
+const CHOFF = 'ballrun4_choff';
+setInterval(() => { try {   // (v259) cheats that ended with the last public game: one message when you are next playing in the public world
+  if (localStorage.getItem(CHOFF) !== '1' || !(settings.mp && !party && online && S.mode === 'play' && S.map) || inHome) return;
+  localStorage.removeItem(CHOFF); notice('Your cheats were turned off: they last one public game', 'urgent');
+} catch (e) {} }, 1000);
 const saveWallet = () => { try { localStorage.setItem(WALKEY, JSON.stringify(purseP)); const o = {}; for (const k in purseV) { const q = purseV[k]; if (q.c || q.g || q.u) o[k] = q; } localStorage.setItem(walPrivKey(), JSON.stringify(o)); } catch (e) {} };
 const resetPurseOf = i => { const q = purseOf(i); q.c = 0; q.g = 0; saveWallet(); };
 const isBeaten = idx => { try { return !!JSON.parse(localStorage.getItem(BEATKEY) || '{}')[idx]; } catch (e) { return false; } };
@@ -6612,10 +6619,10 @@ function elvSpot(side) {   // (v255) an elevator: at the edge of the dirt you st
   for (let dx = 0; dx <= 2 && !a; dx++) { const tx = cx + s * dx; if (gnd(T(tx, fr)) && T(tx, fr - 1) === 0 && T(tx + s, fr) === 0) a = [tx, fr]; }   // (v256: only the ground you stand on: its top is exactly level with it)
   if (!a) return { why: 'Go to the very edge of the dirt you are on' };
   const c0 = s > 0 ? a[0] + 1 : a[0] - P.ELV_W; let r = a[1];
-  while (r - a[1] <= 41 && T(c0, r) === 0 && T(c0 + 1, r) === 0) r++;
+  while (r - a[1] <= P.ELV_MAX + 1 && T(c0, r) === 0 && T(c0 + 1, r) === 0) r++;
   const e = { x0: c0 * TS, x1: (c0 + P.ELV_W) * TS, top: a[1] * TS, bot: r * TS, q: [c0, a[1], r], btns: [] }, q = ['elv', c0, a[1], r];
   let why = '';
-  if (r - a[1] > 40) why = 'Too deep: 40 blocks at most';
+  if (r - a[1] > P.ELV_MAX) why = 'Too deep: ' + P.ELV_MAX + ' blocks at most';
   else if (!gnd(T(c0, r)) || !gnd(T(c0 + 1, r))) why = (T(c0, r) === 2 || T(c0 + 1, r) === 2 ? 'It would land on lava' : T(c0, r) === 5 || T(c0 + 1, r) === 5 || T(c0, r) === 7 || T(c0 + 1, r) === 7 ? 'It would land in water' : 'It needs solid dirt or ice below');
   else if (r - a[1] < 3) why = 'Not deep enough: 3 blocks at least';
   else if (!(gnd(T(c0 - 1, r)) && T(c0 - 1, r - 1) === 0 && T(c0 - 1, r - 2) === 0) && !(gnd(T(c0 + P.ELV_W, r)) && T(c0 + P.ELV_W, r - 1) === 0 && T(c0 + P.ELV_W, r - 2) === 0)) why = 'At the bottom it needs flat ground beside it, to roll straight off';
@@ -6629,9 +6636,12 @@ function elvSpot(side) {   // (v255) an elevator: at the edge of the dirt you st
   return { q, e, bad: !!why, why };
 }
 const elvZoneHit = q => { for (let c = q[1]; c < q[1] + P.ELV_W; c++) for (let y = q[2] - 2; y <= q[3]; y++) if (mapTile(c, y)) return true; for (let i = 4; i + 1 < q.length; i += 2) if (mapTile(q[i], q[i + 1] - 1)) return true; return false; };   // (v256: exactly the server's own rule, tile by tile, so it never takes one the server then turns away)
-function elvBtnSpot(g) {   // (v255) one of a new elevator's buttons: on the ground right where you stand
-  const w = S.world, b = S.b, e = g.ee, tx = Math.floor(b.x / TS), gr = Math.floor((b.y + R + 4) / TS), T = (x, y) => P.tile(w, x, y);
-  if (!(T(tx, gr) === 1 || T(tx, gr) === 3) || T(tx, gr - 1) !== 0) return { why: 'Stand on the ground where its button goes' };
+function elvBtnSpot(g) {   // (v255) one of a new elevator's buttons. v259: like a gate's, on the ground in front of you, the way you face (it drops to the ground below)
+  const w = S.world, b = S.b, e = g.ee, T = (x, y) => P.tile(w, x, y), s = g.side < 0 ? -1 : 1, tx = adjTx(b, s, 1), r0 = Math.floor((b.y + R - 2) / TS);
+  if (solidT(T(tx, r0))) return { why: 'Something is in the way in front of you' };
+  let gr = -1; for (let r = r0; r < r0 + 80 && r < w.H; r++) { const t = T(tx, r); if (t === 2) return { why: 'Not over lava' }; if (t === 5 || t === 7) return { why: 'Not over water' }; if (solidT(t)) { gr = r; break; } }
+  if (gr < 0) return { why: 'There is no ground in front of you' };
+  if (!(T(tx, gr) === 1 || T(tx, gr) === 3)) return { why: 'Its button goes on dirt or ice' };
   const [x, yt, yb] = e.q, btn = [tx, gr];
   let why = '';
   if (!P.elvBtnOk(w, x, yt, yb, tx, gr, g.eb)) why = tx >= x - 20 && tx <= x + P.ELV_W + 20 && gr >= yt - 8 && gr <= yb + 8 ? 'Not here: it needs its own spot on dirt or ice, with nothing on it, and not in the shaft' : 'Too far: within 20 blocks of the elevator';
@@ -9035,7 +9045,7 @@ const CODE_LIST = [
   ['tenscoins', '10,000 coins and 500 diamonds', 'Sets your money here to exactly that, and turns unlimited off.'],
   ['zeros', 'Back to zero', 'Your coins and diamonds here go to 0, and unlimited turns off.'],
   ['unlimitedpower', 'No building limits', 'Build as many of every item as you like, here (public: until the round ends or you leave). Type it again to turn the limits back on.'],
-  ['devgames', 'Build mini games', 'Shows the Games tab: place mini games anywhere they fit, for free, and take any away. Type it again to lock them.'],
+  ['devgames', 'Build mini games', 'Shows the Games tab: place mini games anywhere they fit, for free, and take any away. Like the other cheats it lasts one public game (or until you leave); type it again to lock them.'],
   ['forevacheats', 'Cheats for good', 'Your public cheats no longer end when the round ends or you leave. Type it again to go back to normal.'],
   ['cheatsgone', 'Every cheat off', 'Turns off every code, everywhere: unlimited money, no building limits, mini game building and cheats for good. Money from codes goes back to what it was.'],
   ['codes', 'See all the codes', 'Shows this list. It changes nothing.']
@@ -9503,7 +9513,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -10468,7 +10478,7 @@ function drawGadgets(camL, camT, vw, vh, dt) {
     const h = q.on ? 3 : 11;
     ctx.beginPath(); ctx.moveTo(x - 10, y - 5); ctx.quadraticCurveTo(x, y - 5 - h * 2, x + 10, y - 5); ctx.closePath();
     ctx.fillStyle = q.on ? '#7a3b34' : '#ff5b4a'; ctx.fill(); ctx.stroke();
-    if (q.on) { const left = q.left === undefined ? P.BTN_T : q.left; drawTimer(x, y - 30, left / P.BTN_T, left * 1000, '#ff5b4a'); }   // a ring above it winds down, with the time left, until it pops back up
+    if (q.on) { const left = q.left === undefined ? P.BTN_T : q.left; drawTimer(x, y - 30, left / P.BTN_T, left * 1000, '#ff5b4a'); }   // a ring above it winds down until it pops back up
   }
   // doors (gates): bars slide up when open
   for (let i = 0; i < w.doors.length; i++) {
@@ -10553,19 +10563,19 @@ function drawElv(e, camL, camT, vw, vh, ghost) {
   const run = !ghost && s.st <= 3, left = run ? Math.max(0, (e.end || 0) - elvNow()) : 0;
   for (const B of (e.btns || [])) { if (!B) continue; const bx = (B[0] + 0.5) * TS, by = B[1] * TS;   // (its two buttons: red while it rests, green with a ring that winds down while it runs)
     ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.fillStyle = '#555'; ctx.fillRect(bx - 12, by - 5, 24, 5); ctx.strokeRect(bx - 12, by - 5, 24, 5);
-    ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 5 - (run ? 8 : 20), bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : run ? '#3fd37a' : '#ff5b4a'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 5 - (run ? 8 : 20), bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : run ? '#249a57' : '#3fd37a'; ctx.fill(); ctx.stroke();   // (v259: an elevator's buttons are always green (pressed in, a darker green); a gate's are red)
     if (run && left > 0) drawTimer(bx, by - 32, left / Math.max(left, (e.end || 0) - (e.s0 || 0), 1), left, '#3fd37a');   // (v257: the time until it gets there)
     if (!run && !ghost) { const dn = s.st === 5; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); if (dn) { ctx.moveTo(bx, by - 18); ctx.lineTo(bx - 7, by - 28); ctx.lineTo(bx + 7, by - 28); } else { ctx.moveTo(bx, by - 30); ctx.lineTo(bx - 7, by - 20); ctx.lineTo(bx + 7, by - 20); } ctx.closePath(); ctx.fill(); ctx.stroke(); }   // (v257: while it rests, an arrow over the button shows which way a press sends it)
   }
   ctx.restore();
 }
 /* (v256) the time left on a button (a gate's, an elevator's): a dark disc with a ring that winds down in the button's colour and the seconds (or minutes) left, big enough to read at a glance */
-function drawTimer(x, y, f, ms, col) {
-  const r = 14, t = Math.max(0, Math.ceil(ms / 1000)), txt = t >= 60 ? Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : String(t);
+function drawTimer(x, y, f, ms, col) {   // (v259: just the ring, running down: no numbers)
+  const r = 12;
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r + 2, 0, TAU); ctx.fillStyle = 'rgba(16,12,24,.82)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
   ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.arc(x, y, r - 2, 0, TAU); ctx.stroke();
   ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, r - 2, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0, Math.min(1, f))); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = '700 ' + (txt.length > 3 ? 10 : 12) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5); ctx.restore();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill(); ctx.restore();
 }
 function drawRope(r, camL, camT, vw, vh, ghost) {   // a rope bridge: two posts, a hand rope on each side, and wooden slats that sag and swing with the rope
   if (r.gone || r.bx < camL - 40 || r.ax > camL + vw + 40 || Math.max(r.ay, r.by) < camT - 120 || Math.min(r.ay, r.by) > camT + vh + 160) return;
@@ -11853,6 +11863,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [259, 'Deeper elevators', ['Elevators can now reach down as far as 120 blocks. Tall ones ride faster, so no trip takes more than about 24 seconds.', 'Placing an elevator button works like a gate button: it goes on the ground in front of you, the way you are facing.', 'Elevator buttons are always green, and gate buttons red.', 'Button timers are now just a ring that runs down, with no numbers.', ['dev', 'The devgames code now lasts one public game, like the other cheats (unless forevacheats is on, or a dev gave you Build mini games). When cheats end that way, the next time you are back in the public world a message says they were turned off.']]],
   [258, 'Achievement progress', ['Achievements you earn by doing something many times now show a bar with how far along you are, like 70 / 100, and it moves as you play while the list is open.', 'Your newest achievements are at the top of your list, and one you earn while the list is open shows up there straight away. The ones still to get are sorted with the nearest to done first.', 'Chat achievements never care about capital or small letters.']],
   [257, 'Elevators you control, and a smoother server', ['Elevators now make one trip per press: if it is down it goes up, if it is up it comes down, and it stays there until the next press. While it is moving a press does nothing, so it never turns round half way. With two buttons you can send it or call it from the top or the bottom; with one, from where its button is. An arrow over the button shows which way it will go.', 'Every card in the shop is laid out the same way: the name, then the kind and how many you have built on the line under it.', 'The settings and other windows now have the same look as the shop.', 'Big piles of crates settle down properly after the server restarts, instead of jiggling and keeping the server busy, so play stays smoother.']],
   [256, 'A better shop, steadier elevators', ['A new look for the shop: clearer cards, what you have at the top, a green buy button when you can afford something, and the part you are short of in red when you cannot.', 'Kinds of the same thing (a normal or super spring, a gate with a pressure plate or a button, small or big) are now a line under the name.', 'Elevators are much steadier: the top is level with the ground you build it from, and the bottom sits on flat ground, so you roll straight on and off at both ends. If one cannot go where you built it, you are told why and get it back.', 'Gate and elevator buttons show a bigger timer with the time left on it.', 'Earning an achievement now shows a gold card with its picture, and the achievements list has a bar showing how far through them you are.']],

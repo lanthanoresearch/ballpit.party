@@ -60,7 +60,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 258;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 259;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1783,6 +1783,7 @@ wss.on('connection', (ws, req) => {
       if (e[0] === 'por' || e[0] === 'pad' || e[0] === 'base' || e[0] === 'pwr') { const B = bstate(r); owDiff(B, () => P.addCancel(B, e[0], e[1], e[2])); }
       bstate(r).misc.push(e); owAdd(bstate(r), 'm', e, p.otag >>> 0); worldAdd.misc(r, e); broadcast(r, { t: 'pobj', g: e, o: p.otag >>> 0 }, p); (r.mown || (r.mown = new Map())).set(mkey(e), p.otag >>> 0);
     } else if (m.t === 'mgdev') {   // (v242) the games code: only with it can a player build or take away mini games. Everyone else just plays the map's own
+      if (m.off) { p.mgDev = false; return; }   // (v259: the code ends with the public game, like every other cheat)
       const ok = String(m.c || '').trim().toLowerCase() === MG_CODE; if (ok) p.mgDev = true; send(p, { t: 'mgdev', ok: ok ? 1 : 0, q: m.q ? 1 : 0 });
     } else if (m.t === 'mgsnap') {   // (v246) a screen whose games got out of step asks for how they all stand right now
       const r = p.room; if (!r || !r.mg || !r.world || Date.now() - (p.lastMgSnap || 0) < 1500) return; p.lastMgSnap = Date.now(); send(p, { t: 'mgsnap', s: P.mgSnap(r.mg, Date.now()), g: P.mgSig(r.world.games) });
