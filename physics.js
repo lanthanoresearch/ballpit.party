@@ -880,7 +880,10 @@
     const t = elvClock(w), sh = d.r ? null : shapeOf(d), ey = d.r || sh.ey, ex = d.r || sh.ex;
     for (const e of w.elv) {
       if (e.gone || d.x + ex < e.x0 + 2 || d.x - ex > e.x1 - 2) continue;
-      const s = elvAt(w, e, t); if (d.y <= s.y + 2 || d.y - ey > s.y + ELV_TH + 2) continue;
+      const s = elvAt(w, e, t);
+      if (d.y - ey > s.y + ELV_TH + 2 && d.x > e.x0 && d.x < e.x1 && d.gr && d.y > e.top) {   // (v260: lying in the shaft under the deck (it fell off, or was pushed in): it rolls out of the shaft at once, so nothing ever sits under an elevator)
+        let o = elvOpen(w, e, d.y + ey); if (o === 0.5) o = d.x < (e.x0 + e.x1) / 2 ? -1 : 1; if (o) { d.vx = o * Math.max(o * d.vx, 170); if (d.r) d.av = d.vx / d.r; d.nap = false; d.st = 0; } continue; }
+      if (d.y <= s.y + 2 || d.y - ey > s.y + ELV_TH + 2) continue;
       if (!(s.vy > 0)) { d.vy = Math.max(d.vy, 0); continue; }   // (bumped into its underside: it stops there)
       let o = elvOpen(w, e, d.y + ey); if (o === 0.5) o = d.x < (e.x0 + e.x1) / 2 ? -1 : 1;
       const low = SOLIDT(tile(w, Math.floor(d.x / TS), Math.floor((d.y + ey + 3) / TS))) && d.y - ey < s.y + ELV_TH - 6;   // (down on the ground with the platform already pressing into it)
@@ -909,6 +912,20 @@
   function elvMoving(w, d) {   // (a thing resting on a moving deck, or in a shaft as the deck comes by, never naps)
     if (!w.elv || !w.elv.length) return false; const t = elvClock(w);
     for (const e of w.elv) if (!e.gone && d.x > e.x0 - 40 && d.x < e.x1 + 40 && d.y > e.top - 3 * TS && d.y < e.bot + 10) { const s = elvAt(w, e, t); if (s.st === 1 || s.st === 3) return true; }
+    return false;
+  }
+  function elvCarry(w, x, y, t0, t1) {   // (v260, the server) a player's ball on a moving deck (or on what is stacked on it), as their device said at moment t0: how far the deck has carried it by t1. Their word arrives late, and the deck has moved on meanwhile
+    if (!w.elv || !w.elv.length || !(t1 > t0)) return 0;
+    for (const e of w.elv) {
+      if (e.gone || x < e.x0 || x > e.x1) continue;
+      const a = elvAt(w, e, t0), ay = a.y, ast = a.st, b = elvAt(w, e, t1);
+      if (b.y !== ay && y + R > ay - 6 * TS && y + R < ay + ELV_TH && (ast <= 3 || b.st <= 3)) return b.y - ay;
+    }
+    return 0;
+  }
+  function elvBusy(w, d) {   // (v260) a thing on a deck or in a shaft while that elevator is about to go or on its way: the server alone works it out, no device takes it over. A device's word arrives late, and in the meantime the deck has moved on through it
+    if (!w.elv || !w.elv.length) return false; const t = elvClock(w), ex = d.r || Math.max(d.hw, d.hh || d.hw);
+    for (const e of w.elv) if (!e.gone && d.x > e.x0 - ex && d.x < e.x1 + ex && d.y > e.top - 8 * TS && d.y < e.bot + 10) { if (elvAt(w, e, t).st <= 3) return true; }
     return false;
   }
   // a few elevators that are simply part of the map (fewer than rope bridges): beside real drops, spread out, never where the marked routes go, never near the start
@@ -1462,7 +1479,8 @@
       if (!d._far || !d.nap || farAwake || (fb ? nearF(fb.get(Math.floor(d.x / FB)) || NONE, d.x, d.y, FR + 300, FR + 300) : nearF(f, d.x, d.y, FR + 300, FR + 300))) TOPUT.push(d);   // (what rests far from everybody is not even looked at: nothing near anybody can touch it)
       if (d._far && !d.nap) { d.farT = (d.farT || 0) + dt; if ((d.farT > 30 && (d.gr || d.farT > 90)) || (d.farT > 5 && d.gr && d.vx * d.vx + d.vy * d.vy < 900 && Math.abs(d.av) < 0.6)) { d.nap = true; d.vx = d.vy = 0; d.av = 0; } } else d.farT = 0;   /* (far from everybody, on the ground and all but still for 5 seconds: a big pile nobody is near settles, instead of shuffling for half a minute) */   /* (only something that is on the ground: nothing is ever stopped in mid-air) */   /* (with nobody near, nothing keeps moving for more than 30 seconds: anything still going by then is simply put to rest) */
       if (d._far && d.nap) { d.sleep = true; if (FA.length && dynTick % 15 === 0) for (let j = 0; j < FA.length; j++) { const o = FA[j]; if (Math.abs(o.x - d.x) < 260 && Math.abs(o.y - d.y) < 260) { chk.push(d); break; } } continue; }   // far from everybody and at rest: nothing to work out (unless something is still moving right by it, far away too: then it checks now and then that it is still held up, so nothing is left in the air where nobody happens to be)
-      if (d.ownT > 0 && w.portals.length && portalAt(w, d.x, d.y + (d.r || shapeOf(d).ey))) d.ownT = 0;   // (v231: a device moved it onto a portal: the server takes it from here and takes it through)
+      if (d.ownT > 0 && w.portals.length && portalAt(w, d.x, d.y + (d.r || shapeOf(d).ey))) d.ownT = 0;
+      if (d.ownT > 0 && w.elv && w.elv.length && elvBusy(w, d)) d.ownT = 0;   // (v260: an elevator about to go or on its way: the server takes it back at once. Left to a device, it stayed where that device last said while the deck rose through it, and ended up under the deck)   // (v231: a device moved it onto a portal: the server takes it from here and takes it through)
       if (d.ownT > 0) { d.ownT -= dt; d.sleep = true; continue; }   /* (on the server: a player's device is working this one out and saying where it is) */
       if (d.skip) { d.sleep = true; continue; }   // (far away but still moving: it carries on until it comes to rest, whether anybody is watching or not)
       if (fol && w.seeOwned && !(d.mineT > 0) && !(d.hold > 0) && onOwnedPlank(w, d)) { d.mineT = 0.3; d.nap = false; }   // (what rides on a plank this device is turning is worked out here too, so they move together)
@@ -1496,6 +1514,7 @@
       d._ppN = 0;
       if (w.pb && !d.coast) for (let q = 0; q < w.pb.length; q++) {   // a player's ball is solid to everything: nothing is pushed into it or squeezed into it, however much is piled around (only the player's own moving pushes things, as before)
         const pb = w.pb[q]; if (Math.abs(pb.x - d.x) > e + R + 4 || Math.abs(pb.y - d.y) > e + R + 4) continue;
+        if (d._pad === ELVP_ON && pb.y < d.y - e * 0.3) continue;   // (v260: riding a moving elevator, a player on top of it does not hold it down. Where a far-away player is comes late, a little below where they really are on a deck going up: held by that, the deck rose through the stack and left it under the deck)
         const px = pb._px || (pb._px = { k: 'o', r: R, x: 0, y: 0, vx: 0, vy: 0, av: 0, kind: -1, uid: (0xFFFFF000 + q) >>> 0, _im: 0, _ii: 0, _bx: 0, _by: 0, _bw: 0, m: PM });
         px.x = pb.x; px.y = pb.y; const n0 = nCT;
         SPECX = 10; const hit = pairContacts(d, px, sh, px, false, w); SPECX = BSPEC;   // (looked at well before it touches, so even something dropping fast stops on the player instead of sinking in)
@@ -1510,7 +1529,7 @@
         if (pairContacts(d, o, sh, S(o), false, w)) {   // touching something that is resting (or, in the shared world, something the server is moving): it wakes up if this is moving
           const moving = Math.abs(d.vx) + Math.abs(d.vy) > 25 || Math.abs(d.av) > 1.5;   // (only something really moving wakes what it touches: a pile that is just settling does not keep waking itself up)
           if (moving && o.nap) wake.push(o);
-          if (moving && fol && !w.srvOnly && o.sv !== undefined && !(o.mineT > 0 || o.keep > 0)) { o.mineT = 0.45; o.keep = 1.5; }
+          if (moving && fol && !w.srvOnly && o.sv !== undefined && !(o.mineT > 0 || o.keep > 0) && !(o.hold > 0)) { o.mineT = 0.45; o.keep = 1.5; }
           else if (moving && fol && w.srvOnly && d.pred > 0 && o.sv !== undefined && !(o.hold > 0)) { o.pred = Math.max(o.pred || 0, 0.5); o.sleep = false; }   // (what you push into something else moves that too, right away on your screen)
         }
       }
@@ -1537,6 +1556,10 @@
       if (c.a && Math.abs(c.nx) > 0.5 && c.Pn > 0) { c.a.touch = true; c.b.touch = true; }
       if (c.ny < -0.5 && c.Pn > 0) { c.b._N += -c.ny * c.Pn / dt; c.b._F += c.mu * c.Pn / dt; }   // (how hard it is pressed onto what is under it, and how much that grips)
     }
+    if (w.elv && w.elv.length) for (let pass = 0; pass < 4; pass++) { let more = false;   // (v260: a stack on a moving elevator rides as one: what rests on a rider rides too, all the way up the stack)
+      for (let k = 0; k < nCT; k++) { const c = CT[k]; if (!c.a || !(c.Pn > 0)) continue;
+        if (c.ny < -0.5 && c.a._pad === ELVP_ON && !c.b._pad) { c.b._pad = ELVP_ON; more = true; } else if (c.ny > 0.5 && c.b._pad === ELVP_ON && !c.a._pad) { c.a._pad = ELVP_ON; more = true; } }
+      if (!more) break; }
     for (const d of act) {
       if (isBall(d) && d.gr) {   // a ball on the ground rolls: it turns the way it is going (never spun backwards by whatever it touches), coasts, slows down and comes to rest. On ice it slides
         if (d._ice) d.av *= Math.max(0, 1 - 0.2 * dt);
@@ -1552,6 +1575,7 @@
         d.vx = approach(d.vx, pd.dir * PAD_V * 0.8, 6000 * dt); pd.t = 0.3; d._pad = pd; } }
       if (d.gr && d.vy > -60) objSpring(w, d);   // (v255: a ground spring throws it up too, and a little to the side)
       if (w.elv && w.elv.length) elvShove(w, d, dt);
+      if (d._pad === ELVP_ON && Math.abs(d.vx) < 120) { const k = Math.max(0, 1 - 9 * dt); d.vx *= k; d.av *= k; }   // (v260: riding a moving elevator, a thing stays put on it: the little sideways creep of a stack settling dies away, so nothing slides off the edge. A real knock, faster than that, still sends it off)
       if (w.portals.length) { d.pcd = Math.max(0, (d.pcd || 0) - dt); if (Math.abs(d.vx) > 15) d.pdir = d.vx > 0 ? 1 : -1;
         if (!d.pcd && d.vy > -60 && d.gr) { const ey = d.r || shapeOf(d).ey, pt = portalAt(w, d.x, d.y + ey);
           if (pt && fol) { d.mineT = 0; d.keep = 0; d.pred = 0; d.coast = false; d.pcd = 0.4; }   // (v231: in a shared world only the server takes things through a portal. A device moving one lets go of it at the portal, so the two never take it through each on their own and send it back and forth)
@@ -2454,7 +2478,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 259, ELV_MAX, ELV_TRIP, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 260, elvBusy, elvCarry, ELV_MAX, ELV_TRIP, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

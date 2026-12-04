@@ -1278,7 +1278,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 259; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 260; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2229,8 +2229,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=259"></script>
-<script src="physics.js?v=259"></script>
+<script src="maps.js?v=260"></script>
+<script src="physics.js?v=260"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3752,6 +3752,21 @@ function predLead(d, t) {   // how far ahead of the server's picture something y
   const W = NET.rtt * 1.2 + 70; let i = H.length - 4, sum = sv, n = 1; while (i > 0 && t - H[i] < W) { i -= 4; sum += H[i + 3]; n++; }
   return 8 + Math.min(160, Math.hypot(d.x - H[i + 1], d.y - H[i + 2]), (sum / n + 20) * W / 1000);
 }
+/* (v260) a crate, ball or spring riding a moving elevator. The deck here is worked out from the clock, for this very moment; the thing itself comes from the
+   server a little later (and, away from you, is replayed a moment in the past), so on a deck going up it was drawn sinking into it, or under it.
+   The server's word says where it was against the deck at that moment: it is shown just as far above the deck as it is now. Only for things moving
+   with the deck (on it, or stacked on what is on it), so one falling past or knocked off is shown as it is */
+function elvRideY(w, d, s, t) {
+  const nowC = elvNow(), sT = nowC - (t - (s.t || t)) - Math.min(400, (NET.rtt || 0) / 2), ex = d.r || d.hw || 20;
+  for (const e of w.elv) {
+    if (e.gone || Math.abs(s.x - (e.x0 + e.x1) / 2) > (e.x1 - e.x0) / 2 + ex * 0.6) continue;
+    const a = P.elvAt(w, e, sT), ay = a.y, avy = a.vy, an = P.elvAt(w, e, nowC), ny = an.y;
+    if (Math.abs(ny - ay) < 0.5 && !avy) continue;   // (the deck has not moved: nothing to put right)
+    if (!(s.y < ay + 4 && s.y > ay - 10 * TS && Math.abs(s.vy - avy) < 45)) continue;   // (on it and moving with it)
+    return s.y + (ny - ay);
+  }
+  return null;
+}
 function followWorld(dt) {
   const w = S.world, fol = followOn(); w.srvOnly = fol; if (w.follow !== fol) { w.follow = fol; if (!fol) { for (const d of w.dyn) { d.mineT = 0; d.sleep = false; if (d.burn === UNK) d.burn = 0; } } }
   w.pubWait = !fol && S.slot >= 0 && S.slot < SOLO_BASE && !!(settings.mp || party) && !offlineOn() && !inSolo();   // (a shared world before the server has spoken: nothing in it moves by itself here)
@@ -3782,6 +3797,7 @@ function followWorld(dt) {
       else { let k = hb.length - 2; while (k > 0 && hb[k].ts > tr) k--; const A = hb[k], B = hb[k + 1], f = (tr - A.ts) / Math.max(1, B.ts - A.ts); ix = A.x + (B.x - A.x) * f; iy = A.y + (B.y - A.y) * f; rI = A.rot + (B.rot - A.rot) * f; }
       tx += (ix - tx) * ip; ty += (iy - ty) * ip;
     }   // (nor guess it through a teeter-totter's plank: when the plank stops, so does what rides on it)   // (never guess a position inside the ground)
+    if (w.elv && w.elv.length && !(d.pred > 0)) { const ry = elvRideY(w, d, s, t); if (ry !== null) ty = ry; }   // (v260: riding an elevator: shown on its deck as the deck is now)
     if (d.pred > 0) {   // you are touching it (or pushed it into this one): it moves here at once, by the same physics the server uses, but never gets more than a short way ahead of where the server has it; so what you push answers instantly, and what everybody sees stays the same thing
       if (!d.predA) { d.predS = t; if (d.ph) d.ph.length = 0; } if (d.predT === 0.25) d.touchT = t;   // (when this push began, and when you last touched it)
       const saw = T => (s.ts || 0) >= T + NET.rtt + 40 || NET.lastTs >= T + NET.rtt + 60 || (NET.pongC >= T + 70 && t - NET.pongAt > 110) || t > T + 2500;   // (has the server's answer to a touch at that moment come back yet? on a good connection it has long before any of this matters; on a slow or patchy one, until it has, the server's picture is from before you touched it and says nothing about the push)
@@ -3802,6 +3818,7 @@ function followWorld(dt) {
       continue;
     }
     if (s.other && t - s.t < 700) { if (d.mineT > 0 || d.keep > 0) { d.mineT = 0; d.keep = 0; d.owned = false; d.errT = 0; } d.hold = Math.max(d.hold || 0, 0.3); }   // (another player's device has this one: theirs is the picture everybody follows, so this device stops guessing at once, and here it is as solid as a wall)   // (another player's device has this one: theirs is the picture everybody follows, so this device stops guessing at once)
+    if ((d.mineT > 0 || d.keep > 0) && w.elv && w.elv.length && P.elvBusy(w, d)) { d.mineT = 0; d.keep = 0; d.owned = false; d.errT = 0; d.hold = Math.max(d.hold || 0, 0.3); }   // (v260: on an elevator that is about to go or on its way, the server alone moves it: this device's word would reach it late, after the deck had moved on)
     if (d.mineT > 0) { d.mineT -= dt; d.keep = 1.5; d.ownLong = 0; }
     else if (d.keep > 0) { d.keep -= dt; if (d.owned && Math.abs(d.vx) + Math.abs(d.vy) + Math.abs(d.av || 0) * 10 > 30 && (d.ownLong = (d.ownLong || 0) + dt) < 8) d.keep = Math.max(d.keep, 0.3);   // (what you set going stays yours until it comes to rest: the server follows it all the way, so it never jumps back to an older picture)
       if (s.vx === 0 && s.vy === 0 && t - s.t > 120 && Math.abs(s.x - d.x) + Math.abs(s.y - d.y) < 30) d.keep = 0; if (!(d.keep > 0)) d.soft = 1.2; }   // (what you pushed carries on here until the server has it at rest too, then goes over to the server's picture)
@@ -9513,7 +9530,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v248: { chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -9693,6 +9710,17 @@ function otherPred(o, d) {   // where somebody else is d seconds after their las
 }
 const NET = { lastTs: 0, pongC: 0, pongAt: 0, pingAt: 0, off: null, jit: 20, jitHi: 40, iv: 30, rtt: 120, rttLo: 1e9, inB: 0, outB: 0, inPk: 0, conf: 0, confAt: 0, confE: 0, confK: '', snaps: 0,
   conflict(e, k) { if (this.log) this.log.push([Math.round(performance.now()), Math.round(e), k]); this.conf++; this.confAt = performance.now(); this.confE = Math.max(this.confAt - this.lastConfE < 2000 ? this.confE : 0, e); this.lastConfE = this.confAt; this.confK = k; if (k === 'snap') this.snaps++; }, lastConfE: 0 };   // (and, for the live stats, how many times your screen and the server disagreed)   // (the server's clock against this one's, how unevenly packets arrive, and how often each thing is told about)
+/* (v260) the server's clock, here. Elevators (and anything else timed by the clock) are worked out from it, so it has to match the server's closely: a crate
+   riding an elevator is placed by the server's clock and the deck by this one, and a gap of a twentieth of a second showed the crates sinking into a rising deck.
+   The welcome gives the server's time as it was sent (so this was behind by the trip there); every ping since gives it with the trip both ways, and the
+   quickest recent ones (the least held up on the way) are trusted. It moves a few ms at a time, so nothing on screen jumps */
+const CLK = { s: [], ok: false, n: 0 };
+function clkSample(off, r) {
+  CLK.s.push([off, r]); if (CLK.s.length > 12) CLK.s.shift();
+  let best = CLK.s[0]; for (const q of CLK.s) if (q[1] < best[1]) best = q;
+  const d = best[0] - (clockOff || 0); CLK.n++; if (!CLK.ok || Math.abs(d) > 1500) { clockOff = best[0]; CLK.ok = true; } else { const m = CLK.n <= 6 ? 40 : 6; clockOff += Math.max(-m, Math.min(m, d)); }   /* (the first few seconds of a connection: it settles quickly; after that only gently, so the elevators never jump) */
+}
+const clkWelcome = now => { const o = now - Date.now() + Math.min(400, NET.rttLo < 1e9 ? NET.rttLo / 2 : 40); clockOff = o; CLK.s.length = 0; CLK.n = 0; CLK.ok = true; };   // (a new connection: start from the welcome, allowing for the trip, and refine from there)
 function netDelay() { return Math.max(40, Math.min(240, NET.jit * 0.8 + NET.jitHi * 0.5 + NET.iv * 1.3)); }   // (things away from you are shown this far in the past, so their motion is replayed exactly as it happened instead of being guessed at)
 function dynBin(dv, len, ty) {
   const w = S.world; if (!w || S.mode !== 'play' || dv.getUint16(1, true) !== (wireSlot(S.slot) & 0xFFFF)) return;
@@ -9827,18 +9855,18 @@ function onMsg(m) {
       if (mgDevOn && !m.lobby) setTimeout(() => wsSend({ t: 'mgdev', c: 'devgames', q: 1 }), 300);   // (v242: the games code, again for this server)
       if (Number.isFinite(m.v) && m.v !== srvGameV) { srvGameV = m.v; try { devRender(); } catch (e) {} }   // (the server's version: Dev tools says when it is not this game's)
       elvSt.clear(); try { elvStIn(m.elv); } catch (e) {}   // (v255: the elevators running in this world)
-      pickTaken = new Map(Array.isArray(m.taken) ? m.taken : []); pickPend.clear(); S.jks = Number.isFinite(m.jks) ? m.jks >>> 0 : undefined; jdr.clear(); jdrAdd(m.jdr);   /* (v250: this game's jackpots, and any fountain still lying about) */ if (Number.isFinite(m.now)) clockOff = m.now - Date.now(); pickTaken.forEach((t, k) => pickMem(k, t));   // (v256: these two had been hidden inside the comment before them)
+      pickTaken = new Map(Array.isArray(m.taken) ? m.taken : []); pickPend.clear(); S.jks = Number.isFinite(m.jks) ? m.jks >>> 0 : undefined; jdr.clear(); jdrAdd(m.jdr);   /* (v250: this game's jackpots, and any fountain still lying about) */ if (Number.isFinite(m.now)) clkWelcome(m.now); pickTaken.forEach((t, k) => pickMem(k, t));   // (v256: these two had been hidden inside the comment before them)
       { let u = null; try { u = JSON.parse(localStorage.getItem('ballrun4_use') || 'null'); } catch (e) {} if (u && u.m) setTimeout(() => wsSend({ t: 'use', u }), 600); }   // (the server's monthly counts, kept here in case it restarted and forgot them)
       { let c = null; try { c = JSON.parse(localStorage.getItem('ballrun4_fsub') || 'null'); } catch (e) {} if (c && typeof c === 'object') { const l = Object.keys(c).slice(0, 64).map(k => [k, c[k]]); if (l.length) setTimeout(() => wsSend({ t: 'fsubs', l }), 400); } }
       if (m.lobby) {   // connected from the main menu: friends work, but you are not in a world
-        lobbyOn = true; retry = 0; myId = m.id; clockOff = m.now - Date.now(); net.online = m.online; net.peak = m.peak;
+        lobbyOn = true; retry = 0; myId = m.id; clkWelcome(m.now); net.online = m.online; net.peak = m.peak;
         myCode = m.code || myCode; try { if (m.code) localStorage.setItem('ballrun4_code', m.code); } catch (e) {} showMyCode();
         if (m.name) nameServer(m.name, m.nameLeft | 0, false);
         lpRefresh(); lpRender();
         break;
       }
       if (inSolo() && !m.priv) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a public world we are no longer going to)
-      online = true; retry = 0; myId = m.id; clockOff = m.now - Date.now(); room = { id: m.room, n: m.n, max: m.max };
+      online = true; retry = 0; myId = m.id; clkWelcome(m.now); room = { id: m.room, n: m.n, max: m.max };
       mgC.snap = Array.isArray(m.mg) ? m.mg : null; mgC.snapAt = Date.now(); mgC.w = null;   // (v238: the mini games' lights and scores right now)
       { const ww = wantW; wantW = 0; if (ww && !m.priv && m.room !== ww) setTimeout(() => notice('World ' + ww + ' is full right now, so you are in World ' + m.room, ''), 1500); }
       if (capWait) { capStop(); if (!$('confirm').classList.contains('hide') && $('cfTitle').textContent === 'The game is full') { cfCb = null; cfNoCb = null; cfOptCb = null; $('confirm').classList.add('hide'); } notice('A place opened up: you are in', ''); }
@@ -9934,7 +9962,7 @@ function onMsg(m) {
     case 'pcp': { S.buildAt = performance.now(); if (!S.map || !shared() || mapTile(m.x, m.y) || (!party && !pubTake('c', [m.x | 0, m.y | 0]))) break; addBook('c', m.x, m.y); S.map.checkpoints.push([m.x, m.y]); { S.boughtCps.push(ownSet([m.x, m.y], m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } burst((m.x + 0.5) * TS, m.y * TS - 60, ['#46d17a', '#fff'], 10, 160, 60); break; }
     case 'wsnap': if (!party) saveSnap(m); break;
     case 'ready': S.worldReady = true; break;
-    case 'pong': if (typeof m.c === 'number') { const r = performance.now() - m.c; if (r >= 0 && r < 5000) { NET.rtt = NET.rtt * 0.7 + r * 0.3; NET.rttLo = Math.min(NET.rttLo, r); NET.rttLast = r; } if (m.c > NET.pongC) { NET.pongC = m.c; NET.pongAt = performance.now(); } } break;   // (how long a message takes to the server and back)   // (the server has sent everything around you: the world is complete)
+    case 'pong': if (typeof m.c === 'number') { const r = performance.now() - m.c; if (r >= 0 && r < 5000) { NET.rtt = NET.rtt * 0.7 + r * 0.3; NET.rttLo = Math.min(NET.rttLo, r); NET.rttLast = r; if (Number.isFinite(m.s)) clkSample(m.s + r / 2 - Date.now(), r); } if (m.c > NET.pongC) { NET.pongC = m.c; NET.pongAt = performance.now(); } } break;   // (how long a message takes to the server and back)   // (the server has sent everything around you: the world is complete)
     case 'use': { let o = null; try { o = JSON.parse(localStorage.getItem('ballrun4_use') || 'null'); } catch (e) {} const u = m.u; if (u && u.m && (!o || !o.m || u.m > o.m || (u.m === o.m && u.out >= (o.out || 0)))) { if (o && o.m === u.m && Array.isArray(o.days) && !u.days) u.days = o.days; try { localStorage.setItem('ballrun4_use', JSON.stringify(u)); } catch (e) {} } break; }   // (each day's highs, which only the dev's device keeps, stay with it)
     case 'fsub': case 'fsubs': {   // where the server reaches friends' devices: kept here too, so a server that was restarted can be told again
       let c = {}; try { c = JSON.parse(localStorage.getItem('ballrun4_fsub') || '{}') || {}; } catch (e) { c = {}; }
@@ -9958,7 +9986,7 @@ function onMsg(m) {
     case 'tookno': pickAnswer(m, false); break;
     case 'devempty': if (devOn() && settings.nEmpty) { topNote('Nobody is playing right now: a good time to update the game'); sysNotify('nEmpty', 'Nobody is playing', 'Every world is empty: a good time to update the game', 'empty'); } break;
     case 'newmap': jdr.clear(); elvSt.clear(); sysNotify('nMaps', 'A new map has started', BallMaps.names[m.slot % BallMaps.count], 'map-' + m.slot); if (inSolo() || S.slot >= SOLO_BASE && !party) break;   // a private world does not follow the public map
-      clockOff = m.now - Date.now(); pickTaken = new Map(); pickPend.clear(); setNetFk(m.slot, m.fk, m.gk); if (forcedLeft === null) S.nextAt = m.next; if (m.build && !party) S.pendingBuild = { slot: m.slot, b: m.build }; S.gotDyn = false; S.dynFull = false; S.gateWait = 0; S.worldReady = false; startTransition(m.slot, m.next); break;   // (a map that comes back has everything that was built on it, and is shown once the server has said where it all is)
+      clkWelcome(m.now); pickTaken = new Map(); pickPend.clear(); setNetFk(m.slot, m.fk, m.gk); if (forcedLeft === null) S.nextAt = m.next; if (m.build && !party) S.pendingBuild = { slot: m.slot, b: m.build }; S.gotDyn = false; S.dynFull = false; S.gateWait = 0; S.worldReady = false; startTransition(m.slot, m.next); break;   // (a map that comes back has everything that was built on it, and is shown once the server has said where it all is)
     case 'bj': case 'bl': case 'bp': remoteBotMsg(m); break;
     case 'bsay': { const bt = bots.find(b => b.id === m.id); if (bt) botTalk(bt, m.a !== undefined ? { k: 'msg', a: m.a | 0, b: m.b | 0 } : { k: 'msg', i: m.i | 0 }); break; }
     case 'fin': {
@@ -11863,6 +11891,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [260, 'Elevators carry what you stack', ['Things you stack on an elevator ride it up and down with you and stay on it: they no longer slip through the platform and end up underneath it, even when you stand on top of them or your connection is slow.', 'Everybody sees what rides an elevator sitting on its platform, never sunk into it.', 'Your device keeps better time with the server, so elevators move at the same moment on every screen.']],
   [259, 'Deeper elevators', ['Elevators can now reach down as far as 120 blocks. Tall ones ride faster, so no trip takes more than about 24 seconds.', 'Placing an elevator button works like a gate button: it goes on the ground in front of you, the way you are facing.', 'Elevator buttons are always green, and gate buttons red.', 'Button timers are now just a ring that runs down, with no numbers.', ['dev', 'The devgames code now lasts one public game, like the other cheats (unless forevacheats is on, or a dev gave you Build mini games). When cheats end that way, the next time you are back in the public world a message says they were turned off.']]],
   [258, 'Achievement progress', ['Achievements you earn by doing something many times now show a bar with how far along you are, like 70 / 100, and it moves as you play while the list is open.', 'Your newest achievements are at the top of your list, and one you earn while the list is open shows up there straight away. The ones still to get are sorted with the nearest to done first.', 'Chat achievements never care about capital or small letters.']],
   [257, 'Elevators you control, and a smoother server', ['Elevators now make one trip per press: if it is down it goes up, if it is up it comes down, and it stays there until the next press. While it is moving a press does nothing, so it never turns round half way. With two buttons you can send it or call it from the top or the bottom; with one, from where its button is. An arrow over the button shows which way it will go.', 'Every card in the shop is laid out the same way: the name, then the kind and how many you have built on the line under it.', 'The settings and other windows now have the same look as the shop.', 'Big piles of crates settle down properly after the server restarts, instead of jiggling and keeping the server busy, so play stays smoother.']],

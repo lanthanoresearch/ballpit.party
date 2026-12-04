@@ -24,7 +24,8 @@ const P = require('./physics.js');
 
 const PORT = process.env.PORT || 3000;
 // what one world can hold of what people build (shared by everyone in it). Each player has their own, lower limits per item; these keep a full world quick.
-const TEST_HOOKS = process.env.TEST_HOOKS === '1' && !process.env.MOVED_TO;   // (a test server only)
+const TEST_HOOKS = process.env.TEST_HOOKS === '1' && !process.env.MOVED_TO;
+const TEST_LAG = TEST_HOOKS ? Math.max(0, Math.min(1000, +process.env.TEST_LAG || 0)) : 0;   // (tests only: a slow connection from every device to the server)   // (a test server only)
 const ROOM_PROPS = 1600, ROOM_GATES = 200, ROOM_MISC = 12000, ROOM_CPS = 150, ROOM_DELS = 20000;   // (deleting is not limited for a player: the world just has to remember what was deleted)
 const MAX_PLAYERS_ENV = parseInt(process.env.MAX_PLAYERS, 10) > 1 ? parseInt(process.env.MAX_PLAYERS, 10) : 0;   // (unset: the public world takes everyone the server can, see below)
 const SLOT_MS = 3 * 60 * 60 * 1000;                       // a map "session" lasts 3 hours (12, 3, 6, 9 o'clock)
@@ -60,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 259;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 260;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -982,7 +983,8 @@ function simTick() {
       }
       const pbs = w.pbList || (w.pbList = []);
       for (let k = 0; k < n; k++) {
-        pbs.length = 0; for (const p of act) { const o = p.pbo || (p.pbo = { x: 0, y: 0 }); o.x = p.x; o.y = p.y; pbs.push(o); }
+        const tk = now - (n - 1 - k) * SIMDT * 1000, elv = w.elv && w.elv.length;
+        pbs.length = 0; for (const p of act) { const o = p.pbo || (p.pbo = { x: 0, y: 0 }); o.x = p.x; o.y = p.y; if (elv && p.posAt) o.y += P.elvCarry(w, p.x, p.y, p.posAt - Math.min(300, (p.rtt || 0) / 2), tk); pbs.push(o); }   // (v260: riding an elevator, where they are now: their word left their device a moment ago, and the deck has carried them on since)
         if (room.bots) for (const bt of room.bots) if (!(bt.dead > 0)) pbs.push(bt.b);   // (where the player really is: never the point carried on ahead for pushing, so nothing is moved by a player who has not reached it)
         w.pb = pbs;   // (every player's ball is solid to everything in the world: nothing is pushed or squeezed into it)
         w.dynBudget = physBudget(room); const pt0 = performance.now();
@@ -1462,6 +1464,7 @@ const ipCount = new Map();
 const MAX_CONN = parseInt(process.env.MAX_CONN, 10) || Math.max(300, MAX_TOTAL * 4);   // (every connection at once, players and main menus together: past this, nobody new until some go. Far above what the game ever needs)
 let findBudget = { n: 0, at: 0 };   // (searches for players, for the whole server: each one looks through everybody)
 wss.on('connection', (ws, req) => {
+  if (TEST_LAG > 0) { const snd = ws.send.bind(ws); ws.send = (...a) => setTimeout(() => { try { if (ws.readyState === 1) snd(...a); } catch (e) {} }, TEST_LAG); }   // (tests only: and everything back to it that late too)
   { const on0 = ws.on.bind(ws); ws.on = (ev, fn) => on0(ev, ev === 'message' ? msgTimed(fn) : fn); }   // (v257: every message's time is counted, by kind)
   if (movedTo) { ws.on('error', () => {}); tellMoved(ws); return; }   // (this server has moved: the game goes to the new one, and remembers it)
   const ip = ipOf(req);
@@ -1474,10 +1477,11 @@ wss.on('connection', (ws, req) => {
   try { ws._socket.setNoDelay(true); } catch (e) {}
   ws._p = p;   // (so the admin can find every connection)
   ws.isAlive = true;
-  ws.on('pong', () => { ws.isAlive = true; if (p.pingAt) { const r = Math.min(1500, Date.now() - p.pingAt); p.rtt = p.rtt ? p.rtt * 0.7 + r * 0.3 : r; p.pingAt = 0; } });
+  ws.on('pong', () => { ws.isAlive = true; if (p.pingAt) { const r = Math.min(1500, Date.now() - p.pingAt + 2 * TEST_LAG);   /* (TEST_LAG: tests only, the ping itself is not held back) */ p.rtt = p.rtt ? p.rtt * 0.7 + r * 0.3 : r; p.pingAt = 0; } });
   const rate = setInterval(() => { if (p.msgs > 1500 || p.bytes > 8e6) { DROPS.flood++; try { ws.terminate(); } catch (e) {} } p.msgs = 0; p.bytes = 0; if (p.room && !p.pingAt && ++p.pn % 2 === 0) { p.pingAt = Date.now(); try { ws.ping(); } catch (e) {} } else if (p.pingAt && Date.now() - p.pingAt > 3000) p.pingAt = 0; }, 1000);   // (how long a message takes there and back, so what they push is pushed where they really are)
 
-  ws.on('message', (raw, isBinary) => {
+  const wsOnMsg = TEST_LAG > 0 ? fn => ws.on('message', (a, b) => setTimeout(() => fn(a, b), TEST_LAG)) : fn => ws.on('message', fn);   // (tests only: TEST_LAG holds back every message from a device that long, like a far-away player)
+  wsOnMsg((raw, isBinary) => {
     useIn((raw && raw.length || 0) + 8);
     p.lastMsg = Date.now(); p.bytes = (p.bytes || 0) + (raw && raw.length || 0);
     if (++p.msgs > 200 || p.bytes > 6e6) return;      // simple flood protection (positions alone can be 60 a second; a whole world sent back after a restart is a few MB). Far past that, the connection is closed
@@ -1488,7 +1492,7 @@ wss.on('connection', (ws, req) => {
       if (p.moved && p.has && !p.dead && !d && p.st !== st) { const h = p.hist || (p.hist = []); if (h.length < 16) h.push([p.x, p.y, p.vx, p.vy, p.st]); }   // (several updates came in at once, after a hiccup on their connection: the ones in between are passed on too, so everyone still sees the whole path of a jump)
       if (p.x !== x || p.y !== y || p.dead !== d || p.vx !== vx || p.vy !== vy || p.st !== st || !p.has) p.moved = true;
       if (p.has && !d && !p.dead && !(p.st & 0x8000) && (st & 0x8000) && p.vy >= 300) p.mgLand = true;   // (v238: they have just come down from a jump, for target practice)
-      p.x = x; p.y = y; p.dead = d; p.vx = d ? 0 : vx; p.vy = d ? 0 : vy; p.st = st; p.has = true; if (p.pub && !p.playedMark) { if (!p.firstPos) p.firstPos = Date.now(); else if (Date.now() - p.firstPos > 1500) { p.playedMark = true; const k = known.get(p.pub); if (k && !k.played) { k.played = 1; linksDirty = true; } } }   // (in the game for a moment or two: from now on they can always be found and invited)
+      p.x = x; p.y = y; p.posAt = Date.now(); p.dead = d; p.vx = d ? 0 : vx; p.vy = d ? 0 : vy; p.st = st; p.has = true; if (p.pub && !p.playedMark) { if (!p.firstPos) p.firstPos = Date.now(); else if (Date.now() - p.firstPos > 1500) { p.playedMark = true; const k = known.get(p.pub); if (k && !k.played) { k.played = 1; linksDirty = true; } } }   // (in the game for a moment or two: from now on they can always be found and invited)
       { const now = Date.now(), c15 = st & 0x7FFF; p.cU = p.cU === undefined ? c15 : p.cU + ((c15 - (p.cU & 0x7FFF)) & 0x7FFF); const off = now - p.cU; if (p.cOff === undefined || off < p.cOff || off > p.cOff + 2000) p.cOff = off; else p.cOff += 0.05; p.tPos = Math.min(now, p.cU + p.cOff); }
       warpCheck(p, x, y, d);   // (when this was true on their device, on this clock: an update held up on the way is carried on further, so their point never lurches back when updates come bunched)
       p.press = !d && raw.length >= 12 && (raw[11] & 1) ? 1 : 0; p.pv = !d && raw.length >= 12 && (raw[11] & 2) ? 1 : 0; p.rvx = d ? 0 : raw.length === 13 ? raw.readInt8(12) * 5 : p.pv ? 0 : vx;   // (rvx: how fast they really move, which is what everybody else is shown)   // (pv: the speed is how hard they push against something that holds them, not how fast they move)
@@ -1805,7 +1809,8 @@ wss.on('connection', (ws, req) => {
       for (const q of m.b.slice(0, 12)) {
         if (!Array.isArray(q) || (q.length !== 7 && q.length !== 8) || !q.every(Number.isFinite)) continue;
         const d = w.dynBy.get(q[0] >>> 0); if (!d || d.gone || d.burn > 0) continue;
-        if (d.sb >= 0 && d.mgHold > Date.now()) continue;   // (v238: the soccer ball just put back in the middle: a device's word from before that never pulls it back)
+        if (d.sb >= 0 && d.mgHold > Date.now()) continue;
+        if (w.elv && w.elv.length && P.elvBusy(w, d)) { d.ownT = 0; continue; }   // (v260: on an elevator about to go or on its way, the server alone works it out: a device's word arrives late, when the deck has already moved on, and put things into it or under it)   // (v238: the soccer ball just put back in the middle: a device's word from before that never pulls it back)
         const again = d.ownBy === p.id && !(d.ownT > 0) && d.ownLeft !== undefined && Date.now() - d.ownLeft < 6000;   // (the one who was moving it, back after their connection stalled: their picture is still the right one)
         if (Math.abs(q[1] - d.x) + Math.abs(q[2] - d.y) > ((d.ownT > 0 && d.ownBy === p.id) || again ? 900 : 400) || q[1] < -P.OOB * P.TS || q[1] > (w.W + P.OOB) * P.TS || q[2] < -P.OOB * P.TS || q[2] > w.H * P.TS) continue;
         if (d.ownT > 0 && d.ownBy !== p.id && d.ownTouch) continue;   // (somebody else is pushing it right now; once they only set it going, anyone may take it over)
@@ -1853,7 +1858,7 @@ wss.on('connection', (ws, req) => {
       for (const q of r.players.values()) q.dver = null;   // (everyone is told where it all is again)
       if (m.last || m.d.length < 500 || !r.priv.seedAt) { r.priv.seeded = true; w._rested = false; }   // (the last part: the world is complete and goes out to everyone)
     } else if (m.t === 'ping') {   // (the device measuring how long a message takes there and back)
-      p.ws.send(JSON.stringify({ t: 'pong', c: Number.isFinite(m.c) ? m.c : 0 }));
+      p.ws.send(JSON.stringify({ t: 'pong', c: Number.isFinite(m.c) ? m.c : 0, s: Date.now() }));   // (v260: and the server's clock, so devices keep theirs in step)
     } else if (m.t === 'use') {   // a device's copy of this month's counts, from before the server restarted
       if (!p.useGot && p.role) { p.useGot = true; useMerge(m.u); }
     } else if (m.t === 'wseed') {   // the server forgot this world (a restart with nothing saved): a player who was here brings back its memory, in parts
