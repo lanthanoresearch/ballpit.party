@@ -55,6 +55,13 @@ module.exports = {
      match: 'contains',
      hideInFamily: true
   },
+    {
+     name: 'RNF',
+     about: 'Drop all three of the no-no words in public',
+     phrases: ['retarded nigger faggot'],
+     match: 'whole',
+     hideInFamily: true
+  },
 
   ],
 
