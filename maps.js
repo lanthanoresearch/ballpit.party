@@ -119,9 +119,10 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   const GKEYS = Object.keys(GPROF);
   const N_ADJ = ['Amber', 'Brisk', 'Cinder', 'Dusky', 'Echo', 'Frosted', 'Gilded', 'Hollow', 'Ivory', 'Jade', 'Kindled', 'Lunar', 'Misty', 'Nimble', 'Opal', 'Pebble', 'Quiet', 'Rusty', 'Sunken', 'Tangled', 'Umber', 'Velvet', 'Wandering', 'Yonder', 'Zephyr', 'Crooked', 'Drifting', 'Emerald', 'Fabled', 'Gentle', 'Hidden', 'Icy', 'Jolly', 'Lofty', 'Mossy', 'Northern', 'Ochre', 'Painted', 'Restless', 'Silver', 'Thorny', 'Upper', 'Verdant', 'Windy', 'Ancient', 'Bouncy', 'Copper', 'Dizzy'];
   const N_NOUN = ['Crossing', 'Highlands', 'Run', 'Reach', 'Passage', 'Frontier', 'Ascent', 'Ridge', 'Trail', 'Basin', 'Terraces', 'Spires', 'Meander', 'Gauntlet', 'Journey', 'Expanse', 'Stairway', 'Valleys', 'Horizon', 'Circuit', 'Labyrinth', 'Overlook', 'Wilds', 'Cascade', 'Traverse', 'Rise', 'Vista', 'Sprawl', 'Heights', 'Roam'];
-  function procDef(k) {
+  function procDef(k, sz) {   // (v263: sz = [how much wider, how many more levels up, how many more down] for a seed past the classic 50; the classic ones never pass it, so they stay exactly as they were)
     const r = rng(7001 + k * 7919), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), rf = (a, b) => a + r() * (b - a), pk = a => a[Math.floor(r() * a.length)];
     let half = ri(380, 900), up = ri(5, 12), dn = ri(2, 5), nb = ri(3, 6), flip = r() < 0.5;
+    if (sz) { half = Math.round(half * sz[0]); up = Math.min(17, up + sz[1]); dn = Math.min(8, dn + sz[2]); nb = Math.min(12, Math.round(nb * Math.sqrt(sz[0]))); }
     const LR = rng(31000 + k * 17), LK = ['full', 'taper', 'flare', 'diamond', 'hourglass', 'stair', 'ragged'], lk = LK[(k * 5 + (k >> 3)) % LK.length];
     const lay = { k: lk, lo: 0.88 + LR() * 0.12, w: 0.9, sgn: LR() < 0.5 ? -1 : 1, j: LR() < 0.5 ? 0.04 + LR() * 0.06 : 0 };
     
@@ -151,6 +152,33 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   }
   for (let k = 2; k < 50; k++) DEFS.push(procDef(k));
   { const used = {}; DEFS.forEach((d, i) => { let n = d.name; while (used[n]) n += ' II'; used[n] = 1; d.name = n; }); }
+  /* (v263) seeds: a million maps. 0 to 49 are the classic levels, exactly as they always were; every other number makes its own map from the same recipe,
+     most of them two or three times as big, some huge. Each seed also fixes its name, where the finish is, how many jackpots and which mini games it has. */
+  const SEEDS = 1000000, CLASSIC = DEFS.length;
+  const seedOk = s => Number.isInteger(s) && s >= 0 && s < SEEDS;
+  const seedClamp = s => { s = Math.floor(+s); return Number.isFinite(s) ? ((s % SEEDS) + SEEDS) % SEEDS : 0; };
+  const sHash = (s, salt) => { let h = (Math.imul((s >>> 0) ^ 0x5bd1e995, 2654435761) ^ Math.imul(salt + 0x27d4eb2d, 2246822519)) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+  function sizeOf(s) {   // 0 like the classic ones, 1 big (2 to 2.7 times as wide, more levels up and down), 2 huge (3 to 3.6 times)
+    if (s < CLASSIC) return 0; const u = sHash(s, 11) / 4294967296; return u < 0.14 ? 0 : u < 0.84 ? 1 : 2;
+  }
+  const N_OF = ['of Embers', 'of the Wilds', 'Beyond', 'of Echoes', 'of Glass', 'of the Deep', 'of Thorns', 'of Lanterns', 'of the North', 'of Storms', 'of Dust', 'of Moss', 'of the Moon', 'of Kings', 'of Mist', 'of Ash', 'of Bells', 'of Giants', 'of the Lost', 'of Tides', 'of Copper', 'of Feathers', 'of Clocks', 'of Shadows', 'of Honey', 'of Iron', 'of Whispers', 'of the Sun', 'of Frost', 'of Ruins'];
+  function nameOf(s) {   // a seed's name: the classic name, or one made from the seed (the same everywhere, for ever)
+    s = seedClamp(s); if (s < CLASSIC) return DEFS[s].name; const h = sHash(s, 3), h2 = sHash(s, 5);
+    const base = N_ADJ[h % N_ADJ.length] + ' ' + N_NOUN[(h >>> 8) % N_NOUN.length]; return (h2 & 3) === 0 ? base : base + ' ' + N_OF[(h2 >>> 4) % N_OF.length];
+  }
+  const defMemo = new Map();
+  function defOf(s) {   // the recipe of a seed's map
+    s = seedClamp(s); if (s < CLASSIC) return DEFS[s]; if (defMemo.has(s)) return defMemo.get(s);
+    const z = sizeOf(s), u = sHash(s, 7) / 4294967296, sz = z === 2 ? [3 + u * 0.6, 4 + (sHash(s, 8) % 3), 2 + (sHash(s, 9) % 2)] : z === 1 ? [2 + u * 0.7, 2 + (sHash(s, 8) % 3), 1 + (sHash(s, 9) % 2)] : [1 + u * 0.35, sHash(s, 8) % 2, 0];
+    const d = procDef(CLASSIC + (sHash(s, 1) % 999983), sz); d.name = nameOf(s); d.seed = 20000 + (sHash(s, 2) % 9000000);
+    defMemo.set(s, d); if (defMemo.size > 64) defMemo.delete(defMemo.keys().next().value); return d;
+  }
+  function fixedOf(s) {   // (v263) what a seed fixes besides its ground: u picks the finish among its finish spots, gk its mini games (layout and how many), and its jackpot count 1 to 5
+    s = seedClamp(s); const a = sHash(s, 21), b = sHash(s, 22), c = sHash(s, 23);
+    const n = b % 10 < 2 ? 0 : b % 10 < 6 ? 1 : b % 10 < 9 ? 2 : 3;   // (mostly one or two mini games, sometimes none, now and then three)
+    return { u: (a >>> 8) / 16777216, gk: (b >>> 12) % 4 + 4 * (n + 1), jk: 1 + (c % 5) };
+  }
+  const pubSeed = slot => sHash(Math.floor(slot) >>> 0, 41) % SEEDS;   // (v263: the public map for each 3-hour round: one of the million)
   // sensible hazards for each kind of place
   const TOPT = { snow: { ice: 0.35 }, icecave: { cave: 1, ice: 0.45 }, cave: { cave: 1 }, crystal: { cave: 1 }, mushroom: { cave: 1 }, volcano: { cave: 1, lavasea: 1, lava: 0.3, ice: 0 },
     swamp: { water: 0.3 }, jungle: { water: 0.2 }, dunes: { lava: 0.12 }, desert: { lava: 0.2 }, ashland: { lavasea: 1, lava: 0.3, ice: 0 }, night: { ice: 0.2 }, sky: { ice: 0.2 },
@@ -352,9 +380,9 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   const cache = {}, cacheOrder = [];
 
   function generate(idx) {
-    idx = ((idx % DEFS.length) + DEFS.length) % DEFS.length;
+    idx = seedClamp(idx);   // (v263: any seed)
     if (cache[idx]) return cache[idx];
-    const d = DEFS[idx];
+    const d = defOf(idx);
     const occ = Occ(), occB = Occ();   // occ: platforms + their jump room; occB: just the solid bodies (for floating districts)
     let ABS = null;
     const rects = [], gz = {};
@@ -1838,7 +1866,8 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     {
       // crates, boxes and balls: not inside solid or lava, and not hanging with nothing under them (a stack counts as support)
       const dims = k => (k === 0 || k === 5 ? [0.45, 0.9] : k === 1 ? [0.9, 1.8] : k === 2 ? [0.4, 0.8] : k === 3 ? [0.85, 1.7] : [0.35, 0.7]);
-      const order = props.slice().sort((a, b) => b[2] - a[2]), good = [];
+      const order = props.slice().sort((a, b) => b[2] - a[2]), good = [], byX = new Map();   // (v263: good ones kept by column too, so each only looks at its neighbours: big maps have thousands)
+      const nearGood = (x, f) => { const c0 = Math.floor(x); for (let c = c0 - 3; c <= c0 + 3; c++) { const a = byX.get(c); if (a) for (const o of a) if (f(o)) return true; } return false; };
       for (const q of order) {
         const [k, x, y0] = q, [hw, hh] = dims(k), cx = x + 0.5;
         let y = y0, bad = false;
@@ -1847,16 +1876,16 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
           // find what it comes to rest on: floor under its centre, or the top of a crate beneath it. Then sit exactly on it, so nothing drops or tips at the start.
           let best = null;
           for (let dy = 0; dy < 6; dy++) { const row = Math.floor(y + 0.12) + dy; if (SOLT(gt(Math.floor(cx), row))) { best = row; break; } if (gt(Math.floor(cx), row) === 2) break; }
-          for (const o of good) { const [hw2, hh2] = dims(o[0]), top = o[2] - hh2; if (Math.abs(o[1] - x) < hw2 + 0.02 && top >= y - 0.45 && top <= y + 6 && (best === null || top < best)) best = top; }
+          nearGood(x, o => { const [hw2, hh2] = dims(o[0]), top = o[2] - hh2; if (Math.abs(o[1] - x) < hw2 + 0.02 && top >= y - 0.45 && top <= y + 6 && (best === null || top < best)) best = top; return false; });
           if (best === null) bad = true;
           else if (gad.doors.some(dd => x + 0.5 + hw > dd[0] + 0.02 && x + 0.5 - hw < dd[0] + dd[2] - 0.02 && best > dd[1] && best - hh < dd[1] + dd[3]) ||
                    gad.btns.some(bb => x + 0.5 + hw > bb[0] && x + 0.5 - hw < bb[0] + 1 && Math.abs(best - bb[1]) < 0.3)) bad = true;   // not inside a gate, and not hiding a button
           else {
             q[2] = best;
-            for (const o of good) { const [hw2, hh2] = dims(o[0]); if (Math.abs(o[1] - x) < hw + hw2 - 0.06 && Math.abs((o[2] - hh2 / 2) - (best - hh / 2)) < (hh + hh2) / 2 - 0.06) { bad = true; break; } }   // two things never share the same space
+            if (nearGood(x, o => { const [hw2, hh2] = dims(o[0]); return Math.abs(o[1] - x) < hw + hw2 - 0.06 && Math.abs((o[2] - hh2 / 2) - (best - hh / 2)) < (hh + hh2) / 2 - 0.06; })) bad = true;   // two things never share the same space
           }
         }
-        if (bad) cleaned++; else good.push(q);
+        if (bad) cleaned++; else { good.push(q); const c = Math.floor(q[1]); if (!byX.has(c)) byX.set(c, []); byX.get(c).push(q); }
       }
       const gs = new Set(good), kept = props.filter(q => gs.has(q));
       props.length = 0; for (const q of kept) props.push(q);
@@ -1934,8 +1963,9 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
         for (let y = 1; y < H; y++) { const o = y * W, u = o - W; for (let x = 0; x < W; x++) air[o + x] = g8[u + x] === 0 ? Math.min(60000, air[u + x] + 1) : 0; }   // (row by row: quick)
         const st = [map.start[0] / TS, map.start[1] / TS], fz = (fins || []).concat([fin]).filter(Boolean).map(f => [f[0] + (f[2] || 2) / 2, f[1]]);
         const nK = want.length, run = new Int32Array(nK);   // (one pass over the level for all of them: flat solid ground with open air above (the arena, its billboard and a block more), a good way from the start and the finishes)
-        for (let fy = 5; fy < H - 1; fy++) { run.fill(0); const o = fy * W; for (let x = 1; x < W - 1; x++) {
+        for (let fy = 5; fy < H - 1; fy++) { run.fill(0); let rz = true; const o = fy * W; for (let x = 1; x < W - 1; x++) {
           const t = g8[o + x], ok = t === 1 || t === 3, a = air[o + x];
+          if (!ok) { if (!rz) { run.fill(0); rz = true; } continue; } rz = false;   /* (v263: not ground: every run is 0, the same as below, without the sums: big maps are made much quicker) */
           for (let q = 0; q < nK; q++) { const aw = dim[q][0], ah = dim[q][1]; run[q] = ok && a >= ah + 4 && fy > ah + 7 ? run[q] + 1 : 0;
             if (run[q] < aw + 2 || x % 3) continue; const x0 = x - aw;
             const cx = x0 + aw / 2, cy = fy - ah / 2, dS = 60 + aw / 2, dF = 45 + aw / 2; if ((cx - st[0]) ** 2 + (cy - st[1]) ** 2 < dS * dS) continue; let nf = false; for (let f = 0; f < fz.length && !nf; f++) nf = (cx - fz[f][0]) ** 2 + (cy - fz[f][1]) ** 2 < dF * dF; if (nf) continue;
@@ -1977,6 +2007,10 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
       }
       const drop = new Set(keep); map.coins = map.coins.filter((c, i) => !drop.has(i)); map.powers = pw.sort((a, b) => a[0] - b[0]); }
     try { Object.defineProperty(map, '_raw', { value: map, enumerable: false }); } catch (e) {}
+    if (idx >= CLASSIC) {   // (v263, new seeds only: the classic levels stay exactly as they were) every finish spot has open air over its flag: a little shape stamped on the ground there is cleared
+      const R2 = map.rects, at = (x, y) => { for (let k = R2.length - 1; k >= 0; k--) { const r = R2[k]; if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) return r[4]; } return 0; };
+      for (const f of (map.fins || [])) for (let y = f[1] - 4; y < f[1]; y++) for (let x = f[0]; x < f[0] + Math.max(3, Math.min(6, f[2] || 3)); x++) if (at(x, y) !== 0) R2.push([x, y, 1, 1, 0, 0, 0]);
+    }
     cache[idx] = finClean(map); cacheOrder.push(idx);
     while (cacheOrder.length > 3) delete cache[cacheOrder.shift()];   // (50 big maps would add up: only the latest few are kept)
     return cache[idx];
@@ -2054,22 +2088,43 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   function jackHash(m) { const cs = m.coins || []; if (JHC) { const c = JHC.get(m); if (c && c.cs === cs && c.n === cs.length) return c.h; } const h = jackHash0(m); if (JHC) JHC.set(m, { cs, n: cs.length, h }); return h; }
   function jackHash0(m) { let h = 2166136261 >>> 0; const cs = m.coins || []; h = Math.imul(h ^ cs.length, 16777619) >>> 0; for (let i = 0; i < cs.length; i += 7) { h = Math.imul(h ^ (cs[i][0] | 0), 16777619) >>> 0; h = Math.imul(h ^ (cs[i][1] | 0), 16777619) >>> 0; } return h >>> 0; }
   function jackRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function lavaSpots(m) {   // (v261) which of the map's own coin spots are in lava (v263: or in a gate) (the rects painted in order, as the world is made): no jackpot is put there
+    if (m._lv) return m._lv; const W = m.W, H = m.H, g = new Uint8Array(W * H), out = new Set();
+    for (const r of m.rects || []) for (let y = Math.max(0, r[1]); y < Math.min(H, r[1] + r[3]); y++) for (let x = Math.max(0, r[0]); x < Math.min(W, r[0] + r[2]); x++) g[y * W + x] = r[4];
+    for (const d of ((m.gadgets || {}).doors || [])) for (let y = Math.max(0, d[1]); y < Math.min(H, d[1] + d[3]); y++) for (let x = Math.max(0, d[0]); x < Math.min(W, d[0] + d[2]); x++) g[y * W + x] = 9;   // (v263: and gates: no chest stands in one)
+    const cs = m.coins || []; for (let i = 0; i < cs.length; i++) { const x = Math.floor(cs[i][0] / TS), y = Math.floor(cs[i][1] / TS); if (x >= 0 && x < W && y >= 0 && y < H && (g[y * W + x] === 2 || g[y * W + x] === 9)) out.add(i); }
+    try { Object.defineProperty(m, '_lv', { value: out, enumerable: false, writable: true, configurable: true }); Object.defineProperty(m, '_lg', { value: g, enumerable: false, writable: true, configurable: true }); } catch (e) {}
+    return out;
+  }
+  function nearLava(m, x, y) {   // (v263) lava a little below or beside a spot: a jackpot opened there would pour most of itself into it
+    const g = m._lg; if (!g) return false; const W = m.W, H = m.H, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
+    for (let yy = Math.max(0, ty - 14); yy < Math.min(H, ty + 19); yy++) for (let xx = Math.max(0, tx - 16); xx < Math.min(W, tx + 17); xx++) if (g[yy * W + xx] === 2) return true;
+    return false;
+  }
   function jackList(m, seed) {   // [{ i (its coin spot), x, y, c (coins), d (diamonds), big (a diamond jackpot) }]: 5 (or fewer on a tiny map). v250: seed = the game (a public round, or a private game): a new game, new places and new amounts
     if (!m) return []; seed = (seed >>> 0) || 0; const ck = m._jk || null; if (ck && ck.s === seed) return ck.L;
     const cs = m.coins || [], h = (jackHash(m) ^ Math.imul(seed + 0x9E37, 2654435761)) >>> 0, rnd = jackRnd(h), sx = m.start ? m.start[0] : 0, sy = m.start ? m.start[1] : 0;
     const rects = [].concat(...(m.gsets || [m.games || []])).filter(Boolean);
     const inGame = (x, y) => { const tx = x / TS, ty = y / TS; return rects.some(r => tx >= r.x0 - 2 && tx <= r.x1 + 2 && ty >= r.y0 - 2 && ty <= r.y1 + 2); };
-    const cand = []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (Math.hypot(c[0] - sx, c[1] - sy) < 14 * TS || inGame(c[0], c[1])) continue; cand.push(i); }
+    const lv = lavaSpots(m), cand = []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (lv.has(i)) continue; if (Math.hypot(c[0] - sx, c[1] - sy) < 14 * TS || inGame(c[0], c[1])) continue; cand.push(i); }
     for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
     const out = [];
-    for (const gap of [40, 24, 12, 4]) { for (const i of cand) { if (out.length >= JACK_MAX) break; const c = cs[i]; if (out.some(o => o.i === i || Math.hypot(o.x - c[0], o.y - c[1]) < gap * TS)) continue; out.push({ i, x: c[0], y: c[1] }); } if (out.length >= JACK_MAX) break; }
+    const nl = new Map(), near = i => { let v = nl.get(i); if (v === undefined) { v = nearLava(m, cs[i][0], cs[i][1]); nl.set(i, v); } return v; };   /* (v263: spots away from lava first; next to it only if a map has no other room) */
+    for (const far of [true, false]) { for (const gap of [40, 24, 12, 4]) { for (const i of cand) { if (out.length >= JACK_MAX) break; const c = cs[i]; if (far && near(i)) continue; if (out.some(o => o.i === i || Math.hypot(o.x - c[0], o.y - c[1]) < gap * TS)) continue; out.push({ i, x: c[0], y: c[1] }); } if (out.length >= JACK_MAX) break; } if (out.length >= JACK_MAX) break; }
     for (const o of out) { const big = rnd() < 0.35; o.big = big; o.c = big ? 150 + Math.floor(rnd() * 251) : 600 + Math.floor(rnd() * 1401); o.d = big ? 40 + Math.floor(rnd() * 81) : Math.floor(rnd() * 6); }
     try { Object.defineProperty(m, '_jk', { value: { s: seed, L: out }, enumerable: false, writable: true, configurable: true }); } catch (e) { try { m._jk = { s: seed, L: out }; } catch (x) {} }
     return out;
   }
   const jackCount = (m, seed) => 1 + (((jackHash(m) ^ Math.imul((seed >>> 0) + 7, 2246822519)) >>> 0) % 5);   // (how many are out when it is left to chance: 1 to 5, the same for everyone in this game)
   const jackKey = (i, seed) => 'j' + i + 'x' + ((seed >>> 0) % 2176782336).toString(36);   // (v250: a jackpot's pick-up name carries its game, so one taken in an earlier game never hides this game's)
-  const api = { TS, R, count: DEFS.length, names: DEFS.map(d => d.name), meta, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };
+  function metaOf(s) {   // (v263) what the picker shows for any seed without making its map: name, how long a run it is, which kinds of ground, and its size (0 classic, 1 big, 2 huge)
+    s = seedClamp(s); if (s < CLASSIC) return Object.assign({ name: DEFS[s].name, size: 0 }, meta[s]);
+    const d = defOf(s); return { name: d.name, len: Math.round((d.xr - d.xl) * 0.6), th: [...new Set((d.bands || []).map(b => b.g && b.g.th).filter(Boolean))], size: sizeOf(s) };
+  }
+  function finOf(s) {   // (v263) which of its finish spots a seed's finish is at, for good (a classic level: where it always was)
+    s = seedClamp(s); if (s < CLASSIC) return 0; const m = generate(s), n = (m.fins || [1]).length; return Math.min(n - 1, Math.floor(fixedOf(s).u * n));
+  }
+  const api = { TS, R, count: DEFS.length, CLASSIC, SEEDS, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallMaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);

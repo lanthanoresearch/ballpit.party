@@ -740,7 +740,7 @@
      every device works out the very same place; the server says when a run starts. The record: ['elv', left column, top row, bottom row], two blocks wide.
      Players ride it from above (and pass up through it from below); crates, balls and springs ride it too, and anything under it as it comes down is pushed
      out of the shaft. ---------- */
-  const ELV_W = 2, ELV_V = 100, ELV_WAIT = 3500, ELV_TH = 12, ELV_MIN = 3, ELV_MAX = 120, ELV_RUN = 300000, ELV_TRIP = 24000;   // (v259: up to 120 blocks deep; a tall one goes faster, so no trip takes more than ELV_TRIP)
+  const ELV_W = 2, ELV_V = 160, ELV_A = 120, ELV_WAIT = 3500, ELV_TH = 12, ELV_MIN = 3, ELV_MAX = 1e5, ELV_RUN = 300000;   // (v261: as deep as the map goes, no limit. It speeds up gently (ELV_A px/s each second) to its top speed ELV_V (4 blocks a second) and keeps to it, however tall: a taller one just takes longer)
   const elvGround = t => t === 1 || t === 3;   // (it stands on dirt or ice: never on lava, water, a spring or nothing at all)
   function elvQ(q) { return [Math.round(q[1]), Math.round(q[2]), Math.round(q[3])]; }
   function elvSides(w, x, yt, yb) {   // where its two buttons go: the top one on the ledge right by the shaft, the bottom one on the ground right beside the shaft (the side away from the ledge if it can)
@@ -795,7 +795,7 @@
     const [x, yt, yb] = elvQ(q); if (!w.elv) w.elv = [];
     let btns = q.length >= 6 ? elvBtnsOf(q) : null; if (!btns || !btns.length) { const sd = elvSides(w, x, yt, yb) || { tb: [x - 1, yt], bb: [x + ELV_W, yb] }; btns = [sd.bb, sd.tb]; }
     const e = { q: [x, yt, yb], x0: x * TS, x1: (x + ELV_W) * TS, top: yt * TS, bot: yb * TS, btns, uid: hash32('e' + x + ',' + yt), gone: false, s0: 0, p0: 0, end: 0, r0: 0 };
-    const d = e.bot - e.top; e.T = Math.max(1500, Math.min(d / ELV_V * 1000, Math.max(16000, ELV_TRIP))); e.cyc = 2 * e.T + 2 * ELV_WAIT;
+    const d = e.bot - e.top; e.T = Math.round(elvTripT(d)); e.cyc = 2 * e.T + 2 * ELV_WAIT;
     w.elv.push(e); return e;
   }
   const elvBtnEnd = (e, i) => { const B = e.btns[i]; return B && Math.abs(B[1] - e.q[1]) < Math.abs(B[1] - e.q[2]) ? 1 : 0; };   // (a button nearer the top calls it up to the top; one nearer the ground, down to the ground)
@@ -804,13 +804,23 @@
     return false;
   }
   function elvLow(w, e) {   // (should anything ever be in the shaft after all: it only goes down to just above it)
-    for (let r = e.q[1]; r < e.q[2]; r++) for (let c = e.q[0]; c < e.q[0] + ELV_W; c++) { const t = tile(w, c, r); if (t !== 0 && t !== 5) return r * TS - ELV_TH; }
-    return e.bot;
+    const now = Date.now(); if (e._lowAt !== undefined && now - e._lowAt < 250 && now >= e._lowAt) return e._low;   // (v261: looked at a few times a second at most: a shaft can be hundreds of blocks deep now)
+    let lo = e.bot; out: for (let r = e.q[1]; r < e.q[2]; r++) for (let c = e.q[0]; c < e.q[0] + ELV_W; c++) { const t = tile(w, c, r); if (t !== 0 && t !== 5) { lo = r * TS - ELV_TH; break out; } }
+    e._lowAt = now; e._low = lo; return lo;
   }
   const ELVP = { y: 0, vy: 0, st: 0 };
   /* (v257) one press, one trip: a press sends it to the other end, and there it stays until the next press. While it is on its way (or about to leave) a press does nothing,
      so it never turns round half way. Its trip is [s0: the moment it leaves, p0: the end it leaves from (0 the ground, 1 the ledge), end: the moment it gets there, r0: 2].
      A record without r0 = 2 (from before 257, or never pressed) is resting at the bottom. */
+  function elvTripT(d) { return 1000 * (d >= ELV_V * ELV_V / ELV_A ? d / ELV_V + ELV_V / ELV_A : 2 * Math.sqrt(Math.max(0, d) / ELV_A)); }   // (v261: how long a trip of d px takes: up to speed, along at it, and slowing to a stop)
+  function elvRide(d, T, tt) {   // (v261) how far along a trip of d px lasting T s it is after tt s, and how fast it goes (px/s): it gathers speed, keeps to its top speed, then slows. Never faster than ELV_V
+    let A = ELV_A, V, ta; const disc = A * A * T * T - 4 * A * d;
+    if (disc >= 0) { V = (A * T - Math.sqrt(disc)) / 2; ta = V / A; } else { ta = T / 2; A = 4 * d / (T * T); V = A * ta; }   // (a trip set by an older server, too short to reach its speed at this pace: it just speeds up and slows down)
+    if (tt <= 0) return [0, 0]; if (tt >= T) return [d, 0];
+    if (tt < ta) return [A * tt * tt / 2, A * tt];
+    if (tt > T - ta) { const r = T - tt; return [d - A * r * r / 2, A * r]; }
+    return [A * ta * ta / 2 + V * (tt - ta), V];
+  }
   function elvAt(w, e, t) {   // where its top is at the moment t (ms, the server's clock), how fast it moves (px/s) and st: 0 about to leave the bottom, 1 going up, 2 about to leave the top, 3 going down, 4 at rest at the bottom, 5 at rest at the top
     const d = e.bot - e.top; let y, vy = 0, st;
     if (e.r0 !== 2 || !e.s0) { st = 4; y = e.bot; }
@@ -818,8 +828,8 @@
       const up = !(e.p0 & 1), T = Math.max(1, e.end - e.s0);
       if (t < e.s0) { st = up ? 0 : 2; y = up ? e.bot : e.top; }   // (waiting a moment so whoever pressed can get on)
       else if (t >= e.end) { st = up ? 5 : 4; y = up ? e.top : e.bot; }   // (there: it stays)
-      else { const f = (t - e.s0) / T, s = (1 - Math.cos(Math.PI * f)) / 2, v = d * Math.PI / (2 * T) * Math.sin(Math.PI * f) * 1000;   // (eased: it starts and stops gently)
-        if (up) { y = e.bot - d * s; vy = -v; st = 1; } else { y = e.top + d * s; vy = v; st = 3; } }
+      else { const rd = elvRide(d, T / 1000, (t - e.s0) / 1000), s = rd[0], v = rd[1];   // (v261: it starts and stops gently, and in between keeps a steady top speed)
+        if (up) { y = e.bot - s; vy = -v; st = 1; } else { y = e.top + s; vy = v; st = 3; } }
     }
     const lo = elvLow(w, e); if (lo < e.bot && y > lo) { y = Math.max(e.top - ELV_TH, lo); vy = 0; }
     ELVP.y = y; ELVP.vy = vy; ELVP.st = st; return ELVP;
@@ -939,15 +949,14 @@
         const c0 = sd > 0 ? x + 1 : x - ELV_W; if (T(c0, y) !== 0 || T(c0 + 1, y) !== 0) continue;
         let r = y; while (r < H && r - y <= 26 && T(c0, r) === 0 && T(c0 + 1, r) === 0) r++;
         if (r - y < 6 || r - y > 24 || !elvGround(T(c0, r)) || !elvGround(T(c0 + 1, r))) continue;   // (a real drop, 6 to 24 blocks, onto solid ground)
-        const q = ['elv', c0, y, r]; if (!elvOk(w, q)) continue;
         if (Math.abs(c0 - sx) < 16 && Math.abs(y - sy) < 10) continue; if (Math.abs(c0 - fx) < 12 && Math.abs(y - fy) < 10) continue;
         let clash = false; for (let i = 0; i < nodes.length && !clash; i++) { const n = nodes[i]; if (n[0] + (n[2] || 1) > c0 - 1 && n[0] < c0 + ELV_W + 1 && n[1] > y - 4 && n[1] < r + 1) clash = true; }
-        if (!clash) cand.push([c0, y, r, hash32('el' + c0 + ',' + y)]);
+        if (!clash) cand.push([c0, y, r, hash32('el' + c0 + ',' + y)]);   /* (v263: whether one may really go there (elvOk, slow on a big map) is asked below, only of the few that could be picked: the same ones as before) */
       }
     }
     cand.sort((p, q) => p[3] - q[3]);
     const out = [], want = Math.max(1, Math.min(3, Math.round(W / 600)));
-    for (const c of cand) { if (out.length >= want) break; if (out.some(o => Math.abs(o[0] - c[0]) < 90)) continue; out.push(c); addElv(w, ['elv', c[0], c[1], c[2]]).nat = true; }
+    for (const c of cand) { if (out.length >= want) break; if (out.some(o => Math.abs(o[0] - c[0]) < 90)) continue; if (!elvOk(w, ['elv', c[0], c[1], c[2]])) continue; out.push(c); addElv(w, ['elv', c[0], c[1], c[2]]).nat = true; }
   }
   function hasSupport(w, d, H) {   // (a resting thing checks now and then that something is still under it: by the true shapes, with the thing let down a hair. Only what holds it from below counts, or being wedged between two sides at once, never a wall it leans on or a crate beside it, so nothing is ever left floating)
     const G = 2.5, sh = d.r ? null : shapeOf(d), ex = d.r || sh.ex, ey = d.r || sh.ey, dn = sh ? { x: sh.x, y: sh.y + G, hw: sh.hw, hh: sh.hh, c: sh.c, s: sh.s, ex: sh.ex, ey: sh.ey } : null, out = SUPO;
@@ -1251,10 +1260,12 @@
         let nx = px + vx * dt; if (solid(nx, py)) { vx = -vx * 0.35; nx = px; }
         vy += JF_G * dt; let ny = py + vy * dt;
         if (vy < 0 && solid(nx, ny - 6)) { vy = 0; ny = py; }
+        if (tile(w, Math.floor(nx / TS), Math.floor(ny / TS)) === 2) { px = nx; py = ny; t += dt; break; }   // (v261: into lava: it is gone there, never lying in it. Water is fine: it sinks to the bottom)
         if (vy > 0 && solid(nx, ny + 6)) { const ty = Math.floor((ny + 6) / TS); rx = nx; ry = ty * TS - JF_HOVER; lost = 0; t += dt; break; }
         px = nx; py = ny; if (py > killYAt(w, px) + 2 * TS || px < -OOB * TS || px > (w.W + OOB) * TS) { rx = px; ry = py; break; }
       }
-      if (lost) { rx = px; ry = py; }
+      if (lost) { rx = px; ry = py; }   // (gone: off the world, or into lava)
+      if (!lost && tile(w, Math.floor(rx / TS), Math.floor(ry / TS)) === 2) lost = 1;   // (v261: landed right at the edge of lava, where it would lie in it: gone too)
       out.push([++n, gem ? 'g' : 'c', worth, Math.round(x), Math.round(sy), Math.round(vy0), Math.round(rx), Math.round(ry), dl, Math.round(t * 1000), lost]);
     }
     return out;
@@ -2478,7 +2489,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { VERSION: 260, elvBusy, elvCarry, ELV_MAX, ELV_TRIP, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { VERSION: 263, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

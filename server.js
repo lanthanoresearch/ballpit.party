@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 260;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 263;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -609,7 +609,7 @@ const server = http.createServer((req, res) => {
   if (url === '/stats') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({
-      online, peak, slot: curSlot, map: maps.names[curSlot % maps.count], players: known.size, push: pushSubs.size,   // (players: everybody on record; if this drops to a few after a restart, the saved file is not surviving restarts)
+      online, peak, slot: curSlot, map: maps.nameOf(seedOfSlot(curSlot)), seed: seedOfSlot(curSlot), players: known.size, push: pushSubs.size,   // (players: everybody on record; if this drops to a few after a restart, the saved file is not surviving restarts)
       rooms: [...rooms.values()].filter(r => !r.priv).map(r => ({ id: r.id, players: r.players.size }))
     }));
   }
@@ -728,7 +728,7 @@ function srvMisc(w, q) {
   const k = q[0], TS = P.TS;
   if (k === 'bnc' || k === 'spr' || k === 'sspr') srvBounce(w, q[1], q[2], k === 'bnc' ? 2 : 1, k === 'sspr');
   else if (k === 'tl') { if (q[3] === -1) { const i = q[2] * w.W + q[1]; if (q[1] >= 0 && q[1] < w.W && q[2] >= 0 && q[2] < w.H) srvTerrain(w, q[1], q[2], w.orig[i]); } else srvTerrain(w, q[1], q[2], q[3]); }
-  else if (k === 'lav') { const i = q[2] * w.W + q[1]; if (q[2] < w.H && q[1] >= 0 && q[1] < w.W && (w.grid[i] === 1 || w.grid[i] === 3)) w.grid[i] = 2; }
+  else if (k === 'lav') { const i = q[2] * w.W + q[1]; if (q[2] < w.H && q[1] >= 0 && q[1] < w.W && (w.grid[i] === 1 || w.grid[i] === 3)) { w.grid[i] = 2; P.wakeAround(w, q[1] * TS - 4, q[2] * TS - 4, (q[1] + 1) * TS + 4, (q[2] + 1) * TS + 4); } }   // (v261: whatever rested on that ground wakes and sinks into the lava, never left lying on it)
   else if (k === 'see') { const cx = (q[1] + 1) * TS, cy = q[2] * TS - 46; w.see.push({ cx, cy, hl: (q[3] === 1 ? 5 : 3) * TS, tilt: 0, ang: 0, av: 0, tq: 0, uid: P.hash32('s' + Math.round(cx) + ',' + Math.round(cy)) }); }
   else if (k === 'base') P.addBase(w, q);
   else if (k === 'por') P.addPortal(w, q);
@@ -740,43 +740,48 @@ function srvMisc(w, q) {
 function srvGate(w, q) { P.addBuiltGate(w, q); }   // (a gate and its plate, or its red button)
 // where the finish is this round: each public map has up to 4 spots and a new one is drawn every round; a private world uses the one its host chose
 const mapMemo = new Map();   // maps made here and kept: making one is the single most expensive thing the server does, so the public map (and a few private ones) are made once and kept
-function genMap(i) {
-  i = ((i | 0) % maps.count + maps.count) % maps.count;
+const PUB_SEED = TEST_HOOKS && /^\d+$/.test(process.env.PUB_SEED || '') ? maps.seedClamp(+process.env.PUB_SEED) : -1;   // (tests only: every public round on this seed)
+const seedOfSlot = slot => slot >= PRIV_BASE ? maps.seedClamp(slot - PRIV_BASE) : PUB_SEED >= 0 ? PUB_SEED : maps.pubSeed(slot);   // (v263: a public round's map is one of the million seeds; a private world's slot is PRIV_BASE + its seed)
+const memoTrim = (...keep) => { const pub = seedOfSlot(curSlot); for (const k of mapMemo.keys()) { if (mapMemo.size <= 6) break; if (k !== pub && !keep.includes(k)) mapMemo.delete(k); } };   // (the oldest go first, never the public one)
+function genMap(i) {   // a seed's map (v263: any of the million)
+  i = maps.seedClamp(i);
   let m = mapMemo.get(i); if (m) { mapMemo.delete(i); mapMemo.set(i, m); return m; }
-  m = maps.generate(i); mapMemo.set(i, m); noteEv('a new map was made');
-  const keep = curSlot % maps.count; for (const k of mapMemo.keys()) { if (mapMemo.size <= 5) break; if (k !== keep) mapMemo.delete(k); }   // (the oldest go first, never the public one)
+  m = maps.generate(i); mapMemo.set(i, m); noteEv('a new map was made'); memoTrim(i);
   return m;
 }
-/* The next public map is made a few minutes early, and on the side (in a second thread), so the world everybody is playing in never stops for it */
-let genBusy = false;
+/* The next public map is made a few minutes early, and a private game's map as soon as it is asked for, on the side (in other threads), so the world
+   everybody is playing in never stops for it (v263: big maps take a second or more to make) */
+const genBusy = new Set();
+function mapWait(r, p, raw) {   // (v263) a private world opening while its map is still being made in another thread: the message is handled again in a moment (for up to 8 s; after that the map is made here)
+  const sd = seedOfSlot(rslot(r)); if (r.world || mapMemo.has(sd) || !genBusy.has(sd) || !p.reMsg) return false;
+  if (!r.mapWaitAt) r.mapWaitAt = Date.now(); if (Date.now() - r.mapWaitAt > 8000) return false;
+  p.msgs = Math.max(0, p.msgs - 1); setTimeout(() => { if (p.ws.readyState === 1) try { p.reMsg(raw, false); } catch (e) {} }, 60); return true;
+}
 function genAhead(i) {
-  i = ((i | 0) % maps.count + maps.count) % maps.count; if (mapMemo.has(i) || genBusy) return;
+  i = maps.seedClamp(i); if (mapMemo.has(i) || genBusy.has(i) || genBusy.size >= 2) return;
   let wk; try { const { Worker } = require('worker_threads'); wk = new Worker("const { parentPort, workerData } = require('worker_threads'); parentPort.postMessage(require(workerData.f).generate(workerData.i));", { eval: true, workerData: { f: require.resolve('./maps.js'), i } }); }
   catch (e) { genMap(i); return; }
-  genBusy = true;
-  wk.once('message', m => { if (!mapMemo.has(i) && m && m.W) { mapMemo.set(i, m); const keep = curSlot % maps.count; for (const k of mapMemo.keys()) { if (mapMemo.size <= 5) break; if (k !== keep && k !== i) mapMemo.delete(k); } } });
-  wk.once('error', () => {}); wk.once('exit', () => { genBusy = false; });
+  genBusy.add(i);
+  wk.once('message', m => { if (!mapMemo.has(i) && m && m.W) { mapMemo.set(i, m); memoTrim(i); } });
+  wk.once('error', () => {}); wk.once('exit', () => { genBusy.delete(i); });
 }
-setInterval(() => { if (nextAt(curSlot) - Date.now() < 3 * 60000) genAhead(curSlot + 1); }, 30000).unref();
-setTimeout(() => genAhead(curSlot), 50);   // (and the public map is made as soon as the server starts, before anybody arrives)   // (the next public map is made a few minutes early, while things are calm, not at the moment everybody is waiting for it)
-function finCount() { const m = genMap(curSlot); return (m.fins || [1]).length; }
+setInterval(() => { if (nextAt(curSlot) - Date.now() < 3 * 60000) genAhead(seedOfSlot(curSlot + 1)); }, 30000).unref();
+try { genMap(seedOfSlot(curSlot)); } catch (e) {}   // (v263: the public map is made before the server takes anybody in, so the first hello is answered at once)
+function finCount() { const m = genMap(seedOfSlot(curSlot)); return (m.fins || [1]).length; }
 function pickGk(id) {   // (v249) which mini games a public world plays this round: one of the map's four layouts, and how many of its games (MG_SET=0..3: that layout with all of them, none: no games, for tests)
   if (/^[0-3]$/.test(process.env.MG_SET || '')) return +process.env.MG_SET;
   if (process.env.MG_SET === 'none') return maps.gkMake(0, 0);
-  let h = Math.imul((curSlot | 0) * 7919 + (id | 0) * 1000003 + 977, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; h ^= h >>> 16;
-  const u = ((h >>> 8) % 1000) / 1000, n = u < 0.2 ? 0 : u < 0.55 ? 1 : u < 0.83 ? 2 : u < 0.93 ? 3 : u < 0.98 ? 4 : 5;   // (most rounds one or two, now and then none, rarely all of them)
-  return maps.gkMake((h >>> 0) % maps.GSETS, n);
+  return maps.fixedOf(seedOfSlot(curSlot)).gk;   // (v263: the map's seed fixes them, the same as anyone playing that seed gets)
 }
 function pickFin(id) {   // where the finish is in a public world: the same for this map and this world every time, so a server restart (or a world that empties and fills again) never moves it in the middle of a round
-  let h = Math.imul((curSlot | 0) * 1000003 + (id | 0) * 7919 + 40503, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
-  return (h >>> 0) % Math.max(1, finCount());
+  const sd = seedOfSlot(curSlot); if (sd < maps.CLASSIC) return 0; const n = finCount(); return Math.min(n - 1, Math.floor(maps.fixedOf(sd).u * n));   // (v263: the map's seed fixes where its finish is: the same sum as maps.finOf, from the map made here)
 }
 /* A guard against too many private games at once. Plenty can run side by side; a new one is only turned away when there are a great many already,
    or when the server is truly falling behind (it has already dropped to its slowest setting) while a fair number are open. */
 const PRIV_ROOMS = Math.max(4, +process.env.PRIV_ROOMS || 80), PRIV_ROOMS_BUSY = Math.max(2, +process.env.PRIV_ROOMS_BUSY || 12);
 function privCount() { let n = 0; for (const r of rooms.values()) if (r.priv) n++; return n; }
 function privFull() { const n = privCount(); return n >= PRIV_ROOMS || (health.level >= 3 && n >= PRIV_ROOMS_BUSY); }
-function roomMap(room) { return maps.withGames(maps.withFin(genMap(rslot(room)), room.fk | 0), room.gk | 0); }
+function roomMap(room) { return maps.withGames(maps.withFin(genMap(seedOfSlot(rslot(room))), room.fk | 0), room.gk | 0); }
 const inZoneT = (w, tx, ty) => P.zoneT(w.map, tx, ty);
 function miscOkZ(w, q) {   // (the same rule every device uses: nothing built in the start zone or around the finish, wherever the finish is this round)
   if (!Array.isArray(q)) return false;
@@ -793,7 +798,7 @@ const gSigOf = B => B ? (B.props || []).length + '|' + (B.gates || []).length + 
 function roomWorld(room) {
   if (room.world) return room.world;
   const m = roomMap(room), w = P.makeWorld(m); cost.opens++;
-  w.orig = w.grid.slice(); w.closeDelay = 0.6; w.focus = []; w.follow = false;
+  w.orig = w.grid.slice(); w.closeDelay = 0.15;   /* (v262: a plate gate shuts almost the moment nothing is on its plate: just enough not to flicker, never long enough to run through after stepping off) */  w.focus = []; w.follow = false;
   const B = bstate(room);
   owDiff(B, () => { P.normBuild(B); if (B.props) for (let i = B.props.length - 1; i >= 0; i--) if (P.zoneP(m, B.props[i][1], B.props[i][2], P.TS * 0.6)) B.props.splice(i, 1); });   // (nothing built stands in the no-build circles: the same rule every device uses)
   (B.dels || []).forEach(q => { try { if (P.coordDel(q)) P.applyDel(w, q); } catch (e) {} });   // (the map's own portals and boosters that were deleted: before anything built goes in)
@@ -847,26 +852,27 @@ const ROOM_KEEP_MS = 15 * 60 * 1000;
    What was built (dirt, gates, props) and where every crate and ball is are written to disk, so a world that empties out, or a server that restarts, comes back exactly as it was
    (until the map changes). */
 const WORLD_FILE = process.env.WORLD_FILE || path.join(path.dirname(LINKS_FILE), 'world.json');
-const savedWorlds = new Map(); let worldsDirty = false;
+const savedWorlds = new Map(), WORLDS_KEEP = 40; let worldsDirty = false;
 try {
   const o = JSON.parse(fs.readFileSync(WORLD_FILE, 'utf8'));
   if (o && o.maps) for (const k in o.maps) { const v = o.maps[k]; if (v && Array.isArray(v.dyn) && /^\d+:\d+$/.test(k)) savedWorlds.set(k, v); }   // (every map keeps what was built on it, for good: it comes back with the map)
-  else if (o && Number.isFinite(o.slot)) for (const k in (o.rooms || {})) { const v = o.rooms[k]; if (v && Array.isArray(v.dyn)) savedWorlds.set((o.slot % maps.count) + ':' + k, v); }   // (the older kind of file: one map only)
+  else if (o && Number.isFinite(o.slot)) for (const k in (o.rooms || {})) { const v = o.rooms[k]; if (v && Array.isArray(v.dyn)) savedWorlds.set(seedOfSlot(o.slot) + ':' + k, v); }   // (the older kind of file: one map only)
   console.log('Restored ' + savedWorlds.size + ' worlds from ' + WORLD_FILE);
 } catch (e) {}
 function snapRoom(r) {
   const w = r.world; if (!w) return r.snapDyn !== undefined ? { build: r.build || null, tk: takenList(r), dyn: r.snapDyn, see: r.snapSee } : r.build ? { build: r.build, tk: takenList(r), dyn: [], see: [] } : null;
   return { build: r.build || null, tk: takenList(r), dyn: w.dyn.map(d => d.burn >= 1e9 ? [0, 0, 0, d.uid >>> 0, 1] : [Math.round(d.x * 100) / 100, Math.round(d.y * 100) / 100, Math.round(d.rot * 10000) / 10000, d.uid >>> 0]), see: w.see.map(q => [q.uid >>> 0, Math.round(q.ang * 1000) / 1000]) };   // (each thing by its name, so nothing can ever be put back in another's place; teeter-totters too)
 }
-const wkey = id => (curSlot % maps.count) + ':' + id;   // a public world is remembered by its map and its room, never by when it was played
+const wkey = id => seedOfSlot(curSlot) + ':' + id;   // a public world is remembered by its map and its room, never by when it was played
 const worldStr = new Map();   // each remembered world, already written out as text: only the worlds people are in are written out again
 let worldFileStr = '';
 function keepWorlds(sync) { const t0 = performance.now(); try { keepWorlds0(sync); } finally { if (performance.now() - t0 > 15) noteEv('the worlds were saved'); } }   // (noted only when it took a while)
 function keepWorlds0(sync) {
   for (const [id, r] of rooms) if (!r.priv && (r.world || r.snapDyn !== undefined || r.build)) {
-    const k = wkey(id), sn = snapRoom(r), t = JSON.stringify(sn); savedWorlds.set(k, sn);
+    const k = wkey(id), sn = snapRoom(r), t = JSON.stringify(sn); savedWorlds.delete(k); savedWorlds.set(k, sn);   /* (to the end: the newest last) */
     if (worldStr.get(k) !== t) { worldStr.set(k, t); worldsDirty = true; }   // (nothing moved and nothing was built: nothing to write)
   }
+  { const cur = seedOfSlot(curSlot) + ':'; for (const k of savedWorlds.keys()) { if (savedWorlds.size <= WORLDS_KEEP) break; if (!k.startsWith(cur)) { savedWorlds.delete(k); worldsDirty = true; } } }   /* (v263: with a million maps one seldom comes round again, so only the latest few are kept: the file and the memory stay small) */
   if (!worldsDirty) return; worldsDirty = false;
   const parts = []; savedWorlds.forEach((v, k) => { let t = worldStr.get(k); if (t === undefined) { t = JSON.stringify(v); worldStr.set(k, t); } parts.push(JSON.stringify(k) + ':' + t); });
   for (const k of worldStr.keys()) if (!savedWorlds.has(k)) worldStr.delete(k);
@@ -961,7 +967,8 @@ function simTick() {
     const act = room.actL || (room.actL = []); act.length = 0; for (const p of room.players.values()) { if (p.has && !p.dead && !p.hidden && p.ws.readyState === 1) { act.push(p); p._act = room.tk + 1; } }   // (who is really playing here right now; reused, nothing new made each update)
     if (act.length) room.aloneT = 0; else room.aloneT = (room.aloneT || 0) + dtReal;
     if (!act.length && !(room.world && room.world.nAct > 0 && room.aloneT < 30)) continue;   // (with nobody there, the world still runs until everything that was moving has come to rest, and never more than 30 seconds)
-    if (room.priv && privHold(room, now)) continue;   // (a private world that has just opened waits for its host's device to send it: everything built, then where everything is. Only then is it sent to anyone, all at once, as the public world is)
+    if (room.priv && privHold(room, now)) continue;
+    if (room.priv && !room.world && genBusy.has(seedOfSlot(rslot(room))) && !mapMemo.has(seedOfSlot(rslot(room))) && Date.now() - (room.mapWaitAt || now) < 8000) continue;   /* (v263: its map is still being made on the side) */   // (a private world that has just opened waits for its host's device to send it: everything built, then where everything is. Only then is it sent to anyone, all at once, as the public world is)
     const w = roomWorld(room), slot = rslot(room) & 0xFFFF;
     if (!w._rested) { w._rested = true; try { P.restAll(w); } catch (e) {} }   // (a world just put together from memory: what lies at rest is at rest from the start, so a big world opens without everything in it being worked out all over again)
     room.tk++;
@@ -1130,17 +1137,18 @@ function bcastFrom(room, from, obj) {   // something said by one player: to ever
   const talk = obj.t === 'text' || obj.t === 'say' || obj.t === 'emo'; if (talk && from.noChat) return;   // (v249: no chat from or to a player with chat off)
   for (const q of room.players.values()) if (q !== from && q.ws.readyState === 1 && !(talk && q.noChat) && !(from.pub && q.pub && blocked(from.pub, q.pub))) q.ws.send(s);
 }
-/* ---------- coins, diamonds, sushi and flowers are shared in a world: whoever touches one first gets it, and it is gone for everybody until it comes back 10 minutes later ---------- */
-const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000;
+/* ---------- coins, diamonds, sushi and flowers are shared in a world: whoever touches one first gets it, and it is gone for everybody. v261: coins and diamonds stay
+   gone for the rest of the game (3 hours, as long as a public map lasts; a new map has them all again); sushi and flowers come back 10 minutes later ---------- */
+const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = 3 * 3600000, BACK_MAX = COIN_BACK + 60000;
 const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(5, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
 const takenList = r => { const now = Date.now(), out = []; if (r.taken) for (const [k, t] of r.taken) { if (t > now) out.push([k, t]); else r.taken.delete(k); } return out; };
-const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + JACK_BACK + 60000) m.set(e[0], e[1]); return m; };
+const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + BACK_MAX) m.set(e[0], e[1]); return m; };
 const privTaken = new Map();   // what was taken in each player's own private world, kept while it is closed (it comes back 10 minutes after it was taken, as everywhere): leave and come straight back, and it is still gone
 function privTakenKeep(r) { if (!r || !r.priv || !r.priv.hostPub) return; const L = takenList(r); if (L.length) privTaken.set(privKey(r.priv.hostPub), { idx: r.priv.idx, L }); else privTaken.delete(privKey(r.priv.hostPub)); if (privTaken.size > 5000) privTaken.delete(privTaken.keys().next().value); }
 function privTakenGet(r) { const e = r && r.priv && r.priv.hostPub ? privTaken.get(privKey(r.priv.hostPub)) : null; return e && e.idx === r.priv.idx ? takenFrom(e.L) : new Map(); }
 /* (v250) jackpots: which ones a game has comes from its seed: a public round's slot, or what the host of a private game drew for this game. Opening
    one makes a fountain (P.jackFountain) kept in r.jdr until every piece is taken (or 10 minutes) */
-const jackSeedOf = r => (r && r.priv ? (r.jks >>> 0) : (rslot(r) >>> 0));
+const jackSeedOf = r => (r && r.priv ? (r.jks >>> 0) : (seedOfSlot(curSlot) >>> 0));   // (v263: a public round's jackpots are where its map's seed puts them)
 const JDR_LIFE = 10 * 60000;
 function jackBurst(r, p, k, now) {
   const m = roomMap(r), sd = jackSeedOf(r), q = maps.jackList(m, sd)[+k[1]]; if (!q) return;
@@ -1480,14 +1488,14 @@ wss.on('connection', (ws, req) => {
   ws.on('pong', () => { ws.isAlive = true; if (p.pingAt) { const r = Math.min(1500, Date.now() - p.pingAt + 2 * TEST_LAG);   /* (TEST_LAG: tests only, the ping itself is not held back) */ p.rtt = p.rtt ? p.rtt * 0.7 + r * 0.3 : r; p.pingAt = 0; } });
   const rate = setInterval(() => { if (p.msgs > 1500 || p.bytes > 8e6) { DROPS.flood++; try { ws.terminate(); } catch (e) {} } p.msgs = 0; p.bytes = 0; if (p.room && !p.pingAt && ++p.pn % 2 === 0) { p.pingAt = Date.now(); try { ws.ping(); } catch (e) {} } else if (p.pingAt && Date.now() - p.pingAt > 3000) p.pingAt = 0; }, 1000);   // (how long a message takes there and back, so what they push is pushed where they really are)
 
-  const wsOnMsg = TEST_LAG > 0 ? fn => ws.on('message', (a, b) => setTimeout(() => fn(a, b), TEST_LAG)) : fn => ws.on('message', fn);   // (tests only: TEST_LAG holds back every message from a device that long, like a far-away player)
+  const wsOnMsg = TEST_LAG > 0 ? fn => { p.reMsg = fn; ws.on('message', (a, b) => setTimeout(() => fn(a, b), TEST_LAG)); } : fn => { p.reMsg = fn; ws.on('message', fn); };   /* (v263: p.reMsg: a message handled again a moment later, see mapWait) */   // (tests only: TEST_LAG holds back every message from a device that long, like a far-away player)
   wsOnMsg((raw, isBinary) => {
     useIn((raw && raw.length || 0) + 8);
     p.lastMsg = Date.now(); p.bytes = (p.bytes || 0) + (raw && raw.length || 0);
     if (++p.msgs > 200 || p.bytes > 6e6) return;      // simple flood protection (positions alone can be 60 a second; a whole world sent back after a restart is a few MB). Far past that, the connection is closed
     if (isBinary) {                                   // a position update: [0x70][slot u16][x/2 u16][y u16 (65535 = dead)][vx/5 i8][vy/20 i8][time u15 | grounded<<15]
-      if (!p.room || (raw.length < 11 || raw.length > 13) || raw[0] !== 0x70 || raw.readUInt16LE(1) !== (rslot(p.room) & 0xFFFF)) return;
-      const x = Math.min(131000, raw.readUInt16LE(3) * 2) - P.POFF, yr = raw.readUInt16LE(5), d = yr === 65535 ? 1 : 0;   // (shifted: see P.POFF)
+      if (!p.room || (raw.length < 11 || raw.length > 14) || raw[0] !== 0x70 || raw.readUInt16LE(1) !== (rslot(p.room) & 0xFFFF)) return;
+      const x = Math.min(33000000, (raw.readUInt16LE(3) + (raw.length >= 14 ? raw[13] * 65536 : 0)) * 2) - P.POFF,   /* (v263: a 14th byte, the high bits of x on a very wide map) */ yr = raw.readUInt16LE(5), d = yr === 65535 ? 1 : 0;   // (shifted: see P.POFF)
       const y = d ? p.y : Math.min(65533, yr) - P.POFF, vx = raw.readInt8(7) * 5, vy = raw.readInt8(8) * 20, st = raw.readUInt16LE(9);
       if (p.moved && p.has && !p.dead && !d && p.st !== st) { const h = p.hist || (p.hist = []); if (h.length < 16) h.push([p.x, p.y, p.vx, p.vy, p.st]); }   // (several updates came in at once, after a hiccup on their connection: the ones in between are passed on too, so everyone still sees the whole path of a jump)
       if (p.x !== x || p.y !== y || p.dead !== d || p.vx !== vx || p.vy !== vy || p.st !== st || !p.has) p.moved = true;
@@ -1495,7 +1503,7 @@ wss.on('connection', (ws, req) => {
       p.x = x; p.y = y; p.posAt = Date.now(); p.dead = d; p.vx = d ? 0 : vx; p.vy = d ? 0 : vy; p.st = st; p.has = true; if (p.pub && !p.playedMark) { if (!p.firstPos) p.firstPos = Date.now(); else if (Date.now() - p.firstPos > 1500) { p.playedMark = true; const k = known.get(p.pub); if (k && !k.played) { k.played = 1; linksDirty = true; } } }   // (in the game for a moment or two: from now on they can always be found and invited)
       { const now = Date.now(), c15 = st & 0x7FFF; p.cU = p.cU === undefined ? c15 : p.cU + ((c15 - (p.cU & 0x7FFF)) & 0x7FFF); const off = now - p.cU; if (p.cOff === undefined || off < p.cOff || off > p.cOff + 2000) p.cOff = off; else p.cOff += 0.05; p.tPos = Math.min(now, p.cU + p.cOff); }
       warpCheck(p, x, y, d);   // (when this was true on their device, on this clock: an update held up on the way is carried on further, so their point never lurches back when updates come bunched)
-      p.press = !d && raw.length >= 12 && (raw[11] & 1) ? 1 : 0; p.pv = !d && raw.length >= 12 && (raw[11] & 2) ? 1 : 0; p.rvx = d ? 0 : raw.length === 13 ? raw.readInt8(12) * 5 : p.pv ? 0 : vx;   // (rvx: how fast they really move, which is what everybody else is shown)   // (pv: the speed is how hard they push against something that holds them, not how fast they move)
+      p.press = !d && raw.length >= 12 && (raw[11] & 1) ? 1 : 0; p.pv = !d && raw.length >= 12 && (raw[11] & 2) ? 1 : 0; p.rvx = d ? 0 : raw.length >= 13 ? raw.readInt8(12) * 5 : p.pv ? 0 : vx;   // (rvx: how fast they really move, which is what everybody else is shown)   // (pv: the speed is how hard they push against something that holds them, not how fast they move)
       return;
     }
     let m;
@@ -1524,14 +1532,14 @@ wss.on('connection', (ws, req) => {
       let fr = null, room = null, priv = null;
       if (!lobby && m.host && typeof m.host === 'object') {   // open a world of your own for friends: your solo level and what you built on it
         if (!p.pub) { send(p, { t: 'jno', why: 'nodev' }); return; }
-        const key = privKey(p.pub), lv = m.host.m | 0;
+        const key = privKey(p.pub), lv = maps.seedClamp(m.host.m | 0); genAhead(lv);   // (v263: its map, made on the side while what they built comes in)
         const hr0 = rooms.get(key);
-        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = !!m.host.bots; hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.jk = jkOf(m.host.jk); if (Number.isFinite(+m.host.jks) && (+m.host.jks >>> 0) !== (hr0.jks >>> 0)) { hr0.jks = +m.host.jks >>> 0; hr0.jdr = null; } room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
+        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = !!m.host.bots; hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.sh = m.host.sh !== 0; hr0.jk = jkOf(m.host.jk); if (Number.isFinite(+m.host.jks) && (+m.host.jks >>> 0) !== (hr0.jks >>> 0)) { hr0.jks = +m.host.jks >>> 0; hr0.jdr = null; } room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
         else if (hr0) { send(p, { t: 'jno', why: 'busy' }); return; }
         else {
         if (privFull()) { send(p, { t: 'jno', why: 'load' }); return; }   // (too many private games for this server to run well: the public world and offline games are still there)
         const props = [], gates = [], misc = [], cps = [], dels = [];   // (what the host built arrives right after, in small pieces)
-        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min((genMap(Math.max(0, Math.min(maps.count - 1, lv))).fins || [1]).length - 1, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: !!m.host.bots, fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + Math.max(0, Math.min(maps.count - 1, lv)), idx: Math.max(0, Math.min(maps.count - 1, lv)), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
+        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min(3, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: !!m.host.bots, fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, sh: m.host.sh !== 0, jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + maps.seedClamp(lv), idx: maps.seedClamp(lv), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
         rooms.set(key, room); p.room = room; fr = { full: [] }; room.taken = privTakenGet(room);   // (coins taken here a moment ago, before the world closed, are still taken)
         }
       } else if (!lobby && typeof m.join === 'string' && PUB.test(m.join)) {   // go to a friend's world
@@ -1561,8 +1569,8 @@ wss.on('connection', (ws, req) => {
         if (online > usage.pkPl) { usage.pkPl = online; usage.pkPlAt = Date.now(); }
         send(p, {
           t: 'welcome', v: GAME_V, elv: room.world && room.world.elv ? room.world.elv.filter(e => e.s0 && !e.gone).map(e => [e.uid, ...P.elvRun(e)]) : [], taken: takenList(room), jdr: jdrSnap(room, Date.now()), jks: jackSeedOf(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
-          name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: rslot(room), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
-          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, jk: room.jk, jks: room.jks >>> 0 } : undefined,
+          name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: rslot(room), sd: seedOfSlot(rslot(room)), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
+          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, sh: room.sh === false ? 0 : 1, jk: room.jk, jks: room.jks >>> 0 } : undefined,
           players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeOf(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
         });
         p.dver = null; if (room.world) { send(p, doorPacket(room)); plankSend(room, room.world.see, p); }
@@ -1630,7 +1638,7 @@ wss.on('connection', (ws, req) => {
       const pos = pickPos(r, m.k); if (!pos) { send(p, { t: 'tookno', k: m.k }); return; }
       const tk = r.taken || (r.taken = new Map());
       if ((tk.get(m.k) || 0) > now || Math.hypot(pos[0] - p.x, pos[1] - p.y) > 420) { send(p, { t: 'tookno', k: m.k, back: tk.get(m.k) || 0 }); return; }
-      const back = m.k[0] === 'q' ? now + JDR_LIFE : now + (m.k[0] === 'j' ? JACK_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again)
+      const back = m.k[0] === 'q' ? now + JDR_LIFE : now + (m.k[0] === 'j' ? JACK_BACK : m.k[0] === 'c' ? COIN_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again; v261: coins and diamonds stay taken for the rest of the game)
       if (m.k[0] === 'q' && r.jdr) r.jdr.delete(+m.k.slice(1));
       broadcast(r, { t: 'took', k: m.k, back }, p); send(p, { t: 'took', k: m.k, back, mine: 1 });
       if (m.k[0] === 'j') { try { jackBurst(r, p, m.k, now); } catch (e) { errLog('jackpot', e); } }   // (v250: it bursts into a fountain)
@@ -1644,7 +1652,7 @@ wss.on('connection', (ws, req) => {
       const str = u.a.join(''); let o = null; try { o = JSON.parse(str); } catch (e) {}
       const to = Array.isArray(m.to) ? [...new Set(m.to.filter(x => typeof x === 'string' && PUB.test(x) && x !== p.pub))].slice(0, 50) : [];
       const idx = m.idx | 0;
-      if (!o || typeof o !== 'object' || !o.o || typeof o.o !== 'object' || !Array.isArray(o.o.buys) || idx < 0 || idx >= maps.count || (o.idx | 0) !== idx || !to.length) { send(p, { t: 'shno', why: 'bad' }); return; }
+      if (!o || typeof o !== 'object' || !o.o || typeof o.o !== 'object' || !Array.isArray(o.o.buys) || idx < 0 || idx >= maps.SEEDS || (o.idx | 0) !== idx || !to.length) { send(p, { t: 'shno', why: 'bad' }); return; }
       let total = 0; for (const v of shares.values()) total += v.data.length;
       const now = Date.now(), nThings = (o.o.buys.length | 0) + ((o.o.gates || []).length | 0) + ((o.o.misc || []).length | 0) + ((o.o.cps || []).length | 0); let sent = 0;
       for (const t of to) {
@@ -1850,6 +1858,7 @@ wss.on('connection', (ws, req) => {
       if (r.taken.size) broadcast(r, { t: 'tkall', taken: takenList(r) });   // (and what was already taken here, for everyone in it)   // (anyone who came in before it had all arrived loads the world again, now complete)
     } else if (m.t === 'pseed') {   // the host of a private world says where everything is in it: their device is that world's memory
       const r = p.room; if (!r || !r.priv || r.priv.owner !== p.id || Date.now() - (r.priv.at || 0) > 90000 || !Array.isArray(m.d)) return;
+      if (mapWait(r, p, raw)) return;   /* (v263: its map is still being made on the side: this part waits for it, instead of the whole server stopping to make it again) */
       const rows = m.d.slice(0, 500).filter(q => Array.isArray(q) && q.length >= 4 && q.slice(0, 4).every(Number.isFinite));
       const w = roomWorld(r);
       for (const q of rows) { const d = w.dynBy.get(q[0] >>> 0); if (!d || d.gone) continue; if (q[4]) { d.burn = 1e9; d.x = d.y = -99999; } else { d.x = q[1]; d.y = q[2]; d.rot = q[3]; d.burn = 0; } d.vx = d.vy = 0; d.av = 0; d.nap = true; d.rest = 0; d.ver = ++r.verN;
@@ -2048,7 +2057,7 @@ wss.on('connection', (ws, req) => {
       r.botsOn = !!m.on; if (m.fill !== undefined) r.fill = fillOf(m.fill); r.botT = Math.min(r.botT || 0, 0.5);   // (the bots come or go to match at once)
     } else if (m.t === 'rules') {   // the host of a private world changes its game settings ("no cheats", unlimited coins): everyone there is told
       const r = p.room; if (!r || !r.priv || r.priv.owner !== p.id) return;
-      if (m.nc !== undefined) r.noCheats = !!m.nc; if (m.ul !== undefined) r.unl = !!m.ul; if (m.mb !== undefined) r.mgb = !!m.mb; if (m.jk !== undefined) r.jk = jkOf(m.jk); broadcast(r, { t: 'rules', nc: r.noCheats ? 1 : 0, ul: r.unl ? 1 : 0, mb: r.mgb ? 1 : 0, jk: r.jk });
+      if (m.nc !== undefined) r.noCheats = !!m.nc; if (m.ul !== undefined) r.unl = !!m.ul; if (m.mb !== undefined) r.mgb = !!m.mb; if (m.sh !== undefined) r.sh = m.sh !== 0; if (m.jk !== undefined) r.jk = jkOf(m.jk); broadcast(r, { t: 'rules', nc: r.noCheats ? 1 : 0, ul: r.unl ? 1 : 0, mb: r.mgb ? 1 : 0, sh: r.sh === false ? 0 : 1, jk: r.jk });
     } else if (m.t === 'gift') {   // coins and diamonds from one player to another in the same world (the giver's device takes them off first)
       const gid = typeof m.gid === 'string' && /^[a-z0-9]{6,16}$/.test(m.gid) ? m.gid : '', c = Math.max(0, Math.min(1e6, Math.floor(+m.c || 0))), g = Math.max(0, Math.min(1e4, Math.floor(+m.g || 0)));   // (never more than a million coins and ten thousand diamonds at once)
       const seen = p.pub ? (giftSeen.get(p.pub) || (giftSeen.set(p.pub, []), giftSeen.get(p.pub))) : [];
@@ -2226,12 +2235,13 @@ function relayTick() {   // (runs right after each world update, in the same pac
       }
       if (!hits.length) continue;
       let extra = 0; for (const h of hits) if (!h[1] && !h[0].dead && h[0].hist) extra += h[0].hist.length;
-      const buf = Buffer.allocUnsafe(3 + (hits.length + extra) * 12);
-      buf[0] = 1; buf.writeUInt16LE(rslot(room) & 0xFFFF, 1);
+      let wide = false; for (const h of hits) { if (((h[0].x + P.POFF) >> 1) > 65535) wide = true; if (h[0].hist) for (const q of h[0].hist) if (((q[0] + P.POFF) >> 1) > 65535) wide = true; }   /* (v263: someone far along a very wide map: type 11, the same with a 13th byte for the high bits of x) */
+      const RL = wide ? 13 : 12, XW = v => Math.max(0, Math.min(0xFFFFFF, (v + P.POFF) >> 1)), buf = Buffer.allocUnsafe(3 + (hits.length + extra) * RL);
+      buf[0] = wide ? 11 : 1; buf.writeUInt16LE(rslot(room) & 0xFFFF, 1);
       for (const h of hits) {
-        if (!h[1] && !h[0].dead && h[0].hist) for (const q of h[0].hist) { const o = 3 + k * 12; k++; buf.writeUInt32LE(h[0].id, o); buf.writeUInt16LE(Math.max(0, Math.min(65535, (q[0] + P.POFF) >> 1)), o + 4); buf.writeUInt16LE(Math.max(0, Math.min(65533, q[1] + P.POFF)), o + 6); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[2] / 5))), o + 8); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[3] / 20))), o + 9); buf.writeUInt16LE(q[4] & 0xFFFF, o + 10); }   // per player: id u32, x/2 u16, y u16 (65535 = just died, 65534 = out of range), vx/5 i8, vy/20 i8, time+grounded u16
-        const p = h[0], o = 3 + k * 12, gone = h[1] || p.dead; k++;
-        buf.writeUInt32LE(p.id, o); buf.writeUInt16LE(Math.max(0, Math.min(65535, (p.x + P.POFF) >> 1)), o + 4); buf.writeUInt16LE(h[1] ? 65534 : p.dead ? 65535 : Math.max(0, Math.min(65533, p.y + P.POFF)), o + 6);
+        if (!h[1] && !h[0].dead && h[0].hist) for (const q of h[0].hist) { const o = 3 + k * RL; k++; buf.writeUInt32LE(h[0].id, o); buf.writeUInt16LE(XW(q[0]) & 0xFFFF, o + 4); if (wide) buf[o + 12] = XW(q[0]) >> 16; buf.writeUInt16LE(Math.max(0, Math.min(65533, q[1] + P.POFF)), o + 6); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[2] / 5))), o + 8); buf.writeInt8(Math.max(-127, Math.min(127, Math.round(q[3] / 20))), o + 9); buf.writeUInt16LE(q[4] & 0xFFFF, o + 10); }   // per player: id u32, x/2 u16, y u16 (65535 = just died, 65534 = out of range), vx/5 i8, vy/20 i8, time+grounded u16
+        const p = h[0], o = 3 + k * RL, gone = h[1] || p.dead; k++;
+        buf.writeUInt32LE(p.id, o); buf.writeUInt16LE(XW(p.x) & 0xFFFF, o + 4); if (wide) buf[o + 12] = XW(p.x) >> 16; buf.writeUInt16LE(h[1] ? 65534 : p.dead ? 65535 : Math.max(0, Math.min(65533, p.y + P.POFF)), o + 6);
         buf.writeInt8(gone ? 0 : Math.max(-127, Math.min(127, Math.round((p.rvx === undefined ? p.vx : p.rvx) / 5))), o + 8);   // (someone pressing against a crate is shown standing against it: never carried on into it)
         buf.writeInt8(gone ? 0 : Math.max(-127, Math.min(127, Math.round(p.vy / 20))), o + 9); buf.writeUInt16LE(p.st & 0xFFFF, o + 10);
       }
@@ -2265,7 +2275,7 @@ setInterval(() => {
   if (s === curSlot) return;
   keepWorlds(false);   // (the map that is ending is kept just as it is, for when it comes round again)
   curSlot = s;
-  console.log('New session / map:', maps.names[curSlot % maps.count]);
+  console.log('New session / map:', maps.nameOf(seedOfSlot(curSlot)), '(seed ' + seedOfSlot(curSlot) + ')');
   worldsDirty = true;
   for (const room of rooms.values()) {
     if (room.priv) continue;
@@ -2274,10 +2284,10 @@ setInterval(() => {
     room.finishers = []; room.finPub = new Map();
     for (const p of room.players.values()) { p.has = false; p.dead = 0; p.moved = false; p.vis.clear(); p.dver = null; }
     room.taken = new Map();   // (a new map: everything is there again)
-    broadcast(room, { t: 'newmap', slot: curSlot, fk: room.fk | 0, gk: room.gk | 0, next: nextAt(curSlot), now: Date.now(), build: bstate(room) });   // (with what was built on this map the last time it was played)
+    broadcast(room, { t: 'newmap', slot: curSlot, sd: seedOfSlot(curSlot), fk: room.fk | 0, gk: room.gk | 0, next: nextAt(curSlot), now: Date.now(), build: bstate(room) });   // (with what was built on this map the last time it was played)
   }
   keepWorlds(false);
-  pushSubs.forEach((v, pub) => { if (v.m) pushTo(pub, 'm', ['A new map has started', maps.names[curSlot % maps.count]], 'map-' + curSlot); });   // (only devices that are not in the game right now)
+  pushSubs.forEach((v, pub) => { if (v.m) pushTo(pub, 'm', ['A new map has started', maps.nameOf(seedOfSlot(curSlot))], 'map-' + curSlot); });   // (only devices that are not in the game right now)
 }, 1000);
 
 // A player whose game has gone quiet (every game in a world says something at least once a second): after 3.5 seconds they are hidden from everybody, so nobody is left looking at them frozen in place; after 10 seconds they are taken out of the world, which tells everybody they left (and their friends that they went offline). If their game wakes up it simply joins again
@@ -2316,5 +2326,5 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 server.listen(PORT, () => {
-  console.log(`ballpit.party running on http://localhost:${PORT}  (map: ${maps.names[curSlot % maps.count]}, record: ${peak})`);
+  console.log(`ballpit.party running on http://localhost:${PORT}  (map: ${maps.nameOf(seedOfSlot(curSlot))}, record: ${peak})`);
 });
