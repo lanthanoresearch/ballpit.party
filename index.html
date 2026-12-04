@@ -1265,6 +1265,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 .pane h4{border-bottom-color:rgba(255,204,61,.3)}
 #settings .tabs{background:#13101d;border:2px solid rgba(232,220,192,.4);border-radius:16px;margin:2px 8px 8px;padding:4px}#settings .tabs button{border-radius:12px;border-color:transparent}   /* (v257: the settings tabs in the same dark track as the shop's) */
 @media (max-height:520px) and (min-aspect-ratio:1/1){#settings .tabs{margin:4px 0 4px 6px}}
+.achrow>div{flex:1 1 auto;min-width:0}.achpr{display:grid;grid-template-columns:minmax(0,1fr) 7.6em;align-items:center;gap:10px;margin-top:5px}.achprog{height:7px;border-radius:99px;background:#13101d;border:1px solid rgba(232,220,192,.28);overflow:hidden}.achprog i{display:block;height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,#f5b52e,#ffe07a);transition:width .4s}.achpn{font-size:12px;opacity:.85;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}   /* (v258: how far along a counted achievement is) */
 </style>
 </head>
 <body>
@@ -1277,7 +1278,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 257; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 258; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2228,8 +2229,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=257"></script>
-<script src="physics.js?v=257"></script>
+<script src="maps.js?v=258"></script>
+<script src="physics.js?v=258"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -9230,7 +9231,7 @@ function achGet(id, quiet) {
   if (!ACH_BY.has(id) || achS.got[id]) return; achS.got[id] = Date.now(); achSave();
   try { wsSend({ t: 'ach', ids: [id] }); } catch (e) {}
   if (!quiet && achShown(id)) { try { achToast(id); } catch (e) {} }
-  try { if (profPub === '@me') profRender(); } catch (e) {}
+  try { if (profPub === '@me') profRender(); } catch (e) {} achRedraw();
 }
 const achMine = () => Object.keys(achS.got).filter(achShown);
 function achNum(k, add, tiers) {   // a running count, and the achievements for reaching each step of it
@@ -9240,7 +9241,7 @@ function achNum(k, add, tiers) {   // a running count, and the achievements for 
 function achFromServer(ids, chat) {   // (what the server has for you: from another device of yours, or given by the server itself)
   if (Array.isArray(chat)) { achChat = chat.filter(c => Array.isArray(c) && typeof c[0] === 'string').slice(0, 300); try { localStorage.setItem(ACHC_K, JSON.stringify(achChat)); } catch (e) {} }
   let ch = false; for (const id of ids || []) if (typeof id === 'string' && (ACH_BY.has(id) || id.startsWith('c:')) && !achS.got[id]) { achS.got[id] = Date.now(); ch = true; if (chat === undefined && achShown(id)) { try { achToast(id); } catch (e) {} } }
-  if (ch) { achSave(); try { if (profPub === '@me') profRender(); } catch (e) {} }
+  if (ch) { achSave(); try { if (profPub === '@me') profRender(); } catch (e) {} achRedraw(); }
   if (achLast && !$('achModal').classList.contains('hide') && (ch || Array.isArray(chat))) { try { achOpen(achLast.me ? achMine() : achLast.ids, achLast.me, true); } catch (e) {} }   // (v250: the window open: redrawn with the new list)
   if ((ch || Array.isArray(chat)) && typeof curTab !== 'undefined' && curTab === 'ach' && !$('settings').classList.contains('hide')) achPane(true);
 }
@@ -9344,7 +9345,7 @@ setInterval(() => { try {   // every 5 seconds: time on the menu and in a game, 
 } catch (e) {} }, 5000);
 /* showing them: on a profile (yours from this device, anybody else's from the server) and the full list */
 function achBox(ids, me) {   // the achievements part of a profile
-  const box = el('div', 'pach'), L = (ids || []).filter(achShown), tot = ACH.filter(a => !(a[3] && famOn())).length + achChat.filter(c => !(c[3] && famOn())).length;
+  const box = el('div', 'pach'), L = (ids || []).filter(achShown).sort((a, b) => me ? (achS.got[b] || 0) - (achS.got[a] || 0) : 0), tot = ACH.filter(a => !(a[3] && famOn())).length + achChat.filter(c => !(c[3] && famOn())).length;
   const h = el('div', 'pachh'); h.innerHTML = ic('trophy'); h.appendChild(el('b', '', 'Achievements')); h.appendChild(el('span', 'dim', me ? L.length + ' of ' + tot : String(L.length))); box.appendChild(h);
   const row = el('div', 'pachl');
   if (!L.length) row.appendChild(el('span', 'small dim', me ? 'None yet. Go and do something silly.' : 'None yet'));
@@ -9452,14 +9453,42 @@ function achIcon0(id) {
   }
   return sv('<path d="M11 5h18v8a9 9 0 0 1-18 0z" fill="#ffd23d" ' + st + '/><path d="M20 22v6M13 35h14l-2-7H15z" fill="#ffb020" ' + st + '/>');
 }
+/* (v258) how far along an achievement that is counted is: [have, need, unit]. The counts are the same ones the achievements are earned from (achNum, achNumQ,
+   the daily ticker): keep this table in step with them. Shown as a bar on each one not yet earned, and kept up to date while the list is open */
+const ACH_CNT = { coke: [[51, 'coke50']], bigmap: [[50, 'map_50']], pause: [[100, 'pause_100']], host: [[100, 'host_100'], [1000, 'host_1k'], [10000, 'host_10k']], lava: [[50, 'lava_50']],
+  die: [[100, 'die_100'], [1000, 'die_1k'], [10000, 'die_10k']], rst: [[10, 'rst_10'], [50, 'rst_50'], [100, 'rst_100']], jump: [[1000, 'jump_1k'], [10000, 'jump_10k']], sjump: [[100, 'super_100']],
+  bounce: [[500, 'bounce_500']], portal: [[100, 'portal_100']], elvr: [[100, 'elv_100']], del: [[100, 'del_100']], mgb: [[10, 'mg_place10']], built: [[100, 'build_100'], [1000, 'build_1k'], [10000, 'build_10k']],
+  gems: [[1000, 'gem_1k']], coins: [[10000, 'coin_10k']], jack: [[10, 'jackpot_10']], dayN: [[7, 'day_7'], [14, 'day_14'], [21, 'day_21']], slotN: [[3, 'slot_3'], [5, 'slot_5'], [7, 'slot_7']] };
+for (const m of ['dirt', 'water', 'lava', 'ice']) ACH_CNT['b_' + m] = [[100, m + '_100'], [1000, m + '_1k'], [10000, m + '_10k']];
+const ACH_PROG = new Map();
+for (const k in ACH_CNT) for (const [n, id] of ACH_CNT[k]) ACH_PROG.set(id, () => [achS.st[k] | 0, n]);
+ACH_PROG.set('whole_map', () => [Math.floor((achS.st.slotT || 0) / 60), 170, ' min']).set('play_hour', () => [Math.floor(achPlay / 60), 60, ' min']).set('menu_hour', () => [Math.floor(achHome / 60), 60, ' min']);
+ACH_PROG.set('items_all', () => [ACH_ITEMS.filter(k => (achS.st.used || {})[k]).length, ACH_ITEMS.length]).set('max_all', () => [ACH_MAXED.filter(id => achS.got['max_' + id]).length, ACH_MAXED.length]);
+ACH_PROG.set('mg_winall', () => [(achS.st.mgW || []).length, P.MGK.length]).set('mg_loseall', () => [(achS.st.mgL || []).length, P.MGK.length]);
+ACH_PROG.set('beat_10', () => [beatCount(), 10]).set('beat_all', () => [beatCount(), BallMaps.count]).set('friends10', () => [typeof lks !== 'undefined' ? lks.length : 0, 11]);
+for (const id of ACH_MAXED) ACH_PROG.set('max_' + id, () => { const it = SHOP.find(q => q.id === id); return it && S.world ? [ownCount(it), it.max] : null; });   // (in the world you are in now)
+for (const id of [...ACH_PROG.keys()]) if (!ACH_BY.has(id)) ACH_PROG.delete(id);
+function achProgOf(id) { try { const f = ACH_PROG.get(id), r = f && f(); if (!r || !(r[1] > 0)) return null; return [Math.max(0, Math.min(r[0] | 0, r[1])), r[1], r[2] || '']; } catch (e) { return null; } }
+const achProgTxt = q => q[0].toLocaleString('en-US') + ' / ' + q[1].toLocaleString('en-US') + q[2];
+function achProgLive() {   // (the list is open: its bars follow the counts, every second)
+  for (const r of document.querySelectorAll('.achrow[data-pid]')) { if (!r.offsetParent) continue; const q = achProgOf(r.dataset.pid); if (!q) continue; const f = r.querySelector('.achprog i'), t = r.querySelector('.achpn'); if (f) f.style.width = (100 * q[0] / q[1]).toFixed(1) + '%'; if (t && t.textContent !== achProgTxt(q)) t.textContent = achProgTxt(q); }
+}
+setInterval(() => { try { if (!$('achModal').classList.contains('hide') || ($('achPaneList') && $('achPaneList').offsetParent)) achProgLive(); } catch (e) {} }, 1000);
+function achRedraw() {   // (v258: one earned while the list or a profile is open: shown at once, at the top)
+  try { if (achLast && achLast.me && !$('achModal').classList.contains('hide')) { const L = $('achList'), y = L.scrollTop; achFill(L, $('achSub'), achMine(), true); L.scrollTop = y; } } catch (e) {}
+  try { const pl = $('achPaneList'); if (pl && pl.offsetParent) { const y = pl.scrollTop; achPane(true); pl.scrollTop = y; } } catch (e) {}
+}
 function achFill(L, sub, ids, me) {   // the list itself, into the window or the Achievements tab in Settings
   L.textContent = ''; const have = new Set(ids.filter(achShown));
   const all = me ? ACH.map(a => a[0]).concat(achChat.map(c => c[0])).filter(achShown) : [...have];
 
   const row = id => { const a = achInfo(id), got = have.has(id), r = el('div', 'achrow' + (got ? ' got' : ''));
     r.innerHTML = '<span class="achico">' + achIcon(id) + (got ? '' : '<span class="achlk">' + ic('lock') + '</span>') + '</span>'; const t = el('div'), h = el('b', '', a.name); t.appendChild(h);
-    t.appendChild(el('small', '', (a.about || (a.wh ? 'Said the right thing' : '')) + (me && got && achS.got[id] ? '. Earned ' + dateOf(achS.got[id]) : ''))); r.appendChild(t); L.appendChild(r); };
-  all.sort((a, b) => (have.has(b) - have.has(a)));   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
+    t.appendChild(el('small', '', (a.about || (a.wh ? 'Said the right thing' : '')) + (me && got && achS.got[id] ? '. Earned ' + dateOf(achS.got[id]) : '')));
+    const q = me && !got ? achProgOf(id) : null; if (q) { r.dataset.pid = id; const pr = el('div', 'achpr'), b = el('span', 'achprog'), f = el('i'); f.style.width = (100 * q[0] / q[1]).toFixed(1) + '%'; b.appendChild(f); pr.appendChild(b); pr.appendChild(el('span', 'achpn', achProgTxt(q))); t.appendChild(pr); }   // (v258: how far along it is)
+    r.appendChild(t); L.appendChild(r); };
+  const pos = new Map(all.map((id, i) => [id, i])), when = id => (me && achS.got[id]) || 0, frac = id => { const q = me ? achProgOf(id) : null; return q ? q[0] / q[1] : 0; };
+  all.sort((a, b) => (have.has(b) - have.has(a)) || (have.has(a) ? when(b) - when(a) : frac(b) - frac(a)) || pos.get(a) - pos.get(b));   // (v258: newest first; then the ones still to get, the nearest done first)   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
   for (const id of all) row(id);
   sub.textContent = me ? have.size + ' of ' + all.length + ' earned' : have.size + ' earned';
   if (me && all.length) { const bar = el('span', 'achbar'), f = el('i'); f.style.width = Math.round(100 * have.size / all.length) + '%'; bar.appendChild(f); sub.appendChild(bar); }   // (v256: how far through them you are)
@@ -11824,6 +11853,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [258, 'Achievement progress', ['Achievements you earn by doing something many times now show a bar with how far along you are, like 70 / 100, and it moves as you play while the list is open.', 'Your newest achievements are at the top of your list, and one you earn while the list is open shows up there straight away. The ones still to get are sorted with the nearest to done first.', 'Chat achievements never care about capital or small letters.']],
   [257, 'Elevators you control, and a smoother server', ['Elevators now make one trip per press: if it is down it goes up, if it is up it comes down, and it stays there until the next press. While it is moving a press does nothing, so it never turns round half way. With two buttons you can send it or call it from the top or the bottom; with one, from where its button is. An arrow over the button shows which way it will go.', 'Every card in the shop is laid out the same way: the name, then the kind and how many you have built on the line under it.', 'The settings and other windows now have the same look as the shop.', 'Big piles of crates settle down properly after the server restarts, instead of jiggling and keeping the server busy, so play stays smoother.']],
   [256, 'A better shop, steadier elevators', ['A new look for the shop: clearer cards, what you have at the top, a green buy button when you can afford something, and the part you are short of in red when you cannot.', 'Kinds of the same thing (a normal or super spring, a gate with a pressure plate or a button, small or big) are now a line under the name.', 'Elevators are much steadier: the top is level with the ground you build it from, and the bottom sits on flat ground, so you roll straight on and off at both ends. If one cannot go where you built it, you are told why and get it back.', 'Gate and elevator buttons show a bigger timer with the time left on it.', 'Earning an achievement now shows a gold card with its picture, and the achievements list has a bar showing how far through them you are.']],
   [255, 'Elevators', ['Elevators: build one at the edge of a ledge, and it rides from the ground below up to the ledge and back. Press its button and it runs for 5 minutes, then goes back down and waits at the bottom. Players, crates and balls all ride it, and it is solid: do not be under it when it comes down. There is a one-button and a two-button kind, and you put the buttons where you like. A few are already on every map.', 'Rope bridges are solid from below now: jump into one and you bump into it.', 'Ground springs now throw crates, balls and springs up too, straight up as they throw you. A big stack is too heavy to throw, and boosters cannot push a heavy stack either.', 'Lots of new achievements: building as many of something as a map allows, mini games, elevators, and plenty of silly ones.', 'Chat achievements no longer say which chat they count in.', 'A dropped connection no longer stops your game: you keep playing while it reconnects, usually without a loading screen. An update no longer reloads the game in the middle of a run: it waits for the main menu.']],

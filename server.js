@@ -60,7 +60,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 257;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 258;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -468,7 +468,7 @@ function chatAchLoad() {
     else if (X && typeof X === 'object') for (const [key, wh] of [['publicChat', 'pub'], ['privateChat', 'priv'], ['anyChat', 'any']]) { if (X[key] !== undefined && !Array.isArray(X[key])) console.log('chat-achievements.js: ' + key + ' should be a list in [ ]'); for (const e of Array.isArray(X[key]) ? X[key] : []) L.push([e, wh]); }
     for (const [e, wh] of L) {
       if (!e || typeof e.name !== 'string' || !e.name.trim()) continue; const name = e.name.trim().slice(0, 60); if (seen.has(name.toLowerCase())) { console.log('chat-achievements.js: "' + name + '" is in it twice: only the first counts'); continue; } seen.add(name.toLowerCase());
-      const norm = t => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
+      const norm = chatNorm;
       const ph = (Array.isArray(e.phrases) ? e.phrases : [e.phrases]).filter(x => typeof x === 'string' && x.trim()).map(norm);
       if (!ph.length) continue;
       out.push({ id: 'c:' + name, name, about: typeof e.about === 'string' ? e.about.slice(0, 120) : '', ph, whole: e.match === 'whole', fam: e.hideInFamily ? 1 : 0, wh });
@@ -479,8 +479,11 @@ function chatAchLoad() {
 }
 setImmediate(chatAchLoad); setInterval(chatAchLoad, 15000).unref();   // (first read once everything below is set up)
 const chatAchInfo = () => chatAch.map(a => [a.id, a.name, a.about, a.fam, a.wh]);   // (what devices show for them: never the phrases. wh: 'pub', 'priv' or 'any')
+/* (v258) chat achievements never care about upper or lower case, in any language: both the phrase and the message are folded the same way (the same letters
+   written another way, NFKC; upper then lower, so a capital and a small letter, and 'ß' and 'SS', count as the same), with every run of spaces as one */
+function chatNorm(t) { let s = String(t == null ? '' : t); try { s = s.normalize('NFKC'); } catch (e) {} return s.toUpperCase().toLowerCase().replace(/\s+/g, ' ').trim(); }
 function chatAchCheck(p, txt, where) {   // where: 'pub' (the public world's chat) or 'priv' (a private game's chat, or a message to a friend)
-  if (!p.pub || !chatAch.length) return; const t = String(txt).toLowerCase().replace(/\s+/g, ' ').trim(); const ids = [];
+  if (!p.pub || !chatAch.length) return; const t = chatNorm(txt); const ids = [];
   for (const a of chatAch) if ((a.wh === 'any' || a.wh === where) && a.ph.some(ph => a.whole ? t === ph : t.includes(ph))) ids.push(a.id);
   if (ids.length) achAdd(p.pub, ids, true, p);
 }
