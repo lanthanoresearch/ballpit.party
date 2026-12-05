@@ -2237,6 +2237,9 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
       for (let c = x - 4; c <= x + 4 && ok; c++) { if (g[y * W + c] !== 1) ok = false; for (let r = 1; r <= 5 && ok; r++) if (g[(y - r) * W + c]) ok = false; }
       if (ok && !gad.see.some(q => Math.abs(q[0] - x) < 12 && Math.abs(q[1] - y) < 6)) gad.see.push([x + 0.5, y - 1.6, 3.2, R0() < 0.5 ? 0.12 : -0.12]);
     }
+    /* (v268) never a block on top of a ground spring: a spring with anything but air over it is plain ground instead */
+    for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (g[y * W + x] === 6 && g[(y - 1) * W + x] !== 0) g[y * W + x] = 1;
+    for (const q of gad.see) for (let x = Math.floor(q[0] - q[2]); x <= Math.ceil(q[0] + q[2]); x++) for (let y = Math.floor(q[1]); y <= Math.floor(q[1]) + 3; y++) if (x >= 0 && x < W && y >= 0 && y < H && g[y * W + x] === 6) g[y * W + x] = 1;   /* (nor a teeter-totter's plank over one) */
     // the grid becomes rows of rectangles (what the game is made from)
     for (let y = 0; y < H; y++) { let a = 0, t = g[y * W], th = gth[y * W]; for (let x = 1; x <= W; x++) { const v = x < W ? g[y * W + x] : -1, vt = x < W ? gth[y * W + x] : -1; if (v !== t || (t && vt !== th)) { if (t) rects.push([a, y, x - a, 1, t, th, 0]); a = x; t = v; th = vt; } } }
     // flags, the finish, a route for the bots
@@ -2261,6 +2264,8 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
       const tl = (px, py) => { const tx = Math.floor(px / TS), ty = Math.floor(py / TS); return tx < 0 || tx >= W || ty < 0 || ty >= H ? 0 : g[ty * W + tx]; }, sol = (px, py) => { const t = tl(px, py); return t === 1 || t === 3 || t === 4 || t === 6; };
       const B = props.map(q => { const h = HALF[q[0]] || 18; return { q, h, x: (q[1] + 0.5) * TS, y: q[2] * TS - h - 0.5, rd: !!RND[q[0]], keep: true, sup: false }; });
       for (const b of B) for (const [ox, oy] of [[0, 0], [-0.7, 0], [0.7, 0], [0, -0.7], [0, 0.7]]) if (sol(b.x + ox * b.h, b.y + oy * b.h)) { b.keep = false; break; }
+      /* (v268) and never a thing on top of a spring: not over a ground spring (up to two blocks above it), not resting on a spring from the shop's kind */
+      for (const b of B) { if (!b.keep) continue; for (const ox of [-0.8, 0, 0.8]) { const fx = b.x + ox * b.h, fy = b.y + b.h + 4; if (tl(fx, fy) === 6 || (tl(fx, fy) === 0 && tl(fx, fy + TS) === 6)) { b.keep = false; break; } } }
       const G = new Map(), key = (x, y) => Math.floor(x / 160) * 65536 + Math.floor(y / 160), near = b => { const o = []; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const l = G.get(key(b.x + dx * 160, b.y + dy * 160)); if (l) for (const e of l) o.push(e); } return o; };
       for (const b of B) { if (!b.keep) continue;
         for (const o of near(b)) { const dx = Math.abs(o.x - b.x), dy = Math.abs(o.y - b.y), pen = b.rd && o.rd ? b.h + o.h - Math.hypot(dx, dy) : Math.min(b.h + o.h - dx, b.h + o.h - dy); if (pen > 3) { b.keep = false; break; } }
@@ -2270,7 +2275,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
       for (const b of low) { const fy = b.y + b.h + 4;
         if (sol(b.x - b.h * 0.7, fy) || sol(b.x, fy) || sol(b.x + b.h * 0.7, fy) || tl(b.x, fy) === 5 || tl(b.x, b.y) === 5) b.sup = true;
         else if (planks.some(q => Math.abs(b.x - q[0]) < q[2] && b.y + b.h > q[1] - 44 && b.y + b.h < q[1] + 12)) b.sup = true;
-        else for (const o of near(b)) { if (o === b || !o.sup || o.y <= b.y + 2) continue; const dx = Math.abs(o.x - b.x); if (b.rd && o.rd ? Math.hypot(dx, o.y - b.y) < b.h + o.h + 8 : (dx < b.h + o.h - 3 && Math.abs((o.y - o.h) - (b.y + b.h)) < 8)) { b.sup = true; break; } }
+        else for (const o of near(b)) { if (o === b || !o.sup || o.y <= b.y + 2 || o.q[0] === 5 || o.q[0] === 6) continue; const dx = Math.abs(o.x - b.x); if (b.rd && o.rd ? Math.hypot(dx, o.y - b.y) < b.h + o.h + 8 : (dx < b.h + o.h - 3 && Math.abs((o.y - o.h) - (b.y + b.h)) < 8)) { b.sup = true; break; } }
         if (!b.sup) { b.keep = false; const l = G.get(key(b.x, b.y)); if (l) { const i = l.indexOf(b); if (i >= 0) l.splice(i, 1); } } }
       const kept = B.filter(b => b.keep).map(b => b.q); props.length = 0; for (const q of kept) props.push(q); }
     const chainsOut = [];
