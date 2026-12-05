@@ -26,7 +26,7 @@ const PORT = process.env.PORT || 3000;
 // what one world can hold of what people build (shared by everyone in it). Each player has their own, lower limits per item; these keep a full world quick.
 const TEST_HOOKS = process.env.TEST_HOOKS === '1' && !process.env.MOVED_TO;
 const TEST_LAG = TEST_HOOKS ? Math.max(0, Math.min(1000, +process.env.TEST_LAG || 0)) : 0;   // (tests only: a slow connection from every device to the server)   // (a test server only)
-const ROOM_PROPS = 1600, ROOM_GATES = 200, ROOM_MISC = 12000, ROOM_CPS = 150, ROOM_DELS = 20000;   // (deleting is not limited for a player: the world just has to remember what was deleted)
+const ROOM_PROPS = 4800, ROOM_GATES = 600, ROOM_MISC = 60000, ROOM_CPS = 150, ROOM_DELS = 80000;   /* (v265: three times what it was. Measured: 4,800 crates, balls and springs on top of a world's own cost about 3% of a core once they are at rest; what is still moving takes turns on a busy server) */   // (deleting is not limited for a player: the world just has to remember what was deleted)
 const MAX_PLAYERS_ENV = parseInt(process.env.MAX_PLAYERS, 10) > 1 ? parseInt(process.env.MAX_PLAYERS, 10) : 0;   // (unset: the public world takes everyone the server can, see below)
 const SLOT_MS = 3 * 60 * 60 * 1000;                       // a map "session" lasts 3 hours (12, 3, 6, 9 o'clock)
 const OFFSET_MS = (parseFloat(process.env.MAP_OFFSET_HOURS) || 0) * 3600 * 1000;
@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 264;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 266;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -90,9 +90,10 @@ const CPU_LIMIT = (() => { if (+process.env.CPU_LIMIT) return +process.env.CPU_L
    Measured: one such world of 20 takes about three quarters of a processor core, two take a whole core and still run smoothly, three fall behind.
    So: 40 players for each full core, but never fewer than 30 (v245; on a small plan the server eases off as it fills up), and 20 in any one world. MAX_TOTAL and MAX_PLAYERS set them by hand. */
 const CPU_EFF = Math.max(0.05, Math.min(1, CPU_LIMIT));   // (one game server only ever uses one core)
-const MAX_TOTAL = Math.max(2, parseInt(process.env.MAX_TOTAL, 10) || Math.max(30, Math.min(200, Math.round(CPU_EFF * 40))));   // (never fewer than 30: past what the processor can do at full quality, the server eases off step by step, see health)
+/* v265: fewer players, far more building: 24 per full core (never fewer than 20), so every world can hold three times as much (ROOM_PROPS) and still run smoothly */
+const MAX_TOTAL = Math.max(2, parseInt(process.env.MAX_TOTAL, 10) || Math.max(20, Math.min(160, Math.round(CPU_EFF * 24))));   // (never fewer than 30: past what the processor can do at full quality, the server eases off step by step, see health)
 const MAX_PLAYERS = MAX_PLAYERS_ENV ? Math.min(MAX_PLAYERS_ENV, MAX_TOTAL) : MAX_TOTAL;   // one public world for everybody: it holds everyone the server can take. Past that, people wait on the menu for a place (never a second world)
-const propShare = r => Math.floor(1600 / Math.max(20, r.players.size));   // crates, balls and springs every player in a world is always sure of: 80 each with up to 20 there, less when more share the world (it never holds more than 1600)
+const propShare = r => Math.floor(ROOM_PROPS / Math.max(20, r.players.size));   /* (v265: 4,800 shared out: 240 each with up to 20 there, 200 with 24) */   // crates, balls and springs every player in a world is always sure of: 80 each with up to 20 there, less when more share the world (it never holds more than 1600)
 const PAID = CPU_LIMIT > 0.15, HOURS_LIMIT = +process.env.INSTANCE_HOURS || (PAID ? Infinity : 750);   // (a paid server has no monthly hour limit)
 const MEM_LIMIT = (() => { if (+process.env.MEM_MB) return +process.env.MEM_MB * 1048576; const v = +cgroupNum(['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory/memory.limit_in_bytes']); if (v > 0 && v < 1e15) return v; return process.env.RENDER ? 512 * 1048576 : require('os').totalmem(); })();
 const monthKey = (t = Date.now()) => new Date(t).toISOString().slice(0, 7), dayKey = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
@@ -165,10 +166,12 @@ setInterval(() => {
   { const n = health.cpuHist.length, l3 = health.cpuHist.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n || 1) / CPU_LIMIT, lt = health.late.slice(-60), lateNow = lt.length ? Math.max(...lt) : 0;
     const r3 = health.cpuHist.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n || 1);   // (v228: how busy the one thread that runs the game is, whatever the machine says its limit is: over 80% of one processor and the physics gives way, so play stays smooth)
     const r1 = Math.max(n ? health.cpuHist[n - 1] : 0, health.loopNow || 0);   // (v257: or the game's own thread, if that is busier: it is what decides whether play stays smooth)   // (v229: the last second alone. A world opening with a whole pile to settle swamps the server at once: the physics gives way within a second or two, not only once the three-second average catches up)
-    if (r1 > 0.9) phys.bud = Math.max(30, phys.bud * 0.45);
-    else if ((CPU_KNOWN && l3 > 0.85) || r3 > 0.8 || lateNow > 25) phys.bud = Math.max(30, phys.bud * 0.7);
-    else if ((!CPU_KNOWN || l3 < 0.65) && r3 < 0.6 && lateNow < 8) phys.bud = Math.min(600 * Math.max(1, phys.busy), phys.bud * (r3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
-  const down = lateP > 45 || (CPU_KNOWN && load > 0.92 && lateP > 12), up = lateP < 15 && (!CPU_KNOWN || load < 0.7);
+    /* (v266b: eases off sooner, so the server stays well under 90% busy: over 80% in the last second halves it at once, over 65% for three seconds trims it,
+       and it only grows back under 50%) */
+    if (r1 > 0.8 || (CPU_KNOWN && load > 0.85)) phys.bud = Math.max(30, phys.bud * 0.45);
+    else if ((CPU_KNOWN && l3 > 0.72) || r3 > 0.65 || lateNow > 25) phys.bud = Math.max(30, phys.bud * 0.7);
+    else if ((!CPU_KNOWN || l3 < 0.55) && r3 < 0.5 && lateNow < 8) phys.bud = Math.min(600 * Math.max(1, phys.busy), phys.bud * (r3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
+  const down = lateP > 45 || (CPU_KNOWN && load > 0.82) || (health.loopNow || 0) > 0.85, up = lateP < 15 && (!CPU_KNOWN || load < 0.6) && (health.loopNow || 0) < 0.6;   // (v266b: fewer updates a second sooner, before the server is at its edge)
   if (down && t - health.levelAt > 3000 && health.level < 3) { health.level++; health.levelAt = t; }
   else if (up && t - health.levelAt > 6000 && health.level > 0) { health.level--; health.levelAt = t; }
   SIMDT = health.level >= 3 ? 1 / 60 : 1 / 120;
@@ -193,7 +196,7 @@ function statusNow() {
     hours: { used: +(usage.sec / 3600).toFixed(2), limit: HOURS_LIMIT, upSec: Math.round(process.uptime()) },
     cpu: { used: +health.cpu.toFixed(4), now: +health.cpuNow.toFixed(4), limit: CPU_LIMIT, known: CPU_KNOWN, loop: +health.loop.toFixed(4), loopNow: +health.loopNow.toFixed(4), cores: CORES }, mem: { used: rss, limit: MEM_LIMIT },
     peaks: { players: usage.pkPl, playersAt: usage.pkPlAt, cpu: usage.pkCpu, cpuAt: usage.pkCpuAt, mem: Math.max(usage.pkMem, rss), worlds: usage.pkRm || 0, worldsAt: usage.pkRmAt || 0, moving: usage.pkMv || 0, movingAt: usage.pkMvAt || 0, things: usage.pkTh || 0, outPerSec: usage.pkOut || 0, outAt: usage.pkOutAt || 0, ctx: usage.pkCtx || null }, days: usage.days || [], record: peak,
-    capacity: { total: MAX_TOTAL, perWorld: MAX_PLAYERS, fullQuality: Math.max(1, Math.round(CPU_EFF * 40)) },
+    capacity: { total: MAX_TOTAL, perWorld: MAX_PLAYERS, fullQuality: Math.max(1, Math.round(CPU_EFF * 24)) },
     tick: { ms: +tickMs.toFixed(2), budget: TICK_MS, lateMs: +lateP.toFixed(1), step: SIMDT > 0.01 ? 60 : 120 },
     drops: Object.assign({ since: DROPS0 }, DROPS), players: online, maxPlayers: MAX_TOTAL, perWorld: MAX_PLAYERS, physBudget: physBudget(), physCostMs: +phys.cost.toFixed(4), rooms: [...rooms.values()].filter(r => r.players.size).length, things, moving: awake };
 }
@@ -427,6 +430,17 @@ const giftBox = new Map(), giftSeen = new Map(); let giftDirty = false;
 try { const o = JSON.parse(fs.readFileSync(GIFT_FILE, 'utf8')); for (const k in (o && o.box) || {}) if (PUB.test(k) && Array.isArray(o.box[k])) giftBox.set(k, o.box[k].filter(x => x && typeof x.gid === 'string').slice(-200)); } catch (e) {}
 function saveGifts(sync) { if (!giftDirty) return; giftDirty = false; try { const s = JSON.stringify({ box: Object.fromEntries(giftBox) }), tmp = GIFT_FILE + '.tmp'; if (sync) { fs.writeFileSync(tmp, s); fs.renameSync(tmp, GIFT_FILE); } else fs.writeFile(tmp, s, er => { if (!er) fs.rename(tmp, GIFT_FILE, () => {}); }); } catch (e) {} }
 setInterval(saveGifts, 5000);
+/* (v266b) the shroud friends uncovered, kept for a while: each player's latest for each map (by seed and size), sent with their friends' ask when they come to
+   that map, even with the friend gone. Bands of run-length text, as the devices send them. At most FOG_PER maps a player, FOG_KEEP_MS old, FOG_ALL characters in all
+   (the oldest go first). Kept in fogs.json. */
+const FOG_FILE = process.env.FOG_FILE || path.join(path.dirname(LINKS_FILE), 'fogs.json'), FOG_PER = 4, FOG_KEEP_MS = 21 * 864e5, FOG_ALL = 24e6, FOG_ONE = 700000;
+const fogBox = new Map(); let fogDirty = false, fogChars = 0;
+const fogLen = e => e.b.reduce((n, q) => n + q[2].length, 0);
+try { const o = JSON.parse(fs.readFileSync(FOG_FILE, 'utf8')); const now = Date.now(); for (const k in o || {}) { if (!PUB.test(k) || !o[k] || typeof o[k] !== 'object') continue; const m = new Map(); for (const sd in o[k]) { const e = o[k][sd]; if (!e || !Array.isArray(e.b) || !(now - e.t < FOG_KEEP_MS)) continue; e.b = e.b.filter(q => Array.isArray(q) && q.length === 3 && typeof q[2] === 'string' && /^[0-9a-z.]*$/.test(q[2])); m.set(sd, e); fogChars += fogLen(e); } if (m.size) fogBox.set(k, m); } } catch (e) {}
+function fogTrim() { if (fogChars <= FOG_ALL) return; const all = []; for (const [k, m] of fogBox) for (const [sd, e] of m) all.push([e.t, k, sd, e]); all.sort((a, b) => a[0] - b[0]);
+  for (const [, k, sd, e] of all) { if (fogChars <= FOG_ALL * 0.9) break; fogChars -= fogLen(e); const m = fogBox.get(k); m.delete(sd); if (!m.size) fogBox.delete(k); } }
+function saveFogs(sync) { if (!fogDirty) return; fogDirty = false; try { const o = {}; const now = Date.now(); for (const [k, m] of fogBox) { const x = {}; for (const [sd, e] of m) if (now - e.t < FOG_KEEP_MS) x[sd] = e; o[k] = x; } const s = JSON.stringify(o), tmp = FOG_FILE + '.tmp'; if (sync) { fs.writeFileSync(tmp, s); fs.renameSync(tmp, FOG_FILE); } else fs.writeFile(tmp, s, er => { if (!er) fs.rename(tmp, FOG_FILE, () => {}); }); } catch (e) {} }
+setInterval(saveFogs, 120000);
 function sendGifts(p) { const l = giftBox.get(p.pub); if (!l) return; for (const x of l) send(p, { t: 'gift', from: 0, name: x.n, c: x.c, g: x.g, gid: x.gid, w: x.w, idx: x.idx, late: 1 }); }   // (the last message ids each player sent: a message sent twice goes once)
 let dmBoxN = 0, dmBoxAt = 0;
 function dmQueue(to, from, name, s, at, id) {   // false when that friend's box is full of messages from this one (or every box together is: 100,000 messages waiting)
@@ -622,6 +636,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(b);
   }
+  if (TEST_HOOKS && url === '/__t/fog') { const o = {}; for (const [k, m] of fogBox) o[k] = [...m.entries()].map(([sd, e]) => [sd, e.b.length, fogLen(e)]); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(o)); }   // (tests only: the shroud kept for friends)
   if (TEST_HOOKS && url === '/__t/dyn') {   // (tests only, never on a real server: every crate, ball and spring in every world, as the server has it)
     const out = []; for (const r of rooms.values()) if (r.world) out.push({ id: r.id, priv: r.priv ? 1 : 0, n: r.players.size, d: r.world.dyn.map(d => [d.uid >>> 0, d.kind, Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10, Math.round(d.rot * 1000) / 1000, d.burn > 0 ? 1 : 0, d.nap ? 1 : 0, d.gone ? 1 : 0, Math.round(d.vx), Math.round(d.vy), P._sup && !(d.burn > 0) ? (P._sup(r.world, d) ? 1 : 0) : -1]) });
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
@@ -792,7 +807,7 @@ function miscOkZ(w, q) {   // (the same rule every device uses: nothing built in
 /* bases: inside somebody's base only they can build. bLock(w, px, py, otag): is this spot in a base that is not this player's? */
 function bLock(w, px, py, otag) { if (!w || !w.bases) return false; for (const b of w.bases) { const dx = px - b.cx, dy = py - b.cy; if (dx * dx + dy * dy <= b.r * b.r && (b.o >>> 0) !== ((otag || 0) >>> 0)) return true; } return false; }
 const mkey = q => q.slice(0, q[0] === 'por' || q[0] === 'rope' ? 5 : 3).join(',');
-function gateOkZ(w, q) { if (!Array.isArray(q) || q.length < 5) return false; return !inZoneT(w, q[0], q[1]) && !inZoneT(w, q[3], q[4]); }   // (exactly the client's validGate)
+function gateOkZ(w, q) { if (!Array.isArray(q) || q.length < 5) return false; return !inZoneT(w, q[0], q[1]) && !inZoneT(w, q[3], q[4]) && !(q.length >= 7 && inZoneT(w, q[5], q[6])); }   // (exactly the client's validGate)
 const MG_CAPS = new Map();   // (v240: what each player has earned from gem dash this hour, so it is a game and not a mine)
 const gSigOf = B => B ? (B.props || []).length + '|' + (B.gates || []).length + '|' + (B.misc || []).length + '|' + (B.cps || []).length + '|' + (B.dels || []).length : '';   // (v238: anything built or deleted: which mini games there are is looked at again)
 function roomWorld(room) {
@@ -1118,7 +1133,7 @@ function topScored(L, cap) {   // the cap highest scores, highest first (picked 
 }
 
 const okProp = q => (Array.isArray(q) && q.length === 3 && (q[0] | 0) >= 0 && (q[0] | 0) <= 7 && Number.isFinite(q[1]) && Number.isFinite(q[2]) ? [q[0] | 0, Math.round(q[1]), Math.round(q[2])] : null);
-const okGate = q => (Array.isArray(q) && q.length === 5 && q.every(Number.isFinite) && P.gateOkH(Math.round(q[2])) ? q.map(Math.round) : null);
+const okGate = q => (Array.isArray(q) && (q.length === 5 || (q.length === 7 && Math.round(q[2]) >= 100)) && q.every(Number.isFinite) && P.gateOkH(Math.round(q[2])) ? q.map(Math.round) : null);   /* (v266: 7 numbers: a gate with two buttons) */
 const MG_CODE = 'devgames';   // (v242: the code that unlocks the Games tab: building and taking away mini games)
 const mgDevOf = (p, r) => !!(p.mgDev || p.admin || (p.pub && mods.perk[p.pub] && mods.perk[p.pub].g) || (r && r.priv && r.mgb));   // (v246: in a private game whose maker turned on "Build mini games", everybody in it may)
 function mgLockAdd(r, B) {   // (v243) the first change to a world's mini games: from now on it keeps the layout it has (a record everybody gets, saved with what was built)
@@ -1140,7 +1155,7 @@ function bcastFrom(room, from, obj) {   // something said by one player: to ever
 /* ---------- coins, diamonds, sushi and flowers are shared in a world: whoever touches one first gets it, and it is gone for everybody. v261: coins and diamonds stay
    gone for the rest of the game (3 hours, as long as a public map lasts; a new map has them all again); sushi and flowers come back 10 minutes later ---------- */
 const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = 3 * 3600000, BACK_MAX = COIN_BACK + 60000;
-const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(16, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
+const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(24, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
 const takenList = r => { const now = Date.now(), out = []; if (r.taken) for (const [k, t] of r.taken) { if (t > now) out.push([k, t]); else r.taken.delete(k); } return out; };
 const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + BACK_MAX) m.set(e[0], e[1]); return m; };
 const privTaken = new Map();   // what was taken in each player's own private world, kept while it is closed (it comes back 10 minutes after it was taken, as everywhere): leave and come straight back, and it is still gone
@@ -1211,7 +1226,14 @@ function leave(p, toLobby) {
   if (!room && !p.lobby) return;
   if (room && p.pub && p.has && !p.dead) { const la = room.lastAt || (room.lastAt = new Map()); la.delete(p.pub); la.set(p.pub, { x: p.x, y: p.y, t: Date.now(), s: rslot(room) }); if (la.size > 500) la.delete(la.keys().next().value); }   // (where they were: a dropped connection that comes straight back carries on from there)
   if (room && room.priv && room.priv.owner === p.id) {
-    if (toLobby || p.bye || room.players.size <= 1) {   // the host left the game, or closed it: the world closes and everyone in it goes back to their own
+    const heir = [...room.players.values()].find(o => o !== p && !o.bot && o.pub && live(o));   // (v266: the one who has been in it longest takes over)
+    if ((toLobby || p.bye) && heir && !rooms.has(privKey(heir.pub))) {   /* (v266) the leader left on purpose with others still playing: the game carries on, led by whoever has been in it longest.
+         It is now theirs (its key moves to them, so their friends see it and ask them to join); the one who left is no longer on its list and has to ask to come back */
+      rooms.delete(room.id); room.id = privKey(heir.pub); rooms.set(room.id, room);
+      room.priv.owner = heir.id; room.priv.hostPub = heir.pub; room.priv.away = 0; room.priv.asks = new Map(); if (room.priv.invited) { room.priv.invited.delete(p.pub); for (const o of room.players.values()) if (o.pub && o !== p) room.priv.invited.add(o.pub); }
+      send(heir, { t: 'lead', name: p.name, pub: heir.pub }); for (const o of room.players.values()) if (o !== p && o !== heir) send(o, { t: 'newlead', id: heir.id, pub: heir.pub, name: heir.name, was: p.name });
+      for (const o of room.players.values()) if (o.pub) for (const b of (links.get(o.pub) || [])) { const q = byPub.get(b); if (q && q.lobby) sendLinks(q); }
+    } else if (toLobby || p.bye || room.players.size <= 1) {   // the host left the game, or closed it, and nobody else is in it: the world closes and everyone in it goes back to their own
       for (const o of [...room.players.values()]) if (o !== p) { send(o, { t: 'pclose', name: p.name }); leave(o, true); }
     } else { room.priv.owner = null; room.priv.away = Date.now(); broadcast(room, { t: 'hostaway', name: p.name }, p); }   // (only their connection dropped: a screen turned off, a network that came and went. The world stays open for a while, and they come straight back into it)
   }
@@ -1925,9 +1947,9 @@ wss.on('connection', (ws, req) => {
       B.dels.push(q); owAdd(B, 'd', q, p.otag >>> 0); worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p);
     } else if (m.t === 'pgate') {   // a gate and its trigger, built in a friend's world
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
-      const r = p.room; if (!bstate(p.room) || !Array.isArray(m.g) || m.g.length !== 5 || !m.g.every(Number.isFinite) || !P.gateOkH(Math.round(m.g[2])) || bstate(r).gates.length >= ROOM_GATES) return;
+      const r = p.room; if (!bstate(p.room) || !Array.isArray(m.g) || !okGate(m.g) || !m.g.every(Number.isFinite) || !P.gateOkH(Math.round(m.g[2])) || bstate(r).gates.length >= ROOM_GATES) return;
       if (!addOk(p)) return;
-      const e = m.g.map(Math.round); if (roomWorld(r) && (!gateOkZ(r.world, e) || P.recInGames(r.world, 'g', e) || bLock(r.world, (e[0] + 0.5) * P.TS, (e[1] + P.gateH(e) / 2) * P.TS, p.otag) || bLock(r.world, (e[3] + 1) * P.TS, e[4] * P.TS, p.otag))) return;
+      const e = m.g.map(Math.round); if (roomWorld(r) && (!gateOkZ(r.world, e) || P.recInGames(r.world, 'g', e) || bLock(r.world, (e[0] + 0.5) * P.TS, (e[1] + P.gateH(e) / 2) * P.TS, p.otag) || bLock(r.world, (e[3] + 1) * P.TS, e[4] * P.TS, p.otag) || (e.length >= 7 && bLock(r.world, (e[5] + 1) * P.TS, e[6] * P.TS, p.otag)))) return;
       (r.mown || (r.mown = new Map())).set('g,' + e.slice(0, 5).join(','), p.otag >>> 0);   // (the same rule every device uses: no gate, and no plate of one, in a no-build circle)
       bstate(r).gates.push(e); owAdd(bstate(r), 'g', e, p.otag >>> 0); worldAdd.gate(r, e); broadcast(r, { t: 'pgate', g: e, o: p.otag >>> 0 }, p);
     } else if (m.t === 'padd' || m.t === 'pcp') {   // somebody built something in a friend's world: everyone there gets it
@@ -1936,7 +1958,7 @@ wss.on('connection', (ws, req) => {
       if (!addOk(p)) { if (m.t === 'padd' && Number.isFinite(m.x) && Number.isFinite(m.y)) send(p, { t: 'pno', k: m.k | 0, x: Math.round(m.x), y: Math.round(m.y), fast: 1 }); return; }   // (faster than anybody builds by hand: that one is not built, and the builder's device is told so, so it takes it back at once instead of keeping something this world does not have)
       if (m.t === 'padd') {
         const k = m.k | 0; if (k < 0 || k > 7 || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
-        if (roomWorld(r) && (P.zoneP(r.world, m.x, m.y, P.TS * 0.6) || bLock(r.world, m.x, m.y, p.otag))) { send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y) }); return; }
+        if (roomWorld(r) && (P.zoneP(r.world, m.x, m.y, P.TS * 0.6) || bLock(r.world, m.x, m.y, p.otag) || (!(TEST_HOOKS && process.env.TEST_ELV_PUT) && P.elvBox(r.world, m.x, m.y, P.propDims(k).hw || P.propDims(k).r, P.propDims(k).half)))) {   /* (TEST_ELV_PUT: tests only, a stack set straight on a deck) */ send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y) }); return; }   /* (v266: never in an elevator's shaft) */
         { // a fair share for everybody: each player in the world always has room for their share of crates, balls and springs of their own; past that they may go on building only while that leaves every other player here their share
           const B = bstate(r), own = owCounts(B, 'p', 'props'), mine = own.get(p.otag >>> 0) || 0; let used = B.props.length, keep = 0;   // (counted from who really built each one, so leaving and coming back changes nothing)
           for (const e of B.dels) if (e[0] === 'b') used--;
@@ -2117,6 +2139,24 @@ wss.on('connection', (ws, req) => {
       const since = Math.max(0, +m.since || 0), cl = claimsOf.get(p.pub) || new Set(), fr = new Set([...linkSet(p.pub), ...cl]), out = [];
       for (const w of fr) { if (blocked(p.pub, w)) continue; const l = dmHist.get(pairKey(p.pub, w)); if (!l) continue; for (let i = l.length - 1; i >= 0 && l[i].at > since; i--) out.push({ w, f: l[i].f, s: l[i].s, at: l[i].at, id: l[i].id }); }
       out.sort((a, b) => a.at - b.at); const clr = {}; for (const w of fr) { const v = pairT.get(pairK(p.pub, w)); if (v && v.c) clr[w] = v.c; } send(p, { t: 'dmsync', list: out.slice(-600), now, clr });   // (v243: chats wiped since: gone from this device too)
+    } else if (m.t === 'fogput') {   // (v266b) a device's own shroud for a map, kept for its friends (see fogBox)
+      if (!p.pub) return; const now = Date.now(); p.fogN = (p.fogT && now - p.fogT < 10000) ? (p.fogN | 0) + 1 : 1; if (!p.fogT || now - p.fogT >= 10000) p.fogT = now; if (p.fogN > 80) return;
+      if (typeof m.d !== 'string' || m.d.length > 60000 || !/^[0-9a-z.]*$/.test(m.d) || ![m.sd, m.w, m.h, m.y0, m.y1].every(Number.isFinite) || m.w < 1 || m.h < 1 || m.w > 4000 || m.h > 4000 || !(m.y1 > m.y0)) return;
+      let pm = fogBox.get(p.pub); if (!pm) { pm = new Map(); fogBox.set(p.pub, pm); } const key = (m.sd | 0) + ':' + (m.w | 0) + 'x' + (m.h | 0); let e = pm.get(key);
+      if (!e || m.first) { if (e) fogChars -= fogLen(e); e = { t: now, b: [] }; pm.set(key, e); if (pm.size > FOG_PER) { const old = [...pm.entries()].sort((a, b) => a[1].t - b[1].t)[0]; fogChars -= fogLen(old[1]); pm.delete(old[0]); } }
+      if (fogLen(e) + m.d.length > FOG_ONE) return; e.t = now; e.b.push([m.y0 | 0, m.y1 | 0, m.d]); fogChars += m.d.length; fogDirty = true; fogTrim();
+    } else if (m.t === 'fogask' || m.t === 'fogdat') {   // (v266) friends in the same world share what each has uncovered of the shroud: one asks, the friends there send theirs in bands (each under the message limit), straight through
+      const r = p.room; if (!r || !p.pub) return; const isFr = (a, b) => a && b && (linkSet(a).has(b) || (claimsOf.get(a) || new Set()).has(b));
+      const now = Date.now(); p.fogN = (p.fogT && now - p.fogT < 10000) ? (p.fogN | 0) + 1 : 1; if (!p.fogT || now - p.fogT >= 10000) p.fogT = now; if (p.fogN > 80) return;   // (a share is a few dozen parts at most)
+      if (m.t === 'fogask') { if (!Number.isFinite(m.s)) return; const here = new Set(); for (const q of r.players.values()) if (q !== p && q.pub && isFr(p.pub, q.pub) && isFr(q.pub, p.pub)) { here.add(q.pub); send(q, { t: 'fogask', from: p.id, s: m.s | 0 }); }
+        /* (v266b) and what friends not here (or on another of your devices) uncovered on this map before: kept by the server, newest first, a dozen friends at most */
+        if (Number.isFinite(m.sd) && Number.isFinite(m.w) && Number.isFinite(m.h) && now - (p.fogAskT || 0) > 8000) { p.fogAskT = now; const key = (m.sd | 0) + ':' + (m.w | 0) + 'x' + (m.h | 0), got = [];
+          for (const f of [p.pub, ...linkSet(p.pub)]) { if (here.has(f) || (f !== p.pub && !isFr(f, p.pub))) continue; const e = fogBox.get(f) && fogBox.get(f).get(key); if (e && now - e.t < FOG_KEEP_MS) got.push(e); }
+          got.sort((a, b) => b.t - a.t); for (const e of got.slice(0, 12)) for (const q of e.b) send(p, { t: 'fogdat', s: m.s | 0, sd: m.sd | 0, w: m.w | 0, h: m.h | 0, y0: q[0], y1: q[1], d: q[2] }); }
+        return; }
+      if (typeof m.d !== 'string' || m.d.length > 60000 || !/^[0-9a-z.]*$/.test(m.d) || ![m.s, m.w, m.h, m.y0, m.y1].every(Number.isFinite)) return;
+      const q = [...r.players.values()].find(o => o.id === m.to); if (!q || !q.pub || !isFr(p.pub, q.pub) || !isFr(q.pub, p.pub)) return;
+      send(q, { t: 'fogdat', s: m.s | 0, w: m.w | 0, h: m.h | 0, y0: m.y0 | 0, y1: m.y1 | 0, d: m.d });
     } else if (m.t === 'elvp') {   // (v255) an elevator's button: only somebody right by it. v257: one press, one trip to the other end, for everybody in the world
       const r = p.room, w = r && r.world; if (!w || !w.elv || !Number.isFinite(m.u)) return;
       const now = Date.now(); if (now - (p.elvT || 0) < 300) return; p.elvT = now;
@@ -2310,7 +2350,7 @@ setInterval(() => {
   }
 }, 25000);
 
-function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} }
+function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} }
 function shutdown() { saveAll(); process.exit(0); }
 /* (v245) a safety net: an error in one message or one timer never takes the whole game down for everybody. It is written to the log and play goes on.
    Only if errors keep coming (50 in a minute: something is truly broken) does the server save everything and restart itself cleanly (systemd starts it again at once) */
