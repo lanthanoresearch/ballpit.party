@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 266;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 267;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -166,12 +166,13 @@ setInterval(() => {
   { const n = health.cpuHist.length, l3 = health.cpuHist.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n || 1) / CPU_LIMIT, lt = health.late.slice(-60), lateNow = lt.length ? Math.max(...lt) : 0;
     const r3 = health.cpuHist.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n || 1);   // (v228: how busy the one thread that runs the game is, whatever the machine says its limit is: over 80% of one processor and the physics gives way, so play stays smooth)
     const r1 = Math.max(n ? health.cpuHist[n - 1] : 0, health.loopNow || 0);   // (v257: or the game's own thread, if that is busier: it is what decides whether play stays smooth)   // (v229: the last second alone. A world opening with a whole pile to settle swamps the server at once: the physics gives way within a second or two, not only once the three-second average catches up)
-    /* (v266b: eases off sooner, so the server stays well under 90% busy: over 80% in the last second halves it at once, over 65% for three seconds trims it,
-       and it only grows back under 50%) */
-    if (r1 > 0.8 || (CPU_KNOWN && load > 0.85)) phys.bud = Math.max(30, phys.bud * 0.45);
-    else if ((CPU_KNOWN && l3 > 0.72) || r3 > 0.65 || lateNow > 25) phys.bud = Math.max(30, phys.bud * 0.7);
-    else if ((!CPU_KNOWN || l3 < 0.55) && r3 < 0.5 && lateNow < 8) phys.bud = Math.min(600 * Math.max(1, phys.busy), phys.bud * (r3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
-  const down = lateP > 45 || (CPU_KNOWN && load > 0.82) || (health.loopNow || 0) > 0.85, up = lateP < 15 && (!CPU_KNOWN || load < 0.6) && (health.loopNow || 0) < 0.6;   // (v266b: fewer updates a second sooner, before the server is at its edge)
+    /* (v267: by the game's own thread alone. The whole process's figure also counts the threads that make maps on the side, and a map being made is not the game
+       being busy: v266 slowed things down for it, and crates and balls dragged for no reason.) */
+    const g1 = health.loopNow || 0, g3 = health.loop3 = ((health.loop3 || 0) * 2 + g1) / 3;
+    if (g1 > 0.85) phys.bud = Math.max(30, phys.bud * 0.45);
+    else if (g3 > 0.7 || lateNow > 25) phys.bud = Math.max(30, phys.bud * 0.7);
+    else if (g3 < 0.55 && lateNow < 8) phys.bud = Math.min(600 * Math.max(1, phys.busy), phys.bud * (g3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
+  const down = lateP > 45 || ((health.loopNow || 0) > 0.9 && lateP > 12), up = lateP < 15 && (health.loopNow || 0) < 0.7;   // (v267: fewer updates a second only when the game's own thread is really behind, never because a map is being made on the side)
   if (down && t - health.levelAt > 3000 && health.level < 3) { health.level++; health.levelAt = t; }
   else if (up && t - health.levelAt > 6000 && health.level > 0) { health.level--; health.levelAt = t; }
   SIMDT = health.level >= 3 ? 1 / 60 : 1 / 120;
@@ -441,6 +442,29 @@ function fogTrim() { if (fogChars <= FOG_ALL) return; const all = []; for (const
   for (const [, k, sd, e] of all) { if (fogChars <= FOG_ALL * 0.9) break; fogChars -= fogLen(e); const m = fogBox.get(k); m.delete(sd); if (!m.size) fogBox.delete(k); } }
 function saveFogs(sync) { if (!fogDirty) return; fogDirty = false; try { const o = {}; const now = Date.now(); for (const [k, m] of fogBox) { const x = {}; for (const [sd, e] of m) if (now - e.t < FOG_KEEP_MS) x[sd] = e; o[k] = x; } const s = JSON.stringify(o), tmp = FOG_FILE + '.tmp'; if (sync) { fs.writeFileSync(tmp, s); fs.renameSync(tmp, FOG_FILE); } else fs.writeFile(tmp, s, er => { if (!er) fs.rename(tmp, FOG_FILE, () => {}); }); } catch (e) {} }
 setInterval(saveFogs, 120000);
+/* (v267) a history for the dev: every hour and every day, how many were playing (most at once, and how many different players), where (the public world or private
+   games, and for how long: player-minutes), on what (touch devices or computers) and how hard the server worked. Only counts: nothing about anybody. Looked at once
+   a minute. Hours are kept 14 days, days 400. In history.json, served at /history (Server status, History). */
+const HIST_FILE = process.env.HIST_FILE || path.join(path.dirname(LINKS_FILE), 'history.json');
+let hist = { h: [], d: [] }, histDirty = false;
+try { const o = JSON.parse(fs.readFileSync(HIST_FILE, 'utf8')); if (o && Array.isArray(o.h) && Array.isArray(o.d)) hist = { h: o.h.filter(Array.isArray).slice(-336), d: o.d.filter(Array.isArray).slice(-400) }; } catch (e) {}
+const histAcc = () => ({ t: 0, on: 0, pub: 0, prv: 0, pg: 0, u: new Set(), tch: new Set(), pc: new Set(), nw: new Set(), pubMin: 0, prvMin: 0, cpu: 0, lp: 0 });
+let histH = histAcc(), histD = histAcc();
+const histRow = a => [a.t, a.on, a.pub, a.prv, a.pg, a.u.size, a.tch.size, a.pc.size, a.nw.size, a.pubMin, a.prvMin, Math.round(a.cpu * 100), Math.round(a.lp * 100)];
+function histTick() {
+  const now = Date.now(), hT = Math.floor(now / 3600000) * 3600000, dT = Math.floor(now / 86400000) * 86400000;
+  if (histH.t && histH.t !== hT) { if (histH.u.size || histH.on) { hist.h.push(histRow(histH)); if (hist.h.length > 336) hist.h.shift(); histDirty = true; } histH = histAcc(); }
+  if (histD.t && histD.t !== dT) { if (histD.u.size || histD.on) { hist.d.push(histRow(histD)); if (hist.d.length > 400) hist.d.shift(); histDirty = true; } histD = histAcc(); }
+  histH.t = hT; histD.t = dT; let pub = 0, prv = 0, pg = 0;
+  for (const r of rooms.values()) { if (!r.players.size) continue; if (r.priv) pg++; for (const p of r.players.values()) { if (p.bot) continue; if (r.priv) prv++; else pub++; const id = p.pub || ('#' + p.id);
+    for (const a of [histH, histD]) { a.u.add(id); if (p.tc === 1) a.tch.add(id); else if (p.tc === 0) a.pc.add(id); const k = p.pub && known.get(p.pub); if (k && k.first && now - k.first < 86400000) a.nw.add(id); } } }
+  const cpu = health.cpu / CPU_LIMIT, lp = health.loopNow || 0;
+  for (const a of [histH, histD]) { a.on = Math.max(a.on, pub + prv); a.pub = Math.max(a.pub, pub); a.prv = Math.max(a.prv, prv); a.pg = Math.max(a.pg, pg); a.pubMin += pub; a.prvMin += prv; if (process.uptime() > 30) { a.cpu = Math.max(a.cpu, cpu); a.lp = Math.max(a.lp, lp); } }
+}
+setInterval(() => { try { histTick(); } catch (e) {} }, 60000).unref();
+function saveHist(sync) { if (!histDirty) return; histDirty = false; try { const s2 = JSON.stringify(hist), tmp = HIST_FILE + '.tmp'; if (sync) { fs.writeFileSync(tmp, s2); fs.renameSync(tmp, HIST_FILE); } else fs.writeFile(tmp, s2, er => { if (!er) fs.rename(tmp, HIST_FILE, () => {}); }); } catch (e) {} }
+setInterval(saveHist, 300000).unref();
+const histNow = () => ({ now: Date.now(), cols: ['t', 'most at once', 'most in public', 'most in private', 'most private games', 'different players', 'on touch', 'on computers', 'new players', 'public player-minutes', 'private player-minutes', 'processor %', 'game thread %'], h: hist.h.concat(histH.t ? [histRow(histH)] : []), d: hist.d.concat(histD.t ? [histRow(histD)] : []) });
 function sendGifts(p) { const l = giftBox.get(p.pub); if (!l) return; for (const x of l) send(p, { t: 'gift', from: 0, name: x.n, c: x.c, g: x.g, gid: x.gid, w: x.w, idx: x.idx, late: 1 }); }   // (the last message ids each player sent: a message sent twice goes once)
 let dmBoxN = 0, dmBoxAt = 0;
 function dmQueue(to, from, name, s, at, id) {   // false when that friend's box is full of messages from this one (or every box together is: 100,000 messages waiting)
@@ -624,13 +648,15 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({
       online, peak, slot: curSlot, map: maps.nameOf(seedOfSlot(curSlot)), seed: seedOfSlot(curSlot), players: known.size, push: pushSubs.size,   // (players: everybody on record; if this drops to a few after a restart, the saved file is not surviving restarts)
-      rooms: [...rooms.values()].filter(r => !r.priv).map(r => ({ id: r.id, players: r.players.size }))
+      rooms: [...rooms.values()].filter(r => !r.priv).map(r => ({ id: r.id, players: r.players.size })),
+      pg: [...rooms.values()].filter(r => r.priv && r.players.size).length, pp: [...rooms.values()].filter(r => r.priv).reduce((a, r) => a + r.players.size, 0)   /* (v267: private games going on, and the players in them: only the counts) */
     }));
   }
   if (url === '/vapid') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify({ key: vapid ? vapid.pub : '' }));
   }
+  if (url === '/history') { try { histTick(); } catch (e) {} const b = JSON.stringify(histNow()); useOut(b.length + 200); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }); return res.end(b); }   // (v267: the dev's history: counts only)
   if (url === '/status') {
     const b = JSON.stringify(statusNow()); useOut(b.length + 200);
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
@@ -765,7 +791,8 @@ function genMap(i) {   // a seed's map (v263: any of the million)
   return m;
 }
 /* The next public map is made a few minutes early, and a private game's map as soon as it is asked for, on the side (in other threads), so the world
-   everybody is playing in never stops for it (v263: big maps take a second or more to make) */
+   everybody is playing in never stops for it (v263: big maps take a second or more to make). v267: that thread runs at the lowest priority (Linux: nice 19
+   for the thread alone), so on a server with one processor the game always goes first and making a map only uses what is left over. */
 const genBusy = new Set();
 function mapWait(r, p, raw) {   // (v263) a private world opening while its map is still being made in another thread: the message is handled again in a moment (for up to 8 s; after that the map is made here)
   const sd = seedOfSlot(rslot(r)); if (r.world || mapMemo.has(sd) || !genBusy.has(sd) || !p.reMsg) return false;
@@ -774,7 +801,7 @@ function mapWait(r, p, raw) {   // (v263) a private world opening while its map 
 }
 function genAhead(i) {
   i = maps.seedClamp(i); if (mapMemo.has(i) || genBusy.has(i) || genBusy.size >= 2) return;
-  let wk; try { const { Worker } = require('worker_threads'); wk = new Worker("const { parentPort, workerData } = require('worker_threads'); parentPort.postMessage(require(workerData.f).generate(workerData.i));", { eval: true, workerData: { f: require.resolve('./maps.js'), i } }); }
+  let wk; try { const { Worker } = require('worker_threads'); wk = new Worker("const { parentPort, workerData } = require('worker_threads'); try { const tid = +require('fs').readlinkSync('/proc/thread-self').split('/').pop(); if (tid > 0) require('os').setPriority(tid, 19); } catch (e) {} parentPort.postMessage(require(workerData.f).generate(workerData.i));", { eval: true, workerData: { f: require.resolve('./maps.js'), i } }); }
   catch (e) { genMap(i); return; }
   genBusy.add(i);
   wk.once('message', m => { if (!mapMemo.has(i) && m && m.W) { mapMemo.set(i, m); memoTrim(i); } });
@@ -1055,10 +1082,12 @@ function simTick() {
     w._slpChk = stepped ? 2 : Math.max(0, (w._slpChk | 0) - 1);   // (a couple of moments after the last step)
     for (let i = 0; (stepped || w._slpChk) && i < w.dyn.length; i++) {   // (v232: also on the moment after the last thing in the world went to sleep with nothing else moving, so where it stopped is still told: before, the last things far from everyone to come to rest were never told, and a device saved them where it last heard of them)
       const d = w.dyn[i];
+      if (d.pcy === 1) { if (d._dorm && d.nap && !(d.burn > 0) && d.x === d.lx && d.y === d.ly) continue; d.pcy = 0; }   /* (v267: at rest far from everybody and already told where: nothing to work out, thousands of times a second) */
       if (!stepped && !d.sleep) continue;
       if (d.sleep && d.skip && d._spr > 1 && !(d.burn > 0)) continue;   // (a busy server: it is waiting its turn to move on, slowly. Nothing new to tell)
       if (d.sleep) {   // (a thing that went to sleep in the middle of a move is still told to everybody once, where it stopped)
         if (!(d.burn > 0) && (Math.abs(d.x - d.lx) + Math.abs(d.y - d.ly) + Math.abs(d.rot - d.lr) > 0.04 || !d.lst)) { d.ver = ++room.verN; if (d._cw !== room.cw) { d._cw = room.cw; chg.push(d); } d.lx = d.x; d.ly = d.y; d.lr = d.rot; d.lb = false; if (d.ownT > 0) { d.lst = false; d.lvx = d.svx = d.vx; d.lvy = d.svy = d.vy; } else { d.lst = true; d.lvx = d.lvy = d.svx = d.svy = 0; } d.px = undefined; }
+        else if (d._dorm && d.nap && d.lst && !(d.burn > 0)) d.pcy = 1;
         continue;
       }
       const bn = d.burn > 0;
@@ -1539,6 +1568,7 @@ wss.on('connection', (ws, req) => {
       { const now = Date.now(); p.hiT = (p.hiT || []).filter(t => now - t < 10000); if (p.hiT.length >= 10) return; p.hiT.push(now); }   // (a page says hello when it connects and each time it goes into a game: never ten times in ten seconds)
       // everybody must run exactly the same game (same physics): an out-of-date page is told to update and is not let in
       const cb = typeof m.b === 'string' ? m.b.slice(0, 20) : '';
+      p.tc = m.tc === 1 ? 1 : m.tc === 0 ? 0 : -1;   /* (v267: a touch device or a computer, for the history's counts: nothing else about the device) */
       if (BUILD_CHECK && cb !== BUILD && cb.charAt(0) !== '_') { send(p, { t: 'update', build: BUILD }); setTimeout(() => { try { ws.close(4001, 'update'); } catch (e) {} }, 400); return; }
       const capped = !m.lobby && siteFull(p);   // (everybody who can play at once is playing: they wait on the main menu, still connected, and get in as soon as somebody leaves)
       const lobby = m.lobby || capped ? 1 : 0, wasOn = p.lobby;   // lobby: the player is only on the main menu. Connected for friends, but not in any world and nobody sees them
@@ -2350,7 +2380,7 @@ setInterval(() => {
   }
 }, 25000);
 
-function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} }
+function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} }
 function shutdown() { saveAll(); process.exit(0); }
 /* (v245) a safety net: an error in one message or one timer never takes the whole game down for everybody. It is written to the log and play goes on.
    Only if errors keep coming (50 in a minute: something is truly broken) does the server save everything and restart itself cleanly (systemd starts it again at once) */

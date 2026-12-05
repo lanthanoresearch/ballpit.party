@@ -2254,6 +2254,25 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     const zones = []; for (let y = -45; y < H; y += 90) for (let x = -45; x < W; x += 90) { const j = q => Math.floor(hv(x, y, 20 + q) * 50); zones.push([x - j(1), y - j(2), x + 120 + j(3), y + 120 + j(4), thAt(x + 60, y + 60)]); }   // (overlapping and uneven, so one kind of place runs into the next with no straight line)
     const coinsOut = []; { const seen = new Set(); for (const q of coins) { const tx = Math.floor(q[0]), ty = Math.floor(q[1]); if (tx < 0 || tx >= W || ty < 0 || ty >= H) continue; const t = g[ty * W + tx]; if (t === 1 || t === 3 || t === 4 || t === 6) continue; const k = Math.round(q[0] * 2) * 100003 + Math.round(q[1] * 2); if (seen.has(k)) continue; seen.add(k); coinsOut.push([Math.round(q[0] * TS), Math.round(q[1] * TS), q[2]]); } coinsOut.sort((a, b) => a[0] - b[0]); }
     const floorY = new Int16Array(W).fill(H + 60);   // (well past the world's floor: no lava line shows under it)
+    /* (v267) the world's own things are tidied before the map is made: none inside the ground, none inside another, and each one resting on ground, on water, on a
+       teeter-totter or on a thing that is itself held up. Whatever does not fit is left out (the first one put somewhere stays). Before this about one thing in six
+       started inside another or in mid-air, and burst apart or dropped as soon as somebody came near. */
+    { const HALF = { 0: 18, 1: 36, 2: 16, 3: 34, 4: 14, 5: 18, 6: 18, 7: 9 }, RND = { 2: 1, 3: 1, 4: 1, 7: 1 };
+      const tl = (px, py) => { const tx = Math.floor(px / TS), ty = Math.floor(py / TS); return tx < 0 || tx >= W || ty < 0 || ty >= H ? 0 : g[ty * W + tx]; }, sol = (px, py) => { const t = tl(px, py); return t === 1 || t === 3 || t === 4 || t === 6; };
+      const B = props.map(q => { const h = HALF[q[0]] || 18; return { q, h, x: (q[1] + 0.5) * TS, y: q[2] * TS - h - 0.5, rd: !!RND[q[0]], keep: true, sup: false }; });
+      for (const b of B) for (const [ox, oy] of [[0, 0], [-0.7, 0], [0.7, 0], [0, -0.7], [0, 0.7]]) if (sol(b.x + ox * b.h, b.y + oy * b.h)) { b.keep = false; break; }
+      const G = new Map(), key = (x, y) => Math.floor(x / 160) * 65536 + Math.floor(y / 160), near = b => { const o = []; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const l = G.get(key(b.x + dx * 160, b.y + dy * 160)); if (l) for (const e of l) o.push(e); } return o; };
+      for (const b of B) { if (!b.keep) continue;
+        for (const o of near(b)) { const dx = Math.abs(o.x - b.x), dy = Math.abs(o.y - b.y), pen = b.rd && o.rd ? b.h + o.h - Math.hypot(dx, dy) : Math.min(b.h + o.h - dx, b.h + o.h - dy); if (pen > 3) { b.keep = false; break; } }
+        if (b.keep) { const k = key(b.x, b.y); let l = G.get(k); if (!l) G.set(k, l = []); l.push(b); } }
+      const planks = (gad.see || []).map(q => [q[0] * TS, q[1] * TS, q[2] * TS]);
+      const low = B.filter(b => b.keep).sort((a, b) => b.y - a.y);   // (from the lowest up: what holds a thing up is looked at before the thing)
+      for (const b of low) { const fy = b.y + b.h + 4;
+        if (sol(b.x - b.h * 0.7, fy) || sol(b.x, fy) || sol(b.x + b.h * 0.7, fy) || tl(b.x, fy) === 5 || tl(b.x, b.y) === 5) b.sup = true;
+        else if (planks.some(q => Math.abs(b.x - q[0]) < q[2] && b.y + b.h > q[1] - 44 && b.y + b.h < q[1] + 12)) b.sup = true;
+        else for (const o of near(b)) { if (o === b || !o.sup || o.y <= b.y + 2) continue; const dx = Math.abs(o.x - b.x); if (b.rd && o.rd ? Math.hypot(dx, o.y - b.y) < b.h + o.h + 8 : (dx < b.h + o.h - 3 && Math.abs((o.y - o.h) - (b.y + b.h)) < 8)) { b.sup = true; break; } }
+        if (!b.sup) { b.keep = false; const l = G.get(key(b.x, b.y)); if (l) { const i = l.indexOf(b); if (i >= 0) l.splice(i, 1); } } }
+      const kept = B.filter(b => b.keep).map(b => b.q); props.length = 0; for (const q of kept) props.push(q); }
     const chainsOut = [];
     const map = { idx: s, name: nameOf(s), bg: '#0c0c16', TS, W, H, rects, path, zones, props, coins: coinsOut, gadgets: gad, decor, floorY, checkpoints: cps, shortcuts: [], ug: { list: [] }, cleaned: 0,
       start: [(sx0 + 0.5) * TS, sy0 * TS - R - 1], finish: fin, flag: [fin[0] + fin[2] / 2, fin[1]], fins, killY: (H + 60) * TS, chains: chainsOut, world: WK };

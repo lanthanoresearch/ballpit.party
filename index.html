@@ -1029,7 +1029,8 @@
   /* the level picker: a list of levels, then one level with its options (side by side on a big screen) */
   #lvlModal .lvpick{width:min(560px,100%);height:min(780px,calc(100dvh - 24px));max-height:none;display:flex;flex-direction:column;gap:10px;padding:14px 16px;overflow:hidden}
   #lvlModal .lvpick.split{width:min(960px,100%)}
-  #lvlModal .lvpick{zoom:1}#lvlModal .lvright>*,#lvlModal #lvOptSlot #lvOptBox>*{flex:none}
+  #lvlModal .lvpick{zoom:var(--uis,1);width:min(560px,var(--uiw,100%));height:min(780px,var(--uihc,calc(100dvh - 24px)))}#lvlModal .lvpick.split{width:min(960px,var(--uiw,100%))}   /* (v267: the map picker grows with the screen like every other menu: it was the one window that stayed small on a computer) */
+  #lvlModal .lvright>*,#lvlModal #lvOptSlot #lvOptBox>*{flex:none}
   #lvlModal .lvpick .chead{gap:8px;margin:0}#lvlModal .lvpick .chead h3{flex:1;min-width:0;font-size:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #lvlModal .lvl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:14px;overflow:hidden}
   #lvlModal .lvpick.split .lvl{flex-direction:row}
@@ -1326,6 +1327,35 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 .shopitem.grp .smeta{min-width:0;max-width:100%}.shopitem.grp .svar{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:899px){.shopitem.grp .svl{display:none}}   /* (v266b: a card for several kinds says how many; their names only on a wide card) */
 @media (max-width:699px) and (max-aspect-ratio:1/1){.shoptabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}.shoptabs button{text-overflow:clip!important}}   /* (v266b: a phone held upright: the tabs in two rows of four, every name whole) */
+/* v267: the map picker's parts are told apart: each heading is a coloured bar (new maps blue, your saved maps green, the classics gold), and everything under it
+   is set in a little with a line of that colour down its left side */
+#lvGrid [data-sec="new"]{--sc:#7cc4ff;--scb:rgba(124,196,255,.14)}#lvGrid [data-sec="mine"]{--sc:#58d68d;--scb:rgba(88,214,141,.14)}#lvGrid [data-sec="classic"]{--sc:#ffcc3d;--scb:rgba(255,204,61,.14)}
+#lvGrid button.lvhead{font-size:13.5px;opacity:1;padding:10px 12px;margin:16px 0 6px;border:1.5px solid var(--sc);border-radius:12px;background:var(--scb);color:var(--sc)}
+#lvGrid button.lvhead:hover{background:var(--scb);filter:brightness(1.2)}#lvGrid button.lvhead .lhn{opacity:1;background:rgba(0,0,0,.3);border-radius:999px;padding:1px 9px;font-size:12px}
+#lvGrid button.lvhead[aria-expanded="false"]{margin-bottom:0}
+#lvGrid .lvb[data-sec],#lvGrid #lvSeedBar[data-sec]{margin-left:12px;width:calc(100% - 12px);box-sizing:border-box;box-shadow:-5px 0 0 -2px var(--sc)}#lvGrid .lvsubh[data-sec]{margin-left:14px;color:var(--sc);opacity:.9}
+.sbuy .pr.sel{font-weight:700;letter-spacing:.2px}
+/* v267: on a computer everything that pops up grows with the screen like the menus do (--uis): Saved, an achievement or a friend's message on the main menu, the
+   round's panel, the "which kind?" rows' focus ring. And every list that scrolls has the game's own slim scroll bar instead of the browser's. */
+#okPop,#achToast:not(.instack),.dmtoast:not(.instack){zoom:var(--uis,1)}
+#tpopBack{z-index:29}#tpopBack>#tpop{zoom:var(--uis,1);width:min(calc(300px + 260px / var(--uis,1) / var(--uis,1)),100%)!important;font-size:clamp(15px,calc((2.4vmin + 6px) / var(--uis,1)),22px)!important}
+.csel-list{max-height:calc(60vh / var(--uis,1))}
+.varrow:focus{outline:none}.varrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(232,220,192,.38) transparent}}   /* (Firefox; the others take the rules below) */
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent;margin:6px 0}
+::-webkit-scrollbar-thumb{background:rgba(232,220,192,.32);border-radius:999px;border:3px solid transparent;background-clip:padding-box;min-height:36px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,204,61,.75);border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:active{background:rgba(255,204,61,.95);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+@media (hover:none) and (pointer:coarse){::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{border:0}}
+/* v267: how many are playing, plainly */
+#homeOnline{opacity:1!important;font-size:14px;margin-top:8px;text-align:center}#homeOnline .hon{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:999px;background:rgba(20,16,30,.55);color:#f3ead6}
+#homeOnline .hon i{width:9px;height:9px;border-radius:50%;background:#8a8496;flex:none}#homeOnline .hon.live i{background:#4ddc7a;box-shadow:0 0 0 3px rgba(77,220,122,.25);animation:honp 2s ease-in-out infinite}#homeOnline .hon b{font-size:16px;color:#bff0d2;margin-right:-3px}
+@keyframes honp{50%{box-shadow:0 0 0 6px rgba(77,220,122,0)}}
+#homeSeg button .cnt{margin-left:7px;min-width:20px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.32);font-size:12px;font-weight:700;line-height:18px;display:inline-block;text-align:center}
+#onl{font-weight:700;opacity:1!important;font-size:13.5px;letter-spacing:.1px}
+#ssHist{margin-top:8px}#ssHistBody .ssday{grid-template-columns:74px 1fr 34px}#ssHistBody .ssday>small{white-space:normal;line-height:1.35}#ssHistBody .sshh{font-size:12px;opacity:.7;margin:2px 0 6px}
+#ssHistBody .ssfill{display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}#ssHistBody .ssfill i{display:block;height:100%;background:#58d68d;border-radius:999px}#ssHistBody .ssfill i.pv{background:#ffb347;float:left}#ssHistBody .ssfill i.pb{float:left;border-radius:0}
+#home .hbox,#home>.card{position:relative;z-index:2}
 </style>
 </head>
 <body>
@@ -1338,7 +1368,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 266; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 267; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'World chat messages disappear after 5 minutes. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Game settings like unlimited coins or a random finish stay set for your next game.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'No connection? You can play offline: the starting maps, just you and bots.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1795,6 +1825,9 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <div class="row"><span class="lbl"><span data-ic="eye"></span> Zoom <span id="zoomval" class="dim"></span></span>
         <div class="zrow"><button class="btn" id="zOut">−</button><input type="range" id="setZoom" min="0.25" max="2" step="0.05"><button class="btn" id="zIn">+</button></div>
         <div class="dep" data-dep="kb"><div><div class="small dim">Also: <kbd>-</kbd> <kbd>+</kbd> keys or the mouse wheel</div></div></div></div>
+      <div class="row" id="uiMulRow"><span class="lbl"><span data-ic="eye"></span> Size of menus and buttons <span id="uiMulVal" class="dim"></span></span>
+        <div class="zrow"><button class="btn" id="uiMulOut" type="button">−</button><input type="range" id="setUiMul" min="0.7" max="1.4" step="0.05"><button class="btn" id="uiMulIn" type="button">+</button></div>
+        <div class="small dim" style="margin-top:4px">Menus, pop-ups and the buttons on screen already grow with the window. This makes them all smaller or bigger still.</div></div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Visual effects</b><small>Sparkles and bursts</small></span></span><input type="checkbox" id="setFx"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="crown"></span><span><b>Finish crowns</b><small>Gold, silver, bronze and rock crowns over everyone who has finished</small></span></span><input type="checkbox" id="setCrowns"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Frame mini games</b><small>Inside a mini game the view takes in the whole arena and its billboard</small></span></span><input type="checkbox" id="setMgCam"><i></i></label>
@@ -1840,6 +1873,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
       <h4><span data-ic="sound"></span> Sound effects</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="sound"></span><span><b>Sound effects</b><small>Jumps, coins, doors, splashes and more</small></span></span><input type="checkbox" id="setSfx"><i></i></label>
       <div class="dep sub" data-dep="sfx"><div><div class="row slrow"><span data-ic="sound"></span><input type="range" id="setSfxVol" min="0" max="1" step="0.05"></div></div></div>
+      <div class="dep sub" data-dep="sfx"><div><label class="sw2 ic2"><span class="ti"><span data-ic="sound"></span><span><b>Sounds of the place</b><small>Wind, birds, crickets, water, a drip in a cave: quiet sounds that belong where you are</small></span></span><input type="checkbox" id="setAmb"><i></i></label></div></div>
       <h4><span data-ic="music"></span> Music</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="music"></span><span><b>Music</b><small>Songs that play while you roll</small></span></span><input type="checkbox" id="setMusicOn"><i></i></label>
       <div class="dep" data-dep="music"><div><div class="row"><div id="selMusic"></div><div class="small dim" id="musicDesc" style="margin-top:4px"></div></div><div class="row slrow"><span data-ic="music"></span><input type="range" id="setMusicVol" min="0" max="1" step="0.05"></div>
@@ -2249,6 +2283,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   <div class="ssrate" id="ssRate"><b id="ssWord">Checking…</b><span id="ssWhy"></span></div>
   <div id="ssBody"></div>
   <button id="ssLive" class="btn full go hide" type="button"><span data-ic="bolt"></span>Show live stats while playing</button>
+  <button id="ssHist" class="btn full" type="button"><span data-ic="clock"></span>History: who played, where and when</button>
+  <div id="ssHistBody"></div>
   <p class="ssnote" id="ssNote">Counted by the game server since the start of the month (UTC), or since it moved here. Vultr's dashboard (the server's Usage Graphs) has the exact figures.</p>
   </div>
 </div></div>
@@ -2303,8 +2339,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=266"></script>
-<script src="physics.js?v=266"></script>
+<script src="maps.js?v=267"></script>
+<script src="physics.js?v=267"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2347,12 +2383,12 @@ const OPT_KEYS = ['mback', 'sc1', 'sc2', 'sc3', 'sc4', 'sc5'];   // (these may b
 function defMKeys() { return { mup: ['ArrowUp', 'KeyW'], mdown: ['ArrowDown', 'KeyS'], mleft: ['ArrowLeft', 'KeyA'], mright: ['ArrowRight', 'KeyD'], mok: ['Enter', 'Space'], mback: ['Backspace'], tprev: ['KeyQ'], tnext: ['KeyE', 'Tab'] }; }
 function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['ShiftLeft', 'ShiftRight'], power: ['KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'] }; }
 function defaults() {
-  return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1,
+  return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
     tags: true, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
     minimap: true, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, tod: 'live', vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
-    beacon: true, fallWarn: true, sfx: true, sfxVol: 0.7, music: 'random', musicVol: 0.5,
+    beacon: true, fallWarn: true, sfx: true, amb: true, sfxVol: 0.7, music: 'random', musicVol: 0.5,
     boost: true, boostAuto: false, boostBtn: true, boostPull: false, joy: true, superBtn: true, btnMul: {},
     keys: defKeys(), mkeys: defMKeys(), inputMode: 'auto', scheme: 'swipebtn', btnSize: 1, preset: 'moveleft', presetP: 'moveleft', btnPos: null, btnPosP: null, btnMulP: {} };
 }
@@ -2440,8 +2476,9 @@ function normalize() {
   settings.soloLen = 0;   // your own world never runs out: it stays until you reset that level
   settings.btnSize = 1;   // (there is no 'size of all buttons' any more: each button is sized in the button editor)
   if (['auto', 'keyboard', 'touch'].indexOf(settings.inputMode) < 0) settings.inputMode = 'auto';
+  settings.uiMul = Number.isFinite(+settings.uiMul) ? Math.max(0.7, Math.min(1.4, +settings.uiMul)) : 1;   /* (v267: on a computer, how big the menus and buttons are on top of growing with the window) */
   if (settings.scheme !== 'buttons') settings.scheme = 'swipebtn';   // (the full-swipe and tap-to-jump styles are gone: you swipe or press to move, the rest is buttons)
-  ['mgCam', 'altPow', 'mgBuild', 'shroud', 'tags', 'songBar', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
+  ['amb', 'mgCam', 'altPow', 'mgBuild', 'shroud', 'tags', 'songBar', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
   ['btnMul', 'btnMulP'].forEach(n => { const bm = settings[n] && typeof settings[n] === 'object' ? settings[n] : {}, o = {}; ['l', 'r', 'j', 'b', 's', 'p', 'c'].forEach(k => { const v = +bm[k]; if (isFinite(v) && Math.abs(v - 1) > 0.001) o[k] = clamp(v, 0.5, 1.8); }); settings[n] = o; });
   ['btnPos', 'btnPosP'].forEach(n => {
     const bp = settings[n];
@@ -2567,9 +2604,11 @@ function makeSelect(el, opts, onPick) {
       list.appendChild(it);
     });
     document.body.appendChild(list);
-    const r = btn.getBoundingClientRect(), lh = list.offsetHeight;
-    list.style.width = r.width + 'px'; list.style.left = r.left + 'px';
-    list.style.top = (r.bottom + lh + 8 > window.innerHeight ? Math.max(4, r.top - lh - 4) : r.bottom + 4) + 'px';
+    /* (v267: on a computer the list is the same size as the window it belongs to: menus grow with the screen, --uis, and so does this) */
+    const k = Math.max(1, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uis')) || 1); list.style.zoom = k;
+    const r = btn.getBoundingClientRect(); list.style.width = (r.width / k) + 'px'; const lh = list.getBoundingClientRect().height;
+    list.style.left = (r.left / k) + 'px';
+    list.style.top = ((r.bottom + lh + 8 > window.innerHeight ? Math.max(4, r.top - lh - 4) : r.bottom + 4) / k) + 'px';
     document.addEventListener('pointerdown', away, true); closeSelectFn = close;
   }
   btn.onclick = () => { if (list) close(); else open(); };
@@ -2754,6 +2793,46 @@ function windSet(level) {   // 0..1
   if (!AU.ctx || !AU.windG) return;
   const v = settings.sfx ? level * 0.3 : 0;
   AU.windG.gain.setTargetAtTime(v, AU.ctx.currentTime, 0.15); AU.wind.frequency.setTargetAtTime(500 + level * 1500, AU.ctx.currentTime, 0.2);
+}
+
+/* (v267) rolling: one quiet voice that follows the ball along the ground, and sounds like what it is rolling on: a soft rumble on grass and dirt, a hiss on sand,
+   a muffled crunch on snow, a thin glassy whistle on ice, a hard clatter on rock, a hollow knock on wood (crates, planks, bridges), a ring on metal (an elevator,
+   the finish). Louder and brighter the faster you go, silent in the air. Follows Sound effects and its volume. */
+const ROLL_MAT = {   // filter, its pitch, how narrow, how loud, how much brighter at full speed, how much it flutters
+  grass: ['lowpass', 300, 0.6, 0.5, 240, 0], sand: ['bandpass', 1900, 0.5, 0.3, 700, 0], snow: ['bandpass', 1000, 0.9, 0.36, 300, 0.45], ice: ['bandpass', 3100, 2.4, 0.2, 1500, 0],
+  stone: ['bandpass', 520, 1.3, 0.5, 460, 0.18], wood: ['bandpass', 680, 3.2, 0.42, 380, 0.28], metal: ['bandpass', 1500, 7, 0.26, 900, 0.12] };
+function loopVoice(type, f, q) { const c = AU.ctx, src = c.createBufferSource(); src.buffer = AU.noiseBuf; src.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(AU.sfx); src.start(0, Math.random()); return [fl, g]; }
+function rollSet(mat, speed) {   // (what it is rolling on, or '' in the air; how fast along the ground, px/s)
+  if (!AU.ctx || AU.ctx.state !== 'running') return; try {
+    if (!AU.roll) { const v = loopVoice('lowpass', 300, 0.6); AU.roll = v[0]; AU.rollG = v[1]; }
+    const M = ROLL_MAT[mat], t = AU.ctx.currentTime, k = Math.min(1, speed / 700);
+    let v = M && settings.sfx && speed > 40 ? M[3] * (0.1 + 0.9 * k) * 0.55 : 0; if (v && M[5]) v *= 1 - M[5] * (0.5 + 0.5 * Math.sin(t * (16 + 34 * k)));
+    if (M && AU.rollM !== mat) { AU.rollM = mat; AU.roll.type = M[0]; AU.roll.Q.setTargetAtTime(M[2], t, 0.03); }
+    if (M) AU.roll.frequency.setTargetAtTime(M[1] + M[4] * k, t, 0.06);
+    AU.rollG.gain.setTargetAtTime(v, t, v ? 0.07 : 0.04);
+  } catch (e) {}
+}
+/* (v267) the sound of the place: the air itself (a slow wind: wide and bright up high and out in the open, low and hollow underground), and little sounds now and
+   then that belong there: birdsong where things live by day, crickets and frogs by night, water lapping, a drip in a cave, a far rumble by lava, a gust across sand
+   or snow. Quiet, never a loop you can hear repeat. ambSet is called a few times a second with what the place is like (see ambTick in the game). */
+function softNoise(dur, vol, f, q, type) { const c = AU.ctx; if (!c) return; const t0 = c.currentTime, s = c.createBufferSource(); s.buffer = AU.noiseBuf; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.value = f; fl.Q.value = q || 0.7;
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); s.connect(fl); fl.connect(g); g.connect(AU.sfx); s.start(t0, Math.random()); s.stop(t0 + dur + 0.05); }
+function ambSet(o) {   // o: { air 0..1, pitch Hz, birds, crickets, frogs, water, drip, lava, gust: each 0..1 (how likely this moment) } or null for silence
+  if (!AU.ctx || AU.ctx.state !== 'running') return; try {
+    if (!AU.air) { const v = loopVoice('lowpass', 400, 0.4); AU.air = v[0]; AU.airG = v[1]; }
+    const t = AU.ctx.currentTime, on = !!o && settings.sfx && settings.amb !== false;
+    const swell = 0.7 + 0.3 * Math.sin(t * 0.21) * Math.sin(t * 0.13 + 1);
+    AU.airG.gain.setTargetAtTime(on ? o.air * 0.11 * swell : 0, t, 0.9); if (on) AU.air.frequency.setTargetAtTime(o.pitch * (0.85 + 0.3 * swell), t, 1.2);
+    if (!on) return; const R = Math.random, was = AU.vol; AU.vol = 1;
+    if (R() < o.birds) { const n = 2 + Math.floor(R() * 3), f = 2300 + R() * 1500, up = R() < 0.5; for (let i = 0; i < n; i++) tone(f * (1 + (up ? i : -i) * 0.07), 0.07, 'sine', 0.035 + R() * 0.02, f * (1 + (up ? i + 1.4 : -i - 1) * 0.07), t + i * (0.09 + R() * 0.03)); }
+    if (R() < o.crickets) { const n = 3 + Math.floor(R() * 3), f = 4200 + R() * 500; for (let i = 0; i < n; i++) tone(f, 0.03, 'sine', 0.018, 0, t + i * 0.06); }
+    if (R() < o.frogs) { const f = 240 + R() * 90; tone(f, 0.09, 'triangle', 0.035, f * 0.8, t); tone(f * 1.25, 0.12, 'triangle', 0.035, f * 0.9, t + 0.13); }
+    if (R() < o.water) softNoise(0.9 + R() * 0.6, 0.03, 500 + R() * 500, 0.8);
+    if (R() < o.drip) { const f = 1500 + R() * 900; tone(f, 0.08, 'sine', 0.04, f * 0.6, t); tone(f * 0.98, 0.08, 'sine', 0.014, f * 0.6, t + 0.2); }
+    if (R() < o.lava) softNoise(1.6 + R(), 0.07, 80 + R() * 40, 0.6, 'lowpass');
+    if (R() < o.gust) softNoise(2 + R() * 1.5, 0.045, 380 + R() * 500, 0.5);
+    AU.vol = was;
+  } catch (e) {}
 }
 
 /* ---------- music: five kinds, six songs each. Every song has its own beat, bass line, backing and lead sound, and runs through an intro, a tune, a second part, a break and the tune again ---------- */
@@ -3242,6 +3321,16 @@ const forced = params && params.get('test') ? params.get('map') : null;      // 
 const forcedLeft = params && params.get('test') ? params.get('left') : null; // testing only: ?test=1&left=75 (seconds until session end)
 const nowMs = () => Date.now() + clockOff;
 
+/* (v267) what the ball is rolling on, for its sound: ice, the finish (metal), the ground by the kind of place it is in, an elevator's deck (metal), or a thing (wood) */
+const ROLL_TH = { desert: 'sand', dunes: 'sand', wasteland: 'sand', ashland: 'sand', snow: 'snow', icecave: 'stone', cave: 'stone', crystal: 'stone', volcano: 'stone', ruins: 'stone' };
+function rollMat(b) {
+  const w = S.world; if (!w) return ''; const tx = Math.floor(b.x / TS), ty = Math.floor((b.y + R + 6) / TS); if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) return '';
+  const t = P.tile(w, tx, ty); if (t === 3) return 'ice'; if (t === 4) return 'metal';
+  if (t === 1 || t === 6) { const th = S.tg ? THEMES[S.tg[ty * w.W + tx]] : null; return (th && ROLL_TH[th.id]) || 'grass'; }
+  if (t === 5 || t === 2) return '';
+  if (w.elv) for (const e of w.elv) if (!e.gone && b.x > e.x0 - 4 && b.x < e.x1 + 4 && b.y > e.top - 80 && b.y < e.bot + 10) return 'metal';
+  return 'wood';
+}
 const TH_COUNT = THEMES.length;
 function loadMap(slot, next) {
   try { if (slot >= SOLO_BASE) { const sd = seedOfSlot(slot); if (sd >= BallMaps.CLASSIC) seedRemember(sd); } } catch (e) {}   /* (v265: the worlds you played, for Played lately in the map picker) */
@@ -3538,6 +3627,9 @@ function netGate(dt) {   // the server decides everything in a shared world, so 
   netPill(false);
   if (!gateOn) { gateOn = true; gateT = 0; $('netGate').classList.remove('hide'); }
   gateT += dt;
+  /* (v267) without a connection for too long (20 s of this screen, after the 8 s of carrying on): back to the main menu, which says what is going on and lets you
+     straight back in with Play once the server answers. Nobody is left looking at a screen that cannot do anything. */
+  if (gateT > 20 && !(online && ws && ws.readyState === 1) && !inHome) { gateOn = false; gateT = 0; $('netGate').classList.add('hide'); try { netHome(); } catch (e) {} return true; }
   const down = gateT > 30 && !(ws && ws.readyState === 1);   // (v234: it keeps trying to reconnect; only after 30 seconds does it say the game is down)
   $('ngTitle').textContent = down ? 'The game is down right now' : S.wasOnline ? 'Reconnecting' : 'Connecting';
   const nGot = S.world && online ? S.world.dyn.filter(d => d.sv).length : 0;
@@ -3591,6 +3683,7 @@ function update(dt) {
   if (ev.jumped) sfx('jump');
   if (ev.superJump) { sfx('boost'); ring(b.x, b.y + R, '#9be7ff', 6, 120, 0.5); ring(b.x, b.y + R, '#fff', 4, 70, 0.4); burst(b.x, b.y + R, ['#9be7ff', '#fff', '#c58bff'], 22, 300, 80); S.shake = Math.max(S.shake || 0, 0.14); }
   if (ev.landed) sfx('land');
+  if (((S.rollN = (S.rollN | 0) + 1) & 3) === 0) { try { rollSet(b.ground && !S.dead ? rollMat(b) : '', Math.abs(b.vx)); } catch (e) {} }   /* (v267: the sound of rolling, by what is under the ball) */
   safe('mgUpdate', () => mgUpdate(ev));
   if (ev.bounced) { sfx('bounce'); ring(b.x, b.y + R, '#9fe8ff', 6, 50, 0.4); burst(b.x, b.y + R, ['#fff', '#9fe8ff', '#ffd23d'], 10, 160, 60); }
   if (b.water !== S.wasWater) { S.wasWater = b.water; sfx('splash'); burst(b.x, b.y, ['#d6ecff', '#2e7be6', '#fff'], 12, 170, 300); }
@@ -5218,7 +5311,7 @@ const applyVs = () => { if (!VSS[settings.vs]) settings.vs = 'classic'; document
 applyVs();
 /* how big the menus are: bigger on a computer screen by default, and yours to choose */
 const MOUSE = { off: ['Off', 'The mouse only clicks buttons.'], hold: ['Hold to roll', 'Hold the left button: your ball rolls toward the pointer (further away = faster). Hold it well above your ball to jump.'], holdr: ['Hold to roll, right-click jumps', 'Hold the left button to roll toward the pointer. The right button jumps (hold it for a higher jump).'], follow: ['Follow the pointer', 'Your ball always rolls toward the pointer. Click to jump (hold for a higher jump).'] };
-function uiScaleNow() { if (touchActive()) return 1; return Math.max(1, Math.min(2.4, innerWidth / 900, innerHeight / 560)); }   // (on a computer the menus and buttons grow with the screen, so they look like they do on a phone; the game itself is not scaled)
+function uiScaleNow() { if (touchActive()) return 1; const m = +settings.uiMul || 1; return Math.max(m < 1 ? 0.7 : 1, Math.min(3, Math.max(1, Math.min(2.4, innerWidth / 900, innerHeight / 560)) * m, innerWidth / 640, innerHeight / 420)); }   /* (v267: times your own size, Display: never so big that a menu cannot fit) */   // (on a computer the menus and buttons grow with the screen, so they look like they do on a phone; the game itself is not scaled)
 function applyUi() { const k = Math.round(uiScaleNow() * 100) / 100, st = document.documentElement.style;
   { const hb = document.querySelector('#home .hbox'); let kh = k; if (hb && k > 1) { const z = parseFloat(getComputedStyle(hb).zoom) || 1, nat = hb.getBoundingClientRect().height / z; if (nat > 40) kh = Math.max(1, Math.min(k, (innerHeight - 40) / nat)); else setTimeout(applyUi, 300); } st.setProperty('--uish', String(Math.round(kh * 100) / 100)); }
   st.setProperty('--uis', String(k)); st.setProperty('--uih', Math.floor(innerHeight * 0.9 / k) + 'px'); st.setProperty('--uihc', Math.floor((innerHeight - 28) / k) + 'px'); st.setProperty('--uiw', Math.floor((innerWidth - 28) / k) + 'px'); }
@@ -5275,14 +5368,14 @@ function syncUI() {
   nameUI();
   [['setTags', 'tags'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
     ['setMinimap', 'minimap'], ['setMmPlayers', 'mmPlayers'], ['setMmBots', 'mmBots'], ['setDeathMark', 'deathMark'], ['setFs', 'fs'], ['setAnnounce', 'announce'], ['setJoinMsg', 'joinMsg'], ['setNotify', 'notify'], ['setNFriends', 'nFriends'], ['setNMsgs', 'nMsgs'], ['setNRequests', 'nRequests'], ['setNInvites', 'nInvites'], ['setNMaps', 'nMaps'], ['setNShares', 'nShares'], ['setNJoins', 'nJoins'], ['setNGifts', 'nGifts'], ['setNBugFix', 'nBugFix'], ['setNBugNew', 'nBugNew'],
-    ['setBeacon', 'beacon'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setSfx', 'sfx'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
+    ['setBeacon', 'beacon'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
     .forEach(p => { $(p[0]).checked = settings[p[1]]; });
   layoutCorner(); selMouse.set(settings.mouseMove); $('mouseDesc').textContent = MOUSE[settings.mouseMove][1]; applyUi();
   boostWayRender(); selInput.set(settings.inputMode); selScheme.set(settings.scheme); selPreset.set(curPreset()); selMusic.set(settings.music); selTod.set(settings.tod); selVs.set(settings.vs); $('vsDesc').textContent = (VSS[settings.vs] || VSS.classic)[1]; $('todDesc').textContent = TODS[settings.tod];
   $('schemeDesc').textContent = SCHEMES[settings.scheme].desc; $('musicDesc').textContent = MUSIC_INFO[settings.music];
   $('setSfxVol').value = settings.sfxVol; $('setMusicVol').value = settings.musicVol; $('setBotMax').value = settings.botMaxOff; $('botMaxVal').textContent = settings.botMaxOff; botFillShow();
   buildKeys();
-  $('setZoom').value = settings.zoom; $('zoomval').textContent = Math.round(settings.zoom * 100) + '%';
+  $('setZoom').value = settings.zoom; $('zoomval').textContent = Math.round(settings.zoom * 100) + '%'; try { uiMulShow(); } catch (e) {}
   $('setFs').disabled = !fsSupported(); $('fsNote').textContent = fsSupported() ? '' : 'Full screen is not available on this device or browser.';
   buildLook(); refreshLook(); applyMmVisibility(); try { ntRender(); } catch (e) {}
 }
@@ -5305,7 +5398,7 @@ var scNSel = makeSelect($('scNSel'), [2, 3, 4, 5].map(n => ({ v: n, label: n + '
 scNShow();
 bindToggle('setScOn', 'scOn', () => { applyDeps(); buildKeys(); if (!settings.scOn && typeof scRingClose === 'function') scRingClose(); if (typeof shopOpen !== 'undefined' && shopOpen) shopRender(); }); bindToggle('setBaseBigAll', 'baseBigAll'); bindToggle('setMapNames', 'mapNames'); document.body.classList.toggle('nofeed', settings.feedOn === false); bindToggle('setPopMsgs', 'popMsgs', () => { if (!settings.popMsgs) { $('notice').className = ''; $('worldpop').classList.add('hide'); $('dmToast').classList.add('hide'); } }); bindToggle('setFeedOn', 'feedOn', () => document.body.classList.toggle('nofeed', settings.feedOn === false)); bindToggle('setMusicOn', 'musicOn', () => { applyDeps(); if (!AU.ctx) auInit(); musicStart(); auVol(); }); bindToggle('setBotChat', 'botChat'); bindToggle('setBotAnn', 'botAnnounce'); bindToggle('setBotCrown', 'botCrowns'); bindToggle('setMmBigP', 'mmBigP'); bindToggle('setMmBigB', 'mmBigB'); bindToggle('setBots', 'botsPriv', () => { applyDeps(); if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'bots', on: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0 })); } catch (e) {} } });
 bindToggle('setBoost', 'boost', () => { applyTouchUI(); }); bindToggle('setBoostAuto', 'boostAuto', () => { applyTouchUI(); applyDeps(); }); bindToggle('setBoostBtn', 'boostBtn', () => { settings.boostPull = !settings.boostBtn; $('setBoostPull').checked = settings.boostPull; save(); applyTouchUI(); });   /* (a button, or pull farther: one or the other) */ bindToggle('setShopBtn', 'shopBtn', () => { applyTouchUI(); applyDeps(); }); bindToggle('setShopBoth', 'shopBoth', () => applyTouchUI()); bindToggle('setBoostPull', 'boostPull', () => { settings.boostBtn = !settings.boostPull; $('setBoostBtn').checked = settings.boostBtn; save(); applyTouchUI(); }); bindToggle('setSuperBtn', 'superBtn', () => { applyTouchUI(); }); bindToggle('setJoy', 'joy', () => joyUpdate());
-bindToggle('setSfx', 'sfx', () => { auVol(); if (settings.sfx) sfx('on'); }); $('setSfxVol').oninput = () => { settings.sfxVol = +$('setSfxVol').value; save(); auVol(); }; $('setSfxVol').onchange = () => sfx('coin');
+bindToggle('setSfx', 'sfx', () => { auVol(); if (settings.sfx) sfx('on'); }); bindToggle('setAmb', 'amb'); $('setSfxVol').oninput = () => { settings.sfxVol = +$('setSfxVol').value; save(); auVol(); }; $('setSfxVol').onchange = () => sfx('coin');
 $('setMusicVol').oninput = () => { settings.musicVol = +$('setMusicVol').value; save(); auVol(); };
 $('btnSkip').onclick = () => { auWake(); musicSkip(1); };
 $('btnPrevSong').onclick = () => { auWake(); musicSkip(-1); };
@@ -5397,6 +5490,10 @@ $('btnInstall').onclick = doInstall; $('homeInstall').onclick = doInstall;
 showInstall();
 $('setFs').onchange = () => setFullscreen($('setFs').checked);
 $('setZoom').oninput = () => setZoom(+$('setZoom').value);
+/* (v267) Size of menus and buttons, on a computer */
+function uiMulSet(v) { settings.uiMul = Math.max(0.7, Math.min(1.4, Math.round(v * 20) / 20)); save(); uiMulShow(); applyUi(); }
+function uiMulShow() { const r = $('uiMulRow'); if (!r) return; r.classList.toggle('hide', touchActive()); $('setUiMul').value = settings.uiMul || 1; $('uiMulVal').textContent = Math.round((settings.uiMul || 1) * 100) + '%'; }
+$('setUiMul').oninput = () => uiMulSet(+$('setUiMul').value); $('uiMulOut').onclick = () => uiMulSet((settings.uiMul || 1) - 0.05); $('uiMulIn').onclick = () => uiMulSet((settings.uiMul || 1) + 0.05);
 $('zOut').onclick = () => setZoom(settings.zoom - 0.1);
 $('zIn').onclick = () => setZoom(settings.zoom + 0.1);
 /* ----- a backup of everything on this device, as one file (and loading it back) ----- */
@@ -6357,11 +6454,11 @@ const SHOP = [
   { cat: 'travel', id: 'portal', max: 2, name: 'Portals', info: 'Go in one, come out the other.', c: 400, g: 2, portal: true },
   { cat: 'gadgets', id: 'bnc', achN: 100, card: 'Ground spring', sub: 'Normal', name: 'Ground spring', info: 'Bounces you up from the ground.', c: 25, g: 0, misc: 'spr' },
   { cat: 'gadgets', id: 'bncS', achN: 60, card: 'Ground spring', sub: 'Super', name: 'Super ground spring', info: 'Set into the ground. Bounces you as high as the super spring.', c: 50, g: 0, misc: 'spr', sup: 1 },
-  { cat: 'terrain', id: 'lava', achN: 300, name: 'Lava', info: 'Turns ground into lava.', c: 0, g: 0, misc: 'ter', ter: 'lava' },
-  { cat: 'terrain', id: 'ice', achN: 300, name: 'Ice', info: 'Turns ground into slippery ice.', c: 0, g: 0, misc: 'ter', ter: 'ice' },
+  { cat: 'terrain', id: 'lava', achN: 300, name: 'Lava', info: 'Turns ground into lava.', c: 15, g: 0, misc: 'ter', ter: 'lava' },
+  { cat: 'terrain', id: 'ice', achN: 300, name: 'Ice', info: 'Turns ground into slippery ice.', c: 10, g: 0, misc: 'ter', ter: 'ice' },
   { cat: 'terrain', id: 'dirt', achN: 3000, name: 'Dirt', info: 'Adds ground next to other ground.', c: 0, g: 0, misc: 'ter', ter: 'dirt' },
   { cat: 'coins', id: 'dig', name: 'Delete', info: 'Removes what is in front of you. Free, as much as you like.', c: 0, g: 0, misc: 'ter', ter: 'dig' },
-  { cat: 'terrain', id: 'water', achN: 600, name: 'Water', info: 'Turns lava into rock, ice into water.', c: 0, g: 0, misc: 'ter', ter: 'water' }
+  { cat: 'terrain', id: 'water', achN: 600, name: 'Water', info: 'Turns lava into rock, ice into water.', c: 10, g: 0, misc: 'ter', ter: 'water' }
 ];
 const mgDevNow = () => mgDevOn || perkG || privMgBuild();
 const privMgBuild = () => !settings.mp && (party ? (party.role === 'host' ? !!settings.mgBuild : !!party.mb) : !!settings.mgBuild);   // (v246: your own game, or a private game whose maker turned on Build mini games)   // (v243: the games code on this device, or a game admin let this player build mini games)
@@ -6420,7 +6517,8 @@ function shopRender() {
   SHOP_TABS.filter(([id]) => id !== 'games' || mgDevNow()).forEach(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span class="stn"></span>'; b.lastChild.textContent = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === shopTab ? 'true' : 'false'); b.className = id === shopTab ? 'on' : '';   /* (v256: tabs say which is open to screen readers too) */ b.onclick = () => { shopTab = id; sfx('ui'); shopRender(); const l = $('shopList'); l.scrollTop = 0; }; T.appendChild(b); });
   $('shopKeep').classList.remove('hide'); $('setKeep').checked = !!settings.terrKeep; $('setHold2').checked = !!settings.holdBuild;
   const L = $('shopList'); shopBusy = true; L.innerHTML = ''; L.classList.toggle('dense', shopTab === 'terrain');   // (five terrain cards: names and prices only on a narrow phone, so the card never has to scroll)
-  const list = SHOP.filter(it => (shopTab === 'all' ? it.cat !== 'games' || mgDevNow() : it.cat === shopTab) && !(it.give && unlimitedNow())), seenG = new Set(), ents = [];   // (nothing to trade for when coins never run out)
+  const list = SHOP.filter(it => (shopTab === 'all' ? it.cat !== 'games' || mgDevNow() : it.cat === shopTab) && !(it.give && unlimitedNow())), seenG = new Set(), ents = [];
+  if (shopTab === 'all') { const ord = SHOP_TABS.map(t => t[0]), at = it => { const i = ord.indexOf(it.cat); return i < 0 ? 99 : i; }; list.sort((a, b) => at(a) - at(b)); }   /* (v267: All goes in the order of the tabs: objects, gadgets, terrain, special, power-ups, the rest) */   // (nothing to trade for when coins never run out)
   for (const it of list) { if (it.card) { if (seenG.has(it.card)) continue; seenG.add(it.card); const vs = list.filter(q => q.card === it.card); if (vs.length > 1) { ents.push({ grp: it.card, vs }); continue; } } ents.push(it); }   /* (v266: the kinds of one thing share one card: tap it to choose which) */
   ents.forEach(ent => {
     if (ent.grp) { L.appendChild(shopGroupCard(ent)); return; }
@@ -6454,7 +6552,7 @@ function shopGroupCard(ent) {
   const at = scList().findIndex(q => q && vs.some(v => v.id === q.id));
   let sb = null; if (settings.scOn) { sb = document.createElement('button'); sb.type = 'button'; sb.className = 'scset' + (at >= 0 ? ' on' : ''); sb.innerHTML = ic('bolt') + (at >= 0 ? '<b>' + (at + 1) + '</b>' : ''); sb.setAttribute('aria-label', 'Put a kind of ' + ent.grp + ' on a shortcut'); sb.onclick = e => { e.stopPropagation(); e.preventDefault(); sfx('ui'); varAsk(ent, 'sc'); }; }
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sbuy' + (anyOk && modBuildOk() ? ' prim' : ''); b.disabled = !modBuildOk();
-  b.innerHTML = '<span class="pr from">from</span>' + (lo.c ? '<span class="pr">' + ico('gcoin') + fmtW(lo.c) + '</span>' : '') + (lo.g ? '<span class="pr">' + ico('gem') + fmtW(lo.g) + '</span>' : '') + (!lo.c && !lo.g ? '<span class="pr">Free</span>' : '');
+  b.innerHTML = '<span class="pr sel">Select</span>';   /* (v267: a card for several kinds says Select: the prices are on the kinds) */
   b.setAttribute('aria-label', 'Choose a kind of ' + ent.grp); b.onclick = () => { sfx('ui'); varAsk(ent, 'buy'); };
   if (sb) { const br = document.createElement('div'); br.className = 'sbuyrow'; br.appendChild(b); br.appendChild(sb); row.appendChild(br); } else row.appendChild(b);
   return row;
@@ -6733,7 +6831,7 @@ function delTarget(side, pull) {
   }
   for (const q of w.see) if (!q.gone && Math.abs(q.cx - b.x) < 300) offer(q.cx - q.hl, q.cy - 14, q.cx + q.hl, q.cy + 46, ['s', q.uid >>> 0], 'teeter-totter');
   for (const q of w.pads) if (!q.gone) offer(q.x * TS, q.y * TS - 14, (q.x + q.w) * TS, q.y * TS + 4, ['pad', q.x, q.y], 'floor booster');
-  for (const e of (w.elv || [])) if (!e.gone && b.x > e.x0 - 90 && b.x < e.x1 + 90) { const y = P.elvAt(w, e, w.clk || Date.now()).y; offer(e.x0, Math.min(y, b.y + R) - 30, e.x1, Math.max(y, b.y - R) + 30, ['e', e.uid >>> 0], 'elevator'); }   // (v255: the platform, or the shaft right where you are)
+  for (const e of (w.elv || [])) if (!e.gone && b.x > e.x0 - 90 && b.x < e.x1 + 90 && b.y > e.top - 3 * TS && b.y < e.bot + TS) { const y = P.elvAt(w, e, w.clk || Date.now()).y, by = Math.max(e.top - 2 * TS, Math.min(e.bot, b.y)); offer(e.x0, Math.min(y, by + R) - 30, e.x1, Math.max(y, by - R) + 30, ['e', e.uid >>> 0], 'elevator'); }   /* (v267: only beside its own shaft, never far above or below it) */   // (v255: the platform, or the shaft right where you are)
   for (const r of (w.ropes || [])) if (!r.gone && b.x > r.ax - 80 && b.x < r.bx + 80) { const y = P.ropeAt(r, b.x).y; offer(Math.max(r.ax, b.x - 60), y - 30, Math.min(r.bx, b.x + 60), y + 10, ['r', r.uid >>> 0], 'rope bridge'); }
   for (const q of w.portals) if (!q.gone) { const rec = ['por', Math.round(q.a.x / TS) - 1, Math.round(q.a.y / TS)]; for (const e of [q.a, q.b]) offer(e.x - 30, e.y - 24, e.x + 30, e.y + 6, rec, 'pair of portals'); }
   for (const d of w.doors) if (!d.gone) offer(d.x * TS, d.y * TS, (d.x + d.w) * TS, (d.y + d.h) * TS, ['g', d.uid >>> 0], 'gate');
@@ -7582,10 +7680,24 @@ function ssPoll() {
     .finally(() => { clearTimeout(to); ssBusy = false; });
 }
 function openStatus() {
-  $('ssWord').textContent = 'Checking…'; $('ssWhy').textContent = ''; $('ssRate').className = 'ssrate'; $('ssBody').innerHTML = '';
+  $('ssWord').textContent = 'Checking…'; $('ssWhy').textContent = ''; $('ssRate').className = 'ssrate'; $('ssBody').innerHTML = ''; $('ssHistBody').innerHTML = '';
   $('srvStat').classList.remove('hide'); ssPoll();   // (once: these figures do not change from moment to moment)
 }
 $('ssClose').onclick = () => { sfx('ui'); $('srvStat').classList.add('hide'); };
+/* (v267) the dev's history: every day and every hour, how many played (most at once, how many different players, how many of them new), where (the public world
+   in green, private games in orange, by the time spent), on what (touch or computer) and how hard the server worked. From /history: counts only. */
+function ssHistShow(o) {
+  const B = $('ssHistBody'); if (!o || !Array.isArray(o.d)) { B.innerHTML = '<p class="sssub">No history from the server (it may still be on an older version).</p>'; return; }
+  const n = v => Math.max(0, Math.round(+v || 0)), hm = m => { m = n(m); return m >= 60 ? (m / 60).toFixed(m >= 600 ? 0 : 1) + ' h' : m + ' min'; };
+  const row = (label, e, mx) => { const on = n(e[1]), pm = n(e[9]), vm = n(e[10]), tot = Math.max(1, pm + vm), w = Math.round(100 * on / Math.max(1, mx));
+    return '<div class="ssday"><span>' + label + '</span><span class="ssfill" style="width:' + Math.max(3, w) + '%"><i class="pb" style="width:' + Math.round(100 * pm / tot) + '%"></i><i class="pv" style="width:' + Math.round(100 * vm / tot) + '%"></i></span><em>' + on + '</em><small>' +
+      n(e[5]) + ' player' + (n(e[5]) === 1 ? '' : 's') + (n(e[8]) ? ' (' + n(e[8]) + ' new)' : '') + ' · public ' + hm(pm) + ' (most ' + n(e[2]) + ') · private ' + hm(vm) + ' (most ' + n(e[3]) + ' in ' + n(e[4]) + ' game' + (n(e[4]) === 1 ? '' : 's') + ') · touch ' + n(e[6]) + ', computer ' + n(e[7]) + ' · server ' + n(e[11]) + '%, game ' + n(e[12]) + '%</small></div>'; };
+  const ds = o.d.slice(-60).reverse(), hs = (o.h || []).slice(-48).reverse(), mxD = Math.max(1, ...ds.map(e => n(e[1]))), mxH = Math.max(1, ...hs.map(e => n(e[1])));
+  let html = '<div class="ssdays"><b>Each day</b><div class="sshh">The bar is the most playing at once; green is time in the public world, orange in private games. Days are counted in UTC.</div>' + (ds.length ? ds.map(e => row(new Date(n(e[0]) + 43200000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }), e, mxD)).join('') : '<p class="sssub">Nothing yet: it starts counting from this version.</p>') + '</div>';
+  html += '<div class="ssdays"><b>The last 48 hours, hour by hour</b><div class="sshh">In your own time.</div>' + hs.map(e => row(new Date(n(e[0])).toLocaleString(undefined, { weekday: 'short', hour: 'numeric' }), e, mxH)).join('') + '</div>';
+  B.innerHTML = html;
+}
+$('ssHist').onclick = () => { sfx('ui'); $('ssHistBody').innerHTML = '<p class="sssub">Loading…</p>'; fetch(homeBase() + '/history?x=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => ssHistShow(plainJ(o))).catch(() => ssHistShow(null)); };
 
 /* ----- maker access: the server's figures are behind a code ----- */
 let makerOk = true;   // (the server's figures are open to whoever can see the update button)
@@ -7751,13 +7863,18 @@ function nameUI() { (NEDS || []).forEach(n => n.refresh()); }
 
 /* ----- the main screen: where you land, and where Pause > Main menu brings you back ----- */
 let homeMode = settings.mp, firstEntry = true, reenter = false, askedName = false;
-function homeBase() { return srvBase(); }   // (where the game server is: see srvBase)
+function homeBase() { return srvBase(); }
+setInterval(() => { try { if (inHome && !document.hidden && srvSt === 'ok') homeStats(); } catch (e) {} }, 8000);   /* (v267: the count on the main menu keeps up) */   // (where the game server is: see srvBase)
 function homeStats() {
   const o = $('homeOnline');
   if (location.protocol === 'file:') return;
   if (offlineOn() || settings.offline) return;   // (the line keeps its place, so nothing on the menu moves)
   fetch(homeBase() + '/stats', { cache: 'no-store' }).then(r => r.json()).then(j => {
-    const n = j.online | 0; o.textContent = n > 0 ? n + (n === 1 ? ' player' : ' players') + ' online right now' : 'Nobody here yet. Be the first!';
+    /* (v267: how many are in the public world right now, plainly: a green dot and a bold number under the menu, and the number on the Public tab) */
+    const pubN = Array.isArray(j.rooms) ? j.rooms.reduce((a, r) => a + (r.players | 0), 0) : (j.online | 0), pp = j.pp | 0;
+    o.innerHTML = '<span class="hon' + (pubN ? ' live' : '') + '"><i></i><b></b><span></span></span>'; o.querySelector('b').textContent = pubN ? String(pubN) : '';
+    o.querySelector('.hon > span').textContent = (pubN ? (pubN === 1 ? ' player' : ' players') + ' in the public world right now' : 'Nobody in the public world yet. Be the first!') + (pp ? ' · ' + pp + ' in private games' : '');
+    const tb = document.querySelector('#homeSeg button[data-m="pub"]'); if (tb) { let c = tb.querySelector('.cnt'); if (!c) { c = document.createElement('span'); c.className = 'cnt'; tb.appendChild(c); } c.textContent = pubN ? String(pubN) : ''; c.classList.toggle('hide', !pubN); c.title = pubN + ' in the public world right now'; }
   }).catch(() => {});
 }
 window.__sprite = () => sprite(settings.color, settings.color2, settings.pat);   // the loading screen and the main screen show your real ball
@@ -7851,6 +7968,10 @@ function enterGame(auto) {
   if (!settings.mp) setTimeout(() => announceEntry({ slot: soloSlot() }), 350);
   if (firstEntry && settings.intro && !auto) showIntro(); firstEntry = false;
   nameUI(); trackVis();
+}
+function netHome() {   // (v267) the connection has been gone too long: the main menu, with one plain message
+  try { closeAllMenus(); } catch (e) {} quitToHome();
+  try { askConfirm('You were disconnected', 'The connection was gone for too long, so you are back at the main menu. Everything you have is kept. Press Play to go back in.', 'OK', () => {}, { single: true, yesClass: 'prim', k: 'nethome' }); } catch (e) {}
 }
 function quitToHome() {
   try { fogSave(true); } catch (e) {}   // (v262: what you uncovered is kept)
@@ -8991,6 +9112,7 @@ function seedRemember(n) { if (!(Number.isInteger(n) && n >= BallMaps.CLASSIC &&
 const LVCOL_K = 'ballrun4_lvcol';
 let lvCol = (() => { try { const o = JSON.parse(localStorage.getItem(LVCOL_K) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
 function lvColSet(sec, shut) { lvCol[sec] = !!shut; try { localStorage.setItem(LVCOL_K, JSON.stringify(lvCol)); } catch (e) {} }
+const lvColK = sec => (lvF === 'all' ? '' : lvF + ':') + sec, lvShut = sec => !!lvCol[lvColK(sec)];   /* (v267: each tab of the picker remembers its own closed parts) */
 function lvRowSeed(i, cur) {   // one seed, as it is
   const k = stdKey(i), mt = BallMaps.metaOf(i), b = document.createElement('button'); b.type = 'button'; b.className = 'lvb' + (k === cur ? ' cur' : ''); b.setAttribute('data-i', k); b.setAttribute('role', 'option');
   const th = (mt.th || []).map(biomeOf).filter(Boolean).slice(0, 5), sz = mt.size === 3 ? '<span class="lsz">' + mt.kind + '</span>' : '';   /* (v264: a world shows its character) */
@@ -9000,9 +9122,9 @@ function lvRowSeed(i, cur) {   // one seed, as it is
 function lvBuild() {
   const bar = $('lvSeedBar'); if (bar && bar.parentNode === $('lvGrid')) $('lvGrid').parentNode.appendChild(bar);   // (keep the dice and number box out of the way while the list is cleared)
   const g = $('lvGrid'); g.innerHTML = ''; const cur = soloMk(); let sec = '';
-  const head = (t, id, n) => { sec = id; const h = document.createElement('button'); h.type = 'button'; h.className = 'lvhead'; h.setAttribute('data-sec', id); const shut = !!lvCol[id]; h.setAttribute('aria-expanded', shut ? 'false' : 'true');
+  const head = (t, id, n) => { sec = id; const h = document.createElement('button'); h.type = 'button'; h.className = 'lvhead'; h.setAttribute('data-sec', id); const shut = lvShut(id); h.setAttribute('aria-expanded', shut ? 'false' : 'true');
     h.innerHTML = '<svg class="lhc" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>' + (n !== undefined ? '<span class="lhn"></span>' : '');
-    h.children[1].textContent = t; if (n !== undefined) h.querySelector('.lhn').textContent = n; h.onclick = () => { const now = h.getAttribute('aria-expanded') === 'true'; lvColSet(id, now); h.setAttribute('aria-expanded', now ? 'false' : 'true'); lvSecShow(); sfx('ui'); }; g.appendChild(h); return h; };
+    h.children[1].textContent = t; if (n !== undefined) h.querySelector('.lhn').textContent = n; h.onclick = () => { const now = h.getAttribute('aria-expanded') === 'true'; lvColSet(lvColK(id), now); h.setAttribute('aria-expanded', now ? 'false' : 'true'); lvSecShow(); sfx('ui'); }; g.appendChild(h); return h; };
   const add = e => { e.setAttribute('data-sec', sec); g.appendChild(e); return e; };
   const rec = seedRecent(), cs = lvOfK(cur); if (isStd(cur) && cs >= BallMaps.CLASSIC && !rec.includes(cs)) rec.unshift(cs); const bar0 = $('lvSeedBar');
   if (typeof lvSel === 'number' && isStd(lvSel) && lvOfK(lvSel) >= BallMaps.CLASSIC && !rec.includes(lvOfK(lvSel))) rec.unshift(lvOfK(lvSel));
@@ -9047,8 +9169,8 @@ function lvFilter() {
   lvSecShow();
 }
 function lvSecShow() {   // (v265) a closed part of the list shows only its heading; the map picked always shows, so the list never hides what you are looking at
-  document.querySelectorAll('#lvGrid [data-sec]').forEach(e => { if (e.classList.contains('lvhead')) return; const shut = lvF === 'all' && !!lvCol[e.getAttribute('data-sec')];   /* (a category on its own is always open) */ e.classList.toggle('lvcol', shut && !(e.classList.contains('lvb') && +e.getAttribute('data-i') === lvSel) && !(e.id === 'lvSeedBar' && false)); });
-  const nb = $('lvSeedBar'); if (nb && nb.parentNode === $('lvGrid')) nb.classList.toggle('lvcol', lvF === 'new' ? false : (!!lvCol.new || lvF !== 'all'));
+  document.querySelectorAll('#lvGrid [data-sec]').forEach(e => { const shut = lvShut(e.getAttribute('data-sec')); if (e.classList.contains('lvhead')) { e.setAttribute('aria-expanded', shut ? 'false' : 'true'); return; }   /* (v267: closed parts stay closed in every tab, each tab its own) */ e.classList.toggle('lvcol', shut && !(e.classList.contains('lvb') && +e.getAttribute('data-i') === lvSel) && !(e.id === 'lvSeedBar' && false)); });
+  const nb = $('lvSeedBar'); if (nb && nb.parentNode === $('lvGrid')) nb.classList.toggle('lvcol', (lvF !== 'all' && lvF !== 'new') || lvShut('new'));
 }
 function lvMoneyText(i) { const q = purseV[lvOfK(i)]; return unlimitedSet() ? 'On every level of yours: buy and build anything' : 'You have ' + fmtN(q ? q.c : 0) + ' coins and ' + fmtN(q ? q.g : 0) + ' diamonds on this level'; }
 function lvSelect(k) {
@@ -9819,7 +9941,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { pops: { notice: (t, k) => notice(t, k), okPop: (a, b) => okPop(a, b), feed: (t, c) => addFeed(t, c, true), world: (i, f) => showWorldPop(i, f) }, v266: { fogVis: (x, y) => fogVis(x, y), fogStamp: (x, y) => { const r = fogStamp(x, y); FOG.chg = true; try { fogSave(true); } catch (e) {} return r; }, fogAsk: () => { fogAskAt = 0; fogAsk(); }, fogTake: m => fogTake(m), fogEncAll: () => FOG.a && { w: FOG.cw, h: FOG.ch, d: fogEnc(FOG.a) }, fogDims: () => FOG.a && [FOG.cw, FOG.ch], varAsk: id => { const it = SHOP.find(q => q.id === id); const vs = SHOP.filter(q => q.card === it.card); varAsk({ grp: it.card, vs }, 'buy'); }, shopTab: t => { shopTab = t; shopRender(); } }, achGot: id => !!achS.got[id], achIcon: id => achIcon(id), v265: { startPlacing: id => startPlacing(SHOP.find(q => q.id === id)), placing: () => placing && { id: placing.it.id, ok: placing.ok }, ownCount: id => ownCount(SHOP.find(q => q.id === id)), shop: () => SHOP.map(q => ({ id: q.id, c: q.c, g: q.g, max: q.max || 0 })), life: () => ({ fish: LIFE.fish.length, weed: LIFE.weed.length / 3, fly: LIFE.fly.length, hop: LIFE.hop.length, perch: LIFE.perch.length / 3 }), hold: () => HOLD.on, pl: () => placing, place: () => finishPlacing(), cancel: () => cancelPlacing() }, v248: { mbState: () => mb, mbClamp: () => mbClamp(), shopState: () => ({ tab: shopTab, top: $('shopList').scrollTop, scr: shopScr }), chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v267: { status: () => openStatus(), hist: o => ssHistShow(o), uiMul: v => uiMulSet(v), netHome: () => netHome(), rollMat: () => rollMat(S.b), au: () => ({ roll: AU.rollG ? AU.rollG.gain.value : -1, mat: AU.rollM || '', air: AU.airG ? AU.airG.gain.value : -1, st: AU.ctx ? AU.ctx.state : '' }), life: () => ({ an: LIFE.hop.map(h => ({ k: h.k, x: h.x, y: h.y, gy: h.gy, L: h.L, R: h.R, fly: h.fly | 0, wet: h.wet | 0 })), fish: LIFE.fish.map(f => ({ x: f.x, y: f.y, hx: f.hx, jelly: !!f.jelly })), fl: (LIFE.fliers || []).map(q => ({ k: q.k, x: q.x, y: q.y, hx: q.hx })), cells: LIFE.cells.size, weed: LIFE.weed.length / 3 }), delTarget: s => { const t = delTarget(s); return t && { name: t.name, q: t.q }; } }, pops: { notice: (t, k) => notice(t, k), okPop: (a, b) => okPop(a, b), feed: (t, c) => addFeed(t, c, true), world: (i, f) => showWorldPop(i, f) }, v266: { fogVis: (x, y) => fogVis(x, y), fogStamp: (x, y) => { const r = fogStamp(x, y); FOG.chg = true; try { fogSave(true); } catch (e) {} return r; }, fogAsk: () => { fogAskAt = 0; fogAsk(); }, fogTake: m => fogTake(m), fogEncAll: () => FOG.a && { w: FOG.cw, h: FOG.ch, d: fogEnc(FOG.a) }, fogDims: () => FOG.a && [FOG.cw, FOG.ch], varAsk: id => { const it = SHOP.find(q => q.id === id); const vs = SHOP.filter(q => q.card === it.card); varAsk({ grp: it.card, vs }, 'buy'); }, shopTab: t => { shopTab = t; shopRender(); } }, achGot: id => !!achS.got[id], achIcon: id => achIcon(id), v265: { startPlacing: id => startPlacing(SHOP.find(q => q.id === id)), placing: () => placing && { id: placing.it.id, ok: placing.ok }, ownCount: id => ownCount(SHOP.find(q => q.id === id)), shop: () => SHOP.map(q => ({ id: q.id, c: q.c, g: q.g, max: q.max || 0 })), life: () => ({ fish: LIFE.fish.length, weed: LIFE.weed.length / 3, fly: LIFE.fly.length, hop: LIFE.hop.length, perch: LIFE.perch.length / 3 }), hold: () => HOLD.on, pl: () => placing, place: () => finishPlacing(), cancel: () => cancelPlacing() }, v248: { mbState: () => mb, mbClamp: () => mbClamp(), shopState: () => ({ tab: shopTab, top: $('shopList').scrollTop, scr: shopScr }), chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -9873,7 +9995,7 @@ function setMultiplayer(on) {
 /* The game server is reached from the main menu too ("lobby"): friends, invites and requests all work there, but you are not in any world and nobody sees you.
    Pressing Play then sends a second hello on the same connection, and that puts you into the shared world. Solo play closes the connection (a private world is private). */
 const helloMsg = lobby => {
-  const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), b: window.__BUILD || '' };
+  const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
   try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infOn() ? 1 : 0, ncOn() ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = 1; }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
   if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()) }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
@@ -10684,7 +10806,7 @@ function drawTiles(camL, camT, vw, vh) {
       const i = ty * W + tx, t = g[i];
       if (!t || (mk && mk.has(i))) continue;
       const px = tx * TS, py = ty * TS;
-      if (t === 5) { water.push(px, py, (ty > 0 && g[i - W] !== 5) ? 1 : 0); { const dn = ty < w.H - 1 ? g[i + W] : 0; if ((dn === 1 || dn === 3 || dn === 4) && hsh(tx, ty, 31) < 0.55) LIFE.weed.push(px, py, hsh(tx, ty, 32)); } continue; }   /* (v265: seaweed on the bottom of the water) */
+      if (t === 5) { water.push(px, py, (ty > 0 && g[i - W] !== 5) ? 1 : 0); { const dn = ty < w.H - 1 ? g[i + W] : 0; if ((dn === 1 || dn === 3 || dn === 4) && hsh(tx, ty, 31) < 0.3) { let n = 1; for (let k = 1; k <= 3 && g[i - k] === 5; k++) n++; for (let k = 1; k <= 3 && g[i + k] === 5; k++) n++; if (n >= 4) LIFE.weed.push(px, py, hsh(tx, ty, 32)); }   /* (v267: less of it, and only on a floor at least 4 blocks wide) */ } continue; }   /* (v265: seaweed on the bottom of the water) */
       if (t === 9) continue;                       // closed doors are drawn with the gadgets
       if (t === 6) { drawPad(px, py, tx, w.sspr && w.sspr.has(i)); continue; }
       const th = THEMES[tg[i]] || THEMES[0];
@@ -11149,6 +11271,47 @@ function lifePatch(x, y) {   // (smooth patches about 70 blocks across: some lus
 }
 function lifeAt(x, y, th) { const L = LIFE_TH[th] || LIFE_TH.meadow; return Math.min(1.6, L[0] * lifeWorld() * lifePatch(x, y)); }
 const rpick = a => a[Math.floor(Math.random() * a.length)];
+const LCW = 22, LCH = 14; LIFE.cells = new Map(); LIFE.rawM = new Map(); LIFE.wref = null; LIFE.fliers = [];
+function lifeSolid(t) { return t === 1 || t === 3 || t === 4; }
+function lifeCellMake(cx, cy) {   // (v267) who lives in this cell of the world: always the same for the same world, and never crowded. Whoever would live too close to somebody in a cell next door gives way (the cell with the lower number keeps its own), so nobody is ever crowded across the edges of the cells either
+  const raw = (x, y) => { const k = y * 8192 + x; let r = LIFE.rawM.get(k); if (!r) { if (LIFE.rawM.size > 900) LIFE.rawM.clear(); r = lifeCellRaw(x, y); LIFE.rawM.set(k, r); } return r; };
+  const me = raw(cx, cy), key = cy * 8192 + cx, nb = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && (cy + dy) * 8192 + cx + dx < key) nb.push(raw(cx + dx, cy + dy));
+  const clear = (list, q, rx, ry, X, Y) => !nb.some(o => o[list].some(e => Math.abs(X(e) - X(q)) < rx * TS && Math.abs(Y(e) - Y(q)) < ry * TS));
+  return { seen: 0, an: me.an.filter(q => clear('an', q, q.wet ? 8 : 9, 4, e => e.h0, e => e.gy)), fl: me.fl.filter(q => clear('fl', q, 8, 5, e => e.hx, e => e.hy)), fi: me.fi.filter(q => clear('fi', q, 6, 4, e => e.hx, e => e.y0)) };
+}
+function lifeCellRaw(cx, cy) {
+  const w = S.world, s = S.seed | 0, x0 = cx * LCW, y0 = cy * LCH, c = { an: [], fl: [], fi: [], seen: 0 }; if (x0 >= w.W || x0 + LCW <= 0 || y0 >= w.H || y0 + LCH <= 0) return c;
+  const T = (x, y) => (x < 1 || y < 1 || x >= w.W - 1 || y >= w.H - 1) ? 1 : P.tile(w, x, y), H = k => lifeHash(cx * 7919 + s, cy * 104729 + 13, k), mf = w.mgFlr;
+  const landRun = k => {   // a stretch of open ground at least 4 blocks wide, in a column picked for this cell
+    const tx = x0 + Math.floor(H(k) * LCW); if (tx < 4 || tx >= w.W - 4) return null;
+    for (let ty = Math.max(3, y0); ty < Math.min(w.H - 1, y0 + LCH); ty++) { if (!lifeSolid(T(tx, ty)) || T(tx, ty - 1) !== 0 || T(tx, ty - 2) !== 0) continue; if (mf && mf.has(ty * w.W + tx)) return null;
+      let l = tx, r = tx; while (tx - l < 9 && lifeSolid(T(l - 1, ty)) && T(l - 1, ty - 1) === 0) l--; while (r - tx < 9 && lifeSolid(T(r + 1, ty)) && T(r + 1, ty - 1) === 0) r++;
+      return r - l + 1 >= 4 ? { l, r, ty } : null; }
+    return null; };
+  const COLS = ['#ffd23d', '#ff7ab0', '#8fd3ff', '#ffffff', '#ff9a3c', '#b6ff6a'];
+  const flier = (run, k0, lv, Tm, dead) => { if (H(k0) > Math.min(0.75, (dead ? 0.5 : lv) * 0.55)) return null;
+    const dk = Tm[1][Math.floor(H(k0 + 1) * Tm[1].length)], nk = Tm[2][Math.floor(H(k0 + 2) * Tm[2].length)], hx = (run.l + 0.5 + H(k0 + 3) * (run.r - run.l)) * TS, gy = run.ty * TS, hy = gy - 40 - H(k0 + 4) * 60;
+    const q = { dk, nk, k: dk, x: hx, y: hy, hx, hy, gy, ph: H(k0 + 5) * 40, met: false, c: COLS[Math.floor(H(k0 + 6) * COLS.length)], em: H(k0 + 7) * 2 }; c.fl.push(q); return q; };
+  const r1 = landRun(1) || landRun(2) || landRun(3);
+  if (r1) { const px = (r1.l + r1.r + 1) / 2 * TS, py = r1.ty * TS, th = lifeTh(px, py + 4), Tm = LIFE_TH[th] || LIFE_TH.meadow, lv = lifeAt(px, py, th), dead = LIFE_DEAD[th];
+    if (Tm[3].length && H(10) < Math.min(0.8, lv * 0.65)) { const k = Tm[3][Math.floor(H(11) * Tm[3].length)], x = (r1.l + 0.6 + H(12) * (r1.r - r1.l - 0.2)) * TS;
+      c.an.push({ k, x, y: py, gy: py, hx: x, h0: x, L: r1.l * TS + 10, R: (r1.r + 1) * TS - 10, d: H(13) < 0.5 ? -1 : 1, hop: 0, tm: H(14) * 2, fly: 0, far: 0, gone: 0, ph: H(15) * 6, wet: 0, day: k !== 'frog' && k !== 'rabbit' && k !== 'penguin', met: false,
+        c: k === 'parrot' ? ['#ff4a3a', '#2fbf5a', '#3a8aff'][Math.floor(H(16) * 3)] : k === 'rabbit' && th === 'snow' ? '#ffffff' : k === 'rabbit' ? '#b08a64' : ['#c0703a', '#4a6ad0', '#d04a4a', '#7a5a3a'][Math.floor(H(16) * 4)] }); }
+    const f1 = flier(r1, 20, lv, Tm, dead);
+    if (lv > 0.9) { const r2 = landRun(4); if (r2 && (!f1 || Math.abs((r2.l + r2.r) / 2 * TS - f1.hx) > 8 * TS)) { const p2 = (r2.l + r2.r + 1) / 2 * TS, t2 = lifeTh(p2, r2.ty * TS + 4), T2 = LIFE_TH[t2] || LIFE_TH.meadow; flier(r2, 30, lifeAt(p2, r2.ty * TS, t2), T2, LIFE_DEAD[t2]); } } }
+  // water at least 4 blocks wide: a fish or two, well apart, and maybe a crab on the floor under the first
+  const wl = Math.min(1.2, 0.4 + lifeWorld()), seen = [];
+  for (let k = 0; k < 6 && c.fi.length < 2; k++) { const tx = x0 + Math.floor(H(40 + k) * LCW), ty = y0 + Math.floor(H(50 + k) * LCH); if (T(tx, ty) !== 5) continue;
+    let l = tx, r = tx; while (tx - l < 12 && T(l - 1, ty) === 5) l--; while (r - tx < 12 && T(r + 1, ty) === 5) r++; if (r - l + 1 < 4) continue;
+    const x = (tx + 0.5) * TS, y = (ty + 0.5) * TS; if (seen.some(q => Math.abs(q[0] - x) < 6 * TS && Math.abs(q[1] - y) < 4 * TS)) continue; seen.push([x, y]);
+    if (H(60 + k) > 0.7 * wl * Math.max(0.12, Math.min(1, lifePatch(x, y)))) continue;
+    const jelly = H(70 + k) < 0.12 && T(tx, ty - 3) === 5 && T(tx, ty + 2) === 5;
+    c.fi.push({ x, y, y0: y, hx: x, d: H(75 + k) < 0.5 ? -1 : 1, v: jelly ? 8 : 25 + H(80 + k) * 45, s: 0.7 + H(90 + k) * 0.7, c: jelly ? ['rgba(255,150,220,.75)', '#ffd6f0'] : FISHC[Math.floor(H(100 + k) * FISHC.length)], ph: H(110 + k) * 6, turn: 0, jelly, met: false });
+    if (!c.crab && H(120) < 0.45) { let fy = ty; while (fy < ty + 10 && T(tx, fy + 1) === 5) fy++; const fl = xx => T(xx, fy) === 5 && lifeSolid(T(xx, fy + 1));
+      if (fl(tx)) { let l2 = tx, r2 = tx; while (tx - l2 < 8 && fl(l2 - 1)) l2--; while (r2 - tx < 8 && fl(r2 + 1)) r2++;
+        if (r2 - l2 + 1 >= 4) { c.crab = 1; c.an.push({ k: 'crab', x, y: (fy + 1) * TS, gy: (fy + 1) * TS, hx: x, h0: x, L: l2 * TS + 10, R: (r2 + 1) * TS - 10, d: 1, hop: 0, tm: 1, fly: 0, far: 0, gone: 0, ph: 0, wet: 1, day: false, met: false }); } } } }
+  return c;
+}
 function drawLife(dt, camL, camT, vw, vh) {
   if (!S.world) return;
   const low = !!settings.low, t = S.t, night = (S.nightLv || 0) > 0.5, inV = (x, y, m) => x > camL - m && x < camL + vw + m && y > camT - m && y < camT + vh + m, B = S.b;
@@ -11163,24 +11326,25 @@ function drawLife(dt, camL, camT, vw, vh) {
     if (h > 0.8) { ctx.fillStyle = '#f1d3a8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x + 30, y - 3, 4, 3, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
     else if (h > 0.72) { ctx.fillStyle = '#ff7a9a'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; ctx.beginPath(); ctx.moveTo(x + 30, y - 4); ctx.lineTo(x + 30 + Math.cos(a) * 5, y - 4 + Math.sin(a) * 5); ctx.stroke(); } }   // (a starfish)
   }
+  /* (v267) every creature has a home of its own and stays there: the world is cut into cells of LCW by LCH blocks, and each cell gets (from the world's seed, so the
+     same on every visit) at most one animal on a stretch of ground at least 4 blocks wide, one or two fliers over it, one or two fish in water at least 4 blocks wide
+     and maybe a crab on its floor. Nothing goes away when you come: animals run to the far end of their ground, birds fly up, circle and come back down, fish dart off
+     through their water, crabs scuttle along the bottom. */
+  const w = S.world; if (LIFE.wref !== w) { LIFE.wref = w; LIFE.cells.clear(); LIFE.rawM.clear(); LIFE.fly.length = 0; }
+  const cpx = LCW * TS, cpy = LCH * TS, cx0 = Math.floor((camL - 240) / cpx), cx1 = Math.floor((camL + vw + 240) / cpx), cy0 = Math.floor((camT - 240) / cpy), cy1 = Math.floor((camT + vh + 240) / cpy), act = [];
+  if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) <= 90) { let made = 0;
+    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) { if (low && ((cx + cy) & 1)) continue; const key = cy * 8192 + cx; let c = LIFE.cells.get(key); if (!c) { if (made >= 4) continue; made++; c = lifeCellMake(cx, cy); LIFE.cells.set(key, c); } c.seen = t; act.push(c); } }
+  if (LIFE.cells.size > 220) for (const [k, c] of LIFE.cells) if (t - c.seen > 15) LIFE.cells.delete(k);
   // fish and jellyfish
-  const wt = S.water, nW = wt.length / 3, F = LIFE.fish, wl = lifeWorld(), want = Math.min(low ? 6 : 20, Math.floor(nW / 10 * Math.min(1.4, wl)));
-  for (let i = F.length - 1; i >= 0; i--) { const f = F[i]; if (!inV(f.x, f.y, 500) || lifeTile(f.x, f.y) !== 5) F.splice(i, 1); }
-  for (let tries = 0; F.length < want && tries < 6; tries++) {
-    const j = Math.floor(Math.random() * nW) * 3, x = wt[j] + TS / 2, y = wt[j + 1] + TS * (0.35 + Math.random() * 0.4);
-    if (wt[j + 2] && Math.random() < 0.7) continue; if (Math.random() > lifePatch(x, y)) continue;
-    if (lifeTile(x - TS, y) !== 5 && lifeTile(x + TS, y) !== 5) continue;
-    const jelly = Math.random() < 0.12 && lifeTile(x, y - 3 * TS) === 5;
-    F.push({ x, y, y0: y, d: Math.random() < 0.5 ? -1 : 1, v: jelly ? 8 : 25 + Math.random() * 45, s: 0.7 + Math.random() * 0.7, c: jelly ? ['rgba(255,150,220,.75)', '#ffd6f0'] : rpick(FISHC), ph: Math.random() * 6, turn: 0, jelly, met: false });
-  }
+  const F = []; for (const c of act) for (let i = c.fi.length - 1; i >= 0; i--) { const f = c.fi[i]; if (lifeTile(f.x, f.y) !== 5) { c.fi.splice(i, 1); continue; } F.push(f); } LIFE.fish = F;
   for (const f of F) {
     f.turn -= dt; const nb = near(f.x, f.y, 90);
     if (nb && !f.met) { f.met = true; try { achLife('fish'); } catch (e) {} }
-    if (f.jelly) { f.ph += dt * 2.2; const ny = f.y0 + Math.sin(f.ph * 0.5) * 30; if (lifeTile(f.x, ny) === 5) f.y = ny; const nx = f.x + f.d * f.v * dt; if (lifeTile(nx, f.y) === 5) f.x = nx; else f.d = -f.d; }
+    if (f.jelly) { f.ph += dt * 2.2; const ny = f.y0 + Math.sin(f.ph * 0.5) * 30; if (lifeTile(f.x, ny) === 5) f.y = ny; const nx = f.x + f.d * f.v * dt; if (lifeTile(nx, f.y) === 5 && Math.abs(nx - f.hx) < 6 * TS) f.x = nx; else f.d = -f.d; }
     else {
-      const ahead = lifeTile(f.x + f.d * 14 * f.s, f.y);
-      if ((ahead !== 5 || Math.random() < dt * 0.08) && f.turn <= 0) { f.d = -f.d; f.turn = 0.6; }
-      if (nb && f.turn <= 0) { f.d = B.x < f.x ? 1 : -1; f.turn = 0.8; }
+      const ahead = lifeTile(f.x + f.d * 14 * f.s, f.y), farOut = (f.x - f.hx) * f.d > 12 * TS;   // (never far from home: its own stretch of water)
+      if ((ahead !== 5 || farOut || Math.random() < dt * 0.08) && f.turn <= 0) { f.d = -f.d; f.turn = 0.6; }
+      if (nb && f.turn <= 0 && !farOut) { f.d = B.x < f.x ? 1 : -1; f.turn = 0.8; }
       const sp = f.v * (nb ? 3 : 1); if (lifeTile(f.x + f.d * sp * dt, f.y) === 5) f.x += f.d * sp * dt;
       f.ph += dt * (nb ? 14 : 6); const ny = f.y0 + Math.sin(f.ph * 0.3) * 6; if (lifeTile(f.x, ny) === 5) f.y = ny;
     }
@@ -11199,34 +11363,30 @@ function drawLife(dt, camL, camT, vw, vh) {
     ctx.fillStyle = f.c[1]; ctx.beginPath(); ctx.ellipse(-L * 0.1, H * 0.25, L * 0.45, H * 0.4, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(L * 0.45, -H * 0.2, 1.6 * f.s + 0.4, 0, TAU); ctx.fill();
     ctx.restore();
-    if (Math.random() < dt * 0.25) LIFE.fly.push({ k: 'bub', x: f.x + f.d * L, y: f.y - 4, v: -20, life: 2 });
+    if (Math.random() < dt * 0.12) LIFE.fly.push({ k: 'bub', x: f.x + f.d * L, y: f.y - 4, v: -20, life: 2 });
   }
-  // in the air: butterflies, dragonflies, fireflies, glow bugs, bats, leaves, dust, embers, snow
-  const pc = LIFE.perch, nP = pc.length / 3, Y = LIFE.fly;
+  // in the air. Drifting things first (bubbles, leaves, snow, dust, embers: they come and go), then the fliers, each round its own home
+  const Y = LIFE.fly; let nPart = 0;
   for (let i = Y.length - 1; i >= 0; i--) { const q = Y[i]; if (q.k === 'bub') { q.y += q.v * dt; q.x += Math.sin(q.y * 0.2) * 0.3; q.life -= dt; if (q.life <= 0 || lifeTile(q.x, q.y) !== 5) { Y.splice(i, 1); continue; } ctx.strokeStyle = 'rgba(230,245,255,.85)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(q.x, q.y, 2.4, 0, TAU); ctx.stroke(); continue; }
-    if (!inV(q.x, q.y, 400) || q.night !== night || (q.life !== undefined && q.life <= 0)) Y.splice(i, 1); }
-  let nb = 0; for (const q of Y) if (q.k !== 'bub') nb++;
-  const capF = low ? 5 : 22;
-  for (let tries = 0; nb < capF && tries < 5 && nP; tries++) {
-    const j = Math.floor(Math.random() * nP) * 3, x = pc[j], y0 = pc[j + 1], th = LIFE_TH[pc[j + 2]] ? pc[j + 2] : 'meadow', T = LIFE_TH[th], dead = LIFE_DEAD[th];
-    if (Math.random() > (dead ? 0.5 : lifeAt(x, y0, th)) * 0.9) continue;
-    const k = rpick(night ? T[2] : T[1]); if (!k) continue; const y = y0 - 30 - Math.random() * (k === 'bat' ? 20 : 60); if (lifeTile(x, y) !== 0) continue;
-    const q = { k, x, y, hx: x, hy: y, ph: Math.random() * 6, night, met: false, c: rpick(['#ffd23d', '#ff7ab0', '#8fd3ff', '#ffffff', '#ff9a3c', '#b6ff6a']) };
-    if (k === 'leaf' || k === 'snow' || k === 'ember' || k === 'dust') { q.y = y0 - 100 - Math.random() * 140; q.life = 6 + Math.random() * 5; q.c = k === 'leaf' ? rpick(['#dd7a2c', '#e8a33c', '#c4472c', '#9bbf3a']) : q.c; }
-    if (k === 'ember') q.y = y0 - 10;
-    Y.push(q); nb++;
-  }
-  for (const q of Y) {
-    if (q.k === 'bub') continue; q.ph += dt; let nx = q.x, ny = q.y;
+    if (!inV(q.x, q.y, 400) || q.life <= 0) { Y.splice(i, 1); continue; } nPart++; }
+  const FL = []; for (const c of act) for (const q of c.fl) FL.push(q); LIFE.fliers = FL;
+  const capP = low ? 5 : 14, drift = k => k === 'leaf' || k === 'snow' || k === 'ember' || k === 'dust';
+  for (const q of FL) { q.k = night ? q.nk : q.dk; if (!drift(q.k)) continue;   // (a place where things drift: one now and then)
+    q.em = (q.em || 0) - dt; if (q.em > 0 || nPart >= capP || !inV(q.hx, q.hy, 200)) continue; q.em = 1.2 + Math.random() * 2.4; nPart++;
+    const x = q.hx + (Math.random() - 0.5) * 360, y = q.k === 'ember' ? q.gy - 10 : q.hy - 60 - Math.random() * 120; if (lifeTile(x, y) !== 0) continue;
+    Y.push({ k: q.k, x, y, ph: Math.random() * 6, life: 6 + Math.random() * 5, c: q.k === 'leaf' ? rpick(['#dd7a2c', '#e8a33c', '#c4472c', '#9bbf3a']) : '#ffffff' }); }
+  const airList = Y.concat(FL);
+  for (const q of airList) {
+    if (!q.k || q.k === 'bub' || (q.hx !== undefined && drift(q.k))) continue; q.ph += dt; let nx = q.x, ny = q.y;
     if (q.k === 'leaf') { nx += Math.sin(q.ph * 1.7) * 30 * dt + 12 * dt; ny += 26 * dt; q.life -= dt; }
     else if (q.k === 'snow') { nx += Math.sin(q.ph * 1.2) * 14 * dt; ny += 30 * dt; q.life -= dt; }
     else if (q.k === 'dust') { nx += (18 + Math.sin(q.ph) * 10) * dt; ny += Math.sin(q.ph * 0.7) * 8 * dt; q.life -= dt; }
     else if (q.k === 'ember') { nx += Math.sin(q.ph * 3) * 12 * dt; ny -= 40 * dt; q.life -= dt; }
     else if (q.k === 'bat') { nx = q.hx + Math.sin(q.ph * 1.3) * 70 + Math.sin(q.ph * 4.1) * 14; ny = q.hy + Math.sin(q.ph * 2.3) * 22; }
     else if (q.k === 'drag') { const st = Math.floor(q.ph / 1.4); nx = q.hx + Math.sin(st * 2.7) * 60 + Math.sin(q.ph * 9) * 2; ny = q.hy + Math.cos(st * 1.9) * 16; q.x += (nx - q.x) * Math.min(1, dt * 6); q.y += (ny - q.y) * Math.min(1, dt * 6); nx = q.x; ny = q.y; }
-    else { nx = q.hx + Math.sin(q.ph * 0.7) * 50 + Math.sin(q.ph * 1.9) * 12; ny = q.hy + Math.sin(q.ph * 1.1) * 18 + Math.cos(q.ph * 2.6) * 6; }
+    else { nx = q.hx + Math.sin(q.ph * 0.7) * 70 + Math.sin(q.ph * 1.9) * 14; ny = q.hy + Math.sin(q.ph * 1.1) * 20 + Math.cos(q.ph * 2.6) * 6; }
     if (lifeTile(nx, ny) === 0) { q.x = nx; q.y = ny; } else if (q.life !== undefined) q.life = 0;
-    if (!q.met && near(q.x, q.y, 26)) { q.met = true; if (q.k === 'fly') { try { achLife('fly'); } catch (e) {} } else if (q.k === 'ffly' || q.k === 'glow') { try { achLife('ffly'); } catch (e) {} } }
+    if (!q.met && q.hx !== undefined && near(q.x, q.y, 26)) { q.met = true; if (q.k === 'fly') { try { achLife('fly'); } catch (e) {} } else if (q.k === 'ffly' || q.k === 'glow') { try { achLife('ffly'); } catch (e) {} } }
     if (!inV(q.x, q.y, 20)) continue;
     const fa = q.life !== undefined ? Math.min(1, q.life / 1.5) : 1;
     if (q.k === 'ffly' || q.k === 'glow') { const a = 0.4 + 0.6 * Math.abs(Math.sin(q.ph * 2.2)), c = q.k === 'glow' ? '150,230,255' : '255,240,120'; ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.35) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(' + c + ',' + a + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, TAU); ctx.fill(); continue; }
@@ -11240,30 +11400,51 @@ function drawLife(dt, camL, camT, vw, vh) {
     for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(q.x + sd * 4 * fl, q.y - 2, 4.5 * fl + 0.6, 3.6, sd * 0.5, 0, TAU); ctx.fill(); ctx.stroke(); }
     ctx.strokeStyle = '#2a1d14'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(q.x, q.y - 4); ctx.lineTo(q.x, q.y + 3); ctx.stroke();
   }
-  // on the ground (and crabs on the floor of the water): they hop or scuttle about, and run or fly off when you come
-  const Hh = LIFE.hop, capH = low ? 3 : 14;
-  for (let i = Hh.length - 1; i >= 0; i--) { const h = Hh[i]; if (!inV(h.x, h.y, 400) || h.gone > 1.5 || (night && h.day)) Hh.splice(i, 1); }
-  for (let tries = 0; Hh.length < capH && tries < 4; tries++) {
-    if (wd.length && Math.random() < 0.18) { const j = Math.floor(Math.random() * (wd.length / 3)) * 3, x = wd[j] + 20, y = wd[j + 1] + TS; if (lifeTile(x, y + 4) !== 0 && lifeTile(x, y - 4) === 5 && Math.random() < lifePatch(x, y)) Hh.push({ k: 'crab', x, y, gy: y, d: 1, hop: 0, tm: 1, gone: 0, wet: 1, met: false }); continue; }
-    if (!nP) break; const j = Math.floor(Math.random() * nP) * 3, x = pc[j], y = pc[j + 1], th = LIFE_TH[pc[j + 2]] ? pc[j + 2] : 'meadow', T = LIFE_TH[th];
-    if (!T[3].length || Math.random() > lifeAt(x, y, th) * 0.8) continue; if (lifeTile(x, y - 4) !== 0 || (B && Math.abs(B.x - x) < 300 && Math.abs(B.y - y) < 200)) continue;
-    const k = rpick(T[3]); if (night && k !== 'frog' && k !== 'rabbit' && k !== 'penguin') continue;
-    Hh.push({ k, x, y, gy: y, d: Math.random() < 0.5 ? -1 : 1, hop: 0, tm: Math.random() * 2, gone: 0, day: k !== 'frog' && k !== 'rabbit' && k !== 'penguin', met: false, c: k === 'parrot' ? rpick(['#ff4a3a', '#2fbf5a', '#3a8aff']) : k === 'rabbit' && th === 'snow' ? '#ffffff' : k === 'rabbit' ? '#b08a64' : rpick(['#c0703a', '#4a6ad0', '#d04a4a', '#7a5a3a']) });
-  }
+  // on the ground (and crabs on the floor of the water): each on its own stretch, for good
+  const Hh = []; for (const c of act) for (let i = c.an.length - 1; i >= 0; i--) { const h = c.an[i]; h.chk = (h.chk || 0) - dt;
+    if (h.chk <= 0) { h.chk = 1; const med = h.wet ? 5 : 0; if (!h.fly && (lifeTile(h.x, h.gy + 4) === 0 || lifeTile(h.x, h.gy + 4) === 5 || lifeTile(h.x, h.gy - 4) !== med)) { c.an.splice(i, 1); continue; } }   // (its ground dug away or built over: gone)
+    if (!(night && h.day)) Hh.push(h); } LIFE.hop = Hh;
   for (const h of Hh) {
-    const med = h.wet ? 5 : 0, flies = h.k === 'bird' || h.k === 'parrot' || h.k === 'crow';
-    if (h.gone > 0) { h.gone += dt; if (flies) { h.x += h.d * 160 * dt; h.y -= 120 * dt; } else { const nx = h.x + h.d * 150 * dt; if (lifeTile(nx, h.gy + 4) !== 0 && lifeTile(nx, h.gy - 4) === med) h.x = nx; else h.gone = 2; h.y = h.gy - Math.abs(Math.sin(h.gone * 12)) * 6; } }
-    else {
-      if (near(h.x, h.y, 140)) { h.gone = 0.01; h.d = B.x < h.x ? 1 : -1; if (!h.met) { h.met = true; if (flies) { try { achLife('bird'); } catch (e) {} } } }
-      h.tm -= dt; const hopT = h.k === 'crab' || h.k === 'lizard' ? 0.6 : h.k === 'rabbit' || h.k === 'frog' ? 0.35 : 0.25;
-      if (h.tm <= 0 && h.hop <= 0) { h.hop = hopT; h.tm = 0.6 + Math.random() * 2.2; if (Math.random() < 0.3) h.d = -h.d; }
-      if (h.hop > 0) { h.hop -= dt; const sp = h.k === 'crab' ? 30 : h.k === 'lizard' ? 60 : h.k === 'frog' ? 70 : h.k === 'rabbit' ? 80 : 50, nx = h.x + h.d * sp * dt; if (lifeTile(nx, h.gy + 4) !== 0 && lifeTile(nx, h.gy - 4) === med) h.x = nx; h.y = h.k === 'crab' || h.k === 'lizard' ? h.gy : h.gy - Math.sin(Math.max(0, h.hop) / hopT * Math.PI) * (h.k === 'rabbit' || h.k === 'frog' ? 12 : 7); } else h.y = h.gy;
+    const med = h.wet ? 5 : 0, flies = h.k === 'bird' || h.k === 'parrot' || h.k === 'crow', okAt = nx => nx > h.L && nx < h.R && lifeTile(nx, h.gy + 4) !== 0 && lifeTile(nx, h.gy - 4) === med;
+    if (h.fly) {   // a bird in the air: round and round over its home while you are near, then back down
+      h.ph += dt; if (near(h.hx, h.gy, 260)) h.far = 0; else h.far += dt;
+      const home = h.far > 2.5, gx = home ? h.hx : h.hx + Math.sin(h.ph * 0.9) * 170, gy = home ? h.gy : h.gy - 130 - Math.sin(h.ph * 1.7) * 40;
+      const dx = gx - h.x, dy = gy - h.y, dd = Math.hypot(dx, dy) || 1, sp = Math.min(dd, 190 * dt), nx = h.x + dx / dd * sp, ny = h.y + dy / dd * sp;
+      if (lifeTile(nx, ny - 6) === 0) { h.x = nx; h.y = ny; } else if (lifeTile(h.x, ny - 6) === 0) h.y = ny; else if (lifeTile(nx, h.y - 6) === 0) h.x = nx;
+      if (Math.abs(dx) > 2) h.d = dx > 0 ? 1 : -1;
+      if (home && (dd < 4 || h.far > 9)) { h.fly = 0; h.x = h.hx; h.y = h.gy; h.tm = 1; }
+      h.gone = (h.ph % 10) + 0.01;
+    } else {
+      h.gone = 0; const pn = near(h.x, h.y, flies ? 140 : 150);
+      if (pn && !h.met) { h.met = true; if (flies) { try { achLife('bird'); } catch (e) {} } }
+      if (pn && flies) { h.fly = 1; h.far = 0; h.hx = h.x; }
+      else if (pn) { h.d = B.x < h.x ? 1 : -1; const nx = h.x + h.d * (h.k === 'crab' ? 70 : 150) * dt; if (okAt(nx)) { h.x = nx; h.run = (h.run || 0) + dt; h.y = h.k === 'crab' || h.k === 'lizard' ? h.gy : h.gy - Math.abs(Math.sin(h.run * 12)) * 6; } else h.y = h.gy; }   // (it runs to the far end of its ground and waits there)
+      else {
+        h.tm -= dt; const hopT = h.k === 'crab' || h.k === 'lizard' ? 0.6 : h.k === 'rabbit' || h.k === 'frog' ? 0.35 : 0.25;
+        if (h.tm <= 0 && h.hop <= 0) { h.hop = hopT; h.tm = 0.8 + Math.random() * 2.6; if (Math.random() < 0.3) h.d = -h.d; }
+        if (h.hop > 0) { h.hop -= dt; const sp = h.k === 'crab' ? 30 : h.k === 'lizard' ? 60 : h.k === 'frog' ? 70 : h.k === 'rabbit' ? 80 : 50, nx = h.x + h.d * sp * dt; if (okAt(nx)) h.x = nx; else h.d = -h.d; h.y = h.k === 'crab' || h.k === 'lizard' ? h.gy : h.gy - Math.sin(Math.max(0, h.hop) / hopT * Math.PI) * (h.k === 'rabbit' || h.k === 'frog' ? 12 : 7); } else h.y = h.gy;
+      }
     }
     if (!inV(h.x, h.y, 20)) continue;
     lifeCreature(h);
   }
   ctx.restore();
 }
+/* (v267) what the place you are in sounds like (ambSet in the sound code plays it): worked out a few times a second from the kind of ground around you, how alive
+   the place is, day or night, and what is near (water, lava). Big open and empty places are mostly wind; lush ones have birds by day and crickets by night. */
+const AMB_TH = { meadow: [0.35, 420, 1, 1, 0], forest: [0.3, 360, 1.2, 1, 0], jungle: [0.3, 380, 1.5, 1.2, 0.6], autumn: [0.45, 400, 0.7, 0.6, 0], swamp: [0.25, 340, 0.6, 1, 1.4], sky: [0.9, 560, 0.5, 0, 0], night: [0.5, 420, 0, 1, 0],
+  desert: [0.8, 440, 0, 0.2, 0], dunes: [0.85, 460, 0, 0.2, 0], wasteland: [0.9, 400, 0, 0, 0], ashland: [0.7, 300, 0, 0, 0], volcano: [0.5, 240, 0, 0, 0], snow: [0.8, 520, 0.15, 0, 0],
+  cave: [0.22, 190, 0, 0, 0], crystal: [0.2, 210, 0, 0, 0], icecave: [0.3, 230, 0, 0, 0], mushroom: [0.22, 220, 0, 0.5, 0.3], ruins: [0.5, 330, 0.2, 0.3, 0] };   // air, its pitch, birds, crickets, frogs
+function ambTick() {
+  if (!S.world || !S.b || S.mode !== 'play' || paused || inHome || S.dead || document.hidden) { try { ambSet(null); if (S.mode !== 'play' || paused || inHome) rollSet('', 0); } catch (e) {} return; }
+  const b = S.b, w = S.world, th = lifeTh(b.x, b.y + 60), A = AMB_TH[th] || AMB_TH.meadow, lv = Math.min(1.4, lifeAt(b.x, b.y, th)), night = (S.nightLv || 0) > 0.5, dead = LIFE_DEAD[th], under = th === 'cave' || th === 'crystal' || th === 'icecave' || th === 'mushroom';
+  const high = w.H > 400 ? clamp(1 - b.y / TS / (w.H * 0.45), 0, 1) : 0;   // (near the top of a world: more wind)
+  let wat = 0, lav = 0; { const wt = S.water; for (let i = 0; i < wt.length; i += 9) if (Math.abs(wt[i] - b.x) < 520 && Math.abs(wt[i + 1] - b.y) < 360) { wat = 1; break; } const tx = Math.floor(b.x / TS), ty = Math.floor(b.y / TS); for (let dy = -4; dy <= 8 && !lav; dy += 2) for (let dx = -10; dx <= 10; dx += 2) if (P.tile(w, tx + dx, ty + dy) === 2) { lav = 1; break; } }
+  ambSet({ air: Math.min(1, A[0] * (under ? 1 : 0.7 + 0.6 * high) + (lv < 0.25 && !under ? 0.15 : 0)), pitch: A[1] * (1 + 0.25 * high),
+    birds: night || dead ? 0 : 0.05 * A[2] * lv, crickets: night && !dead ? 0.1 * A[3] * lv : 0, frogs: night ? 0.035 * A[4] * lv : 0.008 * A[4] * lv,
+    water: wat ? 0.14 : 0, drip: under ? 0.04 : 0, lava: lav ? 0.1 : 0, gust: (th === 'desert' || th === 'dunes' || th === 'wasteland' || th === 'snow' || th === 'sky' || th === 'ashland') ? 0.035 : 0.006 + 0.03 * high });
+}
+setInterval(() => { try { ambTick(); } catch (e) {} }, 400);
 function lifeCreature(h) {
   const x = h.x, y = h.y, d = h.d; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
   const blob = (cx, cy, rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.fill(); ctx.stroke(); }, eye = (cx, cy) => { ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(cx, cy, 1, 0, TAU); ctx.fill(); };
@@ -12390,7 +12571,7 @@ function hudTick() {
     if (!pl._fit) { pl._fit = true; const over = () => pl.clientWidth && (pl.scrollWidth > pl.clientWidth + 1 || Math.max($('gemN').getBoundingClientRect().right, $('coinN').getBoundingClientRect().right) > pl.getBoundingClientRect().right - (parseFloat(getComputedStyle(pl).paddingRight) || 0) + 0.5);
     for (let n = 0; n < 12 && over(); n++) { const f = parseFloat(getComputedStyle(pl).fontSize) || 14; if (f <= 8.5) break; pl.style.fontSize = (f - 0.5) + 'px'; } } }   // (big numbers: the text gets a little smaller until it fits in its box. v245: only worked out again when the numbers or the screen change, never four times a second)
   if (!$('coinpill').title) $('coinpill').title = 'Your coins and diamonds. Spend them in the shop (the + button).';
-  setTxt($('mpstats'), online && party ? worldText() + '.' : online ? 'You are in ' + wName(room.id) + ' with ' + room.n + ' player' + (room.n === 1 ? '' : 's') + '. Online: ' + net.online + '. Most ever: ' + net.peak + '.' : (settings.mp ? 'Not connected right now.' : ''));
+  setTxt($('mpstats'), online && party ? worldText() + '.' : online ? 'You are in ' + wName(room.id) + ' with ' + room.n + ' player' + (room.n === 1 ? '' : 's') + '. Online: ' + net.online + '. Most ever: ' + net.peak + '.' : (settings.mp ? (inHome ? (srvSt === 'ok' ? 'Connected to the server.' : 'Connecting…') : 'Not connected right now.') : ''));
   if (!$('tpop').classList.contains('hide')) fillTimerPop(rem);
 }
 setInterval(hudTick, 250);
@@ -12496,6 +12677,7 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [267, 'A calmer, more natural world', ['Creatures have homes now. Each animal lives on its own stretch of ground and stays there: walk up to a rabbit and it runs to the far end of its ground and waits; a bird flies up, circles overhead and comes back down when you have gone. Fish keep to their own water and crabs to its floor.', 'Nothing is crowded any more: one animal to a stretch of ground, butterflies and fireflies spread out instead of in a bunch, a fish or two in a pool. None of them on ground or water less than 4 blocks wide. Less seaweed, too.', 'Rolling has a sound, and it depends on what you roll on: a soft rumble on grass, a hiss on sand, a crunch on snow, a glassy whistle on ice, a clatter on rock, a hollow knock on wood, a ring on metal.', 'Every place has its own quiet sounds: wind out in the open and high up, birdsong where things live, crickets and frogs at night, water lapping, a drip in a cave, a far rumble by lava. Sound, "Sounds of the place" turns them off.', 'The things a world starts with are tidied up: nothing begins inside the ground, inside something else or hanging in the air, so piles no longer burst apart or drop when you come near.', 'Crates and balls no longer drag or stutter when the server is making a map for somebody: the game always goes first now.', 'Dirt and Delete are free. Lava, ice and water cost a few coins again.', 'In the build menu, a card for several kinds says Select: the prices are on the kinds.', 'The map picker\'s parts are easy to tell apart (new maps blue, your saved maps green, the classics gold), and each tab remembers which parts you closed.', 'Delete no longer offers an elevator when you are far above or below one.', 'On a computer every menu grows with the window, the map picker too, and Display has "Size of menus and buttons" to make them all bigger or smaller. Lists that scroll have the game\'s own slim scroll bar.', 'The main menu says plainly how many are playing in the public world right now.', 'Without a connection for too long, you are taken back to the main menu, and Play takes you straight back in when it returns.', ['dev', 'Server status has History: each day and each hour, how many played, in public or private and for how long, on touch or computer, new players, and the server\'s peaks (/history, history.json: counts only).'], ['dev', 'maps.js: a tidy pass over a world\'s props (in ground, overlapping, unsupported: left out). physics.js: w._dz, a byte per thing for "at rest far from everybody", so skipped things are not touched. server.js: map workers at nice 19 (per thread, Linux); the physics budget and update rate follow the game thread only (loopNow), not the whole process; d.pcy marks a resting far thing already told. Life: lifeCellRaw / lifeCellMake, cells of 22 by 14 blocks.']]],
   [266, 'Better building, shared maps and steadier games', ['The build menu has new tabs: All (everything in one list), Objects, Gadgets, Terrain, Special, Power-ups and More. Things that come in kinds share one card (gates, teeter-totters, squares, balls, springs, elevators, ground springs, floor boosters): tap it and pick the kind. The menu keeps its tab and how far down you were until you leave the game.', 'New: a gate with two buttons (either one opens it), and a super floor booster. The normal floor booster is a little gentler, still faster than boosting.', 'Hold to keep building can be turned on right in the build menu. On touch, hold the stick down to build below you and up to build or dig above you.', 'Nothing can be built in an elevator\'s path any more (you can still push things in).', 'More jackpots and power-ups in every world, and the old maps\' fun structures (the jump staircase, crate pyramids, towers, arches, spring rows, pillars and floating steps) turn up in the worlds. Checkpoints are rarer.', 'When you die, your boost and super jump are gone, unless they came from a power-up.', 'Friends share the shroud: what a friend uncovered on a map is yours too when you play it, even after they have left, and their friends get it through them.', 'The finish beacon shines through the dark.', 'A private game carries on when its leader leaves: the player who has been in it longest leads it now and is told so. The one who left has to ask to come back.', 'The map picker has tabs (All, New, Saved, Classic, Beaten), and the public map shows its number.', 'Without a connection nothing can be done: the menu shows a full Connecting screen, and in a game everything is blurred behind it, menus included.', 'Pop-ups and notifications have a cleaner look, and in a game they line up in one column instead of covering each other or the top of the screen.', 'Riding an elevator with other players looks right on every screen, and the server eases off sooner when it is busy, so play stays smooth.', ['dev', 'Gate records of 7 numbers (two buttons, P.gateRec); pad dir +-2 = super (PAD_VS); P.elvBox refuses props in a shaft (server padd too). fogask/fogdat between mutual friends in a world, and fogput: the server keeps each player\'s latest shroud per map (fogs.json, 4 maps each, 21 days, 24M characters in all) and hands friends\' to a fogask. Leader hand-over in leave() (lead / newlead). Physics budget halves over 80% busy and trims over 65%; update rate drops over 82%.']]],
   [265, 'Build big, and a livelier world', ['Delete, dirt, lava, ice and water are free, and nothing in the build menu has a limit of its own any more: build as much as you like. Bigger things (rope bridges, elevators, portals) cost a little, never much.', 'The walls at the sides of a world can be dug through: out past them there is nothing, you fall, and you can never build out there.', 'Lots of new achievements for exploring the big worlds: the top, the bottom, both edges, all four sides, how far you roll and wander, how much of a world you uncover, how many worlds you play, falling off the edge, the creatures you meet, and more. Lava Mole is now only for lava.', 'Each public round rolls the dice: almost always one of the worlds, and now and then (about 3 in 100) one of the 50 classic maps. Every new map is announced, and a classic one says so.', 'There are now 1,000,050 maps: the 50 classic maps, numbered 1 to 50, and a million worlds, numbered 1 to 1,000,000 (Map #123,456).', 'The map picker: Play a new map at the top (Roll the dice, a number, and the last 20 worlds you played), then your saved maps, then the classic maps. Each part opens and closes with its heading, and stays as you left it.', 'A new switch, Hold to keep building (in the build menu and in Controls): hold Place or Delete and it keeps going as you move, so you can dig a tunnel or lay a floor in one go.', 'Every world starts with a playground round the start: toys, springs, a teeter-totter, ledges and coins.', 'More of everything across the worlds: toys, teeter-totters, ground springs, rope bridges, elevators and power-ups.', 'Life everywhere, and different in every place: seaweed, shells, starfish and crabs on the bottom of the water, fish and jellyfish in it; butterflies, dragonflies, fireflies, glow bugs, bats, falling leaves, snow, dust and embers in the air; birds, parrots, rabbits, frogs, lizards, crows and penguins on the ground. Every world has its own mood, from teeming to quiet, with lush stretches and dead ones.', 'The edges of every map fade into a dark haze, in the game and on both maps: there is never a hard end to see.', 'Roll the dice in the map picker as often as you like: each roll shows the map with its name and character, Roll again sits by Play, and Play starts that map.', 'Maps are now made in the background, so Play answers at once with a Making the map screen instead of freezing.', ['dev', 'The server takes up to 24 players per core (was 40), and every world holds three times as much: 4,800 crates, balls and springs (200 each with 24 there), 60,000 other builds, 80,000 deletes. Resting things cost about 3% of a core.']]],
   [264, 'Whole worlds', ['Every map past the 50 classics is now a whole world, about 2,700 blocks across and 1,800 high, and you start right in the middle of it.', 'Ground of every size is scattered all over: single blocks, little steps, long slabs, pillars and floating islands, with big masses of land and dirt to dig through, and lakes, seas and lava pools sitting in their basins.', 'Every world has a character of its own: continents, oceans, caverns, sky, islands, wild, crowded or open frontier, each with its own number of flags and jackpots (up to 16).', 'The map picker is clearer: your saved maps, the maps you picked lately and the classics, with Roll the dice and Pick a number at the bottom.', 'The big map zooms out a little past the whole world, shows less detail when zoomed out and every block when zoomed in, and you can put a waypoint anywhere, even far out in the dark.', 'With the shroud off in your private game the whole world is uncovered, with the dark only round its edges.', 'The build menu opens on the page you were on, scrolled where you left it, until you go back to the main menu.', 'Rope bridges reach up to 40 blocks; elevators go down up to 150.', ['dev', 'Maps you saved on seeds 50 and up in v263 now sit on the new worlds. Positions on the wire: type 11 and the 14-byte message carry the high bits of y too. Server: things at rest far from everybody are looked at every 8th moment.']]],
