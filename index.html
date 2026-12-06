@@ -1378,7 +1378,14 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 /* (v270) the main menu's four buttons, two by two; Resume is blue in a private game */
 #home .hbtns{display:grid;grid-template-columns:1fr 1fr}#home .hbtns .btn{min-width:0}.pcard #pResume.priv{background:#4f6fd0}
 /* (v270) the picker's unique maps: their own colour, and the three kinds as rows that start a new one */
-#lvGrid [data-sec="uniq"]{--sc:#c58bff;--scb:rgba(197,139,255,.14)}#lvGrid .lvb.lvu .lnum.un{display:grid;place-items:center;background:rgba(197,139,255,.18);color:#c58bff}#lvGrid .lvb.lvu .lnum.un .ic{width:16px;height:16px}#lvGrid .lvb.lvu .lsm{white-space:normal;line-height:1.25}
+#lvGrid [data-sec="uniq"]{--sc:#5fd6c9;--scb:rgba(95,214,201,.14)}
+  /* (v272) the map picked, above the list */
+  #lvlModal .lvpicked{flex:none;display:flex;flex-direction:column;gap:4px;margin:0 0 8px;padding:0 4px 0 3px}
+  #lvlModal .lvpicked .lvpkh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 4px}
+  #lvlModal .lvpicked .lvb{cursor:default}
+  #lvlModal .lvfoot #lvRestart{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;padding:12px}
+  #lvlModal .lvfoot #lvRestart.hide{display:none}
+  #lvlModal .lvfoot #lvRestart .ic{width:20px;height:20px}#lvGrid .lvb.lvu .lnum.un{display:grid;place-items:center;background:rgba(197,139,255,.18);color:#c58bff}#lvGrid .lvb.lvu .lnum.un .ic{width:16px;height:16px}#lvGrid .lvb.lvu .lsm{white-space:normal;line-height:1.25}
 /* (v269) How to play: the four things the game is about, each a short card */
 .gcore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}@media(max-width:560px){.gcore{grid-template-columns:1fr}}.gcore>div{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04)}.gcore .gci{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,204,61,.16);color:var(--accent,#ffcc3d)}.gcore .gci .ic{width:17px;height:17px}.gcore b{display:block;font-size:15px}.gcore span.gct{font-size:13px;line-height:1.35;opacity:.9}
 /* (v269) What's new: one OK and a Don't show again tick, like How to play; every line has its own little picture */
@@ -1399,7 +1406,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 271; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 272; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1871,7 +1878,6 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Person icon on players</b><small>Over every real player's ball in the game</small></span></span><input type="checkbox" id="setPeopleMark"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bot"></span><span><b>Robot icon in messages</b><small>Next to a bot's name in the messages that pop up</small></span></span><input type="checkbox" id="setBotMsg"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Person icon in messages</b><small>Next to a player's name in the messages that pop up</small></span></span><input type="checkbox" id="setPeopleMsg"><i></i></label>
-      <label class="sw2 ic2" id="familyRow"><span class="ti"><span data-ic="eye"></span><span><b>Family friendly</b><small>Rude words in player names are starred out on your screen. Anyone can still type any name</small></span></span><input type="checkbox" id="setFamily"><i></i></label>
       <h4><span data-ic="bell"></span> Pop-ups</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bell"></span><span><b>Pop-up messages</b><small>The messages that pop up over the game (where they go: Screen layout). Off: none at all</small></span></span><input type="checkbox" id="setPopMsgs"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="chat"></span><span><b>Chat and joins on screen</b><small>What people say, and who came and went, in the list on the screen. The chat still has it all</small></span></span><input type="checkbox" id="setFeedOn"><i></i></label>
@@ -2032,15 +2038,15 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <div id="achPaneList" class="achlist"></div>
     </section>
     <section class="pane" data-pane="more">
-      <h4><span data-ic="spark"></span> Updates</h4>
       <h4><span data-ic="help"></span> Help</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="help"></span><span><b>Show the welcome popup at start</b><small>The how-to-play card</small></span></span><input type="checkbox" id="setIntro"><i></i></label>
       <button class="btn full" id="btnWelcome"><span data-ic="help"></span>How to play</button>
       <button class="btn full hide" id="btnInstall"><span data-ic="install"></span>Install the app</button>
-      <h4><span data-ic="chat"></span> Age and chat</h4>
+      <h4><span data-ic="chat"></span> Age, chat and family mode</h4>
       <div class="row agrow"><span class="lbl"><span data-ic="users"></span>&nbsp;Age: <b id="ageNow"></b></span><button class="btn" id="btnAge" type="button">Change</button></div>
       <label class="sw2 ic2" id="chatRow"><span class="ti"><span data-ic="chat"></span><span><b>Player chat</b><small>World chat, emojis and messages with friends. Off: none of it, either way; the chat button only gives coins. Game news (who won, who joined) still shows</small></span></span><input type="checkbox" id="setChat"><i></i></label>
       <div class="small dim hide" id="chatTeen">Chat is off for players under 18: no world chat, no emojis and no messages with friends, either way. The chat button gives coins instead. Everything else works, friends included.</div>
+      <label class="sw2 ic2" id="familyRow"><span class="ti"><span data-ic="eye"></span><span><b>Family friendly</b><small>Rude words in player names are starred out on your screen. Anyone can still type any name</small></span></span><input type="checkbox" id="setFamily"><i></i></label>
       <div class="bugbox" id="bugBox"><h4><span data-ic="warn"></span> Report a bug</h4>
         <div class="small dim">What went wrong, and what were you doing? Your game version, device and screen size go with it.</div>
         <textarea id="bugTxt" maxlength="1000" rows="4" placeholder="What happened?" aria-label="What happened?"></textarea>
@@ -2201,6 +2207,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   <div class="lvl">
     <div class="lvleft">
       <div class="lvfil" id="lvFil" role="tablist" aria-label="Which maps"><button type="button" role="tab" data-f="all" class="on">All</button><button type="button" role="tab" data-f="new"><span data-ic="dice"></span>New</button><button type="button" role="tab" data-f="mine"><i class="k mine"></i>Saved</button><button type="button" role="tab" data-f="played"><span data-ic="clock"></span>Played</button><button type="button" role="tab" data-f="classic"><span data-ic="trophy"></span>Classic</button><button type="button" role="tab" data-f="beat"><span data-ic="crown"></span>Beaten</button></div>
+      <div id="lvPicked" class="lvpicked hide" aria-label="The map picked"></div>
       <div id="lvGrid" role="listbox" aria-label="Levels"></div>
       <div class="lvnew" id="lvSeedBar" role="group" aria-labelledby="lvNewH">
         <div class="lvnewh"><b id="lvNewH">Play a new map</b><small>Every number from 1 to 1,000,000 is a world of its own, the same every time. The 50 classic maps are numbered on their own, 1 to 50.</small></div>
@@ -2215,7 +2222,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <div id="lvOptSlot"></div>
     </div>
   </div>
-  <div class="btns lvfoot"><button id="lvNo" type="button" class="hide">Close</button><button id="lvReroll" type="button" class="hide"><svg class="ic"><use href="#i-dice"/></svg><span>Roll again</span></button><button id="lvOk" type="button" class="go"><svg class="ic"><use href="#i-play"/></svg><span id="lvOkT">Play</span></button></div>
+  <div class="btns lvfoot"><button id="lvNo" type="button" class="hide">Close</button><button id="lvRestart" type="button" class="hide"><svg class="ic"><use href="#i-reset"/></svg><span>Restart this map</span></button><button id="lvReroll" type="button" class="hide"><svg class="ic"><use href="#i-dice"/></svg><span>Roll again</span></button><button id="lvOk" type="button" class="go"><svg class="ic"><use href="#i-play"/></svg><span id="lvOkT">Play</span></button></div>
 </div></div>
 
 <div id="msModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="msTitle"><div class="card mscard">
@@ -2374,8 +2381,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=271"></script>
-<script src="physics.js?v=271"></script>
+<script src="maps.js?v=272"></script>
+<script src="physics.js?v=272"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3371,6 +3378,7 @@ function rollMat(b) {
 }
 const TH_COUNT = THEMES.length;
 function loadMap(slot, next) {
+  try { if (slot !== S.slot) roomPur.clear(); purSent = ''; } catch (e) {}   /* (v272: another world: other players, other purses; and this one is told what you have) */
   try { if (slot >= SOLO_BASE) { const sd = seedOfSlot(slot); if (sd >= BallMaps.CLASSIC) seedRemember(sd); } } catch (e) {}   /* (v265: the worlds you played, for Played lately in the map picker) */
   try { fogSave(true); } catch (e) {}   // (v262: what you uncovered on the map you are leaving is kept)
   try { const gst = party && party.role === 'guest', pk = slot >= SOLO_BASE && !gst ? slot - SOLO_BASE : stdKey(seedOfSlot(slot)); if (!inHome) playedNote(pk); } catch (e) {}   /* (v269: for the picker's Played tab) */
@@ -3536,6 +3544,7 @@ function copySnap() {   // this world, as it is right now, as your own version o
   if (!S.world || !S.map || S.slot < 0) return null;
   const o = JSON.parse(JSON.stringify(worldObj())); delete o.slot; o.got = []; o.n = 0; o.rcv = o.buys.length + o.gates.length + o.misc.length; o.own = {};   // (everything in it counts as already there, so you can still build)
   o.from = party ? who(party.name) : 'a public world';
+  try { const q = purseNow(); o.pc = Math.max(0, q.c | 0); o.pg = Math.max(0, q.g | 0); const pp = ppNow(null); if (pp) o.pp = pp; else delete o.pp; } catch (e) {}   /* (v272: the copy keeps what you had there, and what everybody else had: they get it back when they come and play your copy) */
   return { o, idx: S.idx };
 }
 function saveCopy(key, snap, nm, mode) {   // (v235) a new saved map under its level, into your private maps (SOLOKEY_P) or your offline maps (SOLOKEY_O). The same name under that level replaces that one. Gives its key, or -1
@@ -3683,6 +3692,7 @@ function netGate(dt) {   // the server decides everything in a shared world, so 
 function update(dt) {
   S.t += dt;
   if (paused) return;
+  if (inHome) return;   /* (v272) on the main menu you are in no world at all: the picture behind it stands still, nobody is in it, and nothing there can fall, die, finish or earn anything. (The world used to go on behind the menu with your ball still in it: it fell out of a map you had left and got the achievement for it) */
   if (S.mode !== 'play') return;
   if (netGate(dt)) { gateSync(); return; }
   const w = S.world;
@@ -3758,9 +3768,9 @@ let walletFresh = true;
 const lvKey = () => (inHome || !S.map) ? soloLevel() : S.idx;   // which private map's purse
 const purseOf = i => purseV[i] || (purseV[i] = { c: 0, g: 0, u: 0 });
 const unlimitedSet = () => !!settings.unl;   // (Unlimited coins and diamonds: a game setting, the same on every level of yours)
-const cheatsOff = () => !settings.mp && !offlineOn() && (party ? (party.role === 'host' ? !!settings.noCheats : !!party.nc) : !!settings.noCheats);   // (a private game whose maker said "no cheats": no codes, no unlimited money)
-const unlimitedNow = () => !settings.mp && (party && party.role === 'guest' ? !!party.ul : unlimitedSet());   // (in a friend's game, their game settings decide. No cheats only blocks the codes)
-const purseNow = () => settings.mp ? purseP : purseOf(lvKey());
+const cheatsOff = () => !(settings.mp && !party) && !offlineOn() && (party ? (party.role === 'host' ? !!settings.noCheats : !!party.nc) : !!settings.noCheats);   // (a private game whose maker said "no cheats": no codes, no unlimited money)
+const unlimitedNow = () => !(settings.mp && !party) && (party && party.role === 'guest' ? !!party.ul : unlimitedSet());   // (in a friend's game, their game settings decide. No cheats only blocks the codes)
+const purseNow = () => settings.mp && !party ? purseP : purseOf(lvKey());   /* (v272: in a friend's private game it is your purse for that game, also when you came there from the public world. It used to be the public purse then: what you earned and spent in their game was your public money) */
 /* (v248) cheats from codes belong to where you typed them: the public world keeps its own until you turn them off (map changes, leaving and reloading
    do not take them away), and each private map keeps its own, used only on that map and only while that game allows cheats. "cheatsgone" ends them all */
 const CHK = 'ballrun4_cheats';
@@ -3812,10 +3822,19 @@ const resetPurseOf = i => { const q = purseOf(i); q.c = 0; q.g = 0; saveWallet()
    their own purse for each saved map of each host (on their own device), and starts at 0 in a game that is not saved. */
 const GPK = 'ballrun4_wallet_guest';
 function guestPurses() { try { const o = JSON.parse(localStorage.getItem(GPK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+/* (v272) everybody's money goes with a saved map. Each device tells the server what its player has in the world it is in (pur, when it changes); a device about to
+   save asks for all of it (purq, answered with purs) and writes it into the save as pp: { public id: [coins, diamonds] }. The leader of a private game on a saved
+   map hands pp to the server (hpp), and a player who comes in with nothing of their own kept for that map starts with what they had when it was saved. */
+const roomPur = new Map(); let purSent = '', purSentAt = 0, purAskAt = 0;
+function purTell() { try { if (!ws || ws.readyState !== 1 || !online || inHome || !S.map) return; const q = purseNow(), k = (q.c | 0) + ',' + (q.g | 0), t = Date.now(); if (k === purSent && t - purSentAt < 60000) return; purSent = k; purSentAt = t; ws.send(JSON.stringify({ t: 'pur', c: Math.max(0, q.c | 0), g: Math.max(0, q.g | 0) })); } catch (e) {} }
+function purAsk() { try { const t = Date.now(); if (!ws || ws.readyState !== 1 || !online || inHome || t - purAskAt < 900) return; purAskAt = t; purTell(); ws.send('{"t":"purq"}'); } catch (e) {} }
+function ppNow(prev) { const o = {}; let n = 0; if (prev && typeof prev === 'object') for (const k in prev) { const v = prev[k]; if (/^[0-9a-f]{16}$/.test(k) && Array.isArray(v) && n < 300) { o[k] = [Math.max(0, v[0] | 0), Math.max(0, v[1] | 0)]; n++; } } for (const [k, v] of roomPur) { if (!(k in o)) { if (n >= 300) continue; n++; } o[k] = [v[0], v[1]]; } return n ? o : null; }
+function ppSend() { try { if (!party || party.role !== 'host' || !ws || ws.readyState !== 1) return; const mk = soloMk(), sv = !isStd(mk) ? solo2[mk] : null, pp = sv && sv.pp; ws.send(JSON.stringify({ t: 'hpp', l: pp && typeof pp === 'object' ? Object.keys(pp).slice(0, 300).map(k => [k, pp[k][0] | 0, pp[k][1] | 0]) : [] })); } catch (e) {} }
+setInterval(() => { purTell(); if (party && party.role === 'host' && typeof others !== 'undefined' && others.size) purAsk(); }, 2500);   /* (a leader with company keeps up with what the others have, so a map that keeps itself as you go keeps that too) */
 const guestPurseKey = () => party && party.role === 'guest' && party.host && (party.mk | 0) > 0 ? String(party.host) + ':' + (party.mk | 0) : '';
 function guestPurseKeep() { const k = guestPurseKey(); if (!k || !S.map) return; try { const o = guestPurses(), q = purseOf(S.idx); o[k] = { c: Math.max(0, q.c | 0), g: Math.max(0, q.g | 0), t: Date.now() }; const ks = Object.keys(o); if (ks.length > 80) for (const x of ks.sort((a, b) => (o[a].t || 0) - (o[b].t || 0)).slice(0, ks.length - 80)) delete o[x]; localStorage.setItem(GPK, JSON.stringify(o)); } catch (e) {} }
 function purseStartOwn() { if (settings.mp) return; const mk = soloMk(), o = !isStd(mk) ? solo2[mk] : null, q = purseOf(lvOfK(mk)); q.c = o ? Math.max(0, o.pc | 0) : 0; q.g = o ? Math.max(0, o.pg | 0) : 0; delete q.pre; saveWallet(); }
-function purseStartGuest() { if (!S.map) return; const q = purseOf(S.idx), k = guestPurseKey(), st = k ? guestPurses()[k] : null; q.c = st ? Math.max(0, st.c | 0) : 0; q.g = st ? Math.max(0, st.g | 0) : 0; delete q.pre; saveWallet(); }
+function purseStartGuest() { if (!S.map) return; const q = purseOf(S.idx), k = guestPurseKey(), pu = party && party.priv && Array.isArray(party.priv.pur) ? party.priv.pur : null, st = k && guestPurses()[k] ? guestPurses()[k] : pu ? { c: pu[0], g: pu[1] } : null;   /* (v272: nothing of your own kept for this map: what you had when its owner saved it) */ q.c = st ? Math.max(0, st.c | 0) : 0; q.g = st ? Math.max(0, st.g | 0) : 0; delete q.pre; saveWallet(); }
 function pubPurse(slot) { if (!Number.isFinite(slot) || purseP.sl === slot) return; if (purseP.sl === undefined && typeof params !== 'undefined' && params && params.get('test')) { purseP.sl = slot; return; }   /* (tests only: a purse a test put there is left as it is for the first world) */ purseP.c = 0; purseP.g = 0; delete purseP.pre; purseP.sl = slot; saveWallet(); }
 const isBeaten = idx => { try { return !!JSON.parse(localStorage.getItem(BEATKEY) || '{}')[idx]; } catch (e) { return false; } };
 const beatCount = () => { try { return Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}')).length; } catch (e) { return 0; } };
@@ -4050,6 +4069,7 @@ function followWorld(dt) {
       const saw = T => (s.ts || 0) >= T + NET.rtt + 40 || NET.lastTs >= T + NET.rtt + 60 || (NET.pongC >= T + 70 && t - NET.pongAt > 110) || t > T + 2500;   // (has the server's answer to a touch at that moment come back yet? on a good connection it has long before any of this matters; on a slow or patchy one, until it has, the server's picture is from before you touched it and says nothing about the push)
       if (t - NET.pingAt > 150 && t - d.touchT > NET.rtt && !saw(d.touchT)) netPing();   // (the answer is late: a quick ping tells when the server has had it, since messages keep their order)
       d.pred -= dt; if (d.predT > 0) d.predT -= dt; d.predA = (d.predA || 0) + dt;
+      const bx0 = S.b ? S.b.x - d.x : 0, by0 = S.b ? S.b.y - d.y : 0;   /* (v272: which side of it you are on, before the server's word moves it) */
       const ex = d.x - tx, ey = d.y - ty, e = Math.hypot(ex, ey), L = predShared(d) ? (d.predA < 0.45 || !saw(d.predS) ? 34 : 8 + Math.min(26, Math.hypot(s.vx, s.vy) * 0.13)) : saw(d.predS) ? predLead(d, t) : Math.max(34, predLead(d, t));   // (until the server has heard of the push, it may go a little way on its own. With someone else at it too, it stays close to the server's picture, so two players pushing against each other see the same thing)   // (while it moves, the server's picture of it is a round trip behind yours: it may be that much ahead, so pushing it along goes at an even pace instead of being held back again and again)   // (right as you start pushing it answers at once; after that it stays only as far ahead as the server's own motion allows, so if the server holds it still (someone pushing back), it stays still here too)
       if (s !== d._lsv) { d._lsv = s; if (e > L + 45) NET.conflict(e, e > 220 ? 'snap' : 'push'); d.vx += (s.vx - d.vx) * 0.4; d.vy += (s.vy - d.vy) * 0.4; d.av += ((s.av || 0) - d.av) * 0.4; }   // (each word from the server also steers how fast it goes here, so the two never drift apart)
       if (e > 220) { d.x = tx; d.y = ty; d.vx = s.vx; d.vy = s.vy; }   // (far apart: the server's picture, at once)
@@ -4059,7 +4079,7 @@ function followWorld(dt) {
         const ux = ex / e, uy = ey / e, va = d.vx * ux + d.vy * uy, vs = s.vx * ux + s.vy * uy; if (va > vs) { d.vx -= (va - vs) * ux; d.vy -= (va - vs) * uy; }
       } else if (!(d.predT > 0) && e > 1.5 && saw(d.touchT)) { const f = 1 - Math.exp(-5 * dt); d.x -= ex * f; d.y -= ey * f; }   // (let go: it settles onto the server's picture)
       else if (e > 0.6 && t - s.t > NET.rtt + 220 && Math.abs(s.vx) + Math.abs(s.vy) < 8 && Math.abs(d.vx) + Math.abs(d.vy) < 30) { const f = 1 - Math.exp(-4 * dt); d.x -= ex * f; d.y -= ey * f; }   // (you are still leaning on it, but the server has had it standing still for a while: it eases onto where the server has it, so what you see is exactly what everybody sees)
-      if (S.b && !(S.dead > 0)) P.ballOff(w, S.b, d);   // (and it is never inside your ball: if the server holds it back, so are you)
+      if (S.b && !(S.dead > 0)) P.ballOff(w, S.b, d, bx0, by0);   // (and it is never inside your ball: if the server holds it back, so are you: on the side you were on, never popped out the far side)
       if (d.pred <= 0 && !saw(d.touchT)) d.pred = 0.02;   // (a nudge stays where you put it until the server's answer is back, so it never slides back and then forward again)
       if (d.pred <= 0) { d.pred = 0; d._tT = 0; }
       continue;
@@ -4397,7 +4417,7 @@ function saveWorld(force, snap) {
   if (!S.world || S.slot < 0 || !S.map || S.guest) return;
   const mk = curMk(); if (S.slot >= SOLO_BASE && (isStd(mk) || (!snap && lvSaveOn(mk)))) return;   // (v235: a standard level never changes; a saved map kept as a saved state only changes when you save it)
   if (snap) lastWorldStr = '';
-  const o = worldObj(), pv = S.slot >= SOLO_BASE ? solo2[mk] : null; if (pv && pv.from) o.from = pv.from; if (pv && pv.nm) o.nm = pv.nm; if (pv && Number.isInteger(pv.sd)) { o.sd = pv.sd; if (pv.g) o.g = pv.g; }   /* (v269: and its seed: saving over a saved map used to drop it, which put the map on a classic level's ground the next time it opened) */   // (a copy saved from someone else stays marked as one; a saved map keeps its name)
+  const o = worldObj(), pv = S.slot >= SOLO_BASE ? solo2[mk] : null; if (pv && pv.from) o.from = pv.from; if (pv && pv.nm) o.nm = pv.nm; if (pv && Number.isInteger(pv.sd)) { o.sd = pv.sd; if (pv.g) o.g = pv.g; } if (S.slot >= SOLO_BASE) { try { const pp = ppNow(pv && pv.pp); if (pp) o.pp = pp; } catch (e) {} }   /* (v272: and what every player in it had) */   /* (v269: and its seed: saving over a saved map used to drop it, which put the map on a classic level's ground the next time it opened) */   // (a copy saved from someone else stays marked as one; a saved map keeps its name)
   let fgNew = null; if (S.slot >= SOLO_BASE && pv && (force || snap)) { try { fgNew = fogSnap(lvOfK(mk)); } catch (e) {} }
   const str = JSON.stringify(o);
   if (str !== lastWorldStr || (fgNew && !(pv.fog && pv.fog.d === fgNew.d))) {
@@ -8077,6 +8097,7 @@ function netHome() {   // (v267) the connection has been gone too long: the main
   try { askConfirm('You were disconnected', 'The connection was gone for too long, so you are back at the main menu. Everything you have is kept. Press Play to go back in.', 'OK', () => {}, { single: true, yesClass: 'prim', k: 'nethome' }); } catch (e) {}
 }
 function quitToHome() {
+  try { roomPur.clear(); purSent = ''; } catch (e) {}   /* (v272) */
   try { windSet(0); rollSet('', 0); ambSet(null); S.fallLvl = 0; S.fallWarn = false; } catch (e) {}   /* (v270: leaving in the middle of a fall left the rush of air going on the main menu) */
   try { fogSave(true); } catch (e) {}   // (v262: what you uncovered is kept)
   try { shopReset(); } catch (e) {}   // (v264: the build menu starts again at the top of its first page)
@@ -8095,6 +8116,7 @@ function pauseLayout() {
 function openPause() {
   try { achCount('pause', 100, 'pause_100'); } catch (e) {}
   if (inHome || paused) return;
+  try { purAsk(); } catch (e) {}   /* (v272: every way to save is in this menu: have what everybody has at hand by then) */
   toggleChat(false); toggleShop(false); paused = true; clearInput(); setTimeout(ntFriendAsk, 700);
   $('pauseSub').textContent = settings.mp ? 'The world keeps going. Your ball waits for you.' : party ? (party.role === 'host' ? 'Your private game is open for friends. It keeps going.' : 'You are in ' + who(party.name) + "'s private game. It keeps going.") : lvlLabel() + '. Everything is paused.'; lvlRender();
   $('pLevel').classList.toggle('hide', !!settings.mp || !!(party && party.role === 'guest'));   /* (v269: Game is for a private game of your own: the public world has nothing to set, and a guest plays by the host's settings) */ $('pSnap').classList.toggle('hide', !canSnapNow()); snapLabels(); $('pMap').classList.add('hide'); /* (v246: no "This map" in the pause menu; a map's settings are in Levels) */ pauseLayout();   // (in the public world there is nothing to set there: no Mode in the pause menu)
@@ -8156,7 +8178,7 @@ function shareData(k) {   // what is shared: the map as it is now (or its saved 
   if (here && (isStd(k) || !lvSaveOn(k))) { saveWorld(true); o = JSON.parse(JSON.stringify(worldObj())); }
   else if (!isStd(k) && solo2[k]) o = JSON.parse(JSON.stringify(solo2[k]));
   if (!o) return null;
-  delete o.slot; delete o.from; delete o.nm; delete o.t; delete o.fog; delete o.pc; delete o.pg; o.got = []; o.n = 0; o.own = {};   // (v268: what you uncovered is yours, never sent) (their own coins to collect, their own portal colours; who built what stays in the owner book)
+  delete o.slot; delete o.from; delete o.nm; delete o.t; delete o.fog; delete o.pc; delete o.pg; delete o.pp;   /* (v272: nobody's money goes out with a share) */ o.got = []; o.n = 0; o.own = {};   // (v268: what you uncovered is yours, never sent) (their own coins to collect, their own portal colours; who built what stays in the owner book)
   return { v: 1, g: 3, idx: lvOfK(k), nm: isStd(k) ? '' : savedName(k), desc: isStd(k) ? '' : savedName(k), o };   /* (g: 2 = the seed is the real one, v269) */
 }
 function openShare(k) {
@@ -8799,7 +8821,7 @@ $('homeShare').onclick = async () => {
   try { openShareModal(url); return; } catch (e) {}   // 3. show it so it can be copied by hand
   shareTip("Sorry, we can't share right now", 4000);   // 4. nothing worked
 };
-addEventListener('keydown', e => { if (inHome && e.key === 'Enter' && $('ageGate').classList.contains('hide') && $('settings').classList.contains('hide') && $('intro').classList.contains('hide') && $('confirm').classList.contains('hide') && $('nameModal').classList.contains('hide') && $('shareModal').classList.contains('hide') && !typing()) enterGame(false); });
+addEventListener('keydown', e => { if (inHome && e.key === 'Enter' && $('ageGate').classList.contains('hide') && $('settings').classList.contains('hide') && $('intro').classList.contains('hide') && $('confirm').classList.contains('hide') && $('nameModal').classList.contains('hide') && $('shareModal').classList.contains('hide') && !typing() && ![...document.querySelectorAll('.overlay')].some(o => !o.classList.contains('hide') && o.getClientRects().length)) enterGame(false); });   /* (v272: never with a window open over the menu. Enter in the map picker's number box shows that map; the list is redrawn, the box loses the keyboard for a moment, and this used to start a game on the old map behind the picker) */
 setTimeout(() => { if (inHome) { retry = 0; connect(); } }, 500);   // the main menu connects to the server too, so friends and invites work before you press Play
 
 $('placeOk').onclick = () => finishPlacing(); $('placeCancel').onclick = () => cancelPlacing();
@@ -9253,7 +9275,9 @@ function lvPickUniq(u) {   // one of that kind's maps, picked for you (never the
   let n = BallMaps.UNIQ0[u]; for (let k = 0; k < 9; k++) { n = BallMaps.UNIQ0[u] + Math.floor(Math.random() * BallMaps.BLANKS); if (stdKey(n) !== lvSel) break; }
   $('lvSeedIn').classList.remove('bad'); lvSel = stdKey(n); lvBuild(); lvSelect(lvSel); const b = document.querySelector('#lvGrid .lvb[data-i="' + lvSel + '"]'); if (b) b.scrollIntoView({ block: 'nearest' }); if (!lvSplit()) { lvStep = 'detail'; lvLayout(); }
 }
-/* (v270) the list is always the same four parts: new maps (the dice, the number box and the worlds you know), your saved maps, the unique maps (blank, all dirt,
+/* (v272) the map picked is shown above the list, always (lvPickedShow). The list is always the same parts, each purely its own list: a new map (the dice and the
+   number box), recently played (the last dozen maps you played, of any kind), your saved maps, the unique maps (the two kinds) and the classic maps.
+   (v270) the list was four parts: new maps (the dice, the number box and the worlds you know), your saved maps, the unique maps (blank, all dirt,
    v271: no all water) and the classic maps. Each part closes to its heading alone and opens again, and stays as you left it. A tab only takes away what does not
    fit it (New: nothing classic. Saved: only your saved maps. Played: only what you played in the last month. Classic: only the 50. Beaten: only what you
    have beaten); a part with nothing left is not shown at all. No tab adds a part of its own. */
@@ -9263,28 +9287,34 @@ function lvBuild() {
   const head = (t, id, n) => { sec = id; const h = document.createElement('button'); h.type = 'button'; h.className = 'lvhead'; h.setAttribute('data-sec', id); const shut = lvShut(id); h.setAttribute('aria-expanded', shut ? 'false' : 'true');
     h.innerHTML = '<svg class="lhc" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>' + (n !== undefined ? '<span class="lhn"></span>' : '');
     h.children[1].textContent = t; if (n !== undefined) h.querySelector('.lhn').textContent = n; h.onclick = () => { const now = h.getAttribute('aria-expanded') === 'true'; lvColSet(lvColK(id), now); h.setAttribute('aria-expanded', now ? 'false' : 'true'); lvSecShow(); sfx('ui'); }; g.appendChild(h); return h; };
-  const add = e => { e.setAttribute('data-sec', sec); g.appendChild(e); return e; }, sub = t => { const h = document.createElement('div'); h.className = 'lvsubh'; h.textContent = t; add(h); };
+  const add = e => { e.setAttribute('data-sec', sec); g.appendChild(e); return e; };
   const C = BallMaps.CLASSIC, F = lvF, PL = playedLog(), since = Date.now() - 30 * 864e5, played = k => (PL[k] || 0) >= since;
-  const keep = (k, sd, saved) => F === 'new' ? sd >= C : F === 'mine' ? !!saved : F === 'played' ? played(k) : F === 'classic' ? sd < C && !saved : F === 'beat' ? isBeaten(sd) : true;
-  const opts = F === 'all' || F === 'new';   // (the things that start a brand new map: the dice, the number box, the three unique kinds)
-  let beaten = []; try { beaten = Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}')).map(Number).filter(i => Number.isInteger(i) && i >= C && BallMaps.gen(i) === 2 && isBeaten(i)); } catch (e) {}
-  const known = []; { const put = sd => { if (Number.isInteger(sd) && sd >= C && BallMaps.gen(sd) === 2 && !known.includes(sd)) known.push(sd); };   // (every map past the classics you have to do with: the one picked, the one you play, lately played, played this month, beaten)
-    if (typeof lvSel === 'number' && isStd(lvSel)) put(lvOfK(lvSel)); if (isStd(cur)) put(lvOfK(cur)); seedRecent().forEach(put); Object.keys(PL).map(Number).filter(k => k >= SEED_KEY && played(k)).sort((x, y) => PL[y] - PL[x]).forEach(k => put(k - SEED_KEY)); beaten.forEach(put); }
+  /* (v272) one rule for every tab: it only says which maps stay. Classic keeps everything on a classic map, your saved ones too */
+  const keep = (k, sd, saved) => F === 'new' ? sd >= C : F === 'mine' ? !!saved : F === 'played' ? played(k) : F === 'classic' ? sd < C : F === 'beat' ? isBeaten(sd) : true;
+  const opts = F === 'all' || F === 'new';   // (the things that start a brand new map: the dice, the number box, the unique kinds)
   const sv = savedOf().sort((a, b) => ((solo2[b] && solo2[b].t) || 0) - ((solo2[a] && solo2[a].t) || 0));
-  // 1) new maps
-  { const rows = known.filter(sd => !BallMaps.isUniq(sd) && keep(stdKey(sd), sd, false)), bar0 = $('lvSeedBar');
-    if (opts || rows.length) { head('Play a new map', 'new', rows.length || undefined); if (opts && bar0) add(bar0); if (rows.length && opts) sub('Maps you know'); for (const sd of rows) add(lvRowSeed(sd, cur)); } }
-  // 2) your saved maps
+  // 1) a new map: the dice and the number box, nothing else
+  { const bar0 = $('lvSeedBar'); if (opts && bar0) { head('Play a new map', 'new'); add(bar0); } }
+  // 2) recently played: the last dozen maps you really played, of any kind, newest first (so the other parts are only ever their own lists)
+  { const rows = Object.keys(PL).map(Number).filter(k => Number.isInteger(k) && played(k) && (isStd(k) ? BallMaps.seedOk(lvOfK(k)) : !!solo2[k])).sort((x, y) => PL[y] - PL[x]).slice(0, 12).filter(k => keep(k, lvOfK(k), !isStd(k)));
+    if (rows.length) { head('Recently played', 'played', rows.length); for (const k of rows) add(isStd(k) ? lvRowSeed(lvOfK(k), cur) : lvRowSaved(k, cur)); } }
+  // 3) your saved maps
   { const rows = sv.filter(k => keep(k, lvOfK(k), true)); if (rows.length) { head('Your saved maps', 'mine', rows.length).setAttribute('data-g', 'mine'); for (const k of rows) add(lvRowSaved(k, cur)); } }
-  // 3) the unique maps
-  { const rows = known.filter(sd => BallMaps.isUniq(sd) && keep(stdKey(sd), sd, false));
-    if (opts || rows.length) { head('Unique maps', 'uniq', rows.length || undefined); if (opts) for (const u of [1, 2]) add(lvRowUniq(u))   /* (v271: blank and all dirt. The all water map is no longer offered; one saved or played before still opens) */.onclick = e => { e.stopPropagation(); sfx('ui'); lvPickUniq(u); }; if (rows.length && opts) sub('Ones you know'); for (const sd of rows) add(lvRowSeed(sd, cur)); } }
-  // 4) the classic maps
+  // 4) the unique maps: the kinds, nothing else (v271: blank and all dirt. The all water map is no longer offered; one saved or played before still opens)
+  if (opts) { head('Unique maps', 'uniq'); for (const u of [1, 2]) add(lvRowUniq(u)).onclick = e => { e.stopPropagation(); sfx('ui'); lvPickUniq(u); }; }
+  // 5) the classic maps
   { const rows = []; for (let i = 0; i < C; i++) if (keep(i, i, false)) rows.push(i); if (rows.length) { head('The classic maps', 'classic', rows.length); for (const i of rows) add(lvRowSeed(i, cur)); } }
   if (!g.children.length) { const d = document.createElement('div'); d.className = 'lvnone'; d.textContent = F === 'mine' ? 'No saved maps yet.' : F === 'played' ? 'Nothing played in the last month.' : F === 'beat' ? 'No map beaten yet.' : 'Nothing here.'; g.appendChild(d); }
   const bar1 = $('lvSeedBar'); if (bar1 && bar1.parentNode !== g) bar1.classList.add('lvcol');
   lvFilter();
 }
+function lvPickedShow() {   // (v272) the map picked sits above the list, whatever the tab, whichever parts are closed and however far down the list is scrolled
+  const box = $('lvPicked'); if (!box) return; box.innerHTML = ''; const k = lvSel;
+  if (!(typeof k === 'number' && k >= 0) || (!isStd(k) && !solo2[k])) { box.classList.add('hide'); return; }
+  const h = document.createElement('div'); h.className = 'lvpkh'; h.textContent = 'Selected map'; box.appendChild(h);
+  const r = isStd(k) ? lvRowSeed(lvOfK(k), soloMk()) : lvRowSaved(k, soloMk()); r.classList.add('sel'); r.setAttribute('aria-selected', 'true'); r.removeAttribute('role'); box.appendChild(r); box.classList.remove('hide');
+}
+$('lvPicked').addEventListener('click', e => { if (e.target.closest('.lvb')) { sfx('ui'); lvStep = 'detail'; lvLayout(); const r = document.querySelector('#lvlModal .lvright'); if (r) r.scrollTop = 0; } });   /* (on a phone: to its page, with Play) */
 function lvSeedGo(n) {   // show a seed (typed, or a random one) and pick it
   n = Math.floor(+n); const box = $('lvSeedIn'); if (!(n >= BallMaps.CLASSIC && n < BallMaps.WEND)) { box.classList.add('bad'); sfx('err'); return; }   /* (n is the seed: a typed number is turned into one first, lvSeedTyped) */
   box.classList.remove('bad'); box.value = String(worldNo(n)); sfx('ui');   /* (v265: remembered once you play it, seedRemember in loadMap) */ lvSel = stdKey(n); lvBuild(); lvSelect(lvSel);
@@ -9298,7 +9328,7 @@ function lvRoll() {   /* (v269: the dice only puts a number in the box: nothing 
   const el = $('lvSeedIn'); let n = 1; for (let k = 0; k < 9; k++) { n = 1 + Math.floor(Math.random() * 1000000); if (String(n) !== el.value) break; } el.value = String(n); el.classList.remove('bad'); try { achNum('dice', 1, ACH_CNT.dice); } catch (e) {} sfx('ui'); try { el.focus({ preventScroll: true }); } catch (e) {} }
 $('lvSeedRnd').onclick = lvRoll;
 $('lvReroll').onclick = lvRoll;
-$('lvSeedIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lvSeedTyped(); } });
+$('lvSeedIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); lvSeedTyped(); } });
 $('lvSeedIn').addEventListener('input', () => { const el = $('lvSeedIn'), v = el.value.replace(/[^0-9]/g, '').slice(0, 7); if (v !== el.value) el.value = v; el.classList.remove('bad'); });
 function lvToggle(i, on) {   // open or close a level's saved maps
   const grp = document.querySelector('#lvGrid .lvgrp[data-l="' + i + '"]'); if (!grp) return; const sub = grp.querySelector('.lvsubs'), t = grp.querySelector('.lvdd'); if (!sub) return;
@@ -9316,7 +9346,7 @@ function lvSecShow() {   // (v265) a closed part of the list shows only its head
 function lvMoneyText(i) { const o = !isStd(i) ? solo2[i] : null; return unlimitedSet() ? 'On every level of yours: buy and build anything' : o ? 'This saved map has ' + fmtN(Math.max(0, o.pc | 0)) + ' coins and ' + fmtN(Math.max(0, o.pg | 0)) + ' diamonds of yours' : 'Every game starts with 0 coins. Save the map and it keeps what you have'; }   /* (v269) */
 function lvSelect(k) {
   if (!isStd(k) && !solo2[k]) k = stdKey(lvOfK(k)); lvSel = k; const i = lvOfK(k), std = isStd(k);
-  document.querySelectorAll('#lvGrid .lvb').forEach(b => { const on = +b.getAttribute('data-i') === k; b.classList.toggle('sel', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  document.querySelectorAll('#lvGrid .lvb').forEach(b => { const on = b.hasAttribute('data-i') && +b.getAttribute('data-i') === k; b.classList.toggle('sel', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }); lvPickedShow();
   $('lvName').textContent = std ? BallMaps.nameOf(i) : savedName(k); $('lvNum').textContent = std ? seedLabel(i) + (i < BallMaps.CLASSIC ? ' · one of the 50 classic maps' : '') : 'Your saved map · from ' + seedLabel(i) + ': ' + BallMaps.nameOf(i);
   { const th = (BallMaps.metaOf(i).th || []).map(biomeOf).filter(Boolean); $('lvStrip').innerHTML = th.map(t => '<i style="background:' + t.top + '"></i>').join(''); }
   const mt = BallMaps.metaOf(i), tags = $('lvTags'); tags.innerHTML = '';
@@ -9474,8 +9504,20 @@ function lvLayout() {   // phones: the list, then one level (with a back arrow).
   c.classList.toggle('split', sp); c.classList.toggle('detail', det); c.classList.toggle('curonly', lvCur); $('lvBack').classList.toggle('hide', lvCur || (!det && !(typeof stacked === 'function' && stacked('lvlModal'))));
   $('lvTitle').textContent = lvCur ? 'This game' : det ? (isStd(lvSel) ? BallMaps.nameOf(lvOfK(lvSel)) : savedName(lvSel)) : inHome ? 'Pick a map' : 'Start a new game';   /* (v264: by its name, not a level number) */
   /* (v269) Game in the pause menu: everything about the game you are in, and one button to start another. In the picker during a game, Play says what it does: it starts a new game */
-  $('lvOkT').textContent = lvCur ? 'Start a new game' : inHome ? 'Play' : (lvSel === curMk() ? 'Keep playing' : 'Start new game'); $('lvOk').classList.toggle('go', !lvCur);
+  $('lvOkT').textContent = lvCur ? 'Start a new game' : inHome ? 'Play' : (lvSel === curMk() ? 'Keep playing' : 'Start new game'); $('lvOk').classList.toggle('go', !lvCur);  $('lvRestart').classList.toggle('hide', !lvCur);   /* (v272: Game also has Restart this map) */
 }
+/* (v272) Restart this map, on the Game page (your own private game only): the same map from its beginning. A standard map is as new again (nothing built, every coin back,
+   0 coins of your own); a map kept as a saved state goes back to how it was last saved; one kept as you go stays as it is and you start again from its start */
+let hostFresh = 0;   // (when a restart was asked for: the next time this device opens its world, the server is told to forget what was taken in the last one)
+function lvRestart() {
+  if (!lvCur || inHome || settings.mp || (party && party.role !== 'host')) return; sfx('ui');
+  const k = curMk(), std = isStd(k), cont = !std && !lvSaveOn(k), n = guestsHere();
+  askConfirm('Restart this map?', (std ? 'The map starts over as new. Everything built in this game is gone, every coin is back, and you start with 0 coins.' : cont ? 'This map keeps itself as you go, so everything built stays. You start again from the start.' : 'The map goes back to how you last saved it. Anything built since then is gone.') + (n ? ' The game you are in now ends for everyone in it.' : ''),
+    'Restart', () => { closeLevels(); if (paused) resumeGame(); finChg = false;
+      if (!cont) { try { const sk = pickSK(), o = pickStLoad(); if (sk && o[sk]) { delete o[sk]; localStorage.setItem(PKS, JSON.stringify(o)); } S.pickLoc = {}; hostFresh = Date.now(); } catch (e) {} }   /* (what was picked up in the game that ends is not remembered: the map is as it starts) */
+      try { roomPur.clear(); } catch (e) {} rehost(() => soloGo(true)); notice('Map restarted', ''); }, { no: 'Keep playing', yesClass: 'prim' });
+}
+$('lvRestart').onclick = lvRestart;
 $('lvBack').onclick = () => { sfx('ui'); if (lvStep !== 'detail' || lvSplit()) { closeLevels(); return; } lvStep = 'list'; lvLayout(); setTimeout(() => { const s = document.querySelector('#lvGrid .lvb.sel'); if (s) try { s.scrollIntoView({ block: 'center' }); } catch (e) {} }, 0); };
 addEventListener('resize', () => { if (!$('lvlModal').classList.contains('hide')) lvLayout(); });
 let lvCur = false;   // (v269) the picker opened as Game: only the map you are playing and its settings
@@ -10144,7 +10186,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v270: { wind: () => AU.windLv || 0, shop: () => ({ tab: shopTab, scr: Object.assign({}, shopScr), top: $('shopList').scrollTop, max: $('shopList').scrollHeight - $('shopList').clientHeight, open: !!shopOpen }), shopOpen: on => toggleShop(on), shopTab: id => { const b = [...document.querySelectorAll('#shopTabs button')].find(x => x.getAttribute('data-tab') === id || x.textContent.trim() === id); if (b) b.click(); return !!b; }, jdr: () => [...jdr.entries()].map(([n, o]) => ({ n, k: o.r[1], v: o.r[2], x: o.r[6], y: o.r[7], dig: !!o.dig, gone: !!o.hid || pkGone('q' + n) })), gone: k => pkGone(k), back: k => (pickTaken.get(k) || 0) - nowMs(), ach: id => !!achS.got[id], achN: () => ACH.length }, v269: { others: () => [...others.values()].map(o => ({ pub: o.pub, name: o.name })), req: pub => wsSend({ t: 'treq', to: pub, nm: '' }), acc: () => { const n = reqs.length; for (const r of reqs.slice()) wsSend({ t: 'tacc', to: r.pub }); return n; }, friends: () => lks.map(l => ({ pub: l.pub, name: l.name, ok: !!l.ok, on: !!l.on, w: l.w })), inv: pub => { const q = invState(lkOf(pub)); return q && { t: q.t, dis: !!q.dis }; }, invGo: pub => { const q = invState(lkOf(pub)); if (q && !q.dis) q.fn(); return !!q; }, spot: (k, side, pull) => terrainSpot(k, side, pull), lvSel: () => lvSel, lvF: () => lvF, lvOfK: k => lvOfK(k), saveMem: () => saveMem, purse: () => [wallet.c, wallet.g], setCoins: (c, g) => { const q = S.slot >= SOLO_BASE ? purseOf(S.idx) : purseP; q.c = c; q.g = g; saveWallet(); }, life: () => LIFE.hop.map(h => ({ k: h.k, fly: h.fly | 0, x: h.x, y: h.y, gy: h.gy, cool: h.cool || 0 })), solo: k => solo2[k] && { sd: solo2[k].sd, g: solo2[k].g, nm: solo2[k].nm, pc: solo2[k].pc }, keys: () => Object.keys(solo2).map(Number) }, v268: { villages: () => { const w = S.world, out = { n: 0, vil: 0, first: null, big: null }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; out.n += c.hs.length; out.vil++; if (!out.first) out.first = { x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length }; if (c.hs.length >= 3 && !out.big) out.big = { x: c.hs[1].x, gy: c.hs[1].gy, n: c.hs.length }; } return out; }, houses: () => { const o = []; for (const c of LIFE.cells.values()) for (const h of c.hs || []) o.push({ x: h.x, gy: h.gy, w: h.w, k: h.kind }); return o; }, demo: l => { LIFE.demo = l; }, fogOf: k => (solo2[k] && solo2[k].fog) || null, saveAs: (nm, dark) => { const mk0 = curMk(), i = lvOfK(mk0), o = JSON.parse(JSON.stringify(worldObj())); delete o.slot; const k = saveCopy(SOLOKEY, { o, idx: i, dark: !!dark }, nm, 1); try { if (dark) fogForget('v' + (SOLO_BASE + k) + ':'); else fogCopy(pickSK() + ':', 'v' + (SOLO_BASE + k) + ':'); } catch (e) {} return k; }, fogKeys: () => Object.keys(fogStore()), fogWipe: () => { try { localStorage.removeItem('ballrun4_fog'); } catch (e) {} }, away: () => goAway(), back: () => comeBack(), awayAt: ms => { S.awayAt = Date.now() - ms; }, isAway: () => !!S.away, creature: (k, x, y, o) => { ctx.save(); try { lifeCreature(Object.assign({ k, x, y, gy: y, d: 1, L: 0, ph: 0, gone: 0, c: '#4a6ad0' }, o || {})); } finally { ctx.restore(); } } }, v267: { status: () => openStatus(), hist: o => ssHistShow(o), uiMul: v => uiMulSet(v), netHome: () => netHome(), rollMat: () => rollMat(S.b), au: () => ({ roll: AU.rollG ? AU.rollG.gain.value : -1, mat: AU.rollM || '', air: AU.airG ? AU.airG.gain.value : -1, st: AU.ctx ? AU.ctx.state : '' }), life: () => ({ an: LIFE.hop.map(h => ({ k: h.k, x: h.x, y: h.y, gy: h.gy, L: h.L, R: h.R, fly: h.fly | 0, wet: h.wet | 0 })), fish: LIFE.fish.map(f => ({ x: f.x, y: f.y, hx: f.hx, jelly: !!f.jelly })), fl: (LIFE.fliers || []).map(q => ({ k: q.k, x: q.x, y: q.y, hx: q.hx })), cells: LIFE.cells.size, weed: LIFE.weed.length / 3 }), delTarget: s => { const t = delTarget(s); return t && { name: t.name, q: t.q }; } }, pops: { notice: (t, k) => notice(t, k), okPop: (a, b) => okPop(a, b), feed: (t, c) => addFeed(t, c, true), world: (i, f) => showWorldPop(i, f) }, v266: { fogVis: (x, y) => fogVis(x, y), fogStamp: (x, y) => { const r = fogStamp(x, y); FOG.chg = true; try { fogSave(true); } catch (e) {} return r; }, fogAsk: () => { fogAskAt = 0; fogAsk(); }, fogTake: m => fogTake(m), fogEncAll: () => FOG.a && { w: FOG.cw, h: FOG.ch, d: fogEnc(FOG.a) }, fogDims: () => FOG.a && [FOG.cw, FOG.ch], varAsk: id => { const it = SHOP.find(q => q.id === id); const vs = SHOP.filter(q => q.card === it.card); varAsk({ grp: it.card, vs }, 'buy'); }, shopTab: t => { shopTab = t; shopRender(); } }, achGot: id => !!achS.got[id], achIcon: id => achIcon(id), v265: { startPlacing: id => startPlacing(SHOP.find(q => q.id === id)), placing: () => placing && { id: placing.it.id, ok: placing.ok }, ownCount: id => ownCount(SHOP.find(q => q.id === id)), shop: () => SHOP.map(q => ({ id: q.id, c: q.c, g: q.g, max: q.max || 0 })), life: () => ({ fish: LIFE.fish.length, weed: LIFE.weed.length / 3, fly: LIFE.fly.length, hop: LIFE.hop.length, perch: LIFE.perch.length / 3 }), hold: () => HOLD.on, pl: () => placing, place: () => finishPlacing(), cancel: () => cancelPlacing() }, v248: { mbState: () => mb, mbClamp: () => mbClamp(), shopState: () => ({ tab: shopTab, top: $('shopList').scrollTop, scr: shopScr }), chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v272: { roomPur: () => [...roomPur.entries()], purAsk: () => purAsk(), timer: () => $('nexttimer').textContent, nextAt: v => { if (v !== undefined) S.nextAt = v; return S.nextAt; }, picked: () => { const r = document.querySelector('#lvPicked .lvb'); return r && !$('lvPicked').classList.contains('hide') ? +r.getAttribute('data-i') : -1; } }, v270: { wind: () => AU.windLv || 0, shop: () => ({ tab: shopTab, scr: Object.assign({}, shopScr), top: $('shopList').scrollTop, max: $('shopList').scrollHeight - $('shopList').clientHeight, open: !!shopOpen }), shopOpen: on => toggleShop(on), shopTab: id => { const b = [...document.querySelectorAll('#shopTabs button')].find(x => x.getAttribute('data-tab') === id || x.textContent.trim() === id); if (b) b.click(); return !!b; }, jdr: () => [...jdr.entries()].map(([n, o]) => ({ n, k: o.r[1], v: o.r[2], x: o.r[6], y: o.r[7], dig: !!o.dig, gone: !!o.hid || pkGone('q' + n) })), gone: k => pkGone(k), back: k => (pickTaken.get(k) || 0) - nowMs(), ach: id => !!achS.got[id], achN: () => ACH.length }, v269: { others: () => [...others.values()].map(o => ({ pub: o.pub, name: o.name })), req: pub => wsSend({ t: 'treq', to: pub, nm: '' }), acc: () => { const n = reqs.length; for (const r of reqs.slice()) wsSend({ t: 'tacc', to: r.pub }); return n; }, friends: () => lks.map(l => ({ pub: l.pub, name: l.name, ok: !!l.ok, on: !!l.on, w: l.w })), inv: pub => { const q = invState(lkOf(pub)); return q && { t: q.t, dis: !!q.dis }; }, invGo: pub => { const q = invState(lkOf(pub)); if (q && !q.dis) q.fn(); return !!q; }, spot: (k, side, pull) => terrainSpot(k, side, pull), lvSel: () => lvSel, lvF: () => lvF, lvOfK: k => lvOfK(k), saveMem: () => saveMem, purse: () => [wallet.c, wallet.g], setCoins: (c, g) => { const q = S.slot >= SOLO_BASE ? purseOf(S.idx) : purseP; q.c = c; q.g = g; saveWallet(); }, life: () => LIFE.hop.map(h => ({ k: h.k, fly: h.fly | 0, x: h.x, y: h.y, gy: h.gy, cool: h.cool || 0 })), solo: k => solo2[k] && { sd: solo2[k].sd, g: solo2[k].g, nm: solo2[k].nm, pc: solo2[k].pc }, keys: () => Object.keys(solo2).map(Number) }, v268: { villages: () => { const w = S.world, out = { n: 0, vil: 0, first: null, big: null }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; out.n += c.hs.length; out.vil++; if (!out.first) out.first = { x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length }; if (c.hs.length >= 3 && !out.big) out.big = { x: c.hs[1].x, gy: c.hs[1].gy, n: c.hs.length }; } return out; }, houses: () => { const o = []; for (const c of LIFE.cells.values()) for (const h of c.hs || []) o.push({ x: h.x, gy: h.gy, w: h.w, k: h.kind }); return o; }, demo: l => { LIFE.demo = l; }, fogOf: k => (solo2[k] && solo2[k].fog) || null, saveAs: (nm, dark) => { const mk0 = curMk(), i = lvOfK(mk0), o = JSON.parse(JSON.stringify(worldObj())); delete o.slot; const k = saveCopy(SOLOKEY, { o, idx: i, dark: !!dark }, nm, 1); try { if (dark) fogForget('v' + (SOLO_BASE + k) + ':'); else fogCopy(pickSK() + ':', 'v' + (SOLO_BASE + k) + ':'); } catch (e) {} return k; }, fogKeys: () => Object.keys(fogStore()), fogWipe: () => { try { localStorage.removeItem('ballrun4_fog'); } catch (e) {} }, away: () => goAway(), back: () => comeBack(), awayAt: ms => { S.awayAt = Date.now() - ms; }, isAway: () => !!S.away, creature: (k, x, y, o) => { ctx.save(); try { lifeCreature(Object.assign({ k, x, y, gy: y, d: 1, L: 0, ph: 0, gone: 0, c: '#4a6ad0' }, o || {})); } finally { ctx.restore(); } } }, v267: { status: () => openStatus(), hist: o => ssHistShow(o), uiMul: v => uiMulSet(v), netHome: () => netHome(), rollMat: () => rollMat(S.b), au: () => ({ roll: AU.rollG ? AU.rollG.gain.value : -1, mat: AU.rollM || '', air: AU.airG ? AU.airG.gain.value : -1, st: AU.ctx ? AU.ctx.state : '' }), life: () => ({ an: LIFE.hop.map(h => ({ k: h.k, x: h.x, y: h.y, gy: h.gy, L: h.L, R: h.R, fly: h.fly | 0, wet: h.wet | 0 })), fish: LIFE.fish.map(f => ({ x: f.x, y: f.y, hx: f.hx, jelly: !!f.jelly })), fl: (LIFE.fliers || []).map(q => ({ k: q.k, x: q.x, y: q.y, hx: q.hx })), cells: LIFE.cells.size, weed: LIFE.weed.length / 3 }), delTarget: s => { const t = delTarget(s); return t && { name: t.name, q: t.q }; } }, pops: { notice: (t, k) => notice(t, k), okPop: (a, b) => okPop(a, b), feed: (t, c) => addFeed(t, c, true), world: (i, f) => showWorldPop(i, f) }, v266: { fogVis: (x, y) => fogVis(x, y), fogStamp: (x, y) => { const r = fogStamp(x, y); FOG.chg = true; try { fogSave(true); } catch (e) {} return r; }, fogAsk: () => { fogAskAt = 0; fogAsk(); }, fogTake: m => fogTake(m), fogEncAll: () => FOG.a && { w: FOG.cw, h: FOG.ch, d: fogEnc(FOG.a) }, fogDims: () => FOG.a && [FOG.cw, FOG.ch], varAsk: id => { const it = SHOP.find(q => q.id === id); const vs = SHOP.filter(q => q.card === it.card); varAsk({ grp: it.card, vs }, 'buy'); }, shopTab: t => { shopTab = t; shopRender(); } }, achGot: id => !!achS.got[id], achIcon: id => achIcon(id), v265: { startPlacing: id => startPlacing(SHOP.find(q => q.id === id)), placing: () => placing && { id: placing.it.id, ok: placing.ok }, ownCount: id => ownCount(SHOP.find(q => q.id === id)), shop: () => SHOP.map(q => ({ id: q.id, c: q.c, g: q.g, max: q.max || 0 })), life: () => ({ fish: LIFE.fish.length, weed: LIFE.weed.length / 3, fly: LIFE.fly.length, hop: LIFE.hop.length, perch: LIFE.perch.length / 3 }), hold: () => HOLD.on, pl: () => placing, place: () => finishPlacing(), cancel: () => cancelPlacing() }, v248: { mbState: () => mb, mbClamp: () => mbClamp(), shopState: () => ({ tab: shopTab, top: $('shopList').scrollTop, scr: shopScr }), chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -10201,7 +10243,7 @@ const helloMsg = lobby => {
   const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
   try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infOn() ? 1 : 0, ncOn() ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = 1; }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
-  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()) }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
+  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()), fr: typeof hostFresh === 'number' && Date.now() - hostFresh < 20000 ? 1 : 0 /* (v272: a restart: nothing taken in the game before counts) */ }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
   o.nochat = chatOk() ? 0 : 1;   // (v249: no player chat for this device: the server sends none and takes none)
   try { const v = chatSee(); o.cm = v.cm; o.mu = v.mu; chatSeeSig = JSON.stringify(v); } catch (e) {}   // (v254: what this device does not show, for chat achievements)
   try { o.ach = Object.keys(achS.got).filter(id => !id.startsWith('c:')).slice(0, 300); } catch (e) {}   // (v249: your achievements, kept with your profile)
@@ -10422,7 +10464,7 @@ function onBin(buf) {   // compact position update: [1][slot u16] then per playe
   }
 }
 let lastWorldShown = 0, worldPopT = 0;
-const leftText = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60 ? (m % 60) + 'm' : '') : m + ' min'; };
+const leftText = ms => { if (!(ms < 12 * 3600000)) return '--:--';   /* (v272: not known yet) */ const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60 ? (m % 60) + 'm' : '') : m + ' min'; };
 /* there is one public world for everybody: it has no number. Only if the server ever had to open a second one do worlds show their numbers again */
 let pubMany = false;
 const wNum = id => pubMany || id > 1, wName = id => wNum(id) ? 'World ' + id : 'the public world', WName = id => wNum(id) ? 'World ' + id : 'The public world';
@@ -10490,7 +10532,7 @@ function onMsg(m) {
       if (Number.isFinite(m.v) && m.v > GAME_V && !m.lobby) { try { forceUpdate(); } catch (e) {} }   // (v255: the server already runs a newer version: this page must be that one too, or the physics would not match)
       if (m.priv && !party) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a friend's world we are no longer going to)
       if (party && !m.priv) { partyOver(''); return; }
-      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.sh = m.priv.sh !== 0; { const mk0 = party.mk; party.mk = m.priv.mk | 0; if (party.role === 'guest' && (mk0 === undefined || mk0 !== party.mk)) party.purseNew = 1; } party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
+      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.sh = m.priv.sh !== 0; { const mk0 = party.mk; party.mk = m.priv.mk | 0; if (party.role === 'guest' && (mk0 === undefined || mk0 !== party.mk)) party.purseNew = 1; } party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } if (party.role === 'host') ppSend();   /* (v272) */ S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
       net.online = m.online; net.peak = m.peak;
       myCode = m.code || myCode; try { if (m.code) localStorage.setItem('ballrun4_code', m.code); } catch (e) {} showMyCode(); nameServer(m.name, m.nameLeft | 0, false);
       lastSent = infoMsg();
@@ -10539,6 +10581,7 @@ function onMsg(m) {
     case 'jno': if (m.why === 'load') { partyOver(''); askConfirm('The server is very busy', 'A lot of private games are open right now, so a new one cannot start. You can play in the public world, or switch to an offline game, and try a private game again a little later.', 'OK', null, { single: true, yesClass: 'go' }); break; }
       partyOver(m.why === 'full' ? 'That private game is full' : m.why === 'busy' ? 'Your private game is still closing. Try again in a moment' : "You can't join that private game any more"); break;
     case 'pclose': { const was = party; partyOver(''); if (was && was.role === 'guest' && !inHome) quitToHome(); { const nm = who(m.name), tell = () => askConfirm('This game has closed', nm + ' made this private game and left it, so it closed for everyone. You are back on the main menu.', 'OK', null, { single: true, yesClass: 'go' }); if (typeof saveBusy !== 'undefined' && saveBusy) { saveAfter = tell; notice('The game closed. Your copy is safe: finish saving it', ''); } else tell(); } break; }
+    case 'purs': { if (Array.isArray(m.l)) for (const e of m.l) if (Array.isArray(e) && typeof e[0] === 'string') roomPur.set(e[0], [Math.max(0, e[1] | 0), Math.max(0, e[2] | 0)]); break; }   /* (v272: what the others in this world have, for a save) */
     case 'lead': if (party) { party.lead = 1; party.name = settings.name; if (typeof m.pub === 'string') party.host = m.pub; } sfx('notice'); askConfirm('You are the leader now', who(m.name) + ' left, so this game is yours to run: you can invite friends and let people in. It carries on as it is.', 'OK', () => {}, { yesClass: 'go', single: true }); break;   /* (v266: the game passes to you) */
     case 'newlead': if (party) { party.name = m.name; if (typeof m.pub === 'string') party.host = m.pub; }   /* (reconnecting goes to the game where it now is) */ notice(who(m.was) + ' left. ' + who(m.name) + ' leads this game now', ''); break;
     case 'hostaway': notice(who(m.name) + "'s connection dropped. Their game stays open while they come back", ''); break;
@@ -12323,7 +12366,7 @@ function renderInner(dt, nowT) {
       const bc = settings.botCrowns ? bt.crown : 0; drawLabel(bt.name, true, bc, bb.x, bb.y);
       if (bt.emo) drawEmoBubble(bt.emo, bb.x, bb.y - R - (settings.tags && bt.name ? 38 : 22) - (bc && settings.crowns ? crownH(bc) : 0));
     }
-    if (S.dead <= 0 && !S.away) {    // you: always last = always on top
+    if (S.dead <= 0 && !S.away && !inHome) {    // you: always last = always on top (v272: never behind the main menu: you are not in that world)
       let s = 1; if (S.spawnT > 0) { const p = 1 - S.spawnT / 0.6; s = 0.25 + 0.75 * Math.min(1, p * 1.25) + 0.12 * Math.sin(p * 3.14); }
       drawTrail(b);
       drawBall(b.x, b.y, b.rot, settings.color, settings.color2, settings.pat, 1, true, s);
@@ -12802,7 +12845,8 @@ function hudTick() {
   const rem = S.nextAt - nowMs();
   const tm = $('timer');
   const endless = S.slot >= SOLO_BASE || (inSolo() && settings.soloLen === 0) || !!party;   // a private level never has a timer, whatever else is going on
-  setTxt($('nexttimer'), endless ? '∞' : fmtClock(rem));
+  const tmUnk = !endless && !(rem < 12 * 3600000);   /* (v272: the server has not said yet when this public map ends: until it has, the clock shows --:-- and never a private game's left-over time, which read as tens of thousands of hours) */
+  setTxt($('nexttimer'), endless ? '∞' : tmUnk ? '--:--' : fmtClock(rem));
   setTxt($('tlab'), endless ? 'no limit' : 'next map');
   { const cn = endless ? '' : rem <= 30000 && rem > 0 ? 'final' : rem <= 60000 ? 'low' : ''; if (tm.className !== cn) tm.className = cn; }
   if (S.mode === 'play') {
@@ -12841,7 +12885,7 @@ setInterval(hudTick, 250);
 function fillTimerPop(rem) {
   const sl = inSolo(), endless = S.slot >= SOLO_BASE || (sl && settings.soloLen === 0) || !!party;
   $('tpName').textContent = S.map.name + ' · ' + seedLabel(S.seed | 0);   /* (v266: and its number, Map #… or Classic #…) */
-  $('tpChange').textContent = endless ? 'This level stays until you pick another' : 'New map at ' + clockStr(S.nextAt) + ' (in ' + fmtClock(rem) + ')';
+  $('tpChange').textContent = endless ? 'This level stays until you pick another' : !(rem < 12 * 3600000) ? 'New map in --:--' : 'New map at ' + clockStr(S.nextAt) + ' (in ' + fmtClock(rem) + ')';
   $('tpCoins').textContent = isBeaten(S.idx) ? 'You have beaten this map' : 'Not beaten yet';
   $('tpNet').textContent = netDetail(); $('tpDot').className = 's-' + netView().st;
   $('tpWorld').textContent = party ? worldText() : sl ? 'Private world' + (bots.length ? ' · ' + bots.length + ' bots with you' : '') : online ? WName(room.id) + ': ' + room.n + ' player' + (room.n === 1 ? '' : 's') + (bots.length ? ' (+' + bots.length + ' bots on your screen only)' : '') : (bots.length ? 'Offline · ' + bots.length + ' bots with you' : 'Offline');
@@ -12938,6 +12982,11 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [272, 'A tidier map picker, Restart this map, and everybody\'s coins saved with a map', [['dice', 'Pick a map: the map you picked shows at the top, and there is a Recently played list. Every other list is only its own maps.'], ['trophy', 'A tab only hides what does not fit: Classic also shows your saved classic maps.'],
+    ['reset', 'Game, in the pause menu of your own private game, has Restart this map.'], ['coin', 'Saving a map keeps everybody\'s coins and diamonds. Friends get theirs back when they come and play it.'],
+    ['users', 'In a friend\'s private game you have a purse of your own for that game, also when you came from the public world.'], ['play', 'On the main menu you are in no world: nothing behind it moves, falls or earns anything.'],
+    ['clock', 'The public clock shows --:-- until it knows when the map ends.'], ['up', 'A crate or ball on a ground spring bounces evenly, every time it lands.'], ['spark', 'Something you push no longer ends up on your other side when the connection holds it back.'],
+    ['chat', 'Settings, More: Family friendly sits with age and chat.'], ['dice', 'Fixed: Enter in the map picker\'s number box started a game on the old map.']]],
   [271, 'Unique maps: Blank and All dirt', [['edit', 'The unique maps in Pick a map are Blank and All dirt. The All water map is no longer offered.']]],
   [270, 'Unique maps, buried treasure, and coins that stay taken', [['edit', 'Unique maps in Pick a map: Blank and All dirt. A wide place to start with coins, diamonds and two jackpots, and five times as much at the finish.'], ['gem', 'Dig up treasure: a block of the map\'s own dirt sometimes hides a coin, a five or, rarely, a diamond.'],
     ['coin', 'A coin somebody takes is gone for everyone at once, and comes back 10 minutes later, like power-ups.'], ['map', 'You start a little lower: three eighths of the way down a world. Maps you saved keep their layout.'],

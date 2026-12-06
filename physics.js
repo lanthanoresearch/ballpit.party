@@ -202,9 +202,14 @@
     for (let i = 0; i < w.dyn.length; i++) { const o = w.dyn[i]; if (o === d || o.burn > 0 || Math.abs(o.x - d.x) > 80 || o.y <= d.y || o.y - d.y > 80) continue; const e = o.r || Math.max(o.hw, o.hh) * 1.42; if (Math.abs(o.x - d.x) < e + ex && o.y - e < d.y + ey + 4) return true; }
     return false;
   }
-  function ballOff(w, b, d) {   // your ball is put back outside something the server holds where it is (instead of that thing being pushed into you)
+  function ballOff(w, b, d, hx, hy) {   // your ball is put back outside something the server holds where it is (instead of that thing being pushed into you)
     let h; if (d.k === 'b') { h = circBox(shapeOf(d), b.x, b.y, R); if (!h) return false; } else { const dx = b.x - d.x, dy = b.y - d.y, d2 = dx * dx + dy * dy, rr = R + d.r; if (d2 >= rr * rr) return false; const dd = Math.sqrt(d2) || 0.001; h = [0, 0, dd - rr, d2 ? dx / dd : 0, d2 ? dy / dd : -1]; }
     const pen = -h[2]; if (pen <= 0.3) return false; const nx = h[3], ny = h[4];
+    /* (v272) hx, hy: where your ball was from the thing a moment ago, before the server's word moved the thing. Held back so far that its middle is past your ball's, the nearest
+       way out is its far side: you and the thing you were pushing swapped sides. You go back out the side you were on instead */
+    if (hx !== undefined && (hx || hy) && nx * hx + ny * hy < 0) { const hl = Math.hypot(hx, hy), ux = hx / hl, uy = hy / hl; let k = 0, hit = true;
+      while (hit && k < 96) { k += 2; const qx = b.x + ux * k, qy = b.y + uy * k; hit = d.k === 'b' ? !!circBox(shapeOf(d), qx, qy, R) : Math.hypot(qx - d.x, qy - d.y) < R + d.r; }
+      if (!hit && !boxHits(w, b.x + ux * k, b.y + uy * k, R - 3, R - 3)) { b.x += ux * k; b.y += uy * k; const v = b.vx * ux + b.vy * uy; if (v < 0) { b.vx -= v * ux; b.vy -= v * uy; } return true; } }
     if (!boxHits(w, b.x + nx * pen, b.y + ny * pen, R - 3, R - 3)) { b.x += nx * pen; b.y += ny * pen; }
     const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= vn * nx; b.vy -= vn * ny; } return true;
   }
@@ -920,7 +925,7 @@
   function objSpring(w, d) {
     const ey = d.r || shapeOf(d).ey, by = d.y + ey, tx = Math.floor(d.x / TS), ty = Math.floor((by + 3) / TS);
     if (tile(w, tx, ty) !== 6 || by < ty * TS - 6 || by > ty * TS + 6) return false;
-    const m = d.m || 1; if ((d._N || 0) > m * GRAV * SPR_LOAD) return false;   // (too much on top of it: too heavy to throw)
+    const m = d.m || 1; if (d.vy > -150 && (d._N || 0) > m * GRAV * SPR_LOAD) return false;   // (too much on top of it: too heavy to throw) (v272: only asked of something sitting there. One that has just landed is pressing hard for that one moment by its own fall, and is thrown)
     const sup = w.sspr && w.sspr.has(ty * w.W + tx); d.vy = Math.min(d.vy, -(sup ? OBJ_SUPER : OBJ_BOUNCE)); d.nap = false; d.st = 0;
     if (w.ev && w.ev.length < 200) w.ev.push({ k: 'obnc', x: d.x, y: by });
     return true;
@@ -1617,7 +1622,7 @@
       if (w.see.length) seeGuard(w, d, d.r || shapeOf(d).ey);
       if (w.pads.length && d.gr && (d._N || 0) <= (d.m || 1) * GRAV * SPR_LOAD) { const pd = padAt(w, d.x, d.y + (d.r || shapeOf(d).ey)); if (pd) {   // (v255: one pressed down by more than a few times its own weight just sits there)
         d.vx = approach(d.vx, pd.dir * (pd.sup ? PAD_VS : PAD_V) * 0.8, 6000 * dt); pd.t = 0.3; d._pad = pd; } }
-      if (d.gr && d.vy > -60) objSpring(w, d);   // (v255: a ground spring throws it up too, and a little to the side)
+      if (d.gr && d.vy > -(OBJ_BOUNCE - 150)) objSpring(w, d);   // (v255: a ground spring throws it up too) (v272: every time it lands, so it bounces evenly, as a player does. It used to be thrown only when all but still: a full throw, a few small hops of its own, a pause, then thrown again)
       if (w.elv && w.elv.length) elvShove(w, d, dt);
       if (d._pad === ELVP_ON && Math.abs(d.vx) < 120) { const k = Math.max(0, 1 - 9 * dt); d.vx *= k; d.av *= k; }   // (v260: riding a moving elevator, a thing stays put on it: the little sideways creep of a stack settling dies away, so nothing slides off the edge. A real knock, faster than that, still sends it off)
       if (w.portals.length) { d.pcd = Math.max(0, (d.pcd || 0) - dt); if (Math.abs(d.vx) > 15) d.pdir = d.vx > 0 ? 1 : -1;
@@ -2529,7 +2534,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 271, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 272, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 271;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 272;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1608,6 +1608,7 @@ wss.on('connection', (ws, req) => {
         else {
         if (privFull()) { send(p, { t: 'jno', why: 'load' }); return; }   // (too many private games for this server to run well: the public world and offline games are still there)
         const props = [], gates = [], misc = [], cps = [], dels = [];   // (what the host built arrives right after, in small pieces)
+        if (m.host.fr && p.pub) { try { privTaken.delete(privKey(p.pub)); } catch (x) {} }   /* (v272: the host restarted the map: what was taken in the game before is forgotten) */
         room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min(3, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: false, mk: Math.max(0, Math.min(1000000 + maps.SEEDS, m.host.mk | 0)), fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, sh: m.host.sh !== 0, jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + maps.seedClamp(lv), idx: maps.seedClamp(lv), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
         rooms.set(key, room); p.room = room; fr = { full: [] }; room.taken = privTakenGet(room);   // (coins taken here a moment ago, before the world closed, are still taken)
         }
@@ -1639,7 +1640,7 @@ wss.on('connection', (ws, req) => {
         send(p, {
           t: 'welcome', v: GAME_V, elv: room.world && room.world.elv ? room.world.elv.filter(e => e.s0 && !e.gone).map(e => [e.uid, ...P.elvRun(e)]) : [], taken: takenList(room), jdr: jdrSnap(room, Date.now()), jks: jackSeedOf(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
           name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: rslot(room), sd: seedOfSlot(rslot(room)), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
-          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, mk: room.mk | 0, sh: room.sh === false ? 0 : 1, jk: room.jk, jks: room.jks >>> 0 } : undefined,
+          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, mk: room.mk | 0, sh: room.sh === false ? 0 : 1, jk: room.jk, jks: room.jks >>> 0, pur: (room.pp && p.pub && room.pp.get(p.pub)) || undefined /* (v272: what this player had when the map was saved) */ } : undefined,
           players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeOf(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
         });
         p.dver = null; if (room.world) { send(p, doorPacket(room)); plankSend(room, room.world.see, p); }
@@ -1800,6 +1801,15 @@ wss.on('connection', (ws, req) => {
       (r.priv.seen || (r.priv.seen = new Set())).delete(m.to);   // (until their device says it showed the invitation)
       if (live(q)) send(q, { t: 'inv', pub: p.pub, name: p.name, idx: r.priv.idx }); pushTo(m.to, 'i', [(p.name || 'A friend') + ' invited you', 'Join their private game'], 'inv-' + p.pub);
       send(p, { t: 'invsent', pub: m.to, on: live(q) ? 1 : 0 });
+    } else if (m.t === 'pur') {   // (v272) a device says how many coins and diamonds its player has in this world right now, so that somebody who saves the world can save that with it
+      const r = p.room; if (!r || !p.pub) return; const n = v => Math.max(0, Math.min(1e9, Math.floor(+v) || 0));
+      const M0 = r.pur || (r.pur = new Map()); M0.delete(p.pub); M0.set(p.pub, [n(m.c), n(m.g)]); if (M0.size > 400) M0.delete(M0.keys().next().value);
+    } else if (m.t === 'purq') {   // (v272) about to save this world: what everybody who is or was in it has (the asker's own is on its own device)
+      const r = p.room; if (!r) return; const now = Date.now(); if (now - (p.purqT || 0) < 400) return; p.purqT = now;
+      const l = []; if (r.pur) for (const [k, v] of r.pur) if (k !== p.pub) l.push([k, v[0], v[1]]); send(p, { t: 'purs', l: l.slice(-300) });
+    } else if (m.t === 'hpp') {   // (v272) the leader of a private game on a saved map: what each player had when it was saved. A player who comes in and has nothing of their own kept for this map starts with that
+      const r = p.room; if (!r || !r.priv || r.priv.owner !== p.id || !Array.isArray(m.l)) return; const n = v => Math.max(0, Math.min(1e9, Math.floor(+v) || 0));
+      r.pp = new Map(); for (const e of m.l.slice(0, 300)) if (Array.isArray(e) && typeof e[0] === 'string' && PUB.test(e[0])) r.pp.set(e[0], [n(e[1]), n(e[2])]);
     } else if (m.t === 'poke') {   // (v269) in the public world: a player asks a friend to come and play there (a call, nothing more: the friend chooses)
       const r = p.room; if (!r || r.priv || !p.pub || typeof m.to !== 'string' || !PUB.test(m.to) || m.to === p.pub || !linkSet(p.pub).has(m.to) || blocked(p.pub, m.to)) return;
       const now = Date.now(); if (now - (p.lastInv || 0) < 700) return; p.lastInv = now;
@@ -2382,7 +2392,7 @@ setInterval(() => {
     if (room.priv) continue;
     try { if (room.finishers.length === 1 && room.finPub && room.finPub.size === 1) achAdd([...room.finPub.keys()][0], ['solewin'], true); } catch (e) {}   // (v249: the only one to finish this map before it ended)
     room.world = null; room.jdr = null; loadSaved(room); room.fk = pickFin(room.id); room.gk = pickGk(room.id);
-    room.finishers = []; room.finPub = new Map();
+    room.finishers = []; room.finPub = new Map(); room.pur = null;   /* (v272: a new public map: everybody starts at 0) */
     for (const p of room.players.values()) { p.has = false; p.dead = 0; p.moved = false; p.vis.clear(); p.dver = null; }
     room.taken = new Map();   // (a new map: everything is there again)
     broadcast(room, { t: 'newmap', slot: curSlot, sd: seedOfSlot(curSlot), fk: room.fk | 0, gk: room.gk | 0, next: nextAt(curSlot), now: Date.now(), build: bstate(room) });   // (with what was built on this map the last time it was played)
