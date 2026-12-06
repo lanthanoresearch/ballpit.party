@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 269;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 271;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1186,10 +1186,10 @@ function bcastFrom(room, from, obj) {   // something said by one player: to ever
 }
 /* ---------- coins, diamonds, sushi and flowers are shared in a world: whoever touches one first gets it, and it is gone for everybody. v261: coins and diamonds stay
    gone for the rest of the game (3 hours, as long as a public map lasts; a new map has them all again); sushi and flowers come back 10 minutes later ---------- */
-const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = 3 * 3600000, BACK_MAX = COIN_BACK + 60000;
+const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = PICK_BACK /* (v270: coins and diamonds come back 10 minutes after they are taken, like sushi and flowers; they were gone for 3 hours) */, BACK_MAX = JACK_BACK + 60000, DIG_BACK = 3650 * 86400000;   /* (DIG_BACK: a block that gave up its treasure never does again) */
 const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(24, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
 const takenList = r => { const now = Date.now(), out = []; if (r.taken) for (const [k, t] of r.taken) { if (t > now) out.push([k, t]); else r.taken.delete(k); } return out; };
-const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + BACK_MAX) m.set(e[0], e[1]); return m; };
+const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + (e[0][0] === 'd' ? DIG_BACK + 60000 : BACK_MAX)) m.set(e[0], e[1]); return m; };
 const privTaken = new Map();   // what was taken in each player's own private world, kept while it is closed (it comes back 10 minutes after it was taken, as everywhere): leave and come straight back, and it is still gone
 function privTakenKeep(r) { if (!r || !r.priv || !r.priv.hostPub) return; const L = takenList(r); if (L.length) privTaken.set(privKey(r.priv.hostPub), { idx: r.priv.idx, L }); else privTaken.delete(privKey(r.priv.hostPub)); if (privTaken.size > 5000) privTaken.delete(privTaken.keys().next().value); }
 function privTakenGet(r) { const e = r && r.priv && r.priv.hostPub ? privTaken.get(privKey(r.priv.hostPub)) : null; return e && e.idx === r.priv.idx ? takenFrom(e.L) : new Map(); }
@@ -1197,13 +1197,27 @@ function privTakenGet(r) { const e = r && r.priv && r.priv.hostPub ? privTaken.g
    one makes a fountain (P.jackFountain) kept in r.jdr until every piece is taken (or 10 minutes) */
 const jackSeedOf = r => (r && r.priv ? (r.jks >>> 0) : (seedOfSlot(curSlot) >>> 0));   // (v263: a public round's jackpots are where its map's seed puts them)
 const JDR_LIFE = 10 * 60000;
+/* (v270: a world's pieces are numbered from the clock, not from 0: a world made again a moment later (a private game reopened, a restart) used to hand out the same numbers, and a device that had just taken piece 0 took the new piece 0 for taken too) */
+const jdnOf = r => { if (!(r.jdn > 0)) r.jdn = 1 + Math.floor(Date.now() / 100) % 8000000; if (r.jdn > 9900000) r.jdn = 1; return r.jdn; };
 function jackBurst(r, p, k, now) {
   const m = roomMap(r), sd = jackSeedOf(r), q = maps.jackList(m, sd)[parseInt(k.slice(1), 10)]; if (!q) return;
   const w = roomWorld(r); if (!w) return; const jdr = r.jdr || (r.jdr = new Map());
   for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
-  const recs = P.jackFountain(w, q.x, q.y, q.c, q.d, r.jdn | 0); r.jdn = (r.jdn | 0) + recs.length + 1;
+  const recs = P.jackFountain(w, q.x, q.y, q.c, q.d, jdnOf(r)); r.jdn = jdnOf(r) + recs.length + 1;
   for (const e of recs) if (!e[10]) jdr.set(e[0], { x: e[6], y: e[7], v: e[1], w: e[2], land: now + e[8] + e[9], t0: now, rec: e });
   const msg = { t: 'jf', d: recs, at: now, by: p.id }; broadcast(r, msg, p); send(p, msg);
+}
+/* (v270) treasure in the ground: the first time a block of the map's own dirt is dug away, it may give a coin, a five or a diamond (maps.digLoot, from the
+   game and the block alone). It comes out as one piece of the same kind as a jackpot's (r.jdr, 'jf'), so everybody sees it at once and the first there
+   gets it. The block is noted (r.taken, 'd' + its number, for good), so filling it in and digging again gives nothing. */
+function digTreasure(r, p, tx, ty) {
+  const w = r.world; if (!w) return; const key = 'd' + (ty * w.W + tx), tk = r.taken || (r.taken = new Map()), now = Date.now(); if ((tk.get(key) || 0) > now) return;
+  const sd = r.priv ? ((r.priv.idx >>> 0) ^ 0x51ED) >>> 0 : (seedOfSlot(curSlot) ^ Math.imul(curSlot + 1, 2654435761)) >>> 0, k = maps.digLoot(sd, tx, ty); if (!k) return;
+  tk.set(key, now + DIG_BACK);
+  const jdr = r.jdr || (r.jdr = new Map()); for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
+  const n = jdnOf(r), rec = P.digPiece(n, tx, ty, k); r.jdn = n + 1;
+  jdr.set(n, { x: rec[6], y: rec[7], v: rec[1], w: rec[2], land: now + rec[8] + rec[9], t0: now, rec });
+  const msg = { t: 'jf', d: [rec], at: now, by: p.id, dig: 1 }; broadcast(r, msg, p); send(p, msg);
 }
 const jdrSnap = (r, now) => { const L = []; if (r.jdr) for (const o of r.jdr.values()) if (now - o.t0 < JDR_LIFE) L.push(o.rec.concat([now - o.t0])); return L; };   // (for somebody arriving: what is still lying about, and how long ago it burst)
 function pickPos(r, k) {   // where a pick-up is: k is 'c<n>' (a coin or diamond of the map), 'w<n>' (sushi or flowers of the map) or 'p<tx>,<ty>' (power-ups somebody set down)
@@ -1816,12 +1830,14 @@ wss.on('connection', (ws, req) => {
         const put = (tx, ty, to) => {
           if (r.world && bLock(r.world, (tx + 0.5) * P.TS, (ty + 0.5) * P.TS, p.otag)) return null;   // (somebody else's base)
           if (r.world && P.recInGames(r.world, 'm', ['tl', tx, ty, to])) return null;   // (v238: nothing changes inside a mini game)
-          const mb = bstate(r).misc;
-          for (let k = mb.length - 1; k >= 0; k--) if (mb[k][0] === 'tl' && mb[k][1] === tx && mb[k][2] === ty) { owDel(bstate(r), 'm', mb[k]); mb.splice(k, 1); }
+          const mb = bstate(r).misc; let had = false; const w0 = r.world, i0 = w0 && tx >= 0 && tx < w0.W && ty >= 0 && ty < w0.H ? ty * w0.W + tx : -1, fresh = i0 >= 0 && w0.grid[i0] === 1 && w0.orig && w0.orig[i0] === 1;   /* (fresh: the map's own dirt, never changed) */
+          for (let k = mb.length - 1; k >= 0; k--) if (mb[k][0] === 'tl' && mb[k][1] === tx && mb[k][2] === ty) { owDel(bstate(r), 'm', mb[k]); mb.splice(k, 1); had = true; }
           if (to === -1) { worldAdd.misc(r, ['tl', tx, ty, -1]); return [tx, ty, -1]; }
           if (![0, 1, 2, 3, 5, 7].includes(to) || mb.length >= ROOM_MISC) return null;
           if (r.world && P.gadgetTile(r.world, tx, ty)) return null;   // (nothing buried, nothing left floating: the same rule every device uses)
-          const e = ['tl', tx, ty, to]; mb.push(e); owAdd(bstate(r), 'm', e, p.otag >>> 0); worldAdd.misc(r, e); return [tx, ty, to];
+          const e = ['tl', tx, ty, to]; mb.push(e); owAdd(bstate(r), 'm', e, p.otag >>> 0); worldAdd.misc(r, e);
+          if (to === 0 && fresh && !had) { try { digTreasure(r, p, tx, ty); } catch (x) { errLog('dig treasure', x); } }
+          return [tx, ty, to];
         };
         const g0 = put(Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])), ex = [];
         if (Array.isArray(m.ex)) for (const q of m.ex.slice(0, 48)) if (Array.isArray(q) && q.length === 3 && q.every(Number.isFinite)) { const c = put(Math.round(q[0]), Math.round(q[1]), Math.round(q[2])); if (c) ex.push(c); }
@@ -1913,7 +1929,9 @@ wss.on('connection', (ws, req) => {
       const take = (key, ok, cap) => { for (const q of (Array.isArray(o[key]) ? o[key] : []).slice(0, cap)) { const c = ok(q); if (c) B[key].push(c); } };
       take('props', okProp, ROOM_PROPS); take('gates', okGate, ROOM_GATES); take('misc', okMisc, ROOM_MISC); take('cps', okCp, ROOM_CPS); take('dels', okDel, ROOM_DELS);
       B.ow = o.ow && typeof o.ow === 'object' ? o.ow : {}; owFill(B, r.priv.hostTag >>> 0);   // (who built what comes with it; anything without an owner is the host's)
-      r.world = null; r.priv.ready = true; r.priv.seedAt = Date.now(); r.priv.seeded = false; if (!r.taken || !r.taken.size) r.taken = privTakenGet(r);   // (what was taken here a moment ago, before the host left and came back, stays taken)
+      r.world = null; r.priv.ready = true; r.priv.seedAt = Date.now(); r.priv.seeded = false; if (!r.taken || !r.taken.size) r.taken = privTakenGet(r);
+      /* (v270) treasure: a block is remembered as dug out only while the world still has it changed. A map played fresh again (a standard map never keeps its digging) has all its treasure back */
+      try { if (r.taken && r.taken.size && [...r.taken.keys()].some(k => k[0] === 'd')) { const mW = roomMap(r).W | 0, chg = new Set();   /* (only when there is such a key: the map was played a moment ago, so it is still at hand) */ for (const e of B.misc) if (e && e[0] === 'tl') chg.add(e[2] * mW + e[1]); for (const k of [...r.taken.keys()]) if (k[0] === 'd' && !chg.has(+k.slice(1))) r.taken.delete(k); } } catch (x) { errLog('dig keys', x); }   // (what was taken here a moment ago, before the host left and came back, stays taken)
       const b = bOut(B);
       for (const q of r.players.values()) { q.dver = null; q.sbh = q.sdh = null; if (q !== p) send(q, { t: 'rebuild', priv: 1, b }); }
       if (r.taken.size) broadcast(r, { t: 'tkall', taken: takenList(r) });   // (and what was already taken here, for everyone in it)   // (anyone who came in before it had all arrived loads the world again, now complete)
