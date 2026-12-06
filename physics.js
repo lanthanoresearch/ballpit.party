@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const TS = 40, R = 14;
+  const CHUTE_T = 0.9, CHUTE_FALL = 475, CHUTE_BRAKE = 2600;   /* (v274) a parachute: it opens once you have been falling for most of a second (long before a fall can kill), and holds the fall to half of what falling tops out at; it is used up when you touch down */
   const GRAV = 1900, JUMP = 900, MAXV = 270, MAXFALL = 950, BOUNCE = 1080, BOUNCE_HELD = 1300, FALL_WARN = 1.6, FALL_DIE = 2.8;   // jump is ~210px high (about 5 tiles)
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const approach = (a, t, d) => (a < t ? Math.min(a + d, t) : Math.max(a - d, t));
@@ -52,7 +53,7 @@
     for (let k = 0; k < (n || 2); k++) { const i = r * w.W + tx + k; if (tx + k >= 0 && tx + k < w.W && r >= 0 && r < w.H && (w.grid[i] === 1 || w.grid[i] === 3)) { w.grid[i] = 6; if (!w.sspr) w.sspr = new Set(); if (sup) w.sspr.add(i); else w.sspr.delete(i); } }
   }
   function newBody(x, y) {
-    return { x, y, vx: 0, vy: 0, hold: 0, hdir: 0, bcharge: 0, jm: 0, jmt: 0, noJm: true, boost: false, bdir: 0, btime: 0, bReq: false, bAuto: false, fall: 0, rot: 0, ground: false, flat: false, gType: 0, coyote: 0, jbuf: 0, water: false, swimCool: 0, holdLeft: 0, bnc: false, bncV: 0, bnx: 0, bny: -1, kicked: null };
+    return { x, y, vx: 0, vy: 0, hold: 0, hdir: 0, bcharge: 0, jm: 0, jmt: 0, noJm: true, boost: false, bdir: 0, btime: 0, bReq: false, bAuto: false, fall: 0, rot: 0, ground: false, flat: false, gType: 0, coyote: 0, jbuf: 0, water: false, swimCool: 0, holdLeft: 0, bnc: false, bncV: 0, bnx: 0, bny: -1, kicked: null, chute: false, chuteOpen: false };
   }
 
   // Circle vs. square tiles. Because the ball is round, standing on an edge with your
@@ -272,9 +273,18 @@
   }
   const SEE_BAL = 7;   // (how firmly an empty plank comes back to level)
   function seeLimit(s) { if (s.ang > SEE_MAX) { s.ang = SEE_MAX; if (s.av > 0) s.av = 0; } if (s.ang < -SEE_MAX) { s.ang = -SEE_MAX; if (s.av < 0) s.av = 0; } }
+  function seeTouch(w, s) {   /* (v274) is a crate, ball or spring right at this plank, on top of it or under it (awake or at rest)? */
+    const reach = s.hl + 80, L = w.dyn, sa = Math.sin(s.ang), ca = Math.cos(s.ang);
+    for (let i = 0; i < L.length; i++) { const d = L[i]; if (Math.abs(d.x - s.cx) > reach || Math.abs(d.y - s.cy) > reach || d.gone || d.burn > 0) continue;
+      const sd = (d.x - s.cx) * sa - (d.y - s.cy) * ca < 0 ? -1 : 1; if (plankGap(s, d, s.ang, sd) < 3) return true; }
+    return false;
+  }
   function turnSee(w, dt) {   // each plank turns as it was pushed this step (after the crates and balls on it were worked out, so it never swings into them)
     for (let i = 0; i < w.see.length; i++) { const s = w.see[i]; if (s.gone || s.kin || (w.follow && !s.owned)) continue;
-      s.idle = (s.idle || 0) + dt; if (s.idle > 0.35 && Math.abs(s.ang) > 0.002) { s.av += -s.ang * SEE_BAL * dt; s.av *= Math.max(0, 1 - 2.2 * dt); }   // (v244: nothing on it: it slowly swings back to level, like a balanced plank)
+      s.idle = (s.idle || 0) + dt;
+      /* (v244) nothing on it: it slowly swings back to level, like a balanced plank. (v274) That is only the plank finding its balance, never a push: with anything at it (resting on it, or in the way under the side coming down)
+         it stays as it is. It used to swing level right through a big ball at rest under one side, and screens then drew that ball pressed into the ground */
+      if (s.idle > 0.35 && Math.abs(s.ang) > 0.002) { if (seeTouch(w, s)) { s.idle = 0; if (s.ret) { s.av = 0; s.ret = false; } } else { s.av += -s.ang * SEE_BAL * dt; s.av *= Math.max(0, 1 - 2.2 * dt); s.ret = true; } } else s.ret = false;
       s.av *= Math.max(0, 1 - 0.6 * dt); s.ang += s.av * dt; seeLimit(s); }
   }
   function seeBody(b, w, wt) {   // the player (or a round toy) against every nearby plank
@@ -1043,7 +1053,7 @@
   /* A base: one per player, a no-build circle the size of the one around the start, centred where they stood. ['base', column, row, owner tag].
      It may go anywhere (even in the air) as long as it does not overlap another no-build circle: touching is fine. */
   const BASE_R = 7.5 * TS;
-  function addPwr(w, q) { if (!w.pwrs) w.pwrs = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.pwrs.some(p => !p.gone && p.tx === tx && p.ty === ty)) return; w.pwrs.push({ tx, ty, t: q[3] ? 1 : 0, x: (tx + 0.5) * TS, y: (ty + 0.5) * TS }); }   // a bought power-up: ['pwr', column, row, 0 sushi / 1 flowers], floating where it was set down
+  function addPwr(w, q) { if (!w.pwrs) w.pwrs = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.pwrs.some(p => !p.gone && p.tx === tx && p.ty === ty)) return; w.pwrs.push({ tx, ty, t: q[3] === 2 ? 2 : q[3] ? 1 : 0, x: (tx + 0.5) * TS, y: (ty + 0.5) * TS }); }   // a bought power-up: ['pwr', column, row, 0 sushi / 1 flowers], floating where it was set down
   function addBase(w, q) { if (!w.bases) w.bases = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.bases.some(b => b.tx === tx && b.ty === ty)) return; w.bases.push({ tx, ty, o: q[3] >>> 0, cx: (tx + 0.5) * TS, cy: (ty + 0.5) * TS, r: BASE_R, k: 'b' }); w._nbv = (w._nbv | 0) + 1; }
   function baseOk(w, tx, ty, otag) {   // (the rule every device and the server use)
     const cx = (tx + 0.5) * TS, cy = (ty + 0.5) * TS;
@@ -1753,7 +1763,7 @@
   const ACC = 1800;   // about 0.15 s to top speed: crisp, but a very short tap still only moves you a few pixels
   const SJ_MUL = 1.42, JM_FILL = 0.345, JM_DRAIN = 7, JM_GRACE = 0.13, JM_HOLD = 0.2;   // the tall jump is about twice as high (height grows with speed squared). Two quick jumps fill the meter; it waits half a second at full
   const BOOST_T = 1.6, BOOST_V = MAXV * 2;   // seconds of steady rolling to fill the ring, and the boosted top speed (double)
-  const ev = { lava: false, jumped: false, landed: false, down: false, bounced: false, splat: false, boosted: false, superJump: false, pad: false, portal: false, wetSave: false };
+  const ev = { lava: false, jumped: false, landed: false, down: false, bounced: false, splat: false, boosted: false, superJump: false, pad: false, portal: false, wetSave: false, chuteOpen: false, chuteUsed: false };
 
   /* ---------- floor boosters: a strip set into the ground that throws whatever rolls over it ---------- */
   const PAD_V = MAXV * 2.05, PAD_VS = MAXV * 3.4;   /* (v266: the floor booster a touch slower, just faster than a boost; the super one far faster than anything) */
@@ -1785,7 +1795,7 @@
   // ax: -1/0/1, jheld: jump button held. Set b.jbuf = 0.12 on a jump press.
   function step(b, w, ax, jheld, dt) {
     b.inVx = ax * (b.boost ? BOOST_V : MAXV); b.pressing = false; b.pushing = false;   // (how fast you are trying to go: when a shared crate holds you back, the server is told this, and pushes it for you)
-    ev.lava = false; ev.crush = false; ev.jumped = false; ev.landed = false; ev.down = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false; ev.wetSave = false;
+    ev.lava = false; ev.crush = false; ev.jumped = false; ev.landed = false; ev.down = false; ev.bounced = false; ev.splat = false; ev.boosted = false; ev.superJump = false; ev.pad = false; ev.portal = false; ev.wetSave = false; ev.chuteOpen = false; ev.chuteUsed = false;
     const tx = Math.floor(b.x / TS), ty = Math.floor(b.y / TS);
     const water = tile(w, tx, ty) === 5;
     b.water = water;
@@ -1858,6 +1868,8 @@
       const g = GRAV * ((b.vy < 0 && !jheld && !b.launched && !b.ground && !(b.holdLeft > 0)) ? 7 : 1);   // (only in the air: rolling up a slope or a corner also has a tiny upward speed, and must not be slammed down)
          // let go early = tiny hop, hold = full jump
       b.vy = Math.min(MAXFALL + clamp((b.fall - 1.2) * 420, 0, 950), b.vy + g * dt);   // fall for long enough and you keep getting faster
+      if (b.chute && !b.chuteOpen && !b.ground && b.vy > 300 && b.fall >= CHUTE_T) { b.chuteOpen = true; ev.chuteOpen = true; }   /* (v274) */
+      if (b.chuteOpen && b.vy > CHUTE_FALL) b.vy = Math.max(CHUTE_FALL, b.vy - (CHUTE_BRAKE + GRAV) * dt);
     }
 
     const sub = Math.max(Math.abs(b.vx), Math.abs(b.vy)) * dt, ns = sub > SUB_PX ? Math.min(8, Math.ceil(sub / SUB_PX)) : 1;   // fast: the move is cut into short pieces, each one checked against the ground, so even a super spring or a very long fall never takes you into a block or through a platform
@@ -1878,6 +1890,8 @@
     if (w.ropes.length && !b.ghost) ropeBody(b, w, PLAYER_WT / 60);
     if (w.elv && w.elv.length && !b.ghost) { b._crush = false; elvBody(b, w, dt); if (b._crush) ev.crush = true; }   // (v255: riding an elevator, or crushed under one)
     const wet = water || tile(w, Math.floor(b.x / TS), Math.floor(b.y / TS)) === 5 || tile(w, Math.floor(b.x / TS), Math.floor((b.y + R * 0.8) / TS)) === 5;   // (checked again after moving: you can land in a shallow pool in the very same step)
+    if (b.chuteOpen && (b.ground || wet || b.bnc)) { b.chuteOpen = false; b.chute = false; b.fall = 0; ev.chuteUsed = true; }   /* (v274: down under a parachute, however long the fall: it is used up, and you are fine) */
+    else if (b.chuteOpen) b.fall = Math.min(b.fall, CHUTE_T);
     if (b.ground || wet) { if (!wasGround && !wet && !b.bnc && b.fall >= FALL_DIE) ev.splat = true; else if (wet && !wasGround && !b.bnc && b.fall >= FALL_DIE) ev.wetSave = true; b.fall = 0; }   // (v249: wetSave, a fall that would have killed you, caught by water)
     else if (b.vy > 300) b.fall += dt; else if (b.vy < 0) b.fall = 0;
     if (b.bnc && !water) {   // thrown out along the spring's top: that way at full speed, and what you had across it kept (only so much of it)
@@ -2536,7 +2550,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 273, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 274, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

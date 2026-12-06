@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 273;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 274;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -615,6 +615,7 @@ const owAdd = (B, k, q, t) => P.bookAdd(owBook(B), k, q, t);
 const cleanOc = o => { const out = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { const v = o[k]; if (n >= 400) break; if (/^\d{1,10}$/.test(k) && Array.isArray(v) && HEX.test(v[0]) && HEX.test(v[1])) { out[k] = [String(v[0]).toLowerCase(), String(v[1]).toLowerCase()]; n++; } } return out; };
 function ocNote(r, p) { const B = bstate(r); if (!B || !p || !HEX.test(p.color) || !HEX.test(p.color2)) return; const oc = B.oc && typeof B.oc === 'object' ? B.oc : (B.oc = {}), t = String(p.otag >>> 0), c = [p.color.toLowerCase(), p.color2.toLowerCase()], was = oc[t];
   if (was && was[0] === c[0] && was[1] === c[1]) return; if (!was && Object.keys(oc).length >= 400) return; oc[t] = c; broadcast(r, { t: 'oc', o: p.otag >>> 0, c }); }
+function ocTouch(r, p) { try { const B = r && (r.priv || r.build); if (B && B.oc && typeof B.oc === 'object' && B.oc[String(p.otag >>> 0)]) ocNote(r, p); } catch (x) {} }   /* (v274: a builder who comes back, or changes their look: what they built there follows the colours they have now) */
 const owDel = (B, k, q, t) => P.bookDel(owBook(B), k, q, t);
 function owDiff(B, fn) {   // run something that may take records off the lists, and take their owners off the book with them
   const before = {}; for (const n in P.BOOK_K) before[n] = (B[n] || []).slice();
@@ -663,7 +664,7 @@ function moveOut(req, res) {
     try { await fetch(to + '/version', { signal: AbortSignal.timeout(10000), cache: 'no-store' }); }   // (any answer at all: its address and certificate work, so players sent there can reach it)
     catch (e) { return out(502, { error: 'Nothing answers at ' + to + ' yet. Is its DNS record set, and has it got its certificate?' }); }
     saveAll();
-    const files = {}; for (const [n, f] of [['links.json', LINKS_FILE], ['stats.json', STATS_FILE], ['shares.json', SHARE_FILE], ['dms.json', DM_FILE], ['dmhist.json', DMH_FILE], ['gifts.json', GIFT_FILE], ['world.json', WORLD_FILE], ['mods.json', MODS_FILE], ['chatkey.json', CHATKEY_FILE]]) { try { files[n] = fs.readFileSync(f, 'utf8'); } catch (e) {} }
+    const files = {}; for (const [n, f] of [['links.json', LINKS_FILE], ['stats.json', STATS_FILE], ['shares.json', SHARE_FILE], ['dms.json', DM_FILE], ['dmhist.json', DMH_FILE], ['gifts.json', GIFT_FILE], ['world.json', WORLD_FILE], ['mods.json', MODS_FILE], ['recover.json', RC_FILE], ['chatkey.json', CHATKEY_FILE]]) { try { files[n] = fs.readFileSync(f, 'utf8'); } catch (e) {} }
     out(200, { v: GAME_V, at: Date.now(), files, players: known.size });
     if (m.dry) { console.log('move: everything was copied to ' + to + ' (a trial: players stay here)'); return; }
     movedTo = to; try { fs.writeFileSync(MOVE_FILE, JSON.stringify({ to, at: Date.now() })); } catch (e) {}
@@ -1204,7 +1205,7 @@ const okMisc = q => Array.isArray(q) && q.length === 5 && q[0] === 'mg' && q.sli
   : Array.isArray(q) && q.length === 4 && q[0] === 'base' && q.slice(1).every(Number.isFinite) ? ['base', Math.round(q[1]), Math.round(q[2]), q[3] >>> 0]   // (a base, with its owner's number: it must come with the world, or nobody but the host would see it)
   : Array.isArray(q) && q.length === 5 && q[0] === 'rope' && q.slice(1).every(Number.isFinite) ? ['rope', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])]
   : Array.isArray(q) && (q.length === 6 || q.length === 8) && q[0] === 'elv' && q.slice(1).every(Number.isFinite) ? q.map((v, i) => i ? Math.round(v) : v)   // (v255: an elevator: its column, the ledge's row, the ground's row, then where its one or two buttons are)
-  : (Array.isArray(q) && q.length === 4 && (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || q[0] === 'tl' || q[0] === 'pwr') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pwr' ? (q[3] ? 1 : 0) : Math.round(q[3])] : Array.isArray(q) && q.length === 4 && (q[0] === 'see' || q[0] === 'pad') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[3] < 0 ? -1 : q[3] > 0 ? 1 : 0] : (Array.isArray(q) && (q.length === 5 || q.length === 6) && q[0] === 'por' && q.slice(1).every(Number.isFinite) ? ['por', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])].concat(q.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(q[5])))] : []) : null));
+  : (Array.isArray(q) && q.length === 4 && (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || q[0] === 'tl' || q[0] === 'pwr') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pwr' ? (q[3] === 2 ? 2 : q[3] ? 1 : 0) : Math.round(q[3])] : Array.isArray(q) && q.length === 4 && (q[0] === 'see' || q[0] === 'pad') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[3] < 0 ? -1 : q[3] > 0 ? 1 : 0] : (Array.isArray(q) && (q.length === 5 || q.length === 6) && q[0] === 'por' && q.slice(1).every(Number.isFinite) ? ['por', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])].concat(q.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(q[5])))] : []) : null));
 const okDel = q => (Array.isArray(q) && (((q[0] === 'b' || q[0] === 's' || q[0] === 'g' || q[0] === 'r' || q[0] === 'e') && q.length === 2 && Number.isFinite(q[1]) && q[1] >= 0 && q[1] < 4294967296) || ((q[0] === 'pad' || q[0] === 'por' || q[0] === 'c' || q[0] === 'base' || q[0] === 'pwr' || q[0] === 'mg') && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2]))) ? (q.length === 2 ? [q[0], Math.round(q[1])] : [q[0], Math.round(q[1]), Math.round(q[2])]) : null);   // something removed with the delete tool
 const okCp = q => (Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) ? [Math.round(q[0]), Math.round(q[1])] : null);
 function send(p, obj) { if (p.ws.readyState === 1) p.ws.send(JSON.stringify(obj)); }
@@ -1346,21 +1347,58 @@ const ADMIN_KEY = (() => {
   console.log('Dev tools key (made by the server; set ADMIN_KEY in Render’s Environment to choose your own): ' + k);
   return k;
 })();
+/* ================= (v274) getting an account back, and one device for each account =================
+   An account is the device secret a game made on its first visit (dev; its public id is a hash of it). Two things are kept here, in recover.json:
+   - the recovery code: 20 digits made by the device that has the account, shown only there, after a warning. The server keeps a hash of it (to find the account)
+     and the account's secret locked with the code itself (AES-256-GCM, the key made from the code), so this file alone gives nobody an account.
+     Typed on any device (rcget), the code hands that device the account. Five wrong codes from a network in 15 minutes and it waits; 200 from everywhere and everybody waits.
+   - the seat: which install of the game has the account now (a random id each install makes for itself; a backup file never carries it, and loading a backup or using
+     a recovery code makes a new one). An install the server has not seen for this account takes the seat: whoever had it is signed out (out), at once if they are on,
+     the next time they come if not, and that device then starts a new account. So an account is on one device, the one that claimed it last. The same install
+     (a second tab, a reconnect) is not a claim: that is still the v273 rule (twin). */
+const RC_FILE = process.env.RC_FILE || path.join(path.dirname(LINKS_FILE), 'recover.json'), RC_CODE = /^\d{20}$/, SEAT = /^[a-f0-9]{16}$/;
+const rcs = new Map(), rcIdx = new Map(), seats = new Map(); let rcDirty = false;   // rcs: pub -> { h, e, at }; rcIdx: h -> pub; seats: pub -> { cur, old: [] }
+try { const o = JSON.parse(fs.readFileSync(RC_FILE, 'utf8'));
+  for (const k in (o && o.rc) || {}) { const v = o.rc[k]; if (PUB.test(k) && v && /^[0-9a-f]{64}$/.test(v.h) && typeof v.e === 'string' && v.e.length < 400) { rcs.set(k, { h: v.h, e: v.e, at: +v.at || 0 }); rcIdx.set(v.h, k); } }
+  for (const k in (o && o.seats) || {}) { const v = o.seats[k]; if (PUB.test(k) && v && SEAT.test(v.cur)) seats.set(k, { cur: v.cur, old: (Array.isArray(v.old) ? v.old : []).filter(x => SEAT.test(x)).slice(-12) }); }
+  console.log('Recovery: ' + rcs.size + ' codes, ' + seats.size + ' seats from ' + RC_FILE); } catch (e) {}
+function saveRc(sync) { if (!rcDirty) return; rcDirty = false; const s = JSON.stringify({ rc: Object.fromEntries(rcs), seats: Object.fromEntries(seats) }), tmp = RC_FILE + '.tmp';
+  try { if (sync) { fs.writeFileSync(tmp, s, { mode: 0o600 }); fs.renameSync(tmp, RC_FILE); } else fs.writeFile(tmp, s, { mode: 0o600 }, er => { if (!er) fs.rename(tmp, RC_FILE, () => {}); }); } catch (e) {} }
+setInterval(() => saveRc(false), 15000).unref();
+const rcHash = code => crypto.createHash('sha256').update('ballpit-rc:' + code).digest('hex'), rcKey = (code, pub) => crypto.createHash('sha256').update('ballpit-rckey:' + code + ':' + pub).digest();
+function rcSeal(dev, code, pub) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', rcKey(code, pub), iv), ct = Buffer.concat([c.update(dev, 'utf8'), c.final()]); return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64'); }
+function rcOpen(e, code, pub) { try { const b = Buffer.from(e, 'base64'), d = crypto.createDecipheriv('aes-256-gcm', rcKey(code, pub), b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'); } catch (x) { return ''; } }
+const rcFails = new Map(), rcAll = { n: 0, at: 0 };
+function rcTry(code, ip) {   // { dev, pub }, 'bad' or 'wait'
+  const now = Date.now(), f = rcFails.get(ip);
+  if (f && f.n >= 5 && now - f.at < 15 * 60000) return 'wait';
+  if (now - rcAll.at > 15 * 60000) { rcAll.n = 0; rcAll.at = now; } if (rcAll.n >= 200) return 'wait';
+  const pub = RC_CODE.test(code) ? rcIdx.get(rcHash(code)) : '', rec = pub && rcs.get(pub), dev = rec ? rcOpen(rec.e, code, pub) : '';
+  if (dev && DEV.test(dev) && pubOf(dev) === pub) { rcFails.delete(ip); return { dev, pub }; }
+  const g = f && now - f.at < 15 * 60000 ? f : { n: 0, at: now }; g.n++; g.at = now; if (!f && rcFails.size >= 20000) rcFails.delete(rcFails.keys().next().value); rcFails.set(ip, g); rcAll.n++; return 'bad';
+}
+setInterval(() => { const t = Date.now(); for (const [k, v] of rcFails) if (t - v.at > 15 * 60000) rcFails.delete(k); }, 60000).unref();
 const MODS_FILE = process.env.MODS_FILE || path.join(path.dirname(LINKS_FILE), 'mods.json');
 const BAN_HOURS = [1, 24, 168, -1];   // (one hour, a day, a week, for good)
-const PERMS = ['m', 'b', 'boot', 'ban', 'lock', 'bugv', 'buge'];   // (v234: bugv see the bug reports, buge change them: mark done or not, stop someone sending them)   // money; building and codes; boot; ban; close the game
-let mods = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: 0, lockAt: 0 }, modsDirty = false, modsFresh = true;   // modsFresh: nothing was loaded and no owner has changed anything yet (an owner's device may then hand back what it remembers)
+const PERMS = ['m', 'b', 'boot', 'ban', 'lock', 'bugv', 'buge', 'pg'];   /* (v274: pg, the public game's settings) */   // (v234: bugv see the bug reports, buge change them: mark done or not, stop someone sending them)   // money; building and codes; boot; ban; close the game
+/* (v274) the public game's settings, set by an owner (or a dev with that power) and kept until changed: ns 1 = no shroud, ul 1 = unlimited coins and diamonds for everybody there,
+   pr = prices that differ from the game's own: item id -> [coins, diamonds]. Money and prices live on players' devices, as they always did: the server keeps the settings and tells every device */
+const cleanPub = o => { const r = { ns: o && o.ns ? 1 : 0, ul: o && o.ul ? 1 : 0, pr: {} }; let n = 0; const pr = o && o.pr;
+  if (pr && typeof pr === 'object' && !Array.isArray(pr)) for (const k in pr) { const v = pr[k]; if (n >= 150) break; if (!/^[a-z0-9]{1,12}$/i.test(k) || !Array.isArray(v)) continue; const c = Math.floor(+v[0]), g = Math.floor(+v[1]); if (!(c >= 0 && c <= 1e7) || !(g >= 0 && g <= 1e6)) continue; r.pr[k] = [c, g]; n++; }
+  return r; };
+const pubSetMsg = () => { const q = mods.pub || cleanPub(); return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr }; };
+let mods = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: 0, lockAt: 0, pub: cleanPub() }, modsDirty = false, modsFresh = true;   // modsFresh: nothing was loaded and no owner has changed anything yet (an owner's device may then hand back what it remembers)
 const banLive = b => !!b && (b.until === -1 || b.until > Date.now());
 const CHEATS = ['inf', 'nc', 'mon'];   // the codes a player can have on: inf unlimited coins and diamonds (themaker#1), nc no building limits (unlimitedpower), mon money set by a code (maker, zeros)
 const cleanPerms = o => { const r = {}; for (const k of PERMS) if (o && o[k]) r[k] = 1; return r; };
 function cleanMods(o) {   // only well-formed records, whatever the file or an owner's device says
-  const r = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: o && o.lock ? 1 : 0, lockAt: Math.max(0, +(o && o.lockAt) || 0) };
+  const r = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: o && o.lock ? 1 : 0, lockAt: Math.max(0, +(o && o.lockAt) || 0), pub: cleanPub(o && o.pub) };
   const ipOk = v => typeof v === 'string' && v.length <= 64 && /^[0-9a-f:.]+$/i.test(v);
   for (const k in (o && o.bans) || {}) { const b = o.bans[k]; if (!PUB.test(k) || !b) continue; const until = b.until === -1 ? -1 : Math.max(0, +b.until || 0); const v = { until, at: Math.max(0, +b.at || 0), name: cleanName(b.name) }; if (ipOk(b.ip)) v.ip = b.ip; if (banLive(v)) r.bans[k] = v; }
   for (const k of ['nob', 'noc']) for (const q in (o && o[k]) || {}) if (PUB.test(q) && o[k][q]) r[k][q] = 1;
   for (const q in (o && o.pend) || {}) { const v = o.pend[q]; if (PUB.test(q) && v) r.pend[q] = { c: Math.max(0, Math.min(1e9, Math.floor(+v.c) || 0)), g: Math.max(0, Math.min(1e9, Math.floor(+v.g) || 0)) }; }
   for (const q in (o && o.devs) || {}) { const v = o.devs[q]; if (PUB.test(q) && v) r.devs[q] = { name: cleanName(v.name), p: cleanPerms(v.p), at: Math.max(0, +v.at || 0) }; }
-  for (const q in (o && o.perk) || {}) { const v = o.perk[q]; if (!PUB.test(q) || !v) continue; const e = {}; if (v.c) e.c = 1; if (v.b) e.b = 1; if (e.c || e.b) r.perk[q] = e; }   // (extras an admin gave for good: c unlimited coins and diamonds, b no building limits)
+  for (const q in (o && o.perk) || {}) { const v = o.perk[q]; if (!PUB.test(q) || !v) continue; const e = {}; if (v.c) e.c = 1; if (v.g) e.g = 1; if (e.c || e.g) r.perk[q] = e; }   /* (v274: the no-building-limits extra is gone; and g, may build mini games, is kept: it used to be dropped here on every restart) */   // (extras an admin gave for good: c unlimited coins and diamonds, b no building limits)
   for (const q in (o && o.unch) || {}) { const v = o.unch[q]; if (!PUB.test(q) || !v) continue; const e = {}; for (const k of CHEATS) if (v[k]) e[k] = 1; if (Object.keys(e).length) r.unch[q] = e; }   // (codes an admin turned off while that player was away: off on their device the next time they play)
   return r;
 }
@@ -1409,7 +1447,7 @@ function dvSync(p) {   // the badge came or went: everyone in their world sees i
 }
 const roleMsg = p => ({ t: 'adm', st: p.role ? 'ok' : 'none', role: p.role || '', perms: p.perms || {}, lock: p.role ? mods.lock : 0, sh: dvOf(p) });   // (kst, added where a key was tried: 'ok', 'bad' or 'wait')
 const can = (p, k) => p.role === 'owner' || (p.role === 'dev' && !!(p.perms && p.perms[k]));
-const perkOf = pub => { const e = pub && mods.perk[pub]; return { c: e && e.c ? 1 : 0, b: e && e.b ? 1 : 0, g: e && e.g ? 1 : 0 }; };   // (v243: g, may build mini games)   // (unlimited coins and diamonds, no building limits: for good, on every device of theirs)
+const perkOf = pub => { const e = pub && mods.perk[pub]; return { c: e && e.c ? 1 : 0, b: 0, g: e && e.g ? 1 : 0 }; };   // (v243: g, may build mini games)   // (unlimited coins and diamonds, no building limits: for good, on every device of theirs)
 const modOf = pub => ({ t: 'mod', b: pub && mods.nob[pub] ? 0 : 1, c: pub && mods.noc[pub] ? 0 : 1, pk: perkOf(pub) });
 const noBuild = p => !p.admin && !!(p.pub && mods.nob[p.pub]);
 function buildNo(p) {   // somebody a dev stopped from building tried anyway: nothing is added, and their device gets the world as it really is
@@ -1473,6 +1511,12 @@ function admMsg(p, m, ip) {
     staffTell({ t: 'admchg', lock: mods.lock }); return;
   }
   if (m.t === 'admls') { if (now - (p.admLs || 0) < 600) return; p.admLs = now; send(p, admList(p)); return; }
+  if (m.t === 'admpub') {   /* (v274) the public game's settings: the shroud, unlimited money, prices. Whatever is not in the message stays as it is */
+    if (!can(p, 'pg')) return no();
+    const cur = mods.pub || cleanPub(); mods.pub = cleanPub({ ns: m.ns !== undefined ? m.ns : cur.ns, ul: m.ul !== undefined ? m.ul : cur.ul, pr: m.pr !== undefined ? m.pr : cur.pr }); modsChanged(); saveMods(false);
+    const ps = pubSetMsg(); for (const q of allConns()) send(q, ps);
+    send(p, { t: 'admok', what: 'pub' }); return;
+  }
   if (m.t === 'admlock') {   // close the game to everyone but owners and devs, or open it again
     if (!can(p, 'lock')) return no();
     mods.lock = m.on ? 1 : 0; mods.lockAt = now; modsChanged(); saveMods(false);
@@ -1489,11 +1533,11 @@ function admMsg(p, m, ip) {
   }
   const posOk = q === p || !qStaff || (p.role === 'owner' && qStaff !== 'owner');   // good things (money, extras): for players, for yourself, and an owner for devs too. Never anything against an owner or a dev, and never anything against yourself
   if (m.t === 'admperk') {   // extras for good: unlimited coins and diamonds (k 'c', with the money power), no building limits (k 'b', with the building power)
-    const k = m.k === 'c' ? 'c' : m.k === 'b' ? 'b' : m.k === 'g' ? 'g' : ''; if (!k) return;
+    const k = m.k === 'c' ? 'c' : m.k === 'g' ? 'g' : ''; if (!k) return;   /* (v274: 'b', no building limits, is gone) */
     if (!can(p, k === 'c' ? 'm' : 'b')) return no();
     if (!posOk) { send(p, { t: 'admok', what: qStaff === 'owner' ? 'owner' : 'admin', pub }); return; }
     const e = Object.assign({}, mods.perk[pub]); if (m.on) e[k] = 1; else delete e[k];
-    if (e.c || e.b || e.g) mods.perk[pub] = e; else delete mods.perk[pub];
+    delete e.b; if (e.c || e.g) mods.perk[pub] = e; else delete mods.perk[pub];
     modsChanged(); saveMods(false);
     if (on) send(q, modOf(pub));
     send(p, { t: 'admok', what: 'pk' + k + (m.on ? '1' : '0'), pub }); return;
@@ -1620,7 +1664,16 @@ wss.on('connection', (ws, req) => {
       const capped = !m.lobby && siteFull(p);   // (everybody who can play at once is playing: they wait on the main menu, still connected, and get in as soon as somebody leaves)
       const lobby = m.lobby || capped ? 1 : 0, wasOn = p.lobby;   // lobby: the player is only on the main menu. Connected for friends, but not in any world and nobody sees them
       p.color = cleanColor(m.color, '#ff4d4d'); p.color2 = cleanColor(m.color2, '#ffffff'); p.pat = cleanPat(m.pat);
-      if (typeof m.dev === 'string' && DEV.test(m.dev)) { p.pub = pubOf(m.dev); p.otag = P.hash32('o:' + m.dev) & 0xffffff; }
+      if (typeof m.dev === 'string' && DEV.test(m.dev)) { p.pub = pubOf(m.dev); p.otag = P.hash32('o:' + m.dev) & 0xffffff; p.dev = m.dev; }
+      /* (v274) one device for each account: the install that claimed the account last has it (see "getting an account back") */
+      p.seat = typeof m.seat === 'string' && SEAT.test(m.seat) ? m.seat : '';
+      if (p.pub && p.seat && !(TEST_HOOKS && m.side)) { let st = seats.get(p.pub);
+        if (!st) { seats.set(p.pub, st = { cur: p.seat, old: [] }); rcDirty = true; }
+        else if (st.cur !== p.seat) {
+          if (st.old.includes(p.seat)) { send(p, { t: 'out', why: 'taken' }); p.pub = ''; p.dev = ''; p.seat = ''; p.otag = 0; return; }   // (this install had the account and another has claimed it since: it starts a new one)
+          st.old.push(st.cur); if (st.old.length > 12) st.old.shift(); st.cur = p.seat; rcDirty = true;   // (a new install with the account's secret: a backup loaded, or a recovery code used. It has the account now)
+          const old = byPub.get(p.pub); if (old && old !== p && old.seat !== p.seat) { old.twin = true; try { send(old, { t: 'out', why: 'taken' }); } catch (x) {} try { leave(old); } catch (x) { errLog('out', x); } if (byPub.get(p.pub) === old) byPub.delete(p.pub); setTimeout(() => { try { old.ws.close(4005, 'out'); } catch (e) {} }, 400); }
+        } }
       /* (v273) one profile plays in one place at a time. The same profile arriving on another connection (a backup loaded on a second device, a second tab) is the same
          person: the older connection is told and leaves at once, before anything else happens, so they are never in the game twice. (A device that only lost its
          connection and came back is the same thing: its old, dead connection goes.) */
@@ -1665,6 +1718,7 @@ wss.on('connection', (ws, req) => {
       if (p.pub) { if (Array.isArray(m.ach)) achAdd(p.pub, m.ach.slice(0, ACH_MAX), false); send(p, { t: 'achall', ids: (known.get(p.pub) || {}).ach || [], chat: chatAchInfo() }); }
       if (p.pub) { const k = known.get(p.pub); k.color = p.color; k.color2 = p.color2; k.pat = p.pat | 0; k.last = Date.now(); if (m.beat != null) k.beat = Math.max(0, Math.min(999, m.beat | 0)); if (cleanBs(m.bs)) k.bs = cleanBs(m.bs); knownDirty = true; if (Array.isArray(m.w) && m.w.length >= 3 && m.w.length <= 6) { const w = m.w, ch = w.length === 6 ? [w[2] ? 'inf' : '', w[3] ? 'nc' : '', w[4] >= 0 ? 'mon' : ''] : null; walNote(p, w[0], w[1], w[2], ch, w.length === 6 && w[4] >= 0 ? [w[4], w[5]] : null); } }   // (w: their public-world money, as their device has it)
       if (room) {
+        ocTouch(room, p);
         room.players.set(p.id, p);
         const myFin = p.pub && room.finPub && room.finPub.get(p.pub);   // (finished this round already, then left and came back: the crown and the place are still theirs)
         if (myFin && !room.priv) { p.fin = rslot(room); room.finishers[myFin - 1] = p.id; }
@@ -1684,6 +1738,7 @@ wss.on('connection', (ws, req) => {
       } else {
         send(p, { t: 'welcome', lobby: 1, v: GAME_V, id: p.id, name: p.name, code: p.pub ? codeFor(p.pub) : '', nameLeft, slot: curSlot, next: nextAt(curSlot), now: Date.now(), online, peak });
       }
+      send(p, pubSetMsg());   /* (v274: the public game's settings, to every device) */
       if (p.admTell || p.admSt) { const r = roleMsg(p); if (p.admSt) r.kst = p.admSt; send(p, r); p.admTell = false; p.admSt = ''; }   // (owner, dev or nobody, and whether the key this device keeps still works)
       if (p.pub) {
         { const old = byPub.get(p.pub); if (old && old !== p && Date.now() - (old.lastMsg || 0) > 5000) { try { old.ws.terminate(); } catch (e) {} } }   // (the same player's old connection that went quiet, from a phone that slept or a network that changed: it goes at once, so no frozen copy of them stands about in the world)
@@ -1722,6 +1777,19 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'lobby') { if (p.room) leave(p, true); return; }
     if (m.t === 'bye') { p.bye = true; return; }   // (the page is being closed for good, not just put away)   // back to the main menu: leave the world, stay connected
 
+    if (m.t === 'rcset') {   /* (v274) the device that has the account sets (or renews) its recovery code */
+      const now = Date.now(); p.rcT = (p.rcT || []).filter(t => now - t < 3600000); if (p.rcT.length >= 12 || !p.pub || !p.dev || typeof m.code !== 'string' || !RC_CODE.test(m.code)) { send(p, { t: 'rcno', why: 'bad', set: 1 }); return; } p.rcT.push(now);
+      const st = seats.get(p.pub); if (st && p.seat && st.cur !== p.seat) { send(p, { t: 'rcno', why: 'seat', set: 1 }); return; }
+      const h = rcHash(m.code), has = rcIdx.get(h), was = rcs.get(p.pub); if (has && has !== p.pub) { send(p, { t: 'rcno', why: 'clash', set: 1 }); return; }
+      if (!(was && was.h === h)) { if (was) rcIdx.delete(was.h); rcs.set(p.pub, { h, e: rcSeal(p.dev, m.code, p.pub), at: now }); rcIdx.set(h, p.pub); rcDirty = true; saveRc(false); }
+      send(p, { t: 'rcset', ok: 1 }); return;
+    }
+    if (m.t === 'rcget') {   /* (v274) a recovery code typed on some device: the account it belongs to, handed to that device. Whoever has it now is signed out when this device comes in with it */
+      const r = rcTry(typeof m.code === 'string' ? m.code : '', ip); if (typeof r === 'string') { send(p, { t: 'rcno', why: r }); return; }
+      const k = known.get(r.pub), w = walOf(r.pub);
+      send(p, { t: 'rcgot', dev: r.dev, name: (k && k.name) || '', color: k && k.color, color2: k && k.color2, pat: k ? k.pat | 0 : 0, w: w ? [w.c, w.g] : null, on: byPub.has(r.pub) ? 1 : 0 }); return;
+    }
+    if (m.t === 'chute') { if (!p.room) return; const on = m.on ? 1 : 0, now = Date.now(); if (on === (p.chute | 0) || (on && now - (p.chuteAt || 0) < 400)) return; p.chute = on; p.chuteAt = now; broadcast(p.room, { t: 'chute', id: p.id, on }, p); return; }   /* (v274: a player's parachute is open (or they are down): the others draw it) */
     if (m.t === 'emo') {
       if (!p.room) return;
       const i = m.i | 0, now = Date.now();
@@ -1890,7 +1958,7 @@ wss.on('connection', (ws, req) => {
         if (g0 && r.bots && r.bots.length && (g0[2] === 1 || g0[2] === 3)) roomCtx(r).builds.push({ x: g0[0], y: g0[1] });
         return;
       }
-      const e = m.g[0] === 'elv' ? m.g.map((v, i) => i ? Math.round(v) : v) : m.g[0] === 'pwr' ? ['pwr', Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] ? 1 : 0] : (m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl') ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])] : m.g[0] === 'por' || m.g[0] === 'rope' ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3]), Math.round(m.g[4])].concat(m.g[0] === 'por' && m.g.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(m.g[5])))] : []) : [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] < 0 ? -1 : m.g[3] > 0 ? 1 : 0];
+      const e = m.g[0] === 'elv' ? m.g.map((v, i) => i ? Math.round(v) : v) : m.g[0] === 'pwr' ? ['pwr', Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] === 2 ? 2 : m.g[3] ? 1 : 0] : (m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl') ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])] : m.g[0] === 'por' || m.g[0] === 'rope' ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3]), Math.round(m.g[4])].concat(m.g[0] === 'por' && m.g.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(m.g[5])))] : []) : [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] < 0 ? -1 : m.g[3] > 0 ? 1 : 0];
       if (e[0] === 'elv') { const ww = roomWorld(r), why = !ww ? 'room' : !miscOkZ(ww, e) ? 'zone' : P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) ? 'base' : P.recInGames(ww, 'm', e) ? 'game' : !P.elvOk(ww, e) ? 'room' : ''; if (why) send(p, { t: 'elvno', why }); }   // (v256: a refused elevator: the builder is told why and gets it back)
       if (e[0] === 'elv' && (!roomWorld(r) || !P.elvOk(roomWorld(r), e) || !miscOkZ(roomWorld(r), e) || P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) || P.recInGames(roomWorld(r), 'm', e))) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v255: an elevator only where it really fits, as the server sees the world: if not, that device gets the world as it really is)
       if (r.world && P.recInGames(r.world, 'm', e)) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v238: nothing is built inside a mini game)
@@ -2067,7 +2135,7 @@ wss.on('connection', (ws, req) => {
           const B = bstate(r), own = owCounts(B, 'p', 'props'), mine = own.get(p.otag >>> 0) || 0; let used = B.props.length, keep = 0;   // (counted from who really built each one, so leaving and coming back changes nothing)
           for (const e of B.dels) if (e[0] === 'b') used--;
           const share = propShare(r); for (const q of r.players.values()) if (q !== p) keep += Math.max(0, share - (own.get(q.otag >>> 0) || 0));
-          const free = p.admin || perkOf(p.pub).b;   // (an owner, a dev, or someone given no building limits: only the world's own limit)
+          const free = p.admin;   // (an owner, a dev, or someone given no building limits: only the world's own limit)
           if (B.props.length >= ROOM_PROPS * 2 || used >= ROOM_PROPS || (!free && mine >= share && used + keep >= ROOM_PROPS)) { send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y), full: used >= ROOM_PROPS ? 1 : 0 }); return; }
         }
         const e = [k, Math.round(m.x), Math.round(m.y)]; bstate(r).props.push(e); owAdd(bstate(r), 'p', e, p.otag >>> 0); const nd = worldAdd.prop(r, e), nu = nd ? nd.uid : undefined; if (nd) { nd.ownPub = p.pub; nd.ownTag = p.otag >>> 0; } { const B = bstate(r); (B.po || (B.po = {}))[e.join(',')] = p.otag >>> 0; } broadcast(r, { t: 'padd', k: e[0], x: e[1], y: e[2], u: nu, o: p.otag >>> 0 }, p); if (nu !== undefined) send(p, { t: 'puid', k: e[0], x: e[1], y: e[2], u: nu });   // (the server's name for it goes to everyone, so two things put down on the very same spot can never be mixed up)
@@ -2175,6 +2243,7 @@ wss.on('connection', (ws, req) => {
       const want = cleanName(m.name) || p.name, left = setName(p, want);
       send(p, { t: 'name', name: p.name, left, denied: want !== p.name ? 1 : 0 });
       p.color = cleanColor(m.color, p.color); p.color2 = cleanColor(m.color2, p.color2); p.pat = cleanPat(m.pat);
+      if (p.room) ocTouch(p.room, p);
       if (p.pub && known.get(p.pub)) { known.get(p.pub).color = p.color; known.get(p.pub).color2 = p.color2; known.get(p.pub).pat = p.pat | 0; if (m.beat != null) known.get(p.pub).beat = Math.max(0, Math.min(999, m.beat | 0)); if (cleanBs(m.bs)) known.get(p.pub).bs = cleanBs(m.bs); knownDirty = true; }
       if (p.pub) for (const b of linkSet(p.pub)) { const q = byPub.get(b); if (q) sendLinks(q); }
       if (p.room) broadcast(p.room, infoOf(p), p);
@@ -2458,7 +2527,7 @@ setInterval(() => {
   }
 }, 25000);
 
-function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} }
+function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} try { rcDirty = true; saveRc(true); } catch (e) {} }
 function shutdown() { saveAll(); process.exit(0); }
 /* (v245) a safety net: an error in one message or one timer never takes the whole game down for everybody. It is written to the log and play goes on.
    Only if errors keep coming (50 in a minute: something is truly broken) does the server save everything and restart itself cleanly (systemd starts it again at once) */
