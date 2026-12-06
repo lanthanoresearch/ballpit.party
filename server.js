@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 268;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 269;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -169,8 +169,8 @@ setInterval(() => {
     /* (v267: by the game's own thread alone. The whole process's figure also counts the threads that make maps on the side, and a map being made is not the game
        being busy: v266 slowed things down for it, and crates and balls dragged for no reason.) */
     const g1 = health.loopNow || 0, g3 = health.loop3 = ((health.loop3 || 0) * 2 + g1) / 3;
-    if (g1 > 0.85) phys.bud = Math.max(30, phys.bud * 0.45);
-    else if (g3 > 0.7 || lateNow > 25) phys.bud = Math.max(30, phys.bud * 0.7);
+    if (g1 > 0.85) phys.bud = Math.max(BUD_MIN, phys.bud * 0.45);
+    else if (g3 > 0.7 || lateNow > 25) phys.bud = Math.max(BUD_MIN, phys.bud * 0.7);
     else if (g3 < 0.55 && lateNow < 8) phys.bud = Math.min(600 * Math.max(1, phys.busy), phys.bud * (g3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
   const down = lateP > 45 || ((health.loopNow || 0) > 0.9 && lateP > 12), up = lateP < 15 && (health.loopNow || 0) < 0.7;   // (v267: fewer updates a second only when the game's own thread is really behind, never because a map is being made on the side)
   if (down && t - health.levelAt > 3000 && health.level < 3) { health.level++; health.levelAt = t; }
@@ -533,6 +533,8 @@ const noChatOf = pub => { const q = byPub.get(pub); if (q && live(q)) return !!q
    right now, has chat on, and has not muted it (the whole chat muted, or that player). Each device says what it does not show (cm, mu) in its hello and chatmode */
 function seeSet(p, m) { if (!m || typeof m !== 'object') return; if (m.cm != null) p.chatMu = !!m.cm; if (Array.isArray(m.mu)) { const s = new Set(); for (const k of m.mu.slice(0, 500)) if (typeof k === 'string' && PUB.test(k)) s.add(k); p.muSet = s; } }
 const seesFrom = (q, p, world) => !!q && q !== p && live(q) && q.ws.readyState === 1 && !q.noChat && !(world && q.chatMu) && !(p.pub && q.muSet && q.muSet.has(p.pub)) && !(p.pub && q.pub && blocked(p.pub, q.pub));
+const friendsBoth = (a, b) => !!a && !!b && a !== b && ((linkSet(a).has(b) && linkSet(b).has(a)) || ((claimsOf.get(a) || NOSET).has(b) && (claimsOf.get(b) || NOSET).has(a)));   /* (v269: friends, by the server's own list or by what both their devices say) */
+const NOSET = new Set(), CHAT_ALL = process.env.CHAT_ALL === '1';   /* (CHAT_ALL=1, tests only: typed chat in the public world reaches everybody, as it did before v269) */
 const seenInRoom = (p, r) => { if (!r) return false; for (const q of r.players.values()) if (seesFrom(q, p, true)) return true; return false; };
 function noChatSet(p, off) { p.noChat = !!off; const k = p.pub && known.get(p.pub); if (k && !!k.noChat !== !!off) { k.noChat = off ? 1 : 0; knownDirty = true; linksDirty = true; } }
 const peerInfo = (pub, viewer) => {   // what one player is told about another: their name and ball always, the rest only as far as they share it
@@ -988,9 +990,10 @@ function giveBack(r, d, by) {   // a built thing is gone (deleted by anyone, or 
 }
 /* The physics share: at most about half of what this server may use goes to crates and balls moving, shared out between the worlds where a lot is moving.
    Past that, what is nearest to the players moves first and what is further away waits its turn, so a world where everybody built everything never slows the server down. */
+const BUD_MIN = 90;
 const phys = { cost: 0.012, busy: 1, busyN: 0, bud: 600 };   // (bud: how many moving things in all; it is turned down when the server is short of processor or running late, and back up when there is room)   // (cost: milliseconds per moving thing per step, measured as it runs)
 let testBud = TEST_HOOKS ? +process.env.PHYS_BUD || 0 : 0;
-function physBudget(room) { if (testBud > 0) return testBud; const b = Math.max(30, Math.min(600, Math.floor(phys.bud / phys.busy))); return room && room.priv && (health.level >= 1 || phys.bud < 400) ? Math.max(30, b >> 1) : b; }   // (v227: when the server is short of processor, private worlds give way first, so the public world everybody shares stays smooth)   // (PHYS_BUD: tests only, a server pretending to be very busy)   // (shared between the worlds where a lot is moving)
+function physBudget(room) { if (testBud > 0) return testBud; const b = Math.max(BUD_MIN, Math.min(600, Math.floor(phys.bud / phys.busy))); return room && room.priv && (health.level >= 1 || phys.bud < 400) ? Math.max(BUD_MIN >> 1, b >> 1) : b; }   /* (v269: never under BUD_MIN: at 30, a big pile being built had 15 things moving properly and hundreds hanging in the air at a fraction of their speed. Resting piles cost far less now, so there is room) */   // (v227: when the server is short of processor, private worlds give way first, so the public world everybody shares stays smooth)   // (PHYS_BUD: tests only, a server pretending to be very busy)   // (shared between the worlds where a lot is moving)
 const privHold = (r, now) => !r.priv.ready ? now - (r.priv.at || 0) < 4000 : !!(r.priv.seedAt && !r.priv.seeded && now - r.priv.seedAt < 3000);   // (never more than a few seconds, in case the host's device is an old one or a part goes missing)
 /* (v248) errors are written down at most a few times a minute, so one that repeats every update cannot fill the log and the CPU. A public world that keeps
    failing is built again from its map; a private one is left to its host's device to send again */
@@ -1586,12 +1589,12 @@ wss.on('connection', (ws, req) => {
         if (!p.pub) { send(p, { t: 'jno', why: 'nodev' }); return; }
         const key = privKey(p.pub), lv = maps.seedClamp(m.host.m | 0); genAhead(lv);   // (v263: its map, made on the side while what they built comes in)
         const hr0 = rooms.get(key);
-        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = !!m.host.bots; hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.sh = m.host.sh !== 0; hr0.jk = jkOf(m.host.jk); if (Number.isFinite(+m.host.jks) && (+m.host.jks >>> 0) !== (hr0.jks >>> 0)) { hr0.jks = +m.host.jks >>> 0; hr0.jdr = null; } room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
+        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = false;   /* (v269: no bots anywhere any more) */ hr0.mk = Math.max(0, Math.min(2000100, m.host.mk | 0)); hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.sh = m.host.sh !== 0; hr0.jk = jkOf(m.host.jk); if (Number.isFinite(+m.host.jks) && (+m.host.jks >>> 0) !== (hr0.jks >>> 0)) { hr0.jks = +m.host.jks >>> 0; hr0.jdr = null; } room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
         else if (hr0) { send(p, { t: 'jno', why: 'busy' }); return; }
         else {
         if (privFull()) { send(p, { t: 'jno', why: 'load' }); return; }   // (too many private games for this server to run well: the public world and offline games are still there)
         const props = [], gates = [], misc = [], cps = [], dels = [];   // (what the host built arrives right after, in small pieces)
-        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min(3, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: !!m.host.bots, fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, sh: m.host.sh !== 0, jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + maps.seedClamp(lv), idx: maps.seedClamp(lv), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
+        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min(3, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: false, mk: Math.max(0, Math.min(1000000 + maps.SEEDS, m.host.mk | 0)), fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, sh: m.host.sh !== 0, jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + maps.seedClamp(lv), idx: maps.seedClamp(lv), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
         rooms.set(key, room); p.room = room; fr = { full: [] }; room.taken = privTakenGet(room);   // (coins taken here a moment ago, before the world closed, are still taken)
         }
       } else if (!lobby && typeof m.join === 'string' && PUB.test(m.join)) {   // go to a friend's world
@@ -1622,7 +1625,7 @@ wss.on('connection', (ws, req) => {
         send(p, {
           t: 'welcome', v: GAME_V, elv: room.world && room.world.elv ? room.world.elv.filter(e => e.s0 && !e.gone).map(e => [e.uid, ...P.elvRun(e)]) : [], taken: takenList(room), jdr: jdrSnap(room, Date.now()), jks: jackSeedOf(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
           name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: rslot(room), sd: seedOfSlot(rslot(room)), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
-          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, sh: room.sh === false ? 0 : 1, jk: room.jk, jks: room.jks >>> 0 } : undefined,
+          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, mk: room.mk | 0, sh: room.sh === false ? 0 : 1, jk: room.jk, jks: room.jks >>> 0 } : undefined,
           players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeOf(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
         });
         p.dver = null; if (room.world) { send(p, doorPacket(room)); plankSend(room, room.world.see, p); }
@@ -1783,6 +1786,12 @@ wss.on('connection', (ws, req) => {
       (r.priv.seen || (r.priv.seen = new Set())).delete(m.to);   // (until their device says it showed the invitation)
       if (live(q)) send(q, { t: 'inv', pub: p.pub, name: p.name, idx: r.priv.idx }); pushTo(m.to, 'i', [(p.name || 'A friend') + ' invited you', 'Join their private game'], 'inv-' + p.pub);
       send(p, { t: 'invsent', pub: m.to, on: live(q) ? 1 : 0 });
+    } else if (m.t === 'poke') {   // (v269) in the public world: a player asks a friend to come and play there (a call, nothing more: the friend chooses)
+      const r = p.room; if (!r || r.priv || !p.pub || typeof m.to !== 'string' || !PUB.test(m.to) || m.to === p.pub || !linkSet(p.pub).has(m.to) || blocked(p.pub, m.to)) return;
+      const now = Date.now(); if (now - (p.lastInv || 0) < 700) return; p.lastInv = now;
+      const pk = p.pokes || (p.pokes = new Map()); if (now - (pk.get(m.to) || 0) < 25000) return; pk.set(m.to, now); if (pk.size > 200) pk.delete(pk.keys().next().value);   // (the same friend at most every 25 s)
+      const q = byPub.get(m.to);
+      if (live(q)) send(q, { t: 'poke', pub: p.pub, name: p.name, w: r.id }); else pushTo(m.to, 'i', [(p.name || 'A friend') + ' invited you', 'Come and play in the public world'], 'poke-' + p.pub);
     } else if (m.t === 'pb') {   // a bunch of builds at once (up to 25 of one kind): what somebody had built before joining this world
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
       const r = p.room; if (!r || !bstate(r)) return;
@@ -2106,7 +2115,7 @@ wss.on('connection', (ws, req) => {
       if (p.room) broadcast(p.room, infoOf(p), p);
     } else if (m.t === 'bots') {   // the host switches the bots in their private world on or off
       const r = p.room; if (!r || !r.priv || r.priv.owner !== p.id) return;
-      r.botsOn = !!m.on; if (m.fill !== undefined) r.fill = fillOf(m.fill); r.botT = Math.min(r.botT || 0, 0.5);   // (the bots come or go to match at once)
+      r.botsOn = false; if (m.fill !== undefined) r.fill = fillOf(m.fill); r.botT = Math.min(r.botT || 0, 0.5);   // (the bots come or go to match at once)
     } else if (m.t === 'rules') {   // the host of a private world changes its game settings ("no cheats", unlimited coins): everyone there is told
       const r = p.room; if (!r || !r.priv || r.priv.owner !== p.id) return;
       if (m.nc !== undefined) r.noCheats = !!m.nc; if (m.ul !== undefined) r.unl = !!m.ul; if (m.mb !== undefined) r.mgb = !!m.mb; if (m.sh !== undefined) r.sh = m.sh !== 0; if (m.jk !== undefined) r.jk = jkOf(m.jk); broadcast(r, { t: 'rules', nc: r.noCheats ? 1 : 0, ul: r.unl ? 1 : 0, mb: r.mgb ? 1 : 0, sh: r.sh === false ? 0 : 1, jk: r.jk });
@@ -2134,8 +2143,12 @@ wss.on('connection', (ws, req) => {
       const r = p.room; if (!r || typeof m.s !== 'string' || p.noChat) return; const txt = m.s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200).replace(/[\uD800-\uDBFF]$/, ''); if (!txt) return;   // (200 characters at most, and never half an emoji)
       { const why = P.piiCheck(txt); if (why) { send(p, { t: 'pii', why }); return; } }   // (phone numbers, emails, addresses, links and other apps never go out)
       const now = Date.now(); p.txT = (p.txT || []).filter(t => now - t < 10000); if (p.txT.length >= 6) { send(p, { t: 'texthold' }); return; } p.txT.push(now);   // (no more than 6 messages in 10 seconds)
-      bcastFrom(r, p, { t: 'text', id: p.id, pub: p.pub, name: p.name, color: p.color, dv: dvOf(p), s: txt, at: now });
-      try { if (seenInRoom(p, r)) chatAchCheck(p, txt, r.priv ? 'priv' : 'pub'); } catch (e) {}   // (v250: public or private, as each achievement says; v254: only with somebody there to see it)
+      /* (v269) the public world is for meeting people, not for talking to strangers: what you type there goes only to your friends who are in it (both of you have
+         to be each other's friend). A private game is friends only anyway, so everybody in it gets it. Emojis are still for everyone. */
+      const tmsg = { t: 'text', id: p.id, pub: p.pub, name: p.name, color: p.color, dv: dvOf(p), s: txt, at: now }; let seenBy = false;
+      if (r.priv || CHAT_ALL) { bcastFrom(r, p, tmsg); seenBy = seenInRoom(p, r); }
+      else { const s = JSON.stringify(tmsg); for (const q of r.players.values()) if (q !== p && q.ws.readyState === 1 && !q.noChat && friendsBoth(p.pub, q.pub) && !blocked(p.pub, q.pub)) { q.ws.send(s); if (seesFrom(q, p, true)) seenBy = true; } }
+      try { if (seenBy) chatAchCheck(p, txt, r.priv ? 'priv' : 'pub'); } catch (e) {}   // (v250: public or private, as each achievement says; v254: only with somebody there to see it)
       if (r.bots && r.bots.length) { const k = P.askKind('text', txt); if (k) roomCtx(r).asks.push({ kind: k, x: p.x, y: p.y, id: p.id }); }
     } else if (m.t === 'dm') {   // a message to one friend, from anywhere (a game or the main menu): only to a friend, never to or from someone blocked, and never with personal info
       if (!p.pub || !live(p) || typeof m.to !== 'string' || !PUB.test(m.to) || typeof m.s !== 'string') return;

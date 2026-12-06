@@ -408,6 +408,7 @@
   const SPEC = 24, BSPEC = 1.5; let SPECX = BSPEC;   // (how far ahead a plank looks for what it is about to hit)
   const SLOP = 0.6, BAUM = 0.3, VEL_IT = 10, POS_IT = 4, PM = 4, PM_PUSH = 4, F_PUSH = 9000;   // PM: how heavy your ball is when it pushes things (a crate weighs 1, a big crate 4)
   const LIN_SLEEP = 8, ANG_SLEEP = 0.1, SLEEP_T = 0.5, MAXSPD = 1400, MAXAV = 28;
+  const PILE_N = 24, PILE_T0 = 1.6, PILE_T1 = 0.9, PILE_PEN = 6, PILEC = new Map(), NEARM = new Set();   /* (v269: see the end of stepDyn: pieces of a big pile go to rest one by one) */
   const CALM_T = 3;   // (v257: a pile reopened after a restart, or a jumbled one, could keep one piece forever just over the line for still (a corner nudge, a ball creeping a hair), and the whole pile stayed awake with it: on the server, tens of things worked out every moment for nothing. Nearly still (under twice the line) for 3 seconds counts as still)
   const SK_PX = 1, SK_NX = 2, SK_PY = 4, SK_NY = 8;   // tile faces that are hidden by a neighbouring solid tile (never pushed out through those)
   function shapeOf(d) { const c = Math.cos(d.rot || 0), s = Math.sin(d.rot || 0); return { x: d.x, y: d.y, hw: d.hw, hh: d.hh, c, s, ex: Math.abs(c) * d.hw + Math.abs(s) * d.hh, ey: Math.abs(s) * d.hw + Math.abs(c) * d.hh }; }
@@ -1487,7 +1488,7 @@
     }
     let pbMove = null; if (w.pb) for (const p of w.pb) { if (p._lx === undefined || Math.abs(p.x - p._lx) + Math.abs(p.y - p._ly) > 0.5) { (pbMove || (pbMove = [])).push(p); if (p._lx !== undefined && Math.abs(p.x - p._lx) + Math.abs(p.y - p._ly) > 40) wakeAround(w, p._lx - R - 6, p._ly - R - 6, p._lx + R + 6, p._ly + R + 6); } p._lx = p.x; p._ly = p.y; }   // (a player who jumped somewhere at once, back to the start or through a portal: what rested on them where they were falls)
     const pbB = pbMove && pbMove.length > 3 ? colBuckets(pbMove, PB) : null;
-    const act = [], chk = [], movingP = w.see.length ? w.see.filter(s => s.moving > 0 && !s.gone) : NONE;
+    const act = [], chk = [], movingP = w.see.length ? w.see.filter(s => s.moving > 0 && !s.gone) : NONE, movingR = w.ropes.length ? w.ropes.filter(r => r.moving > 0 && !r.gone) : NONE;   /* (v269: the rope bridges that are swinging, found once a moment: every resting thing used to ask every bridge, every moment) */
     if (!w._grid || w._grid.size > 30000) { w._grid = new Map(); w._gUsed = []; }
     if (!w._gA) { w._gC = Math.ceil(w.W * TS / CELL) + 8; w._gR = Math.ceil(w.H * TS / CELL) + 8; w._gA = new Array(w._gC * w._gR); }   // (the squares over the map itself kept in a plain list, quicker to find than by name; anything off the map uses the named ones)   // (which things are where, in squares of 64px: kept from moment to moment and only emptied, so nothing new has to be made each time)
     TOPUT.length = 0;
@@ -1500,9 +1501,10 @@
       const FAL = Math.max(30, w.dynBudget);   // (a quiet server's budget is 600: up to that many far things move at full speed)
       if (nf > FAL) { const k = Math.min(8, Math.ceil(nf / FAL)); for (let i = 0; i < L.length; i++) { const d = L[i]; if (d.nap || d.burn > 0 || d._n1) continue; d._spr = k; if (wTick % k !== 0) d.skip = true; } }   // (all of them on the same moment: things that touch each other always move together, never one into another that is waiting its turn)
     }
+    const elvN = w.elv ? w.elv.length : 0, elvSame = w._dzE === elvN; w._dzE = elvN;
     for (let i = 0; i < L.length; i++) {
       if (DZ[i] && !farAwake && ((i + wTick) & 7)) continue;
-      const d = L[i]; d._i = i; d._dyn = false;
+      const d = L[i], wasD = DZ[i] === 1 && elvSame; d._i = i; d._dyn = false;
       if (d._dorm && d.nap && !farAwake && ((i + wTick) & 7) && !(d.burn > 0)) continue;   /* (v264: at rest far from every player: looked at every 8th moment only (each on its own one), so a map with thousands of things costs little more than a small one. Anything that wakes it (nap off) is looked at again at once) */
       d._dorm = false; DZ[i] = 0;
       if (d.burn > 0) { if (d.burn < 1e8) { d.burn -= dt; if (d.burn <= 0) { d.x = d.hx; d.y = d.hy; d.vx = d.vy = 0; d.av = 0; d.rot = 0; } } continue; }
@@ -1512,7 +1514,7 @@
       if (!d._far || !d.nap || farAwake || (fb ? nearF(fb.get(Math.floor(d.x / FB)) || NONE, d.x, d.y, FR + 300, FR + 300) : nearF(f, d.x, d.y, FR + 300, FR + 300))) TOPUT.push(d);   // (what rests far from everybody is not even looked at: nothing near anybody can touch it)
       if (d._far && !d.nap) { d.farT = (d.farT || 0) + dt; if ((d.farT > 30 && (d.gr || d.farT > 90)) || (d.farT > 5 && d.gr && d.vx * d.vx + d.vy * d.vy < 900 && Math.abs(d.av) < 0.6)) { d.nap = true; d.vx = d.vy = 0; d.av = 0; } } else d.farT = 0;   /* (far from everybody, on the ground and all but still for 5 seconds: a big pile nobody is near settles, instead of shuffling for half a minute) */   /* (only something that is on the ground: nothing is ever stopped in mid-air) */   /* (with nobody near, nothing keeps moving for more than 30 seconds: anything still going by then is simply put to rest) */
       if (d._far && d.nap && w.elv && w.elv.length && elvMoving(w, d)) { d.nap = false; d.st = 0; }   /* (v264: far from everybody too: a deck moving under it (a tall elevator's top can be far from whoever pressed it) wakes it, or it hung in the air) */
-      if (d._far && d.nap) { d.sleep = true; d._dorm = !!f && !(w.elv && w.elv.length && inShaft(w, d)); DZ[i] = d._dorm ? 1 : 0; if (FA.length && dynTick % 15 === 0) for (let j = 0; j < FA.length; j++) { const o = FA[j]; if (Math.abs(o.x - d.x) < 260 && Math.abs(o.y - d.y) < 260) { chk.push(d); break; } } continue; }   // far from everybody and at rest: nothing to work out (unless something is still moving right by it, far away too: then it checks now and then that it is still held up, so nothing is left in the air where nobody happens to be)
+      if (d._far && d.nap) { d.sleep = true; d._dorm = !!f && (wasD || !(elvN && inShaft(w, d)));   /* (v269: at rest far away it has not moved, so it is still clear of every shaft: not asked again of every elevator, every moment) */ DZ[i] = d._dorm ? 1 : 0; if (FA.length && dynTick % 15 === 0) for (let j = 0; j < FA.length; j++) { const o = FA[j]; if (Math.abs(o.x - d.x) < 260 && Math.abs(o.y - d.y) < 260) { chk.push(d); break; } } continue; }   // far from everybody and at rest: nothing to work out (unless something is still moving right by it, far away too: then it checks now and then that it is still held up, so nothing is left in the air where nobody happens to be)
       if (d.ownT > 0 && w.portals.length && portalAt(w, d.x, d.y + (d.r || shapeOf(d).ey))) d.ownT = 0;
       if (d.ownT > 0 && w.elv && w.elv.length && elvBusy(w, d)) d.ownT = 0;   // (v260: an elevator about to go or on its way: the server takes it back at once. Left to a device, it stayed where that device last said while the deck rose through it, and ended up under the deck)   // (v231: a device moved it onto a portal: the server takes it from here and takes it through)
       if (d.ownT > 0) { d.ownT -= dt; d.sleep = true; continue; }   /* (on the server: a player's device is working this one out and saying where it is) */
@@ -1522,13 +1524,16 @@
       if (fol && w.see.length && !d.coast) claimPlanks(w, d);   // (and a plank that something this device is moving is touching is turned here too: the two are worked out together, never one here and one on the server)   /* (in the shared world nothing moves here by itself, not even before the server has said where it is) */   // (in the shared world: only what you are touching is worked out here, at once; everything else is shown where the server has it)
       d.sleep = false;
       if (d.nap && movingP.length && movingP.some(s => { if (Math.abs(s.cx - d.x) > s.hl + 60 || Math.abs(s.cy - d.y) > s.hl + 80) return false; const c = Math.cos(s.ang || 0), sn = Math.sin(s.ang || 0), ex = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42, a = (d.x - s.cx) * c + (d.y - s.cy) * sn, n = -(d.x - s.cx) * sn + (d.y - s.cy) * c; return Math.abs(a) < s.hl + ex + 8 && Math.abs(n) < ex + SEE_TH + 24; })) { d.nap = false; d.st = 0; }   // (a plank that moves wakes what rests on it or against it: v257, only what is right by the plank itself, not everything in a big box around it)
-      if (d.nap && w.ropes.length && w.ropes.some(r => r.moving > 0 && !r.gone && d.x > r.ax - 40 && d.x < r.bx + 40 && Math.abs(ropeAt(r, d.x).y - d.y) < 90 && Math.abs(ropeAt(r, d.x).vy) > 15)) { d.nap = false; d.st = 0; }   // (and so does a rope bridge that swings)
+      if (d.nap && movingR.length && movingR.some(r => r.moving > 0 && !r.gone && d.x > r.ax - 40 && d.x < r.bx + 40 && Math.abs(ropeAt(r, d.x).y - d.y) < 90 && Math.abs(ropeAt(r, d.x).vy) > 15)) { d.nap = false; d.st = 0; }   // (and so does a rope bridge that swings)
       if (d.nap && w.elv && w.elv.length && elvMoving(w, d)) { d.nap = false; d.st = 0; }   // (v255: an elevator moving by wakes what is on it or in its shaft)
       if (d.nap && pbMove) { const pm = pbB ? pbB.get(Math.floor(d.x / PB)) || NONE : pbMove, e = (d.r || d.hw * 1.42) + R + 6; if (e > PB) { if (pbMove.some(p => Math.abs(p.x - d.x) < e && Math.abs(p.y - d.y) < e)) { d.nap = false; d.st = 0; } } else if (pm.some(p => Math.abs(p.x - d.x) < e && Math.abs(p.y - d.y) < e)) { d.nap = false; d.st = 0; } }   // (a player moving right by something resting on them or against them wakes it: it falls or rolls the moment they move away)
       if (d.nap) { if (!d._far && dynTick % 15 === 0) chk.push(d); continue; }   // (all together every 15th step, so the squares are filled in once for all of them)
       d._dyn = true; act.push(d);
     }
-    if (act.length || chk.length) for (let i = 0; i < TOPUT.length; i++) put(TOPUT[i]);   // (the squares are only filled in when something is going to look in them: a world where everything rests costs next to nothing)
+    if (chk.length || (act.length && TOPUT.length < 64)) for (let i = 0; i < TOPUT.length; i++) put(TOPUT[i]);
+    else if (act.length) {   /* (v269) only what is by something that moves goes into the squares (they are looked in by moving things alone, except on the moments when resting things check they are held up: then everything goes in, as before). A few things shifting beside a pile of hundreds at rest used to put the whole pile in, 120 times a second */
+      const M = NEARM; M.clear(); for (let i = 0; i < act.length; i++) { const d = act[i], cx = Math.floor(d.x / 160), cy = Math.floor(d.y / 160); for (let ax = cx - 1; ax <= cx + 1; ax++) { M.add(ax * 65536 + cy - 1); M.add(ax * 65536 + cy); M.add(ax * 65536 + cy + 1); } }
+      for (let i = 0; i < TOPUT.length; i++) { const d = TOPUT[i]; if (d._dyn || M.has(Math.floor(d.x / 160) * 65536 + Math.floor(d.y / 160))) put(d); } }   // (the squares are only filled in when something is going to look in them: a world where everything rests costs next to nothing)
     TOPUT.length = 0;
     for (const d of chk) if (!hasSupport(w, d, H)) { d.nap = false; d.st = 0; d._dyn = true; act.push(d); }   // (something resting checks now and then that it is still held up)
     w.nAct = act.length;
@@ -1560,8 +1565,10 @@
         const oe = o.r || Math.max(o.hw, o.hh) * 1.42; if (Math.abs(o.x - d.x) > e + oe + 2 || Math.abs(o.y - d.y) > e + oe + 2) continue;
         if (o._dyn) { pairContacts(d, o, sh, S(o), true, w); continue; }
         o._im = 0; o._ii = 0;
+        const nC0 = nCT;
         if (pairContacts(d, o, sh, S(o), false, w)) {   // touching something that is resting (or, in the shared world, something the server is moving): it wakes up if this is moving
-          const moving = Math.abs(d.vx) + Math.abs(d.vy) > 25 || Math.abs(d.av) > 1.5;   // (only something really moving wakes what it touches: a pile that is just settling does not keep waking itself up)
+          let moving = Math.abs(d.vx) + Math.abs(d.vy) > 25 || Math.abs(d.av) > 1.5;
+          if (!moving && o.nap) for (let k = nC0; k < nCT; k++) if (CT[k].sep < -PILE_PEN) { wake.push(o); break; }   /* (v269: pressed well into something at rest: that wakes too and gives way, so a pile whose pieces rest one by one never ends up with things inside each other) */   // (only something really moving wakes what it touches: a pile that is just settling does not keep waking itself up)
           if (moving && o.nap) wake.push(o);
           if (moving && fol && !w.srvOnly && o.sv !== undefined && !(o.mineT > 0 || o.keep > 0) && !(o.hold > 0)) { o.mineT = 0.45; o.keep = 1.5; }
           else if (moving && fol && w.srvOnly && d.pred > 0 && o.sv !== undefined && !(o.hold > 0)) { o.pred = Math.max(o.pred || 0, 0.5); o.sleep = false; }   // (what you push into something else moves that too, right away on your screen)
@@ -1594,6 +1601,7 @@
       for (let k = 0; k < nCT; k++) { const c = CT[k]; if (!c.a || !(c.Pn > 0)) continue;
         if (c.ny < -0.5 && c.a._pad === ELVP_ON && !c.b._pad) { c.b._pad = ELVP_ON; more = true; } else if (c.ny > 0.5 && c.b._pad === ELVP_ON && !c.a._pad) { c.a._pad = ELVP_ON; more = true; } }
       if (!more) break; }
+    const LS = LIN_SLEEP * Math.max(1, dt * 120), AS = ANG_SLEEP * Math.max(1, dt * 120);   /* (v269: with bigger steps (a busy server takes 60 a second) what is left over in a resting pile is bigger too, and by the 120-a-second line it never counted as still) */
     for (const d of act) {
       if (isBall(d) && d.gr) {   // a ball on the ground rolls: it turns the way it is going (never spun backwards by whatever it touches), coasts, slows down and comes to rest. On ice it slides
         if (d._ice) d.av *= Math.max(0, 1 - 0.2 * dt);
@@ -1615,9 +1623,9 @@
           if (pt && fol) { d.mineT = 0; d.keep = 0; d.pred = 0; d.coast = false; d.pcd = 0.4; }   // (v231: in a shared world only the server takes things through a portal. A device moving one lets go of it at the portal, so the two never take it through each on their own and send it back and forth)
           else if (pt) portalThrow(w, d, pt, ey); } }
       d.dm = Math.abs(d.x - d._x0) + Math.abs(d.y - d._y0);
-      const still = d.vx * d.vx + d.vy * d.vy < LIN_SLEEP * LIN_SLEEP && Math.abs(d.av) < ANG_SLEEP && (d._far || ((!d._pl || !plankMoving(w, d)) && !d._pad));
+      const still = d.vx * d.vx + d.vy * d.vy < LS * LS && Math.abs(d.av) < AS && (d._far || ((!d._pl || !plankMoving(w, d)) && !d._pad));
       d.st = still ? (d.st || 0) + dt : 0;
-      { const calm = d.gr && Math.abs(d.vy) < LIN_SLEEP && d.vx * d.vx + d.vy * d.vy < 4 * LIN_SLEEP * LIN_SLEEP && Math.abs(d.av) < 2 * ANG_SLEEP && (d._far || ((!d._pl || !plankMoving(w, d)) && !d._pad)); d.pcx = calm ? (d.pcx || 0) + dt : 0; }   // (v257: how long it has been nearly still: see CALM_T)
+      { const calm = /* (v269: on the ground or not: a piece that hops a hair off what it rests on every half second never counted as calm, and kept its pile awake) */ Math.abs(d.vy) < LS && d.vx * d.vx + d.vy * d.vy < 4 * LS * LS && Math.abs(d.av) < 2 * AS && (d._far || ((!d._pl || !plankMoving(w, d)) && !d._pad)); d.pcx = calm ? (d.pcx || 0) + dt : 0; }   // (v257: how long it has been nearly still: see CALM_T)
       const burn = lavaOf.has(d);
       const crushed = !!(w._elvCr && w._elvCr.size && w._elvCr.has(d)); if (crushed) w._elvCr.delete(d);   // (v255: crushed under an elevator)
       if (crushed || burn || d.y > killYAt(w, d.x) || d.x < -OOB * TS || d.x > (w.W + OOB) * TS || d.y < -OOB * TS || burnZone(w, d)) {   /* (lava, off the map, or into the start zone, where nothing may be left: it burns up for good) */ d.bx = d.x; d.by = d.y; d.bl = crushed || burn || zoneP(w.map, d.x, d.y, 0) ? 1 : 0; d.bfx = 0; d.burn = 1e9; d.x = -99999; d.y = -99999; d.vx = d.vy = 0; d.av = 0; d.st = 0; if (d.ownPub) (w.lost || (w.lost = [])).push(d); }   // lost for good: this map will not give it back
@@ -1628,6 +1636,12 @@
     for (let k = 0; k < nCT; k++) { const c = CT[k]; if (c.a && c.a._dyn) { const ra = root(c.a), rb = root(c.b); if (ra !== rb) ra._uf = rb; } }
     for (const d of act) { if (d.burn > 0) continue; const r = root(d), v = (d.pcx || 0) >= CALM_T ? Math.max(d.st || 0, SLEEP_T) : d.st || 0; if (v < r._isl) r._isl = v; }   // (v257: a piece that has only been jiggling a hair for CALM_T counts as still, so one restless piece never keeps a whole pile awake for ever)
     for (const d of act) { if (d.burn > 0) continue; if (root(d)._isl >= SLEEP_T) { d.nap = true; d.vx = d.vy = 0; d.av = 0; } }
+    /* (v269) a big pile no longer waits for its last restless piece. With a few dozen things heaped up, or more poured on all the time, some piece was always
+       still shifting, so hundreds stayed awake for as long as anybody kept building (and a quarter of a minute after): that is what swamped the server, which
+       then had everything take turns and left things hanging in the air. Now, in a pile of PILE_N or more, each piece that is held up and has been all but
+       still for a moment goes to rest by itself; whatever lands on it or shoves it wakes it as before, and it still checks that it is held up. */
+    if (act.length >= PILE_N) { const cnt = PILEC; cnt.clear(); for (const d of act) { if (d.burn > 0) continue; const r = root(d); cnt.set(r, (cnt.get(r) || 0) + 1); }
+      for (const d of act) { if (d.nap || d.burn > 0 || !d.gr || d._pad) continue; const n = cnt.get(root(d)) || 0; if (n >= PILE_N && (d.pcx || 0) >= (n >= 90 ? PILE_T1 : PILE_T0)) { d.nap = true; d.vx = d.vy = 0; d.av = 0; } } cnt.clear(); }
     for (const o of wake) { o.nap = false; o.st = 0; }
     turnSee(w, dt);
   }
@@ -2513,7 +2527,7 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { gateRec, elvBox, ROPE_MAX, VERSION: 268, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { gateRec, elvBox, ROPE_MAX, VERSION: 269, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
