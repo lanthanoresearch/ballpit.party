@@ -35,7 +35,7 @@ const TICK_MS = 16, SEND_CAP = 36;   // SEND_CAP: crates and balls told to each 
 const RANGE = 3000;                                       // you only receive players within this many pixels of you (more than a screen)
 const MAX_PER_IP = parseInt(process.env.MAX_PER_IP, 10) || 10;
 const STATS_FILE = process.env.STATS_FILE || path.join(__dirname, 'stats.json');
-const PATTERNS = 6;
+const PATTERNS = 15;   /* (v273: nine more; the same count as PATTERNS in src/p2.js) */
 const EMOJIS = 64;                                       // the built-in chat: 10 emojis and 14 ready-made phrases. Players can only send one of these (by number)
 const MAX_LINKS = 1000;                                   // friends one player can have: as many as anyone will ever want (only a safety ceiling)
 const LINKS_FILE = process.env.LINKS_FILE || path.join(__dirname, 'links.json');
@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 272;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 273;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -206,8 +206,9 @@ function statusNow() {
    A device keeps a private random code. Others only ever see a one-way hash of it (the "pub" id), so the code can't be copied.
    Links are mutual and belong to the device, not the name, so they survive coming back later. */
 const HEX = /^#[0-9a-f]{6}$/i;
-const cleanName = n => String(n == null ? '' : n).replace(/[^\p{L}\p{N} _\-.!']/gu, '').trim().slice(0, 12);   // blank is allowed
+const cleanName = n => P.nameClean(n);   // blank is allowed (v273: the rule is in physics.js, the same on every device: letters, numbers, a space, _ and - only)
 const cleanColor = (c, d) => (HEX.test(c) ? c : d);
+const cleanBs = a => Array.isArray(a) && a.length >= 3 ? [Math.max(0, Math.min(50, a[0] | 0)), Math.max(0, Math.min(3000, a[1] | 0)), Math.max(0, Math.min(1000000, a[2] | 0))] : undefined;   /* (v273: maps beaten, by kind: classic (of 50), unique, worlds) */
 const cleanPat = p => { p = p | 0; return p >= 0 && p < PATTERNS ? p : 0; };
 
 const ADJ = ['Bouncy', 'Zippy', 'Wobbly', 'Sneaky', 'Jolly', 'Fuzzy', 'Speedy', 'Cosmic', 'Mighty', 'Dizzy', 'Cheeky', 'Rowdy', 'Lucky', 'Sunny'], NOUN = ['Fox', 'Owl', 'Bean', 'Pebble', 'Comet', 'Waffle', 'Otter', 'Yeti', 'Moose', 'Panda', 'Gecko', 'Robin', 'Mango', 'Pickle'];
@@ -231,6 +232,27 @@ const SHARE_DEF = { on: 1, last: 1, beat: 1, fr: 1, since: 1 };   // what other 
 const shareOf = pub => { const k = known.get(pub); return Object.assign({}, SHARE_DEF, (k && k.share) || {}); };
 const known = new Map();      // pub -> { name, color, last, nameAt }: everyone who has ever been here, so they can be searched for later
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // short codes skip look-alike letters (no I, L, O, 0, 1)
+/* (v273) A friend number belongs to one profile and to nobody else, ever. A profile is the secret a device made for itself (it travels in a backup, so loading a
+   backup anywhere is the same profile again: same number, same friends, same everything). The number used to be worked out from the profile alone, and two
+   different profiles could land on the same one (by chance, or on purpose: it takes a computer minutes to make a profile whose number matches somebody's).
+   Now the server keeps a register: the first profile to have a number keeps it; any other profile that would get the same one gets another. It is kept with
+   each remembered player (known.code), so a restart changes nothing. Nobody can ask for a number: it only ever comes from the server. */
+const codeReg = new Map();   // number -> the profile that has it
+function codeFor(pub) {
+  if (!pub || !PUB.test(pub)) return '';
+  const k = known.get(pub); if (k && k.code && codeReg.get(k.code) === pub) return k.code;
+  { const c0 = codeTmp.get(pub); if (!k && c0 && codeReg.get(c0) === pub) return c0; }
+  let c = k && k.code && !codeReg.has(k.code) ? k.code : codeOf(pub), n = 0;
+  while (codeReg.has(c) && codeReg.get(c) !== pub && n < 200) { n++; c = codeOf(crypto.createHash('sha256').update('code:' + pub + ':' + n).digest('hex').slice(0, 16)); }
+  codeReg.set(c, pub); if (k) { if (k.code !== c) { k.code = c; knownDirty = true; linksDirty = true; } } else { codeTmp.set(pub, c); if (codeTmp.size > 50000) { const f = codeTmp.keys().next().value; if (codeReg.get(codeTmp.get(f)) === f) codeReg.delete(codeTmp.get(f)); codeTmp.delete(f); } }
+  return c;
+}
+const codeTmp = new Map();   // (profiles the server holds nothing else about: their number, while it runs)
+function codeBoot() {   // after the server's files are read: everybody remembered takes their number back, the one who has been here longest first
+  codeReg.clear(); const L = [...known.entries()].sort((a, b) => (a[1].first || 0) - (b[1].first || 0));
+  for (const [pub, k] of L) if (k.code && /^[A-Z2-9]{6}$/.test(k.code) && !codeReg.has(k.code)) codeReg.set(k.code, pub); else if (k.code) k.code = undefined;
+  for (const [pub] of L) codeFor(pub);
+}
 function codeOf(pub) { let n = BigInt('0x' + pub.slice(0, 12)), c = ''; for (let i = 0; i < 6; i++) { c = CODE_CH[Number(n % 31n)] + c; n /= 31n; } return c; }
 /* ---------- notifications to phones and computers (Web Push), written with Node's own crypto so nothing extra needs installing ----------
    A device that wants them sends its address ("subscription") and what it wants. Only devices that are not connected right now are pushed to:
@@ -319,7 +341,7 @@ try {
   for (const k in (o.links || {})) if (PUB.test(k)) links.set(k, new Set((o.links[k] || []).filter(v => PUB.test(v)).slice(0, MAX_LINKS)));
   for (const k in (o.gone || {})) if (PUB.test(k)) gone.set(k, new Set((o.gone[k] || []).filter(v => PUB.test(v)).slice(0, 50)));
   for (const k in (o.claims || {})) if (PUB.test(k)) claimsOf.set(k, new Set((o.claims[k] || []).filter(v => PUB.test(v)).slice(0, MAX_LINKS)));   // (who each player says their friends are, so friendships rebuild after a restart even when the two come back at different times)
-  for (const k in (o.known || {})) if (PUB.test(k)) { const v = o.known[k] || {}; known.set(k, { name: cleanName(v.name), color: HEX.test(v.color) ? v.color : '#ff4d4d', color2: HEX.test(v.color2) ? v.color2 : '#ffffff', pat: cleanPat(v.pat), last: +v.last || 0, nameAt: +v.nameAt || 0, first: +v.first || +v.last || Date.now(), ach: Array.isArray(v.ach) ? v.ach.filter(okAch).slice(0, ACH_MAX) : undefined, noChat: v.noChat ? 1 : 0, firstEst: v.first ? (v.firstEst ? 1 : 0) : 1, share: v.share && typeof v.share === 'object' ? cleanShare(v.share) : undefined, played: v.played === undefined ? 1 : v.played ? 1 : 0, beat: Math.max(0, Math.min(999, v.beat | 0)), wc: Math.max(0, Math.min(1e9, Math.floor(+v.wc) || 0)), wg: Math.max(0, Math.min(1e9, Math.floor(+v.wg) || 0)), wi: v.wi ? 1 : 0, wAt: Math.max(0, +v.wAt || 0), wch: typeof v.wch === 'string' ? ['inf', 'nc', 'mon'].filter(x => v.wch.split(',').includes(x)).join(',') : '', wpre: Array.isArray(v.wpre) && v.wpre.length === 2 && v.wpre.every(x => +x >= 0) ? v.wpre.map(x => Math.min(1e9, Math.floor(+x) || 0)) : null }); }
+  for (const k in (o.known || {})) if (PUB.test(k)) { const v = o.known[k] || {}; known.set(k, { name: cleanName(v.name), color: HEX.test(v.color) ? v.color : '#ff4d4d', color2: HEX.test(v.color2) ? v.color2 : '#ffffff', pat: cleanPat(v.pat), last: +v.last || 0, nameAt: +v.nameAt || 0, first: +v.first || +v.last || Date.now(), ach: Array.isArray(v.ach) ? v.ach.filter(okAch).slice(0, ACH_MAX) : undefined, noChat: v.noChat ? 1 : 0, firstEst: v.first ? (v.firstEst ? 1 : 0) : 1, share: v.share && typeof v.share === 'object' ? cleanShare(v.share) : undefined, played: v.played === undefined ? 1 : v.played ? 1 : 0, beat: Math.max(0, Math.min(999, v.beat | 0)), bs: cleanBs(v.bs), code: typeof v.code === 'string' && /^[A-Z2-9]{6}$/.test(v.code) ? v.code : undefined, wc: Math.max(0, Math.min(1e9, Math.floor(+v.wc) || 0)), wg: Math.max(0, Math.min(1e9, Math.floor(+v.wg) || 0)), wi: v.wi ? 1 : 0, wAt: Math.max(0, +v.wAt || 0), wch: typeof v.wch === 'string' ? ['inf', 'nc', 'mon'].filter(x => v.wch.split(',').includes(x)).join(',') : '', wpre: Array.isArray(v.wpre) && v.wpre.length === 2 && v.wpre.every(x => +x >= 0) ? v.wpre.map(x => Math.min(1e9, Math.floor(+x) || 0)) : null }); }
   for (const k in (o.blocks || {})) if (PUB.test(k)) blocks.set(k, new Set((o.blocks[k] || []).filter(v => PUB.test(v)).slice(0, 200)));
   for (const k in (o.pairs || {})) if (/^[0-9a-f]{16}\|[0-9a-f]{16}$/.test(k)) { const v = o.pairs[k] || {}; pairT.set(k, { s: +v.s || 0, m: +v.m || 0, c: +v.c || 0 }); }
   for (const e of (o.pend || [])) if (Array.isArray(e) && /^[0-9a-f]{16}>[0-9a-f]{16}$/.test(e[0]) && Date.now() - e[1] < REQ_TTL) pend.set(e[0], { t: +e[1] });
@@ -328,6 +350,7 @@ try {
   for (const e of (o.news || [])) if (Array.isArray(e) && PUB.test(e[0]) && Array.isArray(e[1])) news.set(e[0], e[1].filter(x => x && PUB.test(x.p) && Date.now() - x.t < REQ_TTL).map(x => ({ p: x.p, ok: x.ok ? 1 : 0, t: +x.t })).slice(-30));
   console.log('Restored ' + known.size + ' players, ' + [...links.values()].reduce((a, v) => a + v.size, 0) / 2 + ' friendships, ' + pend.size + ' waiting requests, from ' + LINKS_FILE);
 } catch (e) {}
+try { codeBoot(); } catch (e) { console.log('friend numbers could not be put in order: ' + (e && e.message)); }   /* (v273: everybody remembered takes their friend number back) */
 { const ev = process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY ? makeVapid(process.env.VAPID_PUBLIC_KEY.trim(), process.env.VAPID_PRIVATE_KEY.trim()) : null;
   let dv = null; const seed = process.env.VAPID_SEED || process.env.RENDER_SERVICE_ID || process.env.RENDER_EXTERNAL_HOSTNAME;
   if (seed) { try { const d = crypto.createHash('sha256').update('ballpit-vapid:' + seed).digest(), e = crypto.createECDH('prime256v1'); e.setPrivateKey(d); dv = makeVapid(b64u(e.getPublicKey()), b64u(d)); } catch (x) { dv = null; } }   // (the same keys every time this server starts, even with nothing saved: phones signed up for notifications keep getting them)
@@ -539,8 +562,8 @@ const seenInRoom = (p, r) => { if (!r) return false; for (const q of r.players.v
 function noChatSet(p, off) { p.noChat = !!off; const k = p.pub && known.get(p.pub); if (k && !!k.noChat !== !!off) { k.noChat = off ? 1 : 0; knownDirty = true; linksDirty = true; } }
 const peerInfo = (pub, viewer) => {   // what one player is told about another: their name and ball always, the rest only as far as they share it
   const k = known.get(pub) || {}, q = byPub.get(pub), sh = shareOf(pub), pr = viewer ? pairT.get(pairK(pub, viewer)) : null, on = live(q);
-  return { pub, code: codeOf(pub), name: q ? q.name : (k.name || ''), color: q ? q.color : (k.color || '#cccccc'), color2: q ? q.color2 : (k.color2 || '#ffffff'), pat: q ? q.pat | 0 : (k.pat | 0),
-    on: sh.on && on ? 1 : 0, hid: sh.on ? 0 : 1, w: sh.on && q && q.room ? (q.room.priv ? -1 : q.room.id) : 0, last: sh.last ? (on && sh.on ? Date.now() : (k.last || 0)) : 0, b: sh.beat ? k.beat | 0 : -1,
+  return { pub, code: codeFor(pub), name: q ? q.name : (k.name || ''), color: q ? q.color : (k.color || '#cccccc'), color2: q ? q.color2 : (k.color2 || '#ffffff'), pat: q ? q.pat | 0 : (k.pat | 0),
+    on: sh.on && on ? 1 : 0, hid: sh.on ? 0 : 1, w: sh.on && q && q.room ? (q.room.priv ? -1 : q.room.id) : 0, last: sh.last ? (on && sh.on ? Date.now() : (k.last || 0)) : 0, b: sh.beat ? k.beat | 0 : -1, bs: sh.beat && k.bs ? k.bs : undefined,
     fr: sh.fr ? linkSet(pub).size : -1, first: sh.since ? k.first || 0 : 0, fe: k.firstEst ? 1 : 0, since: pr ? pr.s : 0, dm: pr ? pr.m : 0, dv: sh.on && on && dvOf(q) ? 1 : 0, pg: sh.on && on ? pgOf(pub) : 0, ach: k.ach || [], noch: noChatOf(pub) ? 1 : 0 };
 };
 function pgOf(pub) {   // (v234) the private game this player made, if it is open: [still getting it ready (in the menus): 1 or 0, how many people are in it, which level]
@@ -586,6 +609,12 @@ const owBook = B => {
   return B.ow;
 };
 const owAdd = (B, k, q, t) => P.bookAdd(owBook(B), k, q, t);
+/* (v273) what players build is in their colours. A world keeps, beside who built what (the owner book), each builder's two colours as they were when that builder last built there:
+   oc: { owner number: [main colour, second colour] }. It goes wherever the owner book goes (the welcome, a rebuilt world, the public world's memory, a host's own world), and a
+   change is told to everybody in the world (oc). At most 400 builders a world */
+const cleanOc = o => { const out = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { const v = o[k]; if (n >= 400) break; if (/^\d{1,10}$/.test(k) && Array.isArray(v) && HEX.test(v[0]) && HEX.test(v[1])) { out[k] = [String(v[0]).toLowerCase(), String(v[1]).toLowerCase()]; n++; } } return out; };
+function ocNote(r, p) { const B = bstate(r); if (!B || !p || !HEX.test(p.color) || !HEX.test(p.color2)) return; const oc = B.oc && typeof B.oc === 'object' ? B.oc : (B.oc = {}), t = String(p.otag >>> 0), c = [p.color.toLowerCase(), p.color2.toLowerCase()], was = oc[t];
+  if (was && was[0] === c[0] && was[1] === c[1]) return; if (!was && Object.keys(oc).length >= 400) return; oc[t] = c; broadcast(r, { t: 'oc', o: p.otag >>> 0, c }); }
 const owDel = (B, k, q, t) => P.bookDel(owBook(B), k, q, t);
 function owDiff(B, fn) {   // run something that may take records off the lists, and take their owners off the book with them
   const before = {}; for (const n in P.BOOK_K) before[n] = (B[n] || []).slice();
@@ -601,7 +630,7 @@ function owFill(B, tag) {   // every record has an owner: any without one (an ol
 function owCounts(B, k, name) {   // how many of one kind each player has built here
   const m = new Map(), rd = P.bookReader(owBook(B)); for (const q of (B[name] || [])) { const t = rd(k, q); if (t !== undefined) m.set(t, (m.get(t) || 0) + 1); } return m;
 }
-const bOut = B => ({ props: B.props, gates: B.gates, misc: B.misc, cps: B.cps, dels: B.dels, ow: owBook(B) });
+const bOut = B => ({ props: B.props, gates: B.gates, misc: B.misc, cps: B.cps, dels: B.dels, ow: owBook(B), oc: B.oc || undefined });
 const bstate = r => { if (!r) return null; const b = r.priv || (r.build = r.build || { props: [], cps: [], gates: [], misc: [] }); if (!b.dels) b.dels = []; return b; };   // what has been built in a world: a friend's world keeps it with the game, a public world keeps it until the map changes
 const rslot = r => (r && r.priv ? r.priv.slot : curSlot);
 const privKey = pub => 'p' + pub;
@@ -1395,7 +1424,7 @@ function barOut(q, why, until) {   // out of the game, with a reason their game 
 }
 function admList(a) {   // every player now, the ones seen in the last three days, the bans and the dev team
   const now = Date.now(), fr = links.get(a.pub) || new Set(), on = [], seen = new Set();
-  const look = (pub, x) => ({ pub, code: codeOf(pub), name: x.name || '', color: HEX.test(x.color) ? x.color : '#ff4d4d', color2: HEX.test(x.color2) ? x.color2 : '#ffffff', pat: x.pat | 0, fr: fr.has(pub) ? 1 : 0, nb: mods.nob[pub] ? 1 : 0, nc: mods.noc[pub] ? 1 : 0, ban: banLive(mods.bans[pub]) ? 1 : 0, dev: mods.devs[pub] ? 1 : 0 });
+  const look = (pub, x) => ({ pub, code: codeFor(pub), name: x.name || '', color: HEX.test(x.color) ? x.color : '#ff4d4d', color2: HEX.test(x.color2) ? x.color2 : '#ffffff', pat: x.pat | 0, fr: fr.has(pub) ? 1 : 0, nb: mods.nob[pub] ? 1 : 0, nc: mods.noc[pub] ? 1 : 0, ban: banLive(mods.bans[pub]) ? 1 : 0, dev: mods.devs[pub] ? 1 : 0 });
   const named = (pub, nm) => !!String(nm || '').trim() || !!mods.devs[pub];   // (the same players as the Add a friend list: only people with a name. Somebody who never picked one is not listed, unless they are on the dev team)
   for (const q of allConns()) {
     if (!q.pub || seen.has(q.pub) || !live(q)) continue;
@@ -1559,6 +1588,7 @@ wss.on('connection', (ws, req) => {
   const wsOnMsg = TEST_LAG > 0 ? fn => { p.reMsg = fn; ws.on('message', (a, b) => setTimeout(() => fn(a, b), TEST_LAG)); } : fn => { p.reMsg = fn; ws.on('message', fn); };   /* (v263: p.reMsg: a message handled again a moment later, see mapWait) */   // (tests only: TEST_LAG holds back every message from a device that long, like a far-away player)
   wsOnMsg((raw, isBinary) => {
     useIn((raw && raw.length || 0) + 8);
+    if (p.twin) return;   /* (v273: this profile has moved to a newer connection: nothing more is taken from this one) */
     p.lastMsg = Date.now(); p.bytes = (p.bytes || 0) + (raw && raw.length || 0);
     if (++p.msgs > 200 || p.bytes > 6e6) return;      // simple flood protection (positions alone can be 60 a second; a whole world sent back after a restart is a few MB). Far past that, the connection is closed
     if (isBinary) {                                   // a position update: [0x70][slot u16][x/2 u16][y u16 (65535 = dead)][vx/5 i8][vy/20 i8][time u15 | grounded<<15]
@@ -1590,7 +1620,11 @@ wss.on('connection', (ws, req) => {
       const capped = !m.lobby && siteFull(p);   // (everybody who can play at once is playing: they wait on the main menu, still connected, and get in as soon as somebody leaves)
       const lobby = m.lobby || capped ? 1 : 0, wasOn = p.lobby;   // lobby: the player is only on the main menu. Connected for friends, but not in any world and nobody sees them
       p.color = cleanColor(m.color, '#ff4d4d'); p.color2 = cleanColor(m.color2, '#ffffff'); p.pat = cleanPat(m.pat);
-      if (typeof m.dev === 'string' && DEV.test(m.dev)) { p.pub = pubOf(m.dev); p.otag = P.hash32('o:' + m.dev) & 0xffffff; }   // (otag: whose base is whose, the same number the player's device works out)
+      if (typeof m.dev === 'string' && DEV.test(m.dev)) { p.pub = pubOf(m.dev); p.otag = P.hash32('o:' + m.dev) & 0xffffff; }
+      /* (v273) one profile plays in one place at a time. The same profile arriving on another connection (a backup loaded on a second device, a second tab) is the same
+         person: the older connection is told and leaves at once, before anything else happens, so they are never in the game twice. (A device that only lost its
+         connection and came back is the same thing: its old, dead connection goes.) */
+      if (p.pub && !(TEST_HOOKS && m.side)) {   /* (m.side: tests only, a helper connection speaking for a page that is open) */ const old = byPub.get(p.pub); if (old && old !== p && !old.twin) { old.twin = true; try { send(old, { t: 'twin' }); } catch (x) {} try { leave(old); } catch (x) { errLog('twin', x); } if (byPub.get(p.pub) === old) byPub.delete(p.pub); setTimeout(() => { try { old.ws.close(4004, 'twin'); } catch (e) {} }, 250); } }   // (otag: whose base is whose, the same number the player's device works out)
       if (!p.keyOk && !p.akDone && typeof m.ak === 'string' && m.ak) { p.akDone = true; p.admSt = admCheck(m.ak, ip); p.keyOk = p.admSt === 'ok'; }   // (an owner's device sends its key with hello: it is let in even when the game is closed)
       p.showDev = !!m.dsh; setRole(p); if (p.role || m.dv) p.admTell = true;   // (an owner or a dev; m.dv: this device thinks it is one, and must hear if that changed)
       if (p.pub) { lastIp.delete(p.pub); lastIp.set(p.pub, ip); if (lastIp.size > 20000) lastIp.delete(lastIp.keys().next().value); }
@@ -1629,7 +1663,7 @@ wss.on('connection', (ws, req) => {
       const nameLeft = setName(p, nm);
       noChatSet(p, !!m.nochat); seeSet(p, m);
       if (p.pub) { if (Array.isArray(m.ach)) achAdd(p.pub, m.ach.slice(0, ACH_MAX), false); send(p, { t: 'achall', ids: (known.get(p.pub) || {}).ach || [], chat: chatAchInfo() }); }
-      if (p.pub) { const k = known.get(p.pub); k.color = p.color; k.color2 = p.color2; k.pat = p.pat | 0; k.last = Date.now(); if (m.beat != null) k.beat = Math.max(0, Math.min(999, m.beat | 0)); knownDirty = true; if (Array.isArray(m.w) && m.w.length >= 3 && m.w.length <= 6) { const w = m.w, ch = w.length === 6 ? [w[2] ? 'inf' : '', w[3] ? 'nc' : '', w[4] >= 0 ? 'mon' : ''] : null; walNote(p, w[0], w[1], w[2], ch, w.length === 6 && w[4] >= 0 ? [w[4], w[5]] : null); } }   // (w: their public-world money, as their device has it)
+      if (p.pub) { const k = known.get(p.pub); k.color = p.color; k.color2 = p.color2; k.pat = p.pat | 0; k.last = Date.now(); if (m.beat != null) k.beat = Math.max(0, Math.min(999, m.beat | 0)); if (cleanBs(m.bs)) k.bs = cleanBs(m.bs); knownDirty = true; if (Array.isArray(m.w) && m.w.length >= 3 && m.w.length <= 6) { const w = m.w, ch = w.length === 6 ? [w[2] ? 'inf' : '', w[3] ? 'nc' : '', w[4] >= 0 ? 'mon' : ''] : null; walNote(p, w[0], w[1], w[2], ch, w.length === 6 && w[4] >= 0 ? [w[4], w[5]] : null); } }   // (w: their public-world money, as their device has it)
       if (room) {
         room.players.set(p.id, p);
         const myFin = p.pub && room.finPub && room.finPub.get(p.pub);   // (finished this round already, then left and came back: the crown and the place are still theirs)
@@ -1639,16 +1673,16 @@ wss.on('connection', (ws, req) => {
         if (online > usage.pkPl) { usage.pkPl = online; usage.pkPlAt = Date.now(); }
         send(p, {
           t: 'welcome', v: GAME_V, elv: room.world && room.world.elv ? room.world.elv.filter(e => e.s0 && !e.gone).map(e => [e.uid, ...P.elvRun(e)]) : [], taken: takenList(room), jdr: jdrSnap(room, Date.now()), jks: jackSeedOf(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
-          name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: rslot(room), sd: seedOfSlot(rslot(room)), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
-          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, mk: room.mk | 0, sh: room.sh === false ? 0 : 1, jk: room.jk, jks: room.jks >>> 0, pur: (room.pp && p.pub && room.pp.get(p.pub)) || undefined /* (v272: what this player had when the map was saved) */ } : undefined,
-          players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeOf(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
+          name: p.name, code: p.pub ? codeFor(p.pub) : '', nameLeft, slot: rslot(room), sd: seedOfSlot(rslot(room)), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
+          build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, oc: room.priv.oc || undefined, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, mk: room.mk | 0, sh: room.sh === false ? 0 : 1, jk: room.jk, jks: room.jks >>> 0, pur: (room.pp && p.pub && room.pp.get(p.pub)) || undefined /* (v272: what this player had when the map was saved) */ } : undefined,
+          players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeFor(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
         });
         p.dver = null; if (room.world) { send(p, doorPacket(room)); plankSend(room, room.world.see, p); }
         if (room.bots && room.bots.length) send(p, { t: 'bj', b: room.bots.map(botInfo) });
         if (room.botTl && room.botTl.size) for (const q of room.botTl.values()) send(p, { t: 'pobj', g: q, bot: 1, bulk: 1 });
-        broadcast(room, { t: 'join', id: p.id, pub: p.pub, ot: p.otag || 0, code: p.pub ? codeOf(p.pub) : '', name: p.name, color: p.color, color2: p.color2, pat: p.pat, dv: dvOf(p), n: room.players.size, crown: myFin && !room.priv ? myFin : 0 }, p);
+        broadcast(room, { t: 'join', id: p.id, pub: p.pub, ot: p.otag || 0, code: p.pub ? codeFor(p.pub) : '', name: p.name, color: p.color, color2: p.color2, pat: p.pat, dv: dvOf(p), n: room.players.size, crown: myFin && !room.priv ? myFin : 0 }, p);
       } else {
-        send(p, { t: 'welcome', lobby: 1, v: GAME_V, id: p.id, name: p.name, code: p.pub ? codeOf(p.pub) : '', nameLeft, slot: curSlot, next: nextAt(curSlot), now: Date.now(), online, peak });
+        send(p, { t: 'welcome', lobby: 1, v: GAME_V, id: p.id, name: p.name, code: p.pub ? codeFor(p.pub) : '', nameLeft, slot: curSlot, next: nextAt(curSlot), now: Date.now(), online, peak });
       }
       if (p.admTell || p.admSt) { const r = roleMsg(p); if (p.admSt) r.kst = p.admSt; send(p, r); p.admTell = false; p.admSt = ''; }   // (owner, dev or nobody, and whether the key this device keeps still works)
       if (p.pub) {
@@ -1827,6 +1861,7 @@ wss.on('connection', (ws, req) => {
       (e.props || []).forEach(q => worldAdd.prop(r, q, true)); (e.gates || []).forEach(q => worldAdd.gate(r, q)); (e.misc || []).forEach(q => worldAdd.misc(r, q)); (e.dels || []).forEach(q => worldAdd.del(r, q));
       if (Object.keys(e).length) { e.ow = ow; e.t = 'pb'; broadcast(r, e, p); }
     } else if (m.t === 'pobj') {   // a teeter-totter or a floor booster, built in a friend's world
+      try { if (p.room) ocNote(p.room, p); } catch (x) {}   /* (v273: the builder's colours, for what they build) */
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
       const r = p.room; if (!bstate(p.room) || !Array.isArray(m.g) || !((m.g.length === 5 && m.g[0] === 'mg') || (m.g.length === 4 && (m.g[0] === 'base' || m.g[0] === 'see' || m.g[0] === 'pad' || m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl' || m.g[0] === 'pwr')) || ((m.g.length === 6 || m.g.length === 8) && m.g[0] === 'elv') || (m.g.length === 5 && (m.g[0] === 'por' || m.g[0] === 'rope')) || (m.g.length === 6 && m.g[0] === 'por')) || !m.g.slice(1).every(Number.isFinite) || bstate(r).misc.length >= ROOM_MISC || ((m.g[0] === 'see' || m.g[0] === 'por' || m.g[0] === 'rope') && bstate(r).misc.filter(q => q[0] === m.g[0]).length >= 80) || (m.g[0] === 'rope' && !P.ropeOk(roomWorld(r), m.g)) || (m.g[0] === 'elv' && bstate(r).misc.filter(q => q[0] === 'elv').length >= 40)) return;
       if (!addOk(p)) return;
@@ -1938,7 +1973,7 @@ wss.on('connection', (ws, req) => {
       const B = r.priv; B.props.length = 0; B.gates.length = 0; B.misc.length = 0; B.cps.length = 0; B.dels.length = 0;
       const take = (key, ok, cap) => { for (const q of (Array.isArray(o[key]) ? o[key] : []).slice(0, cap)) { const c = ok(q); if (c) B[key].push(c); } };
       take('props', okProp, ROOM_PROPS); take('gates', okGate, ROOM_GATES); take('misc', okMisc, ROOM_MISC); take('cps', okCp, ROOM_CPS); take('dels', okDel, ROOM_DELS);
-      B.ow = o.ow && typeof o.ow === 'object' ? o.ow : {}; owFill(B, r.priv.hostTag >>> 0);   // (who built what comes with it; anything without an owner is the host's)
+      B.ow = o.ow && typeof o.ow === 'object' ? o.ow : {}; owFill(B, r.priv.hostTag >>> 0); B.oc = cleanOc(o.oc);   /* (v273: and the builders' colours) */   // (who built what comes with it; anything without an owner is the host's)
       r.world = null; r.priv.ready = true; r.priv.seedAt = Date.now(); r.priv.seeded = false; if (!r.taken || !r.taken.size) r.taken = privTakenGet(r);
       /* (v270) treasure: a block is remembered as dug out only while the world still has it changed. A map played fresh again (a standard map never keeps its digging) has all its treasure back */
       try { if (r.taken && r.taken.size && [...r.taken.keys()].some(k => k[0] === 'd')) { const mW = roomMap(r).W | 0, chg = new Set();   /* (only when there is such a key: the map was played a moment ago, so it is still at hand) */ for (const e of B.misc) if (e && e[0] === 'tl') chg.add(e[2] * mW + e[1]); for (const k of [...r.taken.keys()]) if (k[0] === 'd' && !chg.has(+k.slice(1))) r.taken.delete(k); } } catch (x) { errLog('dig keys', x); }   // (what was taken here a moment ago, before the host left and came back, stays taken)
@@ -2013,6 +2048,7 @@ wss.on('connection', (ws, req) => {
       if (B.dels.some(e => e.length === q.length && e.every((v, i) => v === q[i]))) return;
       B.dels.push(q); owAdd(B, 'd', q, p.otag >>> 0); worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p);
     } else if (m.t === 'pgate') {   // a gate and its trigger, built in a friend's world
+      try { if (p.room) ocNote(p.room, p); } catch (x) {}
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
       const r = p.room; if (!bstate(p.room) || !Array.isArray(m.g) || !okGate(m.g) || !m.g.every(Number.isFinite) || !P.gateOkH(Math.round(m.g[2])) || bstate(r).gates.length >= ROOM_GATES) return;
       if (!addOk(p)) return;
@@ -2020,6 +2056,7 @@ wss.on('connection', (ws, req) => {
       (r.mown || (r.mown = new Map())).set('g,' + e.slice(0, 5).join(','), p.otag >>> 0);   // (the same rule every device uses: no gate, and no plate of one, in a no-build circle)
       bstate(r).gates.push(e); owAdd(bstate(r), 'g', e, p.otag >>> 0); worldAdd.gate(r, e); broadcast(r, { t: 'pgate', g: e, o: p.otag >>> 0 }, p);
     } else if (m.t === 'padd' || m.t === 'pcp') {   // somebody built something in a friend's world: everyone there gets it
+      try { if (p.room) ocNote(p.room, p); } catch (x) {}
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
       const r = p.room; if (!bstate(p.room)) return;
       if (!addOk(p)) { if (m.t === 'padd' && Number.isFinite(m.x) && Number.isFinite(m.y)) send(p, { t: 'pno', k: m.k | 0, x: Math.round(m.x), y: Math.round(m.y), fast: 1 }); return; }   // (faster than anybody builds by hand: that one is not built, and the builder's device is told so, so it takes it back at once instead of keeping something this world does not have)
@@ -2048,7 +2085,7 @@ wss.on('connection', (ws, req) => {
       const browse = !raw;   // nothing typed: everybody who has played (online first, then the most recent). Typing searches by name or friend number.
       known.forEach((k, pub) => {
         if (pub === p.pub) return;
-        const code = codeOf(pub), q2 = byPub.get(pub), on = live(q2) ? (q2.room || true) : null, nm = q2 ? q2.name : k.name, last = on ? now : k.last;
+        const code = codeFor(pub), q2 = byPub.get(pub), on = live(q2) ? (q2.room || true) : null, nm = q2 ? q2.name : k.name, last = on ? now : k.last;
         if (!nm || (!k.played && !on) || (!on && k.last < Date.now() - STALE_MS && !(mine && mine.has(pub)))) return;   // (and nobody who has been away for a month: they are only still there for their friends)   // (only people who have really played: somebody who opened the page for a moment is not listed)
         if (blocked(p.pub, pub)) return;   // (nobody you blocked, and nobody who blocked you)
         const sh = shareOf(pub), linked = !!(mine && mine.has(pub));
@@ -2075,12 +2112,12 @@ wss.on('connection', (ws, req) => {
           pend.delete(back); addLink(p.pub, m.to);
           const gp = gone.get(p.pub), gq = gone.get(m.to); if (gp) gp.delete(m.to); if (gq) gq.delete(p.pub);
           send(p, { t: 'tok', pub: m.to }); sendLinks(p);
-          if (live(q)) { send(q, { t: 'tres', list: [{ pub: p.pub, code: codeOf(p.pub), name: p.name, ok: 1, t: now }] }); sendLinks(q); }
+          if (live(q)) { send(q, { t: 'tres', list: [{ pub: p.pub, code: codeFor(p.pub), name: p.name, ok: 1, t: now }] }); sendLinks(q); }
           else { let l = news.get(m.to); if (!l) news.set(m.to, l = []); l.push({ p: p.pub, ok: 1, t: now }); if (l.length > 30) l.shift(); }
           return;
         }
         pend.set(p.pub + '>' + m.to, { t: now }); linksDirty = true;
-        if (live(q)) send(q, { t: 'treq', pub: p.pub, code: codeOf(p.pub), name: p.name, color: p.color, color2: p.color2, pat: p.pat | 0 });
+        if (live(q)) send(q, { t: 'treq', pub: p.pub, code: codeFor(p.pub), name: p.name, color: p.color, color2: p.color2, pat: p.pat | 0 });
         send(p, { t: 'tsent', pub: m.to, name: tn, off: live(q) ? 0 : 1 });
         pushTo(m.to, 'r', [(p.name || 'Someone') + ' wants to be your friend', 'Open ballpit.party to answer'], 'req-' + p.pub);
       } else {
@@ -2088,7 +2125,7 @@ wss.on('connection', (ws, req) => {
         if (blocked(p.pub, m.to)) { pend.delete(k); return; }
         if (!pr || Date.now() - pr.t > REQ_TTL) { pend.delete(k); return send(p, { t: 'tno', pub: m.to, why: 'old' }); }
         pend.delete(k); linksDirty = true;
-        const tell = ok => { if (live(q)) send(q, { t: 'tres', list: [{ pub: p.pub, code: codeOf(p.pub), name: p.name, ok, t: Date.now() }] }); else { let l = news.get(m.to); if (!l) news.set(m.to, l = []); l.push({ p: p.pub, ok, t: Date.now() }); if (l.length > 30) l.shift(); linksDirty = true; } pushTo(m.to, 'r', [(p.name || 'Someone') + (ok ? ' accepted your friend request' : ' said not now to your friend request'), ok ? 'You are friends now' : 'Open ballpit.party to see'], 'ans-' + p.pub); };   // the one who asked sees the answer now, or the next time they are on
+        const tell = ok => { if (live(q)) send(q, { t: 'tres', list: [{ pub: p.pub, code: codeFor(p.pub), name: p.name, ok, t: Date.now() }] }); else { let l = news.get(m.to); if (!l) news.set(m.to, l = []); l.push({ p: p.pub, ok, t: Date.now() }); if (l.length > 30) l.shift(); linksDirty = true; } pushTo(m.to, 'r', [(p.name || 'Someone') + (ok ? ' accepted your friend request' : ' said not now to your friend request'), ok ? 'You are friends now' : 'Open ballpit.party to see'], 'ans-' + p.pub); };   // the one who asked sees the answer now, or the next time they are on
         if (m.t === 'tden') { tell(0); return; }
         if (linkSet(p.pub).size >= MAX_LINKS || linkSet(m.to).size >= MAX_LINKS) return send(p, { t: 'tno', pub: m.to, why: 'full' });
         addLink(p.pub, m.to);
@@ -2138,7 +2175,7 @@ wss.on('connection', (ws, req) => {
       const want = cleanName(m.name) || p.name, left = setName(p, want);
       send(p, { t: 'name', name: p.name, left, denied: want !== p.name ? 1 : 0 });
       p.color = cleanColor(m.color, p.color); p.color2 = cleanColor(m.color2, p.color2); p.pat = cleanPat(m.pat);
-      if (p.pub && known.get(p.pub)) { known.get(p.pub).color = p.color; known.get(p.pub).color2 = p.color2; known.get(p.pub).pat = p.pat | 0; if (m.beat != null) known.get(p.pub).beat = Math.max(0, Math.min(999, m.beat | 0)); knownDirty = true; }
+      if (p.pub && known.get(p.pub)) { known.get(p.pub).color = p.color; known.get(p.pub).color2 = p.color2; known.get(p.pub).pat = p.pat | 0; if (m.beat != null) known.get(p.pub).beat = Math.max(0, Math.min(999, m.beat | 0)); if (cleanBs(m.bs)) known.get(p.pub).bs = cleanBs(m.bs); knownDirty = true; }
       if (p.pub) for (const b of linkSet(p.pub)) { const q = byPub.get(b); if (q) sendLinks(q); }
       if (p.room) broadcast(p.room, infoOf(p), p);
     } else if (m.t === 'bots') {   // the host switches the bots in their private world on or off

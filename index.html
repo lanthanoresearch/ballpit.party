@@ -1382,7 +1382,22 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   /* (v272) the map picked, above the list */
   #lvlModal .lvpicked{flex:none;display:flex;flex-direction:column;gap:4px;margin:0 0 8px;padding:0 4px 0 3px}
   #lvlModal .lvpicked .lvpkh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 4px}
-  #lvlModal .lvpicked .lvb{cursor:default}
+  #lvlModal .lvpicked .lvb.lvnow{border-color:var(--accent,#ffd23d);background:linear-gradient(180deg,#3a3355,#2c2644)}
+  #lvlModal .lvpicked .lvb.lvnow.sel{box-shadow:0 0 0 2px rgba(255,210,61,.35)}
+  #lvlModal .lvpicked{border-bottom:2px solid rgba(232,220,192,.18);padding-bottom:10px}
+  /* (v273) a world's number: seven figures in a pill; a unique map shows its kind */
+  #lvlModal .lvb .lnum.wn{width:auto;min-width:74px;padding:0 8px;border-radius:14px;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  #lvlModal .lvb .lnum.un .ic{width:18px;height:18px}
+  /* (v273) a profile never squeezes its parts: when it is taller than the screen, the whole card scrolls (the box with how a friend looks on your map and their alerts was cut off, with no way to reach the rest) */
+  .profcard>*{flex:none}
+  .lookbuilt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+  .lookbuilt>div{flex:1 1 64px;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;border:2px solid rgba(232,220,192,.3);border-radius:var(--wob);background:#3b4a63}
+  .lookbuilt canvas{width:56px;height:56px}
+  .lookbuilt span{font-size:12px;opacity:.85}
+  .pbeat .pbmore{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;opacity:.92}
+  .pbeat .pbmore .pbm{display:inline-flex;align-items:center;gap:6px}
+  .pbeat .pbmore .pbm .ic{width:15px;height:15px;color:var(--accent,#ffd23d)}
+  .pbeat .pbmore .pbm.zero{opacity:.55}
   #lvlModal .lvfoot #lvRestart{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;padding:12px}
   #lvlModal .lvfoot #lvRestart.hide{display:none}
   #lvlModal .lvfoot #lvRestart .ic{width:20px;height:20px}#lvGrid .lvb.lvu .lnum.un{display:grid;place-items:center;background:rgba(197,139,255,.18);color:#c58bff}#lvGrid .lvb.lvu .lnum.un .ic{width:16px;height:16px}#lvGrid .lvb.lvu .lsm{white-space:normal;line-height:1.25}
@@ -1406,7 +1421,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 272; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 273; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1791,6 +1806,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <h4><span data-ic="ball"></span> Ball colour</h4><div class="sw" id="colors1"></div>
       <h4><span data-ic="spark"></span> Pattern</h4><div class="pats" id="pats"></div>
       <h4><span data-ic="spark"></span> Pattern colour</h4><div class="sw" id="colors2"></div>
+      <h4><span data-ic="plus"></span> What you build</h4><div class="small dim">Blocks, balls, springs and portals you put down are in your colours: the ball colour, with the pattern colour for the details. What is already built keeps the colours you had when you last built in that world.</div><div class="lookbuilt" id="lookBuilt"></div>
       <p class="small dim">Other players see your changes with a little sparkle.</p>
     </section>
     <section class="pane on" data-pane="controls">
@@ -2206,8 +2222,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   <div class="chead"><button id="lvBack" class="btn dmback hide" type="button" aria-label="Back to all levels"><svg class="ic"><use href="#i-left"/></svg></button><h3 id="lvTitle">Maps</h3><button id="lvX" class="xbtn" type="button" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div class="lvl">
     <div class="lvleft">
+      <div id="lvPicked" class="lvpicked hide" aria-label="Your current map"></div>
       <div class="lvfil" id="lvFil" role="tablist" aria-label="Which maps"><button type="button" role="tab" data-f="all" class="on">All</button><button type="button" role="tab" data-f="new"><span data-ic="dice"></span>New</button><button type="button" role="tab" data-f="mine"><i class="k mine"></i>Saved</button><button type="button" role="tab" data-f="played"><span data-ic="clock"></span>Played</button><button type="button" role="tab" data-f="classic"><span data-ic="trophy"></span>Classic</button><button type="button" role="tab" data-f="beat"><span data-ic="crown"></span>Beaten</button></div>
-      <div id="lvPicked" class="lvpicked hide" aria-label="The map picked"></div>
       <div id="lvGrid" role="listbox" aria-label="Levels"></div>
       <div class="lvnew" id="lvSeedBar" role="group" aria-labelledby="lvNewH">
         <div class="lvnewh"><b id="lvNewH">Play a new map</b><small>Every number from 1 to 1,000,000 is a world of its own, the same every time. The 50 classic maps are numbered on their own, 1 to 50.</small></div>
@@ -2381,8 +2397,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=272"></script>
-<script src="physics.js?v=272"></script>
+<script src="maps.js?v=273"></script>
+<script src="physics.js?v=273"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2402,9 +2418,9 @@ const FONT_HAND = '"Patrick Hand","Chalkboard SE","Comic Sans MS",cursive,sans-s
 const smoothLook = () => document.documentElement.getAttribute('data-vs') === 'smooth';   // the Smooth look: clean lines and a plain font everywhere. Classic is hand-drawn
 let FONT = smoothLook() ? FONT_SMOOTH : FONT_HAND;
 const PALETTE = ['#ff4d4d', '#ff8a3d', '#ffd23d', '#a3e635', '#34d058', '#2ec4b6', '#38bdf8', '#6c7bff', '#8b5cf6', '#d946ef', '#ff6fb5', '#ffffff', '#bfc5d2', '#7a5c3b', '#2b2b2b', '#000000'];
-const PATTERNS = ['Solid', 'Stripe', 'Half', 'Dots', 'Rings', 'Checker'];
+const PATTERNS = ['Solid', 'Stripe', 'Half', 'Dots', 'Rings', 'Checker', 'Two stripes', 'Cross', 'Star', 'Heart', 'Spots', 'Diamond', 'Zigzag', 'Moon', 'Slanted'];   /* (v273: nine more. The server's count must match: PATTERNS in server.js) */
 const HEX = /^#[0-9a-f]{6}$/i;
-const NAME_BAD = /[^A-Za-z0-9À-ɏ _\-.!']/g;
+const NAME_BAD = /[^A-Za-z0-9À-ÖØ-öø-ɏ _\-]/g;   /* (v273: letters, numbers, a space, _ and - only; the full rule is P.nameClean, the same as the server's) */
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -2470,7 +2486,7 @@ const devShown = () => devOn() && !!settings.devShow && !!devShSrv;
 try { const o = JSON.parse(localStorage.getItem('ballrun4') || 'null'); if (o && typeof o === 'object') Object.assign(settings, o); } catch (e) {}
 function normalize() {
   const d = defaults();
-  settings.name = String(settings.name == null ? '' : settings.name).replace(NAME_BAD, '').slice(0, 12);
+  settings.name = typeof P !== 'undefined' && P.nameClean ? P.nameClean(settings.name) : String(settings.name == null ? '' : settings.name).replace(NAME_BAD, '').slice(0, 12);
   if (!HEX.test(settings.color)) settings.color = d.color;
   if (!HEX.test(settings.color2)) settings.color2 = d.color2;
   settings.pat = clamp(settings.pat | 0, 0, PATTERNS.length - 1);
@@ -3256,6 +3272,16 @@ function makeSprite(c1, c2, pat) {
   else if (pat === 3) { [[-5, -4], [5, -4], [0, 6]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 3.2, 0, TAU); g.fill(); }); }
   else if (pat === 4) { g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fill(); g.fillStyle = c1; g.beginPath(); g.arc(0, 0, 4.5, 0, TAU); g.fill(); }
   else if (pat === 5) { g.fillRect(-R, -R, R, R); g.fillRect(0, 0, R, R); }
+  /* (v273) nine more patterns */
+  else if (pat === 6) { g.fillRect(-R, -7.5, 2 * R, 4.5); g.fillRect(-R, 3, 2 * R, 4.5); }   // two stripes
+  else if (pat === 7) { g.fillRect(-R, -3, 2 * R, 6); g.fillRect(-3, -R, 6, 2 * R); }   // a cross
+  else if (pat === 8) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 4 : 9.5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); }   // a star
+  else if (pat === 9) { g.beginPath(); g.moveTo(0, 8.5); g.bezierCurveTo(-12, 0, -8, -9, 0, -3.5); g.bezierCurveTo(8, -9, 12, 0, 0, 8.5); g.fill(); }   // a heart
+  else if (pat === 10) { [[-7, -6], [1, -8], [8, -3], [-9, 2], [-1, -1], [6, 5], [-4, 8], [2, 9.5]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 2, 0, TAU); g.fill(); }); }   // spots
+  else if (pat === 11) { g.beginPath(); g.moveTo(0, -10); g.lineTo(8, 0); g.lineTo(0, 10); g.lineTo(-8, 0); g.closePath(); g.fill(); }   // a diamond
+  else if (pat === 12) { g.beginPath(); g.moveTo(-R, -2); for (let i = 0; i <= 6; i++) g.lineTo(-R + i * (2 * R / 6), i % 2 ? -6 : -1); for (let i = 6; i >= 0; i--) g.lineTo(-R + i * (2 * R / 6), i % 2 ? 1 : 6); g.closePath(); g.fill(); }   // a zigzag
+  else if (pat === 13) { g.beginPath(); g.arc(0, 0, 9.5, 0, TAU); g.fill(); g.fillStyle = c1; g.beginPath(); g.arc(4.5, -2.5, 8, 0, TAU); g.fill(); }   // a moon
+  else if (pat === 14) { for (let i = -3; i <= 3; i++) { g.save(); g.rotate(-Math.PI / 4); g.fillRect(-R * 1.5, i * 7 - 1.7, 3 * R, 3.4); g.restore(); } }   // slanted lines
   g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(-4.5, -5, 4.5, 0, TAU); g.fill();   // little shine
   g.restore();
   g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(R * 0.62, 0, 2.2, 0, TAU); g.fill();       // marker so you can see it roll
@@ -3378,6 +3404,7 @@ function rollMat(b) {
 }
 const TH_COUNT = THEMES.length;
 function loadMap(slot, next) {
+  try { if (slot !== S.slot) ownCol.clear(); } catch (e) {}   /* (v273: each world has its own builders' colours) */
   try { if (slot !== S.slot) roomPur.clear(); purSent = ''; } catch (e) {}   /* (v272: another world: other players, other purses; and this one is told what you have) */
   try { if (slot >= SOLO_BASE) { const sd = seedOfSlot(slot); if (sd >= BallMaps.CLASSIC) seedRemember(sd); } } catch (e) {}   /* (v265: the worlds you played, for Played lately in the map picker) */
   try { fogSave(true); } catch (e) {}   // (v262: what you uncovered on the map you are leaving is kept)
@@ -3521,7 +3548,9 @@ const curMk = () => S.slot >= SOLO_BASE && !S.guest ? S.slot - SOLO_BASE : -1;  
 const soloMk = () => { let k = Math.floor(+settings.soloMap || 0); if (!(k >= 0 && k < KEY_END)) k = 0; if (!isStd(k) && !solo2[k]) k = stdKey(lvOfK(k)); return k; };   // (the map picked to play)
 const soloLevel = () => lvOfK(soloMk());
 /* (v265) how a map's number is shown: the 50 classic maps are Classic #1 to #50 (seeds 0 to 49), every other one Map #its number */
-const seedLabel = i => { i = BallMaps.seedClamp(i); { const u = BallMaps.uniqOf(i); if (u) return ['', 'Blank #', 'Dirt #', 'Water #'][u] + (BallMaps.baseOf(i) - BallMaps.UNIQ0[u] + 1).toLocaleString('en-US') + (BallMaps.isOld(i) ? ', as it was' : ''); } const b = BallMaps.baseOf(i); return b < BallMaps.CLASSIC ? 'Classic #' + (b + 1) : 'Map #' + (b - BallMaps.CLASSIC + 1).toLocaleString('en-US') + (b !== i ? ', as it was' : ''); };   /* (v269: blank maps, and a world as it was laid out before v269) */
+/* (v273) a world's number is always written with seven figures (0000030, 0424243, 1000000), so every number is the same size. Unique maps are not numbered among them: they say their kind */
+const worldNum = n => String(Math.max(0, Math.floor(n))).padStart(7, '0');
+const seedLabel = i => { i = BallMaps.seedClamp(i); { const u = BallMaps.uniqOf(i); if (u) return ['', 'Blank no. ', 'Dirt no. ', 'Water no. '][u] + (BallMaps.baseOf(i) - BallMaps.UNIQ0[u] + 1) + (BallMaps.isOld(i) ? ', as it was' : ''); } const b = BallMaps.baseOf(i); return b < BallMaps.CLASSIC ? 'Classic #' + (b + 1) : 'Map #' + worldNum(b - BallMaps.CLASSIC + 1) + (b !== i ? ', as it was' : ''); };   /* (v269: blank maps, and a world as it was laid out before v269) */
 const worldNo = i => BallMaps.isUniq(i) ? BallMaps.baseOf(i) - BallMaps.UNIQ0[BallMaps.uniqOf(i)] + 1 : BallMaps.baseOf(i) - BallMaps.CLASSIC + 1, worldSeed = n => n + BallMaps.CLASSIC - 1;   /* (v265: a world's number as players see it, 1 to 1,000,000, and back) */
 const mapLabel = (k, st) => isStd(k) ? BallMaps.nameOf(lvOfK(k)) + ' (' + seedLabel(lvOfK(k)) + ')' : '“' + savedName(k, st) + '” (from ' + seedLabel(lvOfK(k, st)) + ')';
 function mapsMigrate(st, key) {   // from before v235 (one save per level): a level you built on, got from someone, named or kept as a saved state becomes a saved map under it, called by its description
@@ -3838,7 +3867,9 @@ function purseStartGuest() { if (!S.map) return; const q = purseOf(S.idx), k = g
 function pubPurse(slot) { if (!Number.isFinite(slot) || purseP.sl === slot) return; if (purseP.sl === undefined && typeof params !== 'undefined' && params && params.get('test')) { purseP.sl = slot; return; }   /* (tests only: a purse a test put there is left as it is for the first world) */ purseP.c = 0; purseP.g = 0; delete purseP.pre; purseP.sl = slot; saveWallet(); }
 const isBeaten = idx => { try { return !!JSON.parse(localStorage.getItem(BEATKEY) || '{}')[idx]; } catch (e) { return false; } };
 const beatCount = () => { try { return Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}')).length; } catch (e) { return 0; } };
-const infoMsg = () => JSON.stringify({ t: 'info', name: settings.name, color: settings.color, color2: settings.color2, pat: settings.pat, beat: beatCount() });
+/* (v273) what you have beaten, by kind: [classic maps (of 50), unique maps, worlds]. A world beaten on an older layout and on today's counts once */
+const beatSplit = () => { try { const c = new Set(), u = new Set(), w = new Set(); for (const k of Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}'))) { const s = +k; if (!Number.isInteger(s) || s < 0 || !BallMaps.seedOk(s)) continue; const b = BallMaps.baseOf(s); (b < BallMaps.CLASSIC ? c : BallMaps.isUniq(b) ? u : w).add(b); } return [c.size, u.size, w.size]; } catch (e) { return [0, 0, 0]; } };
+const infoMsg = () => JSON.stringify({ t: 'info', name: settings.name, color: settings.color, color2: settings.color2, pat: settings.pat, beat: beatCount(), bs: beatSplit() });
 setInterval(() => { const fb = $('finishbanner'); if (fb && !fb.classList.contains('hide') && performance.now() > (S.finHide || 0)) fb.classList.add('hide'); }, 300);   // ("You finished" always goes after 5 seconds, whatever happens meanwhile: falling, starting again, a new map)
 function setBeaten(idx) { try { const o = JSON.parse(localStorage.getItem(BEATKEY) || '{}'); if (!o[idx]) { o[idx] = 1; localStorage.setItem(BEATKEY, JSON.stringify(o)); } } catch (e) {} }
 let wDirty = false, lastWorldStr = '', lastSave = 0;
@@ -4254,7 +4285,17 @@ function applyDelRec(q, anim) {   // something deleted (by you or anyone in this
 /* who built each thing here (see the owner book in physics.js): every record knows its builder's number, and limits are counted from that */
 const recOwn = new WeakMap();
 const ownSet = (r, t) => { if (r && typeof r === 'object' && Number.isFinite(t)) recOwn.set(r, t >>> 0); return r; };
-const ownMe = r => ownSet(r, myTag());
+/* (v273) what players build is in their colours. A world keeps, beside who built what, each builder's two colours as they were when that builder last built there
+   (ownCol: owner number -> [main colour, second colour]). Your own are noted the moment you build; the server tells everybody (oc) and keeps the table with the world;
+   a save, a copy and a share carry it as oc, so nothing is forgotten from level to level. Something whose builder has no colours noted (the map's own things, or
+   things built before v273) keeps its usual look */
+const ownCol = new Map();
+function ocSet(t, c) { if (!Number.isFinite(t) || !Array.isArray(c) || !HEX.test(c[0]) || !HEX.test(c[1])) return; t = t >>> 0; if (!ownCol.has(t) && ownCol.size >= 400) return; ownCol.set(t, [String(c[0]).toLowerCase(), String(c[1]).toLowerCase()]); }
+function ocLoad(o) { if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) if (/^\d{1,10}$/.test(k)) ocSet(+k, o[k]); }
+function ocOut() { const used = new Set(), L = ownLists(), o = {}; for (const n in P.BOOK_K) for (const q of L[n]) { const t = recOwn.get(q); if (t !== undefined) used.add(t); } for (const [t, c] of ownCol) if (used.has(t)) o[t] = c; return o; }   // (only builders who still have something there)
+function ocMine() { try { ocSet(myTag(), [settings.color, settings.color2]); } catch (e) {} }
+const ocOfThing = d => { if (!d.bought) return null; const t = d.brec ? recOwn.get(d.brec) : undefined; return ownCol.get(t !== undefined ? t : d.ownTag >>> 0) || null; };
+const ownMe = r => { ocMine(); return ownSet(r, myTag()); };
 const ownLists = () => ({ props: S.bought || [], gates: S.boughtGates || [], misc: S.boughtMisc || [], cps: S.boughtCps || [], dels: S.dels || [] });
 function bookOut() { const b = {}, L = ownLists(); for (const n in P.BOOK_K) for (const q of L[n]) { const t = recOwn.get(q); if (t !== undefined) P.bookAdd(b, P.BOOK_K[n], q, t); } return b; }
 function ownApply(L, book, dflt) { const rd = P.bookReader(book); for (const n in P.BOOK_K) for (const q of (L[n] || [])) { if (!Array.isArray(q)) continue; const t = rd(P.BOOK_K[n], q); ownSet(q, t !== undefined ? t : dflt); } }
@@ -4352,7 +4393,7 @@ function offerSnap(slot, roomId) {   // the server knows nothing of this world: 
 }
 function sendHostBuild() {   // your own world, opened for friends: everything in it goes to the server in one go (a few big parts at most), in order, so nothing can be missed
   if (!ws || ws.readyState !== 1) return;
-  const str = JSON.stringify({ props: S.bought, gates: S.boughtGates, misc: S.boughtMisc, cps: S.boughtCps, dels: S.dels, ow: bookOut() }), n = Math.max(1, Math.ceil(str.length / 50000));
+  const str = JSON.stringify({ props: S.bought, gates: S.boughtGates, misc: S.boughtMisc, cps: S.boughtCps, dels: S.dels, ow: bookOut(), oc: ocOut() }), n = Math.max(1, Math.ceil(str.length / 50000));
   for (let i = 0; i < n; i++) { try { ws.send(JSON.stringify({ t: 'hbuild', n, i, c: str.slice(i * 50000, (i + 1) * 50000) })); } catch (e) {} }
 }
 function hostSeed(nb) {   // your own world, opened for friends: the server takes it exactly as your device has it (where everything is), since your device is its memory
@@ -4375,7 +4416,7 @@ function sendBulk(lists) {   // tell the world what you have built, 25 things at
 }
 function propCounts() { const m = new Map(); for (const q of S.bought) { const k = pkey('p', q); m.set(k, (m.get(k) || 0) + 1); } return m; }   // how many of each build this world has
 function applyPubBuild(pv) {   // what everyone in a public world has built so far (each thing only once, however often it is told). It becomes part of your world, so it is kept for when you come back
-  if (!pv || !S.world) return; const seen = S.pubKeys, rd = P.bookReader(pv.ow), take = (k, q) => { const key = pkey(k, q); if (seen.has(key)) return false; seen.add(key); return true; };
+  if (!pv || !S.world) return; try { ocLoad(pv.oc); } catch (e) {}   /* (v273: the builders' colours) */ const seen = S.pubKeys, rd = P.bookReader(pv.ow), take = (k, q) => { const key = pkey(k, q); if (seen.has(key)) return false; seen.add(key); return true; };
   const occ = new Map(), have = propCounts(), keep = (L, rec, t) => { ownSet(rec, t); L.push(rec); };
   const takeP = q => { const key = pkey('p', q), n = (occ.get(key) || 0) + 1; occ.set(key, n); return n > (have.get(key) || 0); };   // (several crates put down on the very same spot are several crates: each one counts)
   (pv.props || []).forEach(q => { const t = Array.isArray(q) ? rd('p', q) : undefined; if (Array.isArray(q) && q.length === 3 && P.propDims(q[0]).half && !mapBlock(q[1], q[2]) && takeP(q)) { const d = P.addProp(S.world, q[0], q[1], q[2]), rec = [q[0], q[1], q[2]]; d.bought = true; d.brec = rec; if (t !== undefined) d.ownTag = t; keep(S.bought, rec, t); S.rcvN++; } });
@@ -4386,6 +4427,7 @@ function applyPubBuild(pv) {   // what everyone in a public world has built so f
   (pv.dels || []).forEach(q => { if (P.coordDel(q)) return; const t = rd('d', q); if (validDel(q) && take('d', q)) { applyDelRec(q); keep(S.dels, q.slice(), t); } });
 }
 function applyPartyProps(pv) {   // what the host built is there when you arrive (and who built each thing: yours stay yours, so your limits are the same as when you left)
+  try { ocLoad(pv.oc); } catch (e) {}   /* (v273: and in whose colours) */
   const rd = P.bookReader(pv.ow), keep = (L, rec, t) => { ownSet(rec, t); L.push(rec); };
   (pv.props || []).forEach(q => { const t = Array.isArray(q) ? rd('p', q) : undefined; if (Array.isArray(q) && q.length === 3 && P.propDims(q[0]).half && !mapBlock(q[1], q[2])) { const d = P.addProp(S.world, q[0], q[1], q[2]), rec = [q[0], q[1], q[2]]; d.bought = true; d.brec = rec; if (t !== undefined) d.ownTag = t; keep(S.bought, rec, t); S.rcvN++; } });   // (remembered in the lists, so the world can be saved as a copy)
   pv = normPv(pv); (pv.dels || []).forEach(q => { const t = rd('d', q); if (P.coordDel(q) && validDel(q)) { applyDelRec(q); keep(S.dels, q.slice(), t); } });
@@ -4411,7 +4453,7 @@ function worldObj() {   // the world exactly as it is right now: everything buil
   }
   const see = w.see.map(q => [r2(q.ang), r2(q.av), r2(q.tilt), q.uid >>> 0]);
   const pickT = {}, nw = Date.now(); for (const k in S.pickLoc || {}) if (S.pickLoc[k] > nw) pickT[k] = S.pickLoc[k];
-  return { slot: S.slot, buys: S.bought, cps: S.boughtCps, gates: S.boughtGates, misc: S.boughtMisc, dels: S.dels, room: S.slot < SOLO_BASE ? S.pubRoom : undefined, rcv: S.rcvN | 0, own: S.own, ow: bookOut(), dyn, see, doors: w.doors.map(d => (d.latched ? 1 : 0)), btns: w.btns.map(q => (q.on ? 1 : 0)), doorU: w.doors.filter(d => d.latched).map(d => d.uid >>> 0), btnP: w.btns.filter(q => q.on).map(q => [q.x, q.y]), pickT, n: S.coinN, pc: S.slot >= SOLO_BASE && !S.guest ? Math.max(0, purseOf(S.idx).c | 0) : undefined, pg: S.slot >= SOLO_BASE && !S.guest ? Math.max(0, purseOf(S.idx).g | 0) : undefined };   /* (v269: pc, pg: the coins and diamonds you have in this map of yours, saved with it) */
+  return { oc: ocOut(), slot: S.slot, buys: S.bought, cps: S.boughtCps, gates: S.boughtGates, misc: S.boughtMisc, dels: S.dels, room: S.slot < SOLO_BASE ? S.pubRoom : undefined, rcv: S.rcvN | 0, own: S.own, ow: bookOut(), dyn, see, doors: w.doors.map(d => (d.latched ? 1 : 0)), btns: w.btns.map(q => (q.on ? 1 : 0)), doorU: w.doors.filter(d => d.latched).map(d => d.uid >>> 0), btnP: w.btns.filter(q => q.on).map(q => [q.x, q.y]), pickT, n: S.coinN, pc: S.slot >= SOLO_BASE && !S.guest ? Math.max(0, purseOf(S.idx).c | 0) : undefined, pg: S.slot >= SOLO_BASE && !S.guest ? Math.max(0, purseOf(S.idx).g | 0) : undefined };   /* (v269: pc, pg: the coins and diamonds you have in this map of yours, saved with it) */
 }
 function saveWorld(force, snap) {
   if (!S.world || S.slot < 0 || !S.map || S.guest) return;
@@ -4447,6 +4489,7 @@ function restoreWorld(slot) {
   try {
     const o = slot >= SOLO_BASE ? (isStd(slot - SOLO_BASE) ? null : solo2[slot - SOLO_BASE]) : JSON.parse(localStorage.getItem(WKEY) || 'null');   // (v235: a standard level always starts fresh)
     if (!o || (slot < SOLO_BASE && o.slot !== slot)) return;           // a new session (or a level you reset): everything starts fresh
+    try { ocLoad(o.oc); } catch (e) {}   /* (v273: the builders' colours come back with the save) */
     S.lvFix = slot >= SOLO_BASE && lvSaveOn(slot - SOLO_BASE) && (o.dyn || []).some(q => Array.isArray(q) && q.length < 9) ? { idx: slot - SOLO_BASE, slot, t0: Date.now(), last: null, calm: 0, n0: -1 } : null;   // (v229: a level kept as it was saved, saved by an older version that did not write down where everything lies: once it has all come to rest, where it lies is written into that save, so it opens already at rest next time)
     const w = S.world; { const n = normPv({ misc: o.misc, cps: o.cps, dels: o.dels }); o.misc = n.misc; o.cps = n.cps; o.dels = n.dels; }
     if (slot >= SOLO_BASE) { const who0 = savedWho(o); (o.dels || []).forEach(q => { if (P.coordDel(q) && validDel(q)) { const t = who0('d', q); applyDelRec(q); S.dels.push(ownSet(q.slice(), t)); } }); }   // (the map's own portals and boosters that were deleted: before anything built goes in)
@@ -5412,9 +5455,22 @@ const selMusic = makeSelect($('selMusic'), [{ v: 'adaptive', label: 'Fits the mo
 
 // ball look
 const previewCtx = $('preview').getContext('2d');
+/* (v273) Customize also shows what you build: a block, a ball, a spring and a portal in your two colours, drawn as the game draws them */
+const LOOK_BUILT = [['crate', 'Blocks'], ['ball', 'Balls'], ['spring', 'Springs'], ['portal', 'Portals']];
+function lookBuiltDraw() {
+  const box = $('lookBuilt'); if (!box) return;
+  if (!box.children.length) for (const [k, n] of LOOK_BUILT) { const d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 112; c.setAttribute('data-k', k); c.setAttribute('role', 'img'); c.setAttribute('aria-label', n + ' in your colours'); const s = document.createElement('span'); s.textContent = n; d.appendChild(c); d.appendChild(s); box.appendChild(d); }
+  const c1 = settings.color, c2 = settings.color2, ink = '#1a1420';
+  for (const cv of box.querySelectorAll('canvas')) { const g = cv.getContext('2d'), k = cv.getAttribute('data-k'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 112, 112); g.setTransform(2, 0, 0, 2, 0, 0); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = ink; g.lineWidth = 2.4;
+    if (k === 'crate') { g.fillStyle = c1; g.beginPath(); g.rect(10, 10, 36, 36); g.fill(); g.stroke(); g.beginPath(); g.moveTo(14, 14); g.lineTo(42, 42); g.moveTo(42, 14); g.lineTo(14, 42); g.lineWidth = 4.6; g.stroke(); g.strokeStyle = c2; g.lineWidth = 2.2; g.stroke(); }
+    else if (k === 'ball') { g.fillStyle = c1; g.beginPath(); g.arc(28, 28, 17, 0, TAU); g.fill(); g.stroke(); g.fillStyle = c2; g.beginPath(); g.arc(22, 23, 5.2, 0, TAU); g.fill(); g.lineWidth = 1.4; g.stroke(); g.lineWidth = 1.8; g.beginPath(); g.moveTo(28, 28); g.lineTo(40, 34); g.stroke(); }
+    else if (k === 'spring') { g.fillStyle = c1; g.beginPath(); g.rect(11, 40, 34, 8); g.fill(); g.stroke(); g.lineWidth = 3.2; g.beginPath(); g.moveTo(18, 40); const n = 4, coil = 22; for (let i = 0; i < n; i++) { g.lineTo(28 + (i % 2 ? -1 : 1) * 10, 40 - coil * (i + 0.5) / n); g.lineTo(28 + (i % 2 ? 1 : -1) * 10, 40 - coil * (i + 1) / n); } g.stroke(); g.lineWidth = 2.4; g.fillStyle = c2; g.beginPath(); g.rect(9, 11, 38, 7); g.fill(); g.stroke(); }
+    else { g.lineWidth = 7; g.strokeStyle = ink; g.beginPath(); g.ellipse(28, 28, 11, 19, 0, 0, TAU); g.stroke(); g.lineWidth = 4; g.strokeStyle = c1; g.stroke(); g.fillStyle = 'rgba(255,255,255,.18)'; g.fill(); } }
+}
 function refreshLook() {
   previewCtx.clearRect(0, 0, 64, 64);
   previewCtx.drawImage(sprite(settings.color, settings.color2, settings.pat), 0, 0, 64, 64);
+  try { lookBuiltDraw(); } catch (e) {}   /* (v273) */
   const pats = $('pats').children;
   for (let i = 0; i < pats.length; i++) {
     const g = pats[i].getContext('2d'); g.clearRect(0, 0, 38, 38);
@@ -7546,10 +7602,10 @@ function shareRender() {
 function openLook() { if (inHome) { if ($('settings').classList.contains('hide')) { onlyPrev = curTab; $('settings').classList.add('only'); $('shTitle').textContent = 'Customize'; } showTab('you'); if ($('settings').classList.contains('hide')) toggleSettings(); return; } if (!paused) openPause(); onlyPrev = curTab; $('settings').classList.add('only'); $('shTitle').textContent = 'Customize'; showTab('you'); if ($('settings').classList.contains('hide')) toggleSettings(); }
 
 /* ----- a player's profile: who they are, how many levels they have beaten, their friend number, and what you can do ----- */
-const LEVELS = 50;
+const LEVELS = 50; const worldCount = n => Math.max(0, n | 0).toLocaleString('en-US');
 let profPub = '', profSnap = null;
 const profCache = {};   // what the server last said about each profile (and yours, as '@me')
-function profData(pub) { if (pub === '@me') return Object.assign(meEntry(), profCache['@me'] || {}, { me: 1, pub: '', name: settings.name, color: settings.color, color2: settings.color2, pat: settings.pat, b: beatCount() }); if (profCache[pub] && !profCache[pub].blk) return Object.assign({}, (lks.filter(l => l.pub === pub)[0]) || (profSnap && profSnap.pub === pub ? profSnap : {}), profCache[pub]); return (lks.filter(l => l.pub === pub)[0]) || (lpFound.filter(f => f.pub === pub)[0]) || reqs.filter(r => r.pub === pub)[0] || myBlocks.filter(b => b.pub === pub)[0] || seenEntry(pub) || (profSnap && profSnap.pub === pub ? profSnap : null); }
+function profData(pub) { if (pub === '@me') return Object.assign(meEntry(), profCache['@me'] || {}, { me: 1, pub: '', name: settings.name, color: settings.color, color2: settings.color2, pat: settings.pat, b: beatCount(), bs: beatSplit() }); if (profCache[pub] && !profCache[pub].blk) return Object.assign({}, (lks.filter(l => l.pub === pub)[0]) || (profSnap && profSnap.pub === pub ? profSnap : {}), profCache[pub]); return (lks.filter(l => l.pub === pub)[0]) || (lpFound.filter(f => f.pub === pub)[0]) || reqs.filter(r => r.pub === pub)[0] || myBlocks.filter(b => b.pub === pub)[0] || seenEntry(pub) || (profSnap && profSnap.pub === pub ? profSnap : null); }
 function openProfile(p) { if (!p) return; profPub = p.me || isMe(p) ? '@me' : p.pub; if (profPub) wsSend({ t: 'prof', to: profPub === '@me' ? 'me' : profPub }); profSnap = Object.assign({}, p); profRender(); $('profModal').classList.remove('hide'); const cd = document.querySelector('#profModal .profcard'); if (cd) cd.scrollTop = 0; setTimeout(() => { if (cd) cd.scrollTop = 0; }, 30); }   // (it always opens at the top)
 function closeProfile() { profPub = ''; $('profModal').classList.add('hide'); }
 const isMe = p => !!p && (p.me || (!!myCode && String(p.code || '').toUpperCase().replace(/^#/, '') === String(myCode).toUpperCase().replace(/^#/, '')));
@@ -7557,7 +7613,7 @@ const dateOf = t => { try { return new Date(t).toLocaleDateString(undefined, { m
 function profTiles(box, p, me) {   // the figures about a player, as far as they share them
   box.textContent = ''; const t = (k, v) => { if (v === null || v === undefined || v === '') return; const d = el('div'); d.appendChild(el('span', '', k)); d.appendChild(el('b', '', String(v))); box.appendChild(d); };
   const lk = lkOf(p.pub), big = box.id === 'profTiles';
-  if (!big && p.b !== undefined && (p.b | 0) >= 0) t('Levels beaten', (p.b | 0) + ' of ' + LEVELS);   // (on a profile the levels are the bar above)
+  if (!big && p.b !== undefined && (p.b | 0) >= 0) t('Classic maps beaten', Math.min(LEVELS, Array.isArray(p.bs) ? p.bs[0] | 0 : p.b | 0) + ' of ' + LEVELS);   // (on a profile the levels are the bar above)
   if (p.fr !== undefined && p.fr >= 0) t('Friends', p.fr);
   if (p.first) t(big ? 'Playing since' : 'Playing since', dateOf(p.first) + (p.fe && !big ? ' or earlier' : ''));
   if (lk && lk.since) t('Friends since', dateOf(lk.since));
@@ -7573,7 +7629,10 @@ function profRender() {
   $('profName').textContent = nm; if (me ? devShown() : q.dv && q.on && !q.hid) $('profName').appendChild(devPill()); $('profCode').textContent = '#' + (q.code || myCode || '');
   const st = blk ? { c: 'hid', t: 'Blocked' } : statusOf(Object.assign({}, q, { me: 0, code: me ? '' : q.code }));
   $('profStatus').textContent = st.t; $('profStatus').className = 'pstat' + (st.c === 'on' ? ' on' : ''); $('profLight').className = 'sdot ' + st.c;
-  { const n = Math.max(0, q.b | 0), has = q.b !== undefined && (q.b | 0) >= 0; $('profBeat').parentNode.parentNode.classList.toggle('hide', !has); $('profBeat').textContent = n; $('profBeatOf').textContent = 'of ' + LEVELS + ' levels beaten'; $('profBar').style.width = Math.min(100, n / LEVELS * 100) + '%'; }   // (the levels as a bar)
+  { const n = Math.max(0, q.b | 0), has = q.b !== undefined && (q.b | 0) >= 0; $('profBeat').parentNode.parentNode.classList.toggle('hide', !has); const bs = Array.isArray(q.bs) && q.bs.length >= 3 ? q.bs.map(v => Math.max(0, v | 0)) : null, nc = bs ? Math.min(LEVELS, bs[0]) : Math.min(LEVELS, n);   /* (v273: by kind. The bar is the 50 classic maps; under it, the worlds and the unique maps beaten. A player on an older version only says one number) */
+    $('profBeat').textContent = nc; $('profBeatOf').textContent = 'of ' + LEVELS + ' classic maps beaten'; $('profBar').style.width = Math.min(100, nc / LEVELS * 100) + '%';
+    let more = $('profBeatMore'); if (!more) { more = el('div', 'pbmore'); more.id = 'profBeatMore'; $('profBar').parentNode.parentNode.appendChild(more); } more.textContent = '';
+    if (bs) { const add = (ic, num, txt) => { const d = el('span', 'pbm' + (num ? '' : ' zero')); d.innerHTML = ico(ic); d.appendChild(el('b', '', worldCount(num))); d.appendChild(document.createTextNode(' ' + txt)); more.appendChild(d); }; add('globe', bs[2], bs[2] === 1 ? 'world beaten' : 'worlds beaten'); add('edit', bs[1], bs[1] === 1 ? 'unique map beaten' : 'unique maps beaten'); } more.classList.toggle('hide', !bs); }   // (the levels as a bar)
   profTiles($('profTiles'), q, me);
   { const pa = $('profAch'); pa.textContent = ''; if (!blk) { try { pa.appendChild(achBox(me ? achMine() : (Array.isArray(p.ach) ? p.ach : []), me)); } catch (e) {} } pa.classList.toggle('hide', !pa.childNodes.length); }   // (v249)
   const act = $('profActs'), main = $('profMain'); act.textContent = ''; main.textContent = '';
@@ -7934,7 +7993,7 @@ function randomName() { for (let k = 0; k < 20; k++) { const n = ADJ[Math.random
 
 /* ----- the name box: your name and a little pencil. Nothing changes until you tap OK. ----- */
 var NEDS = [];
-const cleanNm = v => String(v || '').replace(NAME_BAD, '').trim().slice(0, 12);
+const cleanNm = v => P.nameClean ? P.nameClean(v) : String(v || '').replace(NAME_BAD, '').trim().slice(0, 12);
 function commitName(v) {
   v = cleanNm(v); if (!v) return false;
   const had = !!settings.name;
@@ -8044,6 +8103,7 @@ function gateRender() {
   const bar = barred && barred.why !== 'boot' ? barred : null, fail = srvSt === 'fail' || !!bar; $('homeGate').classList.remove('hide');
   if (!gateTips && window.__tips) try { gateTips = window.__tips($('hgTip'), $('hgTipBox')); } catch (e) {} if (gateTips) gateTips.start();   // (the same tips as the loading screen)
   $('hgSpin').classList.toggle('hide', fail && !(bar && bar.why === 'closed')); $('hgBtns').classList.toggle('hide', !fail); $('hgOffNote').classList.add('hide'); $('hgOff').classList.add('hide');   // (v234: no offline play offered: it keeps reconnecting)
+  try { $('hgRetry').lastChild.textContent = bar && bar.why === 'twin' ? 'Play here instead' : 'Try again'; } catch (e) {}   /* (v273) */
   $('hgTitle').textContent = bar ? barTitle() : fail ? 'The game is down right now' : 'Connecting to the server…';
   $('hgSub').textContent = bar ? barSub() : fail ? 'Close the game and try again later, or check your internet. It keeps trying, and you go straight back in when it is back.' : 'Friends, chats and your games all need it. This only takes a moment.';
 }
@@ -8291,6 +8351,7 @@ function cleanShared(o) {   // a world from somebody else: only well-formed reco
   const r = { buys: list(o.buys, 20000, q => nums(q, 3, 3)), cps: list(o.cps, 2000, q => nums(q, 2, 2)), gates: list(o.gates, 2000, q => nums(q, 5, 6)), misc: list(o.misc, 20000, q => tagged(q, 4, 8)), dels: list(o.dels, 20000, q => tagged(q, 2, 5) || nums(q, 2, 5)),
     dyn: list(o.dyn, 20000, q => nums(q, 4, 9)), see: list(o.see, 2000, q => nums(q, 1, 4)), doors: list(o.doors, 2000, v => v === 0 || v === 1), btns: list(o.btns, 2000, v => v === 0 || v === 1), doorU: list(o.doorU, 2000, num), btnP: list(o.btnP, 2000, q => nums(q, 2, 2)), got: [], n: 0, own: {}, pickT: {} };
   r.rcv = r.buys.length + r.gates.length + r.misc.length;   // (everything in it counts as already there, as with a copy you save yourself)
+  try { if (o.oc && typeof o.oc === 'object' && !Array.isArray(o.oc)) { const oc = {}; let n = 0; for (const k in o.oc) { const v = o.oc[k]; if (n < 400 && /^\d{1,10}$/.test(k) && Array.isArray(v) && HEX.test(v[0]) && HEX.test(v[1])) { oc[k] = [String(v[0]).toLowerCase(), String(v[1]).toLowerCase()]; n++; } } if (n) r.oc = oc; } } catch (e) {}   /* (v273: the builders' colours come with a shared map) */
   try { if (o.ow && typeof o.ow === 'object' && !Array.isArray(o.ow)) r.ow = P.bookClean(o.ow, { props: r.buys, gates: r.gates, misc: r.misc, cps: r.cps, dels: r.dels }); } catch (e) {}
   return r;
 }
@@ -8701,8 +8762,8 @@ function barHold() {
   clearTimeout(barHold.t); barHold.t = setTimeout(() => { if (barred && Date.now() >= barred.next) retryNow(); }, barred.next - now + 50);
   return true;
 }
-function barTitle() { return !barred ? '' : barred.why === 'ban' ? 'You can’t play online right now' : 'The game is closed for a moment'; }
-function barSub() { return !barred ? '' : barred.why === 'ban' ? 'A game admin banned this device ' + whenTxt(barred.until) + '. You can still play offline.' : 'It is being looked after. It opens again soon, and you go straight back in. Offline games still work.'; }
+function barTitle() { return !barred ? '' : barred.why === 'twin' ? 'You are playing somewhere else' : barred.why === 'ban' ? 'You can’t play online right now' : 'The game is closed for a moment'; }
+function barSub() { return !barred ? '' : barred.why === 'twin' ? 'This profile was just opened on another device or in another tab, so it stopped here. One profile, with its friend number, plays in one place at a time.' : barred.why === 'ban' ? 'A game admin banned this device ' + whenTxt(barred.until) + '. You can still play offline.' : 'It is being looked after. It opens again soon, and you go straight back in. Offline games still work.'; }
 function admIn(m) {   // messages for the admin tools, and the ones an admin sends a player: true when handled here
   switch (m.t) {
     case 'adm': {   // owner, dev or nobody, from the server (on every visit, and whenever it changes)
@@ -8774,6 +8835,11 @@ function admIn(m) {   // messages for the admin tools, and the ones an admin sen
       saveWallet(); try { homeWalletRender.k = ''; homeWalletRender(); } catch (e) {} try { if (shopOpen) shopRender(); } catch (e) {}
       if (!m.self) notice('A game admin set your public-world money: ' + fmtN(c) + ' coins, ' + fmtN(g) + ' diamonds' + (moneyFree() ? ' (yours whenever unlimited is off)' : ''), '');
       wsSend(walMsg()); return true;
+    }
+    case 'twin': {   // (v273) this very profile has just been opened somewhere else (a backup loaded on another device, another tab): it plays there now, and stops here until you say otherwise
+      barred = { why: 'twin', until: 0, next: Date.now() + 20 * 86400000 };
+      try { if (!inHome) { closeEverything(); quitToHome(); } else closeEverything(); } catch (e) {}
+      try { srvSt = 'fail'; gateArmed = true; } catch (e) {} gateRender(); return true;
     }
     case 'barred': {   // the server is sending this device out: booted (back in at once), banned, or the game is closed for now
       const why = m.why === 'ban' ? 'ban' : m.why === 'closed' ? 'closed' : 'boot', now = Date.now();
@@ -9249,7 +9315,8 @@ const lvColK = sec => sec /* (v270: a part is open or closed, the same in every 
 function lvRowSeed(i, cur) {   // one seed, as it is
   const k = stdKey(i), mt = BallMaps.metaOf(i), b = document.createElement('button'); b.type = 'button'; b.className = 'lvb' + (k === cur ? ' cur' : ''); b.setAttribute('data-i', k); b.setAttribute('role', 'option');
   const th = (mt.th || []).map(biomeOf).filter(Boolean).slice(0, 5), sz = mt.size === 3 ? '<span class="lsz">' + mt.kind + '</span>' : '';   /* (v264: a world shows its character) */
-  b.innerHTML = '<span class="lnum' + (i < BallMaps.CLASSIC ? ' cl' : '') + '">' + (i < BallMaps.CLASSIC ? i + 1 : worldNo(i).toLocaleString('en-US')) + '</span><span class="lt"><span class="nm"></span><span class="dots">' + th.map(t => '<i style="background:' + t.top + '"></i>').join('') + sz + '</span></span><span class="lst">' + (k === cur ? '<span class="lvtag cur">Playing</span>' : '') + (isBeaten(i) ? ico('crown') : '') + '</span>';
+  const uq = BallMaps.uniqOf(i);   /* (v273: a world's number always has seven figures; a unique map shows its kind, never a number among the worlds') */
+  b.innerHTML = '<span class="lnum' + (i < BallMaps.CLASSIC ? ' cl' : uq ? ' un' : ' wn') + '">' + (i < BallMaps.CLASSIC ? i + 1 : uq ? ico(uq === 2 ? 'down' : uq === 3 ? 'globe' : 'edit') : worldNum(worldNo(i))) + '</span><span class="lt"><span class="nm"></span><span class="dots">' + th.map(t => '<i style="background:' + t.top + '"></i>').join('') + sz + '</span></span><span class="lst">' + (k === cur ? '<span class="lvtag cur">' + (inHome ? 'Current' : 'Playing') + '</span>' : '') + (isBeaten(i) ? ico('crown') : '') + '</span>';
   b.querySelector('.nm').textContent = mt.name; b.setAttribute('aria-label', mt.name + ', ' + seedLabel(i)); b.setAttribute('data-k', isBeaten(i) ? 'beat' : ''); return b;
 }
 /* (v269) every map you play is noted with when (ballrun4_played: its key and the time, the newest 300), for the Played tab of the picker */
@@ -9258,7 +9325,7 @@ function playedLog() { try { const o = JSON.parse(localStorage.getItem(PLAYED_K)
 function playedNote(k) { if (!(Number.isInteger(k) && k >= 0)) return; try { const o = playedLog(); o[k] = Date.now(); const ks = Object.keys(o); if (ks.length > 300) for (const q of ks.sort((x, y) => o[x] - o[y]).slice(0, ks.length - 300)) delete o[q]; localStorage.setItem(PLAYED_K, JSON.stringify(o)); } catch (e) {} }
 function lvRowSaved(k, cur) {   // one of your saved maps
   const i = lvOfK(k), e = document.createElement('button'); e.type = 'button'; e.className = 'lvb lvsub' + (k === cur ? ' cur' : '') + (soloFrom(k) ? ' got' : ''); e.setAttribute('data-i', k); e.setAttribute('role', 'option');
-  e.innerHTML = ico('map') + '<span class="lt"><span class="nm"></span><span class="lsm"></span></span><span class="lst">' + (k === cur ? '<span class="lvtag cur">Playing</span>' : '') + (isBeaten(i) ? ico('crown') : '') + '</span>';
+  e.innerHTML = ico('map') + '<span class="lt"><span class="nm"></span><span class="lsm"></span></span><span class="lst">' + (k === cur ? '<span class="lvtag cur">' + (inHome ? 'Current' : 'Playing') + '</span>' : '') + (isBeaten(i) ? ico('crown') : '') + '</span>';
   e.querySelector('.nm').textContent = savedName(k); e.querySelector('.lsm').textContent = seedLabel(i) + ' · ' + (lvSaveOn(k) ? 'Saved state' : 'Continuous') + (soloFrom(k) ? ' · from ' + soloFrom(k) : '');
   e.setAttribute('aria-label', savedName(k) + ', your saved map from ' + seedLabel(i)); e.setAttribute('data-k', 'mine' + (soloFrom(k) ? ' got' : '') + (isBeaten(i) ? ' beat' : '')); return e;
 }
@@ -9308,16 +9375,17 @@ function lvBuild() {
   const bar1 = $('lvSeedBar'); if (bar1 && bar1.parentNode !== g) bar1.classList.add('lvcol');
   lvFilter();
 }
-function lvPickedShow() {   // (v272) the map picked sits above the list, whatever the tab, whichever parts are closed and however far down the list is scrolled
-  const box = $('lvPicked'); if (!box) return; box.innerHTML = ''; const k = lvSel;
-  if (!(typeof k === 'number' && k >= 0) || (!isStd(k) && !solo2[k])) { box.classList.add('hide'); return; }
-  const h = document.createElement('div'); h.className = 'lvpkh'; h.textContent = 'Selected map'; box.appendChild(h);
-  const r = isStd(k) ? lvRowSeed(lvOfK(k), soloMk()) : lvRowSaved(k, soloMk()); r.classList.add('sel'); r.setAttribute('aria-selected', 'true'); r.removeAttribute('role'); box.appendChild(r); box.classList.remove('hide');
+function lvPickedShow() {   // (v273) above the tabs and the list: the map you are on (the one you last chose), set apart so it is plainly not one of the lists; a tap picks it again. And, when you are looking at another map, that one under it. (v272 showed only the map picked, under the tabs)
+  const box = $('lvPicked'); if (!box) return; box.innerHTML = ''; const k = lvSel, cur = soloMk(), okK = q => typeof q === 'number' && q >= 0 && (isStd(q) || !!solo2[q]);
+  const row = (q, label, cls) => { const h = document.createElement('div'); h.className = 'lvpkh'; h.textContent = label; box.appendChild(h); const r = isStd(q) ? lvRowSeed(lvOfK(q), cur) : lvRowSaved(q, cur); r.classList.add(cls); r.removeAttribute('role'); const on = q === k; r.classList.toggle('sel', on); r.setAttribute('aria-pressed', on ? 'true' : 'false'); box.appendChild(r); };
+  if (okK(cur)) row(cur, inHome ? 'Your current map' : 'The map you are playing', 'lvnow');
+  if (okK(k) && k !== cur) row(k, 'Selected', 'lvsel2');
+  box.classList.toggle('hide', !box.children.length);
 }
-$('lvPicked').addEventListener('click', e => { if (e.target.closest('.lvb')) { sfx('ui'); lvStep = 'detail'; lvLayout(); const r = document.querySelector('#lvlModal .lvright'); if (r) r.scrollTop = 0; } });   /* (on a phone: to its page, with Play) */
+$('lvPicked').addEventListener('click', e => { const b = e.target.closest('.lvb'); if (b && b.hasAttribute('data-i')) { sfx('ui'); lvStep = 'detail'; lvSelect(+b.getAttribute('data-i')); const r = document.querySelector('#lvlModal .lvright'); if (r) r.scrollTop = 0; } });   /* (a tap on the current map picks it again; on a phone it goes to its page, with Play) */
 function lvSeedGo(n) {   // show a seed (typed, or a random one) and pick it
   n = Math.floor(+n); const box = $('lvSeedIn'); if (!(n >= BallMaps.CLASSIC && n < BallMaps.WEND)) { box.classList.add('bad'); sfx('err'); return; }   /* (n is the seed: a typed number is turned into one first, lvSeedTyped) */
-  box.classList.remove('bad'); box.value = String(worldNo(n)); sfx('ui');   /* (v265: remembered once you play it, seedRemember in loadMap) */ lvSel = stdKey(n); lvBuild(); lvSelect(lvSel);
+  box.classList.remove('bad'); box.value = worldNum(worldNo(n)); sfx('ui');   /* (v265: remembered once you play it, seedRemember in loadMap) */ lvSel = stdKey(n); lvBuild(); lvSelect(lvSel);
   const b = document.querySelector('#lvGrid .lvb[data-i="' + lvSel + '"]'); if (b) b.scrollIntoView({ block: 'nearest' });
   if (!lvSplit()) { lvStep = 'detail'; lvLayout(); }   // (v264: on a phone, straight to that map, with Play)
 }
@@ -10186,7 +10254,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v272: { roomPur: () => [...roomPur.entries()], purAsk: () => purAsk(), timer: () => $('nexttimer').textContent, nextAt: v => { if (v !== undefined) S.nextAt = v; return S.nextAt; }, picked: () => { const r = document.querySelector('#lvPicked .lvb'); return r && !$('lvPicked').classList.contains('hide') ? +r.getAttribute('data-i') : -1; } }, v270: { wind: () => AU.windLv || 0, shop: () => ({ tab: shopTab, scr: Object.assign({}, shopScr), top: $('shopList').scrollTop, max: $('shopList').scrollHeight - $('shopList').clientHeight, open: !!shopOpen }), shopOpen: on => toggleShop(on), shopTab: id => { const b = [...document.querySelectorAll('#shopTabs button')].find(x => x.getAttribute('data-tab') === id || x.textContent.trim() === id); if (b) b.click(); return !!b; }, jdr: () => [...jdr.entries()].map(([n, o]) => ({ n, k: o.r[1], v: o.r[2], x: o.r[6], y: o.r[7], dig: !!o.dig, gone: !!o.hid || pkGone('q' + n) })), gone: k => pkGone(k), back: k => (pickTaken.get(k) || 0) - nowMs(), ach: id => !!achS.got[id], achN: () => ACH.length }, v269: { others: () => [...others.values()].map(o => ({ pub: o.pub, name: o.name })), req: pub => wsSend({ t: 'treq', to: pub, nm: '' }), acc: () => { const n = reqs.length; for (const r of reqs.slice()) wsSend({ t: 'tacc', to: r.pub }); return n; }, friends: () => lks.map(l => ({ pub: l.pub, name: l.name, ok: !!l.ok, on: !!l.on, w: l.w })), inv: pub => { const q = invState(lkOf(pub)); return q && { t: q.t, dis: !!q.dis }; }, invGo: pub => { const q = invState(lkOf(pub)); if (q && !q.dis) q.fn(); return !!q; }, spot: (k, side, pull) => terrainSpot(k, side, pull), lvSel: () => lvSel, lvF: () => lvF, lvOfK: k => lvOfK(k), saveMem: () => saveMem, purse: () => [wallet.c, wallet.g], setCoins: (c, g) => { const q = S.slot >= SOLO_BASE ? purseOf(S.idx) : purseP; q.c = c; q.g = g; saveWallet(); }, life: () => LIFE.hop.map(h => ({ k: h.k, fly: h.fly | 0, x: h.x, y: h.y, gy: h.gy, cool: h.cool || 0 })), solo: k => solo2[k] && { sd: solo2[k].sd, g: solo2[k].g, nm: solo2[k].nm, pc: solo2[k].pc }, keys: () => Object.keys(solo2).map(Number) }, v268: { villages: () => { const w = S.world, out = { n: 0, vil: 0, first: null, big: null }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; out.n += c.hs.length; out.vil++; if (!out.first) out.first = { x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length }; if (c.hs.length >= 3 && !out.big) out.big = { x: c.hs[1].x, gy: c.hs[1].gy, n: c.hs.length }; } return out; }, houses: () => { const o = []; for (const c of LIFE.cells.values()) for (const h of c.hs || []) o.push({ x: h.x, gy: h.gy, w: h.w, k: h.kind }); return o; }, demo: l => { LIFE.demo = l; }, fogOf: k => (solo2[k] && solo2[k].fog) || null, saveAs: (nm, dark) => { const mk0 = curMk(), i = lvOfK(mk0), o = JSON.parse(JSON.stringify(worldObj())); delete o.slot; const k = saveCopy(SOLOKEY, { o, idx: i, dark: !!dark }, nm, 1); try { if (dark) fogForget('v' + (SOLO_BASE + k) + ':'); else fogCopy(pickSK() + ':', 'v' + (SOLO_BASE + k) + ':'); } catch (e) {} return k; }, fogKeys: () => Object.keys(fogStore()), fogWipe: () => { try { localStorage.removeItem('ballrun4_fog'); } catch (e) {} }, away: () => goAway(), back: () => comeBack(), awayAt: ms => { S.awayAt = Date.now() - ms; }, isAway: () => !!S.away, creature: (k, x, y, o) => { ctx.save(); try { lifeCreature(Object.assign({ k, x, y, gy: y, d: 1, L: 0, ph: 0, gone: 0, c: '#4a6ad0' }, o || {})); } finally { ctx.restore(); } } }, v267: { status: () => openStatus(), hist: o => ssHistShow(o), uiMul: v => uiMulSet(v), netHome: () => netHome(), rollMat: () => rollMat(S.b), au: () => ({ roll: AU.rollG ? AU.rollG.gain.value : -1, mat: AU.rollM || '', air: AU.airG ? AU.airG.gain.value : -1, st: AU.ctx ? AU.ctx.state : '' }), life: () => ({ an: LIFE.hop.map(h => ({ k: h.k, x: h.x, y: h.y, gy: h.gy, L: h.L, R: h.R, fly: h.fly | 0, wet: h.wet | 0 })), fish: LIFE.fish.map(f => ({ x: f.x, y: f.y, hx: f.hx, jelly: !!f.jelly })), fl: (LIFE.fliers || []).map(q => ({ k: q.k, x: q.x, y: q.y, hx: q.hx })), cells: LIFE.cells.size, weed: LIFE.weed.length / 3 }), delTarget: s => { const t = delTarget(s); return t && { name: t.name, q: t.q }; } }, pops: { notice: (t, k) => notice(t, k), okPop: (a, b) => okPop(a, b), feed: (t, c) => addFeed(t, c, true), world: (i, f) => showWorldPop(i, f) }, v266: { fogVis: (x, y) => fogVis(x, y), fogStamp: (x, y) => { const r = fogStamp(x, y); FOG.chg = true; try { fogSave(true); } catch (e) {} return r; }, fogAsk: () => { fogAskAt = 0; fogAsk(); }, fogTake: m => fogTake(m), fogEncAll: () => FOG.a && { w: FOG.cw, h: FOG.ch, d: fogEnc(FOG.a) }, fogDims: () => FOG.a && [FOG.cw, FOG.ch], varAsk: id => { const it = SHOP.find(q => q.id === id); const vs = SHOP.filter(q => q.card === it.card); varAsk({ grp: it.card, vs }, 'buy'); }, shopTab: t => { shopTab = t; shopRender(); } }, achGot: id => !!achS.got[id], achIcon: id => achIcon(id), v265: { startPlacing: id => startPlacing(SHOP.find(q => q.id === id)), placing: () => placing && { id: placing.it.id, ok: placing.ok }, ownCount: id => ownCount(SHOP.find(q => q.id === id)), shop: () => SHOP.map(q => ({ id: q.id, c: q.c, g: q.g, max: q.max || 0 })), life: () => ({ fish: LIFE.fish.length, weed: LIFE.weed.length / 3, fly: LIFE.fly.length, hop: LIFE.hop.length, perch: LIFE.perch.length / 3 }), hold: () => HOLD.on, pl: () => placing, place: () => finishPlacing(), cancel: () => cancelPlacing() }, v248: { mbState: () => mb, mbClamp: () => mbClamp(), shopState: () => ({ tab: shopTab, top: $('shopList').scrollTop, scr: shopScr }), chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v272: { roomPur: () => [...roomPur.entries()], purAsk: () => purAsk(), timer: () => $('nexttimer').textContent, nextAt: v => { if (v !== undefined) S.nextAt = v; return S.nextAt; }, picked: () => lvSel, current: () => { const r = document.querySelector('#lvPicked .lvb.lvnow'); return r && !$('lvPicked').classList.contains('hide') ? +r.getAttribute('data-i') : -1; } }, v273: { others: () => [...others.values()].map(o => ({ name: o.name, pat: o.pat | 0, color: o.color, color2: o.color2, code: o.code || '', pub: o.pub || '' })), code: () => myCode, gate: () => ({ shown: !$('homeGate').classList.contains('hide'), title: $('hgTitle').textContent, btn: $('hgRetry').textContent.trim(), home: !!inHome }), oc: () => [...ownCol.entries()], ocOf: u => { const d = S.world.dynBy.get(u >>> 0); return d ? ocOfThing(d) : null; }, myTag: () => myTag(), beat: () => beatSplit(), pats: () => PATTERNS.length, look: (c1, c2, pat) => { settings.color = c1; settings.color2 = c2; if (pat !== undefined) settings.pat = pat; lookChanged(); }, share: k => { try { return shareData(k); } catch (e) { return 'ERR ' + e.message; } } }, v270: { wind: () => AU.windLv || 0, shop: () => ({ tab: shopTab, scr: Object.assign({}, shopScr), top: $('shopList').scrollTop, max: $('shopList').scrollHeight - $('shopList').clientHeight, open: !!shopOpen }), shopOpen: on => toggleShop(on), shopTab: id => { const b = [...document.querySelectorAll('#shopTabs button')].find(x => x.getAttribute('data-tab') === id || x.textContent.trim() === id); if (b) b.click(); return !!b; }, jdr: () => [...jdr.entries()].map(([n, o]) => ({ n, k: o.r[1], v: o.r[2], x: o.r[6], y: o.r[7], dig: !!o.dig, gone: !!o.hid || pkGone('q' + n) })), gone: k => pkGone(k), back: k => (pickTaken.get(k) || 0) - nowMs(), ach: id => !!achS.got[id], achN: () => ACH.length }, v269: { others: () => [...others.values()].map(o => ({ pub: o.pub, name: o.name })), req: pub => wsSend({ t: 'treq', to: pub, nm: '' }), acc: () => { const n = reqs.length; for (const r of reqs.slice()) wsSend({ t: 'tacc', to: r.pub }); return n; }, friends: () => lks.map(l => ({ pub: l.pub, name: l.name, ok: !!l.ok, on: !!l.on, w: l.w })), inv: pub => { const q = invState(lkOf(pub)); return q && { t: q.t, dis: !!q.dis }; }, invGo: pub => { const q = invState(lkOf(pub)); if (q && !q.dis) q.fn(); return !!q; }, spot: (k, side, pull) => terrainSpot(k, side, pull), lvSel: () => lvSel, lvF: () => lvF, lvOfK: k => lvOfK(k), saveMem: () => saveMem, purse: () => [wallet.c, wallet.g], setCoins: (c, g) => { const q = S.slot >= SOLO_BASE ? purseOf(S.idx) : purseP; q.c = c; q.g = g; saveWallet(); }, life: () => LIFE.hop.map(h => ({ k: h.k, fly: h.fly | 0, x: h.x, y: h.y, gy: h.gy, cool: h.cool || 0 })), solo: k => solo2[k] && { sd: solo2[k].sd, g: solo2[k].g, nm: solo2[k].nm, pc: solo2[k].pc }, keys: () => Object.keys(solo2).map(Number) }, v268: { villages: () => { const w = S.world, out = { n: 0, vil: 0, first: null, big: null }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; out.n += c.hs.length; out.vil++; if (!out.first) out.first = { x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length }; if (c.hs.length >= 3 && !out.big) out.big = { x: c.hs[1].x, gy: c.hs[1].gy, n: c.hs.length }; } return out; }, houses: () => { const o = []; for (const c of LIFE.cells.values()) for (const h of c.hs || []) o.push({ x: h.x, gy: h.gy, w: h.w, k: h.kind }); return o; }, demo: l => { LIFE.demo = l; }, fogOf: k => (solo2[k] && solo2[k].fog) || null, saveAs: (nm, dark) => { const mk0 = curMk(), i = lvOfK(mk0), o = JSON.parse(JSON.stringify(worldObj())); delete o.slot; const k = saveCopy(SOLOKEY, { o, idx: i, dark: !!dark }, nm, 1); try { if (dark) fogForget('v' + (SOLO_BASE + k) + ':'); else fogCopy(pickSK() + ':', 'v' + (SOLO_BASE + k) + ':'); } catch (e) {} return k; }, fogKeys: () => Object.keys(fogStore()), fogWipe: () => { try { localStorage.removeItem('ballrun4_fog'); } catch (e) {} }, away: () => goAway(), back: () => comeBack(), awayAt: ms => { S.awayAt = Date.now() - ms; }, isAway: () => !!S.away, creature: (k, x, y, o) => { ctx.save(); try { lifeCreature(Object.assign({ k, x, y, gy: y, d: 1, L: 0, ph: 0, gone: 0, c: '#4a6ad0' }, o || {})); } finally { ctx.restore(); } } }, v267: { status: () => openStatus(), hist: o => ssHistShow(o), uiMul: v => uiMulSet(v), netHome: () => netHome(), rollMat: () => rollMat(S.b), au: () => ({ roll: AU.rollG ? AU.rollG.gain.value : -1, mat: AU.rollM || '', air: AU.airG ? AU.airG.gain.value : -1, st: AU.ctx ? AU.ctx.state : '' }), life: () => ({ an: LIFE.hop.map(h => ({ k: h.k, x: h.x, y: h.y, gy: h.gy, L: h.L, R: h.R, fly: h.fly | 0, wet: h.wet | 0 })), fish: LIFE.fish.map(f => ({ x: f.x, y: f.y, hx: f.hx, jelly: !!f.jelly })), fl: (LIFE.fliers || []).map(q => ({ k: q.k, x: q.x, y: q.y, hx: q.hx })), cells: LIFE.cells.size, weed: LIFE.weed.length / 3 }), delTarget: s => { const t = delTarget(s); return t && { name: t.name, q: t.q }; } }, pops: { notice: (t, k) => notice(t, k), okPop: (a, b) => okPop(a, b), feed: (t, c) => addFeed(t, c, true), world: (i, f) => showWorldPop(i, f) }, v266: { fogVis: (x, y) => fogVis(x, y), fogStamp: (x, y) => { const r = fogStamp(x, y); FOG.chg = true; try { fogSave(true); } catch (e) {} return r; }, fogAsk: () => { fogAskAt = 0; fogAsk(); }, fogTake: m => fogTake(m), fogEncAll: () => FOG.a && { w: FOG.cw, h: FOG.ch, d: fogEnc(FOG.a) }, fogDims: () => FOG.a && [FOG.cw, FOG.ch], varAsk: id => { const it = SHOP.find(q => q.id === id); const vs = SHOP.filter(q => q.card === it.card); varAsk({ grp: it.card, vs }, 'buy'); }, shopTab: t => { shopTab = t; shopRender(); } }, achGot: id => !!achS.got[id], achIcon: id => achIcon(id), v265: { startPlacing: id => startPlacing(SHOP.find(q => q.id === id)), placing: () => placing && { id: placing.it.id, ok: placing.ok }, ownCount: id => ownCount(SHOP.find(q => q.id === id)), shop: () => SHOP.map(q => ({ id: q.id, c: q.c, g: q.g, max: q.max || 0 })), life: () => ({ fish: LIFE.fish.length, weed: LIFE.weed.length / 3, fly: LIFE.fly.length, hop: LIFE.hop.length, perch: LIFE.perch.length / 3 }), hold: () => HOLD.on, pl: () => placing, place: () => finishPlacing(), cancel: () => cancelPlacing() }, v248: { mbState: () => mb, mbClamp: () => mbClamp(), shopState: () => ({ tab: shopTab, top: $('shopList').scrollTop, scr: shopScr }), chOn, chScope, chAll, jacksNow, jackN, pickStGone, cheatsOff, ach: () => achS, achGet, achToast, submitCode, mgDev: () => mgDevOn, resetCheats, quitToHome, drawTimer, elvNow: () => elvNow(), clockOff: () => clockOff, fog: () => FOG, fogOn: () => fogOn(), fogVis: (x, y) => fogVis(x, y), fogShare: () => fogShare(), toggleMmBig: on => toggleMmBig(on), achMine, achInfo, achShown, resetCheats, die, resetPress, jackSeed, jdr: () => jdr, jackK, settings: () => settings, goHome: () => { try { quitToHome(); } catch (e) { return String(e); } } } }); } catch (e) {} }, 0);
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -10240,7 +10308,7 @@ function setMultiplayer(on) {
 /* The game server is reached from the main menu too ("lobby"): friends, invites and requests all work there, but you are not in any world and nobody sees you.
    Pressing Play then sends a second hello on the same connection, and that puts you into the shared world. Solo play closes the connection (a private world is private). */
 const helloMsg = lobby => {
-  const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
+  const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), bs: beatSplit(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
   try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infOn() ? 1 : 0, ncOn() ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = 1; }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
   if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()), fr: typeof hostFresh === 'number' && Date.now() - hostFresh < 20000 ? 1 : 0 /* (v272: a restart: nothing taken in the game before counts) */ }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
@@ -10622,6 +10690,7 @@ function onMsg(m) {
       if (placing) cancelPlacing(true);
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
+    case 'oc': { try { ocSet(m.o, m.c); } catch (e) {} break; }   /* (v273: a builder's colours, for what they build in this world) */
     case 'padd': { S.buildAt = performance.now(); if (!S.world || !shared() || !P.propDims(m.k | 0).half || mapBlock(m.x, m.y)) break;   /* (every one counts, even several put down on the very same spot) */ const d = P.addProp(S.world, m.k | 0, m.x, m.y); if (d) { d.sleep = false; d.bought = true; if (m.u !== undefined) { adoptUid(S.world, d, m.u); d.srvU = true; } } { const rec = [m.k | 0, m.x | 0, m.y | 0]; if (d) { d.brec = rec; if (Number.isFinite(m.o)) d.ownTag = m.o >>> 0; } S.bought.push(ownSet(rec, m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } if (!m.bulk) { burst(m.x, m.y, ['#fff', '#ffd23d'], 10, 140, 60); ring(m.x, m.y, '#fff', 4, 34, 0.4); } break; }
     case 'pcp': { S.buildAt = performance.now(); if (!S.map || !shared() || mapTile(m.x, m.y) || (!party && !pubTake('c', [m.x | 0, m.y | 0]))) break; addBook('c', m.x, m.y); S.map.checkpoints.push([m.x, m.y]); { S.boughtCps.push(ownSet([m.x, m.y], m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } burst((m.x + 0.5) * TS, m.y * TS - 60, ['#46d17a', '#fff'], 10, 160, 60); break; }
     case 'wsnap': if (!party) saveSnap(m); break;
@@ -11847,22 +11916,26 @@ function drawDyn(camL, camT, vw, vh) {
       if (d._pv > 280 && d.vy < d._pv - 220) sfx('thud');
       d._pv = d.vy;
     }
+    const oc = ocOfThing(d);   /* (v273) built by a player whose colours this world knows: in those colours, main and second. Anything else (the map's own, or built before v273) as it always looked */
     if (d.k === 'b' && (d.kind === 5 || d.kind === 6)) {   // a spring (the shop's super spring is purple with a gold top): a base, a coil and a springy top that squashes when you land on it
       const sq = d.sq > 0 ? Math.sin(Math.min(1, d.sq / 0.25) * Math.PI) * 0.45 : 0, bh = 8, topH = 7, full = d.hh * 2 - bh - topH, coil = full * (1 - sq), x0 = d.x - d.hw, yb = d.y + d.hh - (d.sqb ? full - coil : 0);   // (landed on its bottom, upside down: the bottom squashes in toward the top, which is pressed on the ground)
       ctx.save(); if (d.rot) { ctx.translate(d.x, d.y); ctx.rotate(d.rot); ctx.translate(-d.x, -d.y); }
-      ctx.fillStyle = d.kind === 6 ? '#7a3dd6' : '#3fa66b'; wob(x0, yb - bh, d.hw * 2, bh, 1.4, i); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = oc ? oc[0] : d.kind === 6 ? '#7a3dd6' : '#3fa66b'; wob(x0, yb - bh, d.hw * 2, bh, 1.4, i); ctx.fill(); ctx.stroke();
       ctx.lineWidth = 3.2; ctx.beginPath(); const cy0 = yb - bh, n = 4;
       ctx.moveTo(d.x - d.hw + 7, cy0); for (let k = 0; k < n; k++) { const ya = cy0 - coil * (k + 0.5) / n, yc = cy0 - coil * (k + 1) / n; ctx.lineTo(d.x + (k % 2 ? -1 : 1) * (d.hw - 7), ya); ctx.lineTo(d.x + (k % 2 ? 1 : -1) * (d.hw - 7), yc); }
       ctx.stroke(); ctx.lineWidth = 2.4;
-      ctx.fillStyle = d.kind === 6 ? '#ffd23d' : '#ff6a8a'; wob(x0 - 2, cy0 - coil - topH, d.hw * 2 + 4, topH, 1.4, i + 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = oc ? oc[1] : d.kind === 6 ? '#ffd23d' : '#ff6a8a'; wob(x0 - 2, cy0 - coil - topH, d.hw * 2 + 4, topH, 1.4, i + 3); ctx.fill(); ctx.stroke();
+      if (oc && d.kind === 6) { ctx.fillStyle = '#ffd23d'; ctx.beginPath(); ctx.arc(d.x, cy0 - coil - topH / 2, 2.6, 0, TAU); ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineWidth = 2.4; }   /* (the super one keeps a gold stud, so it is still told apart) */
       ctx.restore();
     } else if (d.k === 'b') {
       ctx.save(); if (d.rot) { ctx.translate(d.x, d.y); ctx.rotate(d.rot); ctx.translate(-d.x, -d.y); }   // a tipping crate really turns
-      ctx.fillStyle = d.hw > 20 ? '#ffb020' : '#ffc233'; wob(d.x - d.hw, d.y - d.hh, d.hw * 2, d.hh * 2, 1.7, i); ctx.fill(); ctx.stroke();
-      ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(d.x - d.hw + 4, d.y - d.hh + 4); ctx.lineTo(d.x + d.hw - 4, d.y + d.hh - 4); ctx.moveTo(d.x + d.hw - 4, d.y - d.hh + 4); ctx.lineTo(d.x - d.hw + 4, d.y + d.hh - 4); ctx.stroke(); ctx.lineWidth = 2.4; ctx.restore();
+      ctx.fillStyle = oc ? oc[0] : d.hw > 20 ? '#ffb020' : '#ffc233'; wob(d.x - d.hw, d.y - d.hh, d.hw * 2, d.hh * 2, 1.7, i); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(d.x - d.hw + 4, d.y - d.hh + 4); ctx.lineTo(d.x + d.hw - 4, d.y + d.hh - 4); ctx.moveTo(d.x + d.hw - 4, d.y - d.hh + 4); ctx.lineTo(d.x - d.hw + 4, d.y + d.hh - 4);
+      if (oc) { ctx.lineCap = 'round'; ctx.lineWidth = 4.6; ctx.stroke(); ctx.strokeStyle = oc[1]; ctx.lineWidth = 2.2; ctx.stroke(); ctx.strokeStyle = INK; ctx.lineCap = 'butt'; }   /* (the cross in the second colour, inked round) */ else { ctx.lineWidth = 1.8; ctx.stroke(); } ctx.lineWidth = 2.4; ctx.restore();
     } else if (d.sb >= 0) { drawSoccerBall(d.x, d.y, d.r, d.rot, d.sq || 0); if (d.sq) d.sq = d.sq > 0.03 ? d.sq * 0.88 : 0; }   // (v238: the soccer ball)
     else {
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fillStyle = d.kind === 4 ? PIT[i % PIT.length] : d.kind === 3 ? '#ffa31a' : d.kind === 7 ? '#ffe2a0' : '#ffc233'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fillStyle = oc ? (d.kind === 4 && i % 2 ? oc[1] : oc[0]) : d.kind === 4 ? PIT[i % PIT.length] : d.kind === 3 ? '#ffa31a' : d.kind === 7 ? '#ffe2a0' : '#ffc233'; ctx.fill(); ctx.stroke();
+      if (oc && d.kind !== 4 && d.r >= 9) { ctx.beginPath(); ctx.arc(d.x - Math.cos(d.rot) * d.r * 0.4, d.y - Math.sin(d.rot) * d.r * 0.4, d.r * 0.3, 0, TAU); ctx.fillStyle = oc[1]; ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke(); ctx.lineWidth = 2.4; }   /* (a spot of the second colour, which turns as it rolls) */
       ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + Math.cos(d.rot) * d.r * 0.8, d.y + Math.sin(d.rot) * d.r * 0.8); ctx.lineWidth = 1.8; ctx.stroke(); ctx.lineWidth = 2.4;
     }
   }
@@ -12982,6 +13055,10 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [273, 'What you build is in your colours, more patterns, and one friend number each', [['plus', 'Blocks, balls and springs you put down are in your two colours. Customize shows how they will look. Ground and water stay as they are.'], ['spark', 'Nine more patterns for your ball.'],
+    ['trophy', 'A profile shows maps beaten by kind: classic maps of 50, worlds, and unique maps.'], ['users', 'A friend\'s profile is no longer cut off on a small phone: it scrolls, and the alerts are all there.'],
+    ['dice', 'Pick a map: your current map is shown above the tabs. Tap it to use it.'], ['map', 'World numbers always have seven figures, like 0000030. Unique maps are not numbered with the worlds.'],
+    ['user', 'Names are letters, numbers, a space, _ and - only.'], ['check', 'Your friend number is yours alone. Load your backup on another device and you are the same player; the older device stops.']]],
   [272, 'A tidier map picker, Restart this map, and everybody\'s coins saved with a map', [['dice', 'Pick a map: the map you picked shows at the top, and there is a Recently played list. Every other list is only its own maps.'], ['trophy', 'A tab only hides what does not fit: Classic also shows your saved classic maps.'],
     ['reset', 'Game, in the pause menu of your own private game, has Restart this map.'], ['coin', 'Saving a map keeps everybody\'s coins and diamonds. Friends get theirs back when they come and play it.'],
     ['users', 'In a friend\'s private game you have a purse of your own for that game, also when you came from the public world.'], ['play', 'On the main menu you are in no world: nothing behind it moves, falls or earns anything.'],
