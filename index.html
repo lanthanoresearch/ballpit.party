@@ -270,7 +270,7 @@
   .achsec{display:flex;align-items:center;gap:7px;margin:10px 2px 2px;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.5px;text-transform:uppercase}.achsec .ic{width:16px;height:16px}
   .achico{position:relative;width:40px;height:40px;flex:none;display:inline-flex}.achico>svg,.achico>img{width:40px;height:40px}.achrow:not(.got) .achico>svg,.achrow:not(.got) .achico>img{filter:grayscale(1) brightness(.8)!important}.achrow.got .achico::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,80,.35),rgba(255,214,80,0) 70%)}.achico>svg,.achico>img{position:relative}
   .achlk{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#241f36;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center}.achlk .ic{width:11px!important;height:11px!important}
-  .achico.sm{width:18px;height:18px;margin-right:5px;vertical-align:-4px}.achico.sm>svg,.achico.sm>img{width:18px;height:18px}.achip{display:inline-flex;align-items:center}.achrow b{display:block}.achrow small{display:block;opacity:.8}
+  .achico.sm{width:18px;height:18px;margin-right:5px;vertical-align:-4px}.achico.sm>svg,.achico.sm>img{width:18px;height:18px}.achip{display:inline-flex;align-items:center}.achrow b{display:block}.achrow small{display:block;opacity:.8}.achviews{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px;position:sticky;top:0;z-index:2;background:var(--panel,#1b1728)}.achviews .btn.on{background:#2f9e61;border-color:#c9ffd9}.achkind{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:10px 2px 2px;font-size:15px}.achkind b{color:var(--accent,#ffcc3d);letter-spacing:.04em;text-transform:uppercase;font-size:13px}.achkind span{opacity:.7;font-size:13px}.achnone{padding:14px 4px}
   /* (v249) What's new */
   #wnModal{z-index:17!important}.wncard{display:flex;flex-direction:column;max-height:min(88vh,760px);width:min(560px,100%)}
   #wnList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin:8px 0 10px}
@@ -1451,7 +1451,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 274; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 275; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2464,8 +2464,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=274"></script>
-<script src="physics.js?v=274"></script>
+<script src="maps.js?v=275"></script>
+<script src="physics.js?v=275"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -4180,20 +4180,27 @@ function followWorld(dt) {
     }   // (nor guess it through a teeter-totter's plank: when the plank stops, so does what rides on it)   // (never guess a position inside the ground)
     if (w.elv && w.elv.length && !(d.pred > 0)) { const ry = elvRideY(w, d, s, t); if (ry !== null) ty = ry; }   // (v260: riding an elevator: shown on its deck as the deck is now)
     if (d.pred > 0) {   // you are touching it (or pushed it into this one): it moves here at once, by the same physics the server uses, but never gets more than a short way ahead of where the server has it; so what you push answers instantly, and what everybody sees stays the same thing
-      if (!d.predA) { d.predS = t; if (d.ph) d.ph.length = 0; } if (d.predT === 0.25) d.touchT = t;   // (when this push began, and when you last touched it)
+      if (!d.predA) { d.predS = t; d._pe = 0; if (d.ph) d.ph.length = 0; } if (d.predT === 0.25) d.touchT = t;   // (when this push began, and when you last touched it)
       const saw = T => (s.ts || 0) >= T + NET.rtt + 40 || NET.lastTs >= T + NET.rtt + 60 || (NET.pongC >= T + 70 && t - NET.pongAt > 110) || t > T + 2500;   // (has the server's answer to a touch at that moment come back yet? on a good connection it has long before any of this matters; on a slow or patchy one, until it has, the server's picture is from before you touched it and says nothing about the push)
       if (t - NET.pingAt > 150 && t - d.touchT > NET.rtt && !saw(d.touchT)) netPing();   // (the answer is late: a quick ping tells when the server has had it, since messages keep their order)
       d.pred -= dt; if (d.predT > 0) d.predT -= dt; d.predA = (d.predA || 0) + dt;
       const bx0 = S.b ? S.b.x - d.x : 0, by0 = S.b ? S.b.y - d.y : 0;   /* (v272: which side of it you are on, before the server's word moves it) */
-      const ex = d.x - tx, ey = d.y - ty, e = Math.hypot(ex, ey), L = predShared(d) ? (d.predA < 0.45 || !saw(d.predS) ? 34 : 8 + Math.min(26, Math.hypot(s.vx, s.vy) * 0.13)) : saw(d.predS) ? predLead(d, t) : Math.max(34, predLead(d, t));   // (until the server has heard of the push, it may go a little way on its own. With someone else at it too, it stays close to the server's picture, so two players pushing against each other see the same thing)   // (while it moves, the server's picture of it is a round trip behind yours: it may be that much ahead, so pushing it along goes at an even pace instead of being held back again and again)   // (right as you start pushing it answers at once; after that it stays only as far ahead as the server's own motion allows, so if the server holds it still (someone pushing back), it stays still here too)
+      const ex = d.x - tx, ey = d.y - ty, e = Math.hypot(ex, ey), shr = predShared(d), L = shr ? (d.predA < 0.45 || !saw(d.predS) ? 34 : 8 + Math.min(26, Math.hypot(s.vx, s.vy) * 0.13)) : saw(d.predS) ? predLead(d, t) : Math.max(34, predLead(d, t));   // (until the server has heard of the push, it may go a little way on its own. With someone else at it too, it stays close to the server's picture, so two players pushing against each other see the same thing)   // (while it moves, the server's picture of it is a round trip behind yours: it may be that much ahead, so pushing it along goes at an even pace instead of being held back again and again)   // (right as you start pushing it answers at once; after that it stays only as far ahead as the server's own motion allows, so if the server holds it still (someone pushing back), it stays still here too)
       if (s !== d._lsv) { d._lsv = s; if (e > L + 45) NET.conflict(e, e > 220 ? 'snap' : 'push'); d.vx += (s.vx - d.vx) * 0.4; d.vy += (s.vy - d.vy) * 0.4; d.av += ((s.av || 0) - d.av) * 0.4; }   // (each word from the server also steers how fast it goes here, so the two never drift apart)
+      /* (v275) the lead it already has is given up only slowly (45 px a second): the limit stops it going further ahead of the server's picture, it never snatches it back. It used to: on a slow connection the server's picture is from before your push,
+         so whatever you nudged sprang back toward you (taking you with it) and was then carried forward again. It still comes back when the server really holds it still (the two branches below), and with another player at it too nothing changes: it stays close to the server's picture as before */
+      const Lh = shr ? L : Math.max(L, Math.min(d._pe || 0, 60) - 45 * dt), onWay = e > 1.5 && ex * s.vx + ey * s.vy > 0 && Math.abs(s.vx) + Math.abs(s.vy) > 8;   // (onWay: the server's copy is coming to where this one stands)
       if (e > 220) { d.x = tx; d.y = ty; d.vx = s.vx; d.vy = s.vy; }   // (far apart: the server's picture, at once)
-      else if (e > L) {   // (a little ahead of the server is fine; further and it waits for it, and so do you if you are pushing it)
-        const k = L / e, nx = tx + ex * k, ny = ty + ey * k;
+      else if (e > Lh) {   // (a little ahead of the server is fine; further and it waits for it, and so do you if you are pushing it)
+        const k = Lh / e, nx = tx + ex * k, ny = ty + ey * k;
         if (!inSolidAt(w, nx, ny, e0) && !(w.see.length && intoPlank(w, d.x, d.y, nx, ny, e0))) { d.x = nx; d.y = ny; } else { d.x = tx; d.y = ty; }
         const ux = ex / e, uy = ey / e, va = d.vx * ux + d.vy * uy, vs = s.vx * ux + s.vy * uy; if (va > vs) { d.vx -= (va - vs) * ux; d.vy -= (va - vs) * uy; }
-      } else if (!(d.predT > 0) && e > 1.5 && saw(d.touchT)) { const f = 1 - Math.exp(-5 * dt); d.x -= ex * f; d.y -= ey * f; }   // (let go: it settles onto the server's picture)
-      else if (e > 0.6 && t - s.t > NET.rtt + 220 && Math.abs(s.vx) + Math.abs(s.vy) < 8 && Math.abs(d.vx) + Math.abs(d.vy) < 30) { const f = 1 - Math.exp(-4 * dt); d.x -= ex * f; d.y -= ey * f; }   // (you are still leaning on it, but the server has had it standing still for a while: it eases onto where the server has it, so what you see is exactly what everybody sees)
+      } else {
+        if (e > L) { const ux = ex / e, uy = ey / e, va = d.vx * ux + d.vy * uy, vs = s.vx * ux + s.vy * uy; if (va > vs) { d.vx -= (va - vs) * ux; d.vy -= (va - vs) * uy; } }   // (at the limit: no faster than the server's copy)
+        if (!(d.predT > 0) && e > 1.5 && !onWay && ((s.ts || 0) >= d.touchT + NET.rtt + 40 || t > d.touchT + 1200)) {   /* (v275: once the server's own word on this thing is from after your last touch; not on the strength of other messages) */ const f = 1 - Math.exp(-5 * dt); d.x -= ex * f; d.y -= ey * f; }   // (let go: it settles onto the server's picture)
+        else if (e > 0.6 && saw(d.predS) && t - s.t > NET.rtt + 220 && Math.abs(s.vx) + Math.abs(s.vy) < 8 && Math.abs(d.vx) + Math.abs(d.vy) < 30) { const f = 1 - Math.exp(-4 * dt); d.x -= ex * f; d.y -= ey * f; }   // (you are still leaning on it, but the server has had it standing still for a while, and has heard of this push: it eases onto where the server has it, so what you see is exactly what everybody sees)
+      }
+      d._pe = Math.hypot(d.x - tx, d.y - ty);
       if (S.b && !(S.dead > 0)) P.ballOff(w, S.b, d, bx0, by0);   // (and it is never inside your ball: if the server holds it back, so are you: on the side you were on, never popped out the far side)
       if (d.pred <= 0 && !saw(d.touchT)) d.pred = 0.02;   // (a nudge stays where you put it until the server's answer is back, so it never slides back and then forward again)
       if (d.pred <= 0) { d.pred = 0; d._tT = 0; }
@@ -5625,7 +5632,7 @@ document.querySelectorAll('#boostWay button').forEach(b => b.onclick = () => { i
 function bindToggle(id, key, fn) { $(id).onchange = () => { settings[key] = $(id).checked; save(); sfx($(id).checked ? 'on' : 'off'); if (fn) fn(); }; }
 bindToggle('setTags', 'tags'); bindToggle('setOwnGlow', 'ownGlow', () => { applyDeps(); try { lookBuiltDraw(); } catch (e) {} });
 /* (v274) the builders' glow: how strong (0 to 1, the middle to begin with) */
-function ownGlowSet(v) { settings.ownGlowK = Math.round(clamp(v, 0, 1) * 20) / 20; save(); ownGlowShow(); try { lookBuiltDraw(); } catch (e) {} }
+function ownGlowSet(v) { settings.ownGlowK = Math.round(clamp(v, 0, 1) * 20) / 20; save(); ownGlowShow(); try { lookBuiltDraw(); } catch (e) {} try { if (settings.ownGlowK >= 1) achGet('glow_full'); } catch (e) {} }
 function ownGlowShow() { const k = ownK(); $('setOwnGlowK').value = k; $('ownGlowVal').textContent = k >= 1 ? 'full: the things glow too' : k > 0.9 ? 'very bright' : k > 0.6 ? 'bright' : k >= 0.4 ? 'normal' : k > 0.1 ? 'faint' : 'very faint'; }
 $('setOwnGlowK').oninput = () => ownGlowSet(+$('setOwnGlowK').value); $('ownGlowOut').onclick = () => { ownGlowSet(ownK() - 0.05); sfx('ui'); }; $('ownGlowIn').onclick = () => { ownGlowSet(ownK() + 0.05); sfx('ui'); };
  bindToggle('setCrowns', 'crowns'); bindToggle('setMgCam', 'mgCam'); bindToggle('setAltPow', 'altPow', () => { try { shopRender(); } catch (e) {} }); bindToggle('setFinArrow', 'finArrow'); bindToggle('setLow', 'low'); bindToggle('setFx', 'fx', () => { if (!settings.fx) fx.length = 0; }); bindToggle('setIntro', 'intro');
@@ -6843,7 +6850,7 @@ function shopGroupCard(ent) {
 let rcWant = '', rcShown = false;
 const rcFmt = c => c.replace(/(\d{4})(?=\d)/g, '$1 ');
 function rcShowFill() { if ($('rcModal').classList.contains('hide')) return; $('rcCodeTx').textContent = rcShown && rcCode ? rcFmt(rcCode) : '···· ···· ···· ···· ····'; $('rcState').textContent = !rcCode ? '' : rcOk ? 'The server knows this code: it will bring this account back.' : (ws && ws.readyState === 1) ? 'Telling the server…' : 'Not connected: the code only works once the server has heard it. Open this again when you are connected.'; $('rcState').classList.toggle('bad', !rcOk); }
-function rcShowOpen() { rcShown = true; rcEnsure(true); $('rcModal').classList.remove('hide'); rcShowFill(); }
+function rcShowOpen() { rcShown = true; rcEnsure(true); $('rcModal').classList.remove('hide'); rcShowFill(); try { achGet('rc_seen'); } catch (e) {} }
 function rcShowClose() { rcShown = false; $('rcCodeTx').textContent = ''; $('rcModal').classList.add('hide'); }
 $('btnRcShow').onclick = () => { sfx('ui'); askConfirm('Keep this code to yourself', 'Your recovery code is the key to your whole account. Anyone who has it can take the account, and you would be signed out of it.\n\nNever share it, never send it to anyone, and never type it anywhere but here. Nobody from the game will ever ask you for it. Write it down somewhere safe, and make sure nobody is looking at your screen now.', 'Show my code', () => rcShowOpen(), { no: 'Not now', yesClass: 'danger' }); };
 $('rcClose').onclick = () => { sfx('ui'); rcShowClose(); };
@@ -8311,8 +8318,9 @@ function showHome() {
   if (typeof closeSettingsNow === 'function') closeSettingsNow(); toggleChat(false);
   clearTimeout(retryTimer); retryTimer = 0;
   homeMode = settings.mp; $('homeMp').checked = settings.mp; homeModeText();
-  nameUI(); homeStats();
+  nameUI(); const wasIn = online;
   retry = 0; connect();   // the main menu is connected too: friends, invites and requests work from here
+  if (wasIn) { setTimeout(homeStats, 700); setTimeout(homeStats, 2500); } else homeStats();   /* (v275: you have just left a world: the count is asked for once the server has heard that, so the menu never counts you as still in there) */
   if (!settings.name && !askedName) { askedName = true; setTimeout(openNameModal, 350); }
   keysDown.clear(); inp.left = inp.right = inp.jump = false; tin.ax = 0; tin.jump = false; tin.btnJ = false; tin.jumpUntil = 0;
 }
@@ -10101,6 +10109,12 @@ const ACH = [   // [id, name, what it is for, 1: hidden in family mode]
   ['fall_dark', 'Lights Out', 'Fell out of a world into the dark'],
   ['swim_5m', 'Pruney Fingers', 'Spent 5 minutes in the water'],
   ['swim_1h', 'Honorary Fish', 'Spent an hour in the water'],
+  /* (v275) the sea, the giants and what else is new */
+  ['swimd_500', 'Doggy Paddle', 'Swam 500 blocks under water'], ['swimd_5k', 'Long-Distance Swimmer', 'Swam 5,000 blocks under water'], ['swimd_50k', 'Sea Legs', 'Swam 50,000 blocks under water'],
+  ['dive_10', 'Deep Breath', 'Dove 10 blocks below the surface of the water'], ['dive_25', 'Into the Deep', 'Dove 25 blocks below the surface of the water'], ['dive_40', 'The Abyss', 'Dove 40 blocks below the surface of the water'],
+  ['sea_kelp', 'Kelp Forest', 'Swam among weed more than 10 blocks tall'], ['sea_coral', 'Reef Explorer', 'Swam up to a great fan of coral'], ['sea_ruin', 'Lost City', 'Found a drowned column on the sea floor'],
+  ['tree_20', 'Among Giants', 'Stood at the foot of a tree 20 blocks tall'], ['tree_30', 'Under the Canopy', 'Stood at the foot of a tree 30 blocks tall'], ['liana_1', 'Vine Country', 'Rolled under a liana in a jungle'],
+  ['glow_full', 'Full Beam', 'Turned the builders\' glow all the way up'], ['rc_seen', 'Spare Key', 'Looked at your recovery code'],
   ['coins_0', 'Starting From Nothing', 'Bought something in a game you started with no coins'],
   ['gem_100', 'Sparkle', 'Picked up 100 diamonds'],
   ['coin_1k', 'Pocket Change', 'Picked up 1,000 coins'],
@@ -10184,7 +10198,8 @@ function achStep(b, ev) { try {
 function achWorld(b, w) {
   const m = S.map; if (!m) return; const big = !!m.world, tx = b.x / TS, ty = b.y / TS, L = S.achL || (S.achL = { seed: -1 });
   if (L.seed !== S.seed) { L.seed = S.seed; L.x = b.x; L.y = b.y; L.sides = {}; L.d = 0; }
-  const d = Math.hypot(b.x - L.x, b.y - L.y); L.x = b.x; L.y = b.y; if (d < 400) { L.d += d / TS; if (L.d >= 5) { const n = Math.floor(L.d); L.d -= n; achNumQ('dist', n, ACH_CNT.dist); } }   /* (a jump to the start or through a portal is not rolling) */
+  const d = Math.hypot(b.x - L.x, b.y - L.y); L.x = b.x; L.y = b.y; if (d < 400) { L.d += d / TS; if (L.d >= 5) { const n = Math.floor(L.d); L.d -= n; achNumQ('dist', n, ACH_CNT.dist); }
+    if (b.water) { L.sw = (L.sw || 0) + d / TS; if (L.sw >= 5) { const n = Math.floor(L.sw); L.sw -= n; achNumQ('swimd', n, ACH_CNT.swimd); } } }   /* (a jump to the start or through a portal is not rolling) */   /* (v275: and how far of it was under water) */
   if (b.ground && S.achTop !== undefined && !b.dead) { const f = (b.y - S.achTop) / TS; if (f >= 100) achGet('drop_100'); if (f >= 300) achGet('drop_300'); }
   if (!big) return;
   const st = m.start, hx = Math.abs(b.x - st[0]) / TS, hy = Math.abs(b.y - st[1]) / TS, far = Math.hypot(hx, hy);
@@ -10201,10 +10216,19 @@ function achExplore() {   // (v265, from the 5-second ticker) how much of the wo
   const st = achS.st, ws = st.worlds || (st.worlds = {}); if (!ws[S.seed]) { ws[S.seed] = 1; const ks = Object.keys(ws); if (ks.length > 150) delete ws[ks[0]]; st.worldsN = (st.worldsN | 0) + 1; for (const [n, id] of ACH_CNT.worldsN) if (st.worldsN >= n) achGet(id); achSave(); }
   if (m.uniq) { const uq = st.uq || (st.uq = {}); achGet(['', 'blank_start', 'dirt_start'][m.uniq]); if (!uq[m.uniq]) { uq[m.uniq] = 1; achSave(); } if (uq[1] && uq[2]) achGet('uniq_all'); }   /* (v270: the unique maps) */
   { const b = S.b, w = S.world; if (b && w && !(S.dead > 0) && P.tile(w, Math.floor(b.x / TS), Math.floor(b.y / TS)) === 5) achNum('swim', 5, ACH_CNT.swim); }   /* (in the water, counted five seconds at a time) */
+  try { achPlaces(); } catch (e) {}   /* (v275) */
   const kd = st.kinds || (st.kinds = {}); if (!m.uniq && !kd[m.world]) { kd[m.world] = 1; achSave(); } try { if (BallMaps.WORLD_KINDS && BallMaps.WORLD_KINDS.every(k => kd[k])) achGet('kinds_all'); } catch (e) {}
   if (!fogFull() || !FOG.a || !S.world) return; const W = S.world.W, H = S.world.H, x0 = FOG_MX, y0 = FOG_MT, cw = Math.ceil(W / FOG_C), ch = Math.ceil(H / FOG_C); let n = 0, t = 0;
   for (let y = y0; y < y0 + ch && y < FOG.ch; y += 2) for (let x = x0; x < x0 + cw && x < FOG.cw; x += 2) { t++; if (FOG.a[y * FOG.cw + x] > 128) n++; }
   const f = t ? n / t : 0; if (f >= 0.1) achGet('explore_10'); if (f >= 0.25) achGet('explore_25'); if (f >= 0.5) achGet('explore_50'); if (f >= 0.9) achGet('explore_90');
+}
+/* (v275, from the 5-second ticker) where you are: how deep under the water, what stands on the sea floor round you, the giant tree you are standing by, the liana over your head */
+function achPlaces() {
+  const b = S.b, w = S.world; if (!b || !w || S.dead > 0 || !S.tg) return; const g = w.grid, W = w.W, tx = Math.floor(b.x / TS), ty = Math.floor(b.y / TS); if (tx < 8 || tx > W - 9 || ty < 2 || ty > w.H - 3) return;
+  if (g[ty * W + tx] === 5) { let d = 0; while (d < 45 && ty - d - 1 >= 0 && g[(ty - d - 1) * W + tx] === 5) d++; if (d >= 10) achGet('dive_10'); if (d >= 25) achGet('dive_25'); if (d >= 40) achGet('dive_40');
+    if (LAND.w === w) for (let dx = -5; dx <= 5; dx++) { let y = ty; while (y < w.H - 1 && y - ty < 40 && g[y * W + tx + dx] === 5) y++; if (g[y * W + tx + dx] !== 1 || g[(y - 1) * W + tx + dx] !== 5) continue; const v = seaAt(g, W, w.H, tx + dx, y); if (!v || y - ty > (v % 100) + 2) continue; const k = (v / 100) | 0; if (k === 1 && v % 100 > 10) achGet('sea_kelp'); else if (k === 2 && Math.abs(dx) <= 4) achGet('sea_coral'); else if (k === 3) achGet('sea_ruin'); } }
+  else if (LAND.w === w && b.ground) { for (let dx = -3; dx <= 3; dx++) for (let dy = 0; dy <= 2; dy++) { const x = tx + dx, y = ty + dy, i = y * W + x; if (g[i] !== 1 || g[i - W] !== 0) continue; const h = treeAt(g, W, w.H, x, y, treeTh(S.tg, W, x, y)) & 63; if (h >= 20) achGet('tree_20'); if (h >= 30) achGet('tree_30'); } }
+  if (LAND.w === w) for (const T of LIFE.trees) { const N = lianaOf(T); if (N && b.x > N.ax + 20 && b.x < N.bx - 20 && b.y > Math.min(N.ay, N.by) && b.y < Math.max(N.ay, N.by) + N.sag + 320) { achGet('liana_1'); break; } }
 }
 function achLife(k) { try { if (k === 'bird') achNumQ('birds', 1, ACH_CNT.birds); else if (k === 'fish') achNumQ('fishN', 1, ACH_CNT.fishN); else if (k === 'fly') achNumQ('flies', 1, ACH_CNT.flies); else if (k === 'ffly') achNumQ('ffly', 1, ACH_CNT.ffly); } catch (e) {} }
 function achFinish(ms) { try { if (!(ms > 0)) return;
@@ -10368,6 +10392,15 @@ function achIcon0(id) {
     case 'cheater': return sv('<path d="M3 15c5-3 11-3 17 0 6-3 12-3 17 0v3c0 5-4 8-8 8-5 0-7-4-9-5-2 1-4 5-9 5-4 0-8-3-8-8z" fill="#2a2440" ' + st + '/><ellipse cx="11" cy="19" rx="3.500" ry="2.500" fill="#fff"/><ellipse cx="29" cy="19" rx="3.500" ry="2.500" fill="#fff"/><path d="M13 32c4 2 10 2 14 0" fill="none" ' + st + '/>');
     case 'rst_10': case 'rst_50': case 'rst_100': return sv('<path d="M8 20a12 12 0 1 0 4-9" fill="none" stroke="#16100c" stroke-width="5" stroke-linecap="round"/><path d="M8 20a12 12 0 1 0 4-9" fill="none" stroke="#ff6a8a" stroke-width="2.600" stroke-linecap="round"/><path d="M5 5v8h8" fill="none" ' + st + '/>' + tag(T));
     case 'brittle': return sv('<path d="M10 9a4 4 0 1 1 5 4l12 12a4 4 0 1 1 1 5 4 4 0 1 1-5-4L11 14a4 4 0 1 1-1-5z" fill="#f2efe6" ' + st + '/><path d="M18 16l3 2-1 3 3 1" fill="none" stroke="#e0242a" stroke-width="1.800" stroke-linecap="round"/>');
+    case 'swimd_500': case 'swimd_5k': case 'swimd_50k': return sv('<path d="M3 24c4-5 7 3 11-1s7 3 11-1 7 3 12-1v14H3z" fill="#4f8cff" ' + st + '/><circle cx="24" cy="12" r="5" fill="#ffd23d" ' + st + '/><path d="M19 17l-9 5M24 18l-3 6" fill="none" ' + st + '/>' + tag(id === 'swimd_500' ? '500' : id === 'swimd_5k' ? '5K' : '50K'));
+    case 'dive_10': case 'dive_25': case 'dive_40': return sv('<rect x="4" y="5" width="32" height="31" rx="4" fill="' + (id === 'dive_10' ? '#4f8cff' : id === 'dive_25' ? '#2f5fc0' : '#17306e') + '" ' + st + '/><path d="M20 9v15M14 19l6 6 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + tag(id.slice(5)));
+    case 'sea_kelp': return sv('<path d="M14 36c-5-9 5-12 0-20s4-9 2-12M26 36c5-8-4-11 0-18s-2-8 0-11" fill="none" stroke="#16100c" stroke-width="6.400" stroke-linecap="round"/><path d="M14 36c-5-9 5-12 0-20s4-9 2-12M26 36c5-8-4-11 0-18s-2-8 0-11" fill="none" stroke="#3f9a52" stroke-width="3.400" stroke-linecap="round"/>');
+    case 'sea_coral': return sv('<path d="M20 36V22M20 26l-8-8M20 22l8-9M12 18V9M12 14l-5-4M28 13V5M28 10l5-3" fill="none" stroke="#16100c" stroke-width="6.400" stroke-linecap="round"/><path d="M20 36V22M20 26l-8-8M20 22l8-9M12 18V9M12 14l-5-4M28 13V5M28 10l5-3" fill="none" stroke="#ff7aa8" stroke-width="3.400" stroke-linecap="round"/>');
+    case 'sea_ruin': return sv('<rect x="3" y="4" width="34" height="33" rx="4" fill="#2f5fc0" ' + st + '/><path d="M13 33V12h14v21M10 33h20M11 12h18" fill="#c9cfdb" ' + st + '/><path d="M17 14v17M23 14v17" fill="none" stroke="#16100c" stroke-width="1.400"/>');
+    case 'tree_20': case 'tree_30': return sv('<path d="M17 37l1-17h4l1 17z" fill="#5a3b1e" ' + st + '/><circle cx="12" cy="17" r="8" fill="#27b04a" ' + st + '/><circle cx="28" cy="17" r="8" fill="#22a043" ' + st + '/><circle cx="20" cy="11" r="9" fill="#2fc156" ' + st + '/>' + tag(id.slice(5)));
+    case 'liana_1': return sv('<path d="M3 8c9 16 25 16 34 0" fill="none" stroke="#16100c" stroke-width="5.400" stroke-linecap="round"/><path d="M3 8c9 16 25 16 34 0" fill="none" stroke="#6b8a3a" stroke-width="2.800" stroke-linecap="round"/><path d="M17 20v5M23 20v5" fill="none" ' + st + '/><circle cx="20" cy="29" r="6" fill="#c98a5a" ' + st + '/><circle cx="18" cy="28.500" r="1" fill="#16100c"/><circle cx="22" cy="28.500" r="1" fill="#16100c"/>');
+    case 'glow_full': return sv('<ellipse cx="20" cy="31" rx="16" ry="5" fill="#ffd23d" opacity=".55"/><rect x="11" y="9" width="18" height="18" fill="#ffc233" ' + st + '/><path d="M13 11l14 14M27 11L13 25" fill="none" stroke="#16100c" stroke-width="1.600"/>');
+    case 'rc_seen': return sv('<circle cx="13" cy="20" r="8" fill="#ffd23d" ' + st + '/><circle cx="13" cy="20" r="2.600" fill="#241f36"/><path d="M21 20h15M30 20v6M35 20v5" fill="none" ' + st + '/>');
     case 'bucket': return sv('<path d="M7 13h26l-3 22H10z" fill="#4f8cff" ' + st + '/><ellipse cx="20" cy="13" rx="13" ry="4" fill="#7ad4ff" ' + st + '/><path d="M7 13C7 4 33 4 33 13" fill="none" ' + st + '/><path d="M15 22v5M20 24v6M25 22v5" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>');
     case 'last_scoop': return sv('<path d="M11 18l9 19 9-19z" fill="#e0a85a" ' + st + '/><path d="M14 22l9 7M18 20l7 6M26 22l-9 8" fill="none" stroke="#a06a2a" stroke-width="1.500"/><circle cx="20" cy="13" r="9" fill="#ffd23d" ' + st + '/><circle cx="20" cy="13" r="4" fill="none" stroke="#a06400" stroke-width="1.800"/>');
     case 'family_off': return sv('<path d="M3 16h34" fill="none" ' + st + '/><path d="M5 16h12v4a6 6 0 0 1-12 0zM23 16h12v4a6 6 0 0 1-12 0z" fill="#16100c" ' + st + '/><path d="M8 18l3 0M26 18l3 0" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>');
@@ -10420,7 +10453,7 @@ function achIcon0(id) {
 }
 /* (v258) how far along an achievement that is counted is: [have, need, unit]. The counts are the same ones the achievements are earned from (achNum, achNumQ,
    the daily ticker): keep this table in step with them. Shown as a bar on each one not yet earned, and kept up to date while the list is open */
-const ACH_CNT = { dug: [[1, 'dug_1'], [50, 'dug_50'], [500, 'dug_500'], [5000, 'dug_5k']], dugG: [[1, 'dug_gem'], [25, 'dug_gem25']], dug5: [[10, 'dug_five10']], inv: [[1, 'inv_1'], [50, 'inv_50']], saves: [[1, 'save_1'], [10, 'save_10'], [100, 'save_100']], dice: [[50, 'dice_50']], newg: [[10, 'newg_10'], [100, 'newg_100']], wn: [[10, 'wn_10']], swim: [[300, 'swim_5m'], [3600, 'swim_1h']], coke: [[51, 'coke50']], bigmap: [[50, 'map_50']], pause: [[100, 'pause_100']], host: [[100, 'host_100'], [1000, 'host_1k'], [10000, 'host_10k']], lava: [[50, 'lava_50']],
+const ACH_CNT = { dug: [[1, 'dug_1'], [50, 'dug_50'], [500, 'dug_500'], [5000, 'dug_5k']], dugG: [[1, 'dug_gem'], [25, 'dug_gem25']], dug5: [[10, 'dug_five10']], inv: [[1, 'inv_1'], [50, 'inv_50']], saves: [[1, 'save_1'], [10, 'save_10'], [100, 'save_100']], dice: [[50, 'dice_50']], newg: [[10, 'newg_10'], [100, 'newg_100']], wn: [[10, 'wn_10']], swim: [[300, 'swim_5m'], [3600, 'swim_1h']], swimd: [[500, 'swimd_500'], [5000, 'swimd_5k'], [50000, 'swimd_50k']], coke: [[51, 'coke50']], bigmap: [[50, 'map_50']], pause: [[100, 'pause_100']], host: [[100, 'host_100'], [1000, 'host_1k'], [10000, 'host_10k']], lava: [[50, 'lava_50']],
   die: [[100, 'die_100'], [1000, 'die_1k'], [10000, 'die_10k'], [100000, 'die_100k']], rst: [[10, 'rst_10'], [50, 'rst_50'], [100, 'rst_100']], jump: [[1000, 'jump_1k'], [10000, 'jump_10k'], [100000, 'jump_100k']], sjump: [[100, 'super_100']],
   bounce: [[500, 'bounce_500']], portal: [[100, 'portal_100']], elvr: [[100, 'elv_100']], del: [[100, 'del_100'], [1000, 'del_1k'], [10000, 'del_10k']], mgb: [[10, 'mg_place10']], dist: [[1000, 'dist_1k'], [10000, 'dist_10k'], [100000, 'dist_100k'], [1000000, 'dist_1m'], [10000000, 'dist_10m']], worldsN: [[5, 'worlds_5'], [25, 'worlds_25'], [100, 'worlds_100'], [500, 'worlds_500']], birds: [[25, 'birds_25'], [250, 'birds_250']], fishN: [[50, 'fish_50'], [500, 'fish_500']], flies: [[25, 'flutter_25']], ffly: [[25, 'firefly_25']], built: [[100, 'build_100'], [1000, 'build_1k'], [10000, 'build_10k']],
   gems: [[100, 'gem_100'], [1000, 'gem_1k']], coins: [[1000, 'coin_1k'], [10000, 'coin_10k'], [100000, 'coin_100k']], jack: [[10, 'jackpot_10']], dayN: [[7, 'day_7'], [14, 'day_14'], [21, 'day_21']], slotN: [[3, 'slot_3'], [5, 'slot_5'], [7, 'slot_7']] };
@@ -10454,10 +10487,32 @@ function achFill(L, sub, ids, me) {   // the list itself, into the window or the
     const q = me && !got ? achProgOf(id) : null; if (q) { r.dataset.pid = id; const pr = el('div', 'achpr'), b = el('span', 'achprog'), f = el('i'); f.style.width = (100 * q[0] / q[1]).toFixed(1) + '%'; b.appendChild(f); pr.appendChild(b); pr.appendChild(el('span', 'achpn', achProgTxt(q))); t.appendChild(pr); }   // (v258: how far along it is)
     r.appendChild(t); L.appendChild(r); };
   const pos = new Map(all.map((id, i) => [id, i])), when = id => (me && achS.got[id]) || 0, frac = id => { const q = me ? achProgOf(id) : null; return q ? q[0] / q[1] : 0; };
-  all.sort((a, b) => (have.has(b) - have.has(a)) || (have.has(a) ? when(b) - when(a) : frac(b) - frac(a)) || pos.get(a) - pos.get(b));   // (v258: newest first; then the ones still to get, the nearest done first)   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
-  for (const id of all) row(id);
+  const usual = (a, b) => (have.has(b) - have.has(a)) || (have.has(a) ? when(b) - when(a) : frac(b) - frac(a)) || pos.get(a) - pos.get(b);   // (v258: newest first; then the ones still to get, the nearest done first)   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
+  /* (v275) your own list can be looked at in different ways: everything, what you have, what is still to get, what you are closest to, sorted into kinds, or by name */
+  let view = me ? settings.achView || 'all' : 'all'; if (!ACH_VIEWS.some(v => v[0] === view)) view = 'all';
+  if (me) { const bar = el('div', 'achviews'); for (const [k, nm] of ACH_VIEWS) { const bt = el('button', 'btn sm' + (k === view ? ' on' : ''), nm); bt.type = 'button'; bt.dataset.v = k; bt.onclick = () => { settings.achView = k; save(); sfx('ui'); const y = L.scrollTop; achFill(L, sub, ids, me); L.scrollTop = k === view ? y : 0; }; bar.appendChild(bt); } L.appendChild(bar); }
+  let list = all.slice().sort(usual), n = 0;
+  if (view === 'got') list = list.filter(id => have.has(id)); else if (view === 'todo') list = list.filter(id => !have.has(id));
+  else if (view === 'near') list = list.filter(id => !have.has(id) && frac(id) > 0).sort((a, b) => frac(b) - frac(a) || pos.get(a) - pos.get(b));
+  else if (view === 'az') list.sort((a, b) => achInfo(a).name.localeCompare(achInfo(b).name));
+  if (view === 'kind') { for (const [k, nm] of ACH_KINDS) { const part = list.filter(id => achKind(id) === k); if (!part.length) continue; const hd = el('div', 'achkind'); hd.appendChild(el('b', '', nm)); hd.appendChild(el('span', '', part.filter(id => have.has(id)).length + ' of ' + part.length)); L.appendChild(hd); for (const id of part) { row(id); n++; } } }
+  else for (const id of list) { row(id); n++; }
+  if (!n) L.appendChild(el('div', 'small dim achnone', view === 'near' ? 'Nothing under way just now. Go and play: most of them count up as you do things.' : view === 'got' ? 'None yet.' : 'Nothing here.'));
   sub.textContent = me ? have.size + ' of ' + all.length + ' earned' : have.size + ' earned';
   if (me && all.length) { const bar = el('span', 'achbar'), f = el('i'); f.style.width = Math.round(100 * have.size / all.length) + '%'; bar.appendChild(f); sub.appendChild(bar); }   // (v256: how far through them you are)
+}
+const ACH_VIEWS = [['all', 'All'], ['got', 'Earned'], ['todo', 'Still to get'], ['near', 'Closest'], ['kind', 'By kind'], ['az', 'A to Z']];
+const ACH_KINDS = [['explore', 'Exploring'], ['water', 'Water'], ['build', 'Building'], ['finish', 'Finishing and speed'], ['mini', 'Mini games'], ['money', 'Coins and treasure'], ['friends', 'Friends and chat'], ['play', 'Playing']];
+function achKind(id) {   // which heading an achievement goes under in the By kind view
+  if (achChat.some(c => c[0] === id)) return 'friends';
+  if (/^(swim|dive_|sea_|fish_|bucket|water_|max_water|u_water)/.test(id)) return /^(water_|max_water|u_water)/.test(id) ? 'build' : 'water';
+  if (/^(home_|climb_|sink_|drop_|dist_|explore_|worlds_|kinds_all|edge_|world_|four_sides|beyond_wall|ceiling_king|wall_dig|tree_|liana_|birds_|flutter_|firefly_|void_fall|fall_|blank_|dirt_start|dirt_far|dirt_win|uniq_all|map_50|elv_ride|portal_)/.test(id)) return 'explore';
+  if (/^(build_|dirt_|lava_|ice_|u_|max_|del_|nb_burn|lava5|flags_gone|save_|items_all|glow_full)/.test(id) || id === 'mg_placeall' || id === 'mg_place10') return 'build';
+  if (/^(fin_|beat_|photo_finish|solewin|grounded|top_speed|whole_map)/.test(id)) return 'finish';
+  if (/^mg_/.test(id)) return 'mini';
+  if (/^(coin|gem_|dug_|greedy|broke|last_scoop|jackpot_|u_coins|gift_|coins_0|pow_buy|coke)/.test(id)) return 'money';
+  if (/^(friends|inv_|poke_|host_|newg_|rc_seen)/.test(id)) return 'friends';
+  return 'play';
 }
 const achAsk = () => { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'achq' })); } catch (e) {} };   // (the server sends its chat list back: always the newest)
 function achOpen(ids, me, quiet) {   // the window: yours shows every achievement (earned ones first, the rest greyed); somebody else's only what they have. v250: the chat ones in their own section, each marked with where it counts
@@ -10469,8 +10524,8 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => LIFE.snakes.length / 3,
-  treeFind: (o) => { o = o || {}; const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 6; ty < w.H - 2 && out.length < (o.n || 60); ty++) for (let tx = 4; tx < W - 4 && out.length < (o.n || 60); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (o.th && th.id !== o.th) continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt || (o.back && bt < 64) || (o.min && (bt & 63) < o.min)) continue; if (o.liana && !lianaOf({ gx: tx, gy: ty })) continue; out.push({ tx, ty, h: bt & 63, back: bt >= 64, th: th.id, wd: landSize(g, W, w.H, tx, ty) % 1000 }); tx += 6; } return out; },
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
+  treeFind: (o) => { o = o || {}; const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 6; ty < w.H - 2 && out.length < (o.n || 60); ty++) for (let tx = 4; tx < W - 4 && out.length < (o.n || 60); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty); if (o.th && th.id !== o.th) continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt || (o.back && bt < 64) || (o.min && (bt & 63) < o.min)) continue; if (o.liana && !lianaOf({ gx: tx, gy: ty })) continue; out.push({ tx, ty, h: bt & 63, back: bt >= 64, th: th.id, wd: landSize(g, W, w.H, tx, ty) % 1000 }); tx += 6; } return out; },
   towns: () => { const w = S.world, out = { city: [], town: 0, village: 0 }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; if (c.hs.some(h => h.tower)) out.city.push({ x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length, hmax: Math.max(...c.hs.map(h => h.h)) }); else if (c.hs.some(h => h.up)) out.town++; else out.village++; } return out; },
   land: (tx, ty) => landSize(S.world.grid, S.world.W, S.world.H, tx, ty), isWorld: () => !!(S.map && S.map.world),
   chute: () => ({ have: chuteHave, open: !!(S.b && S.b.chuteOpen), fall: S.b ? S.b.fall : 0, vy: S.b ? S.b.vy : 0 }), chuteSet: v => chuteSet(v), powActive: k => powActive(k), powT: p => powT(p), allPowers: () => allPowers(),
@@ -11357,7 +11412,7 @@ function drawTiles(camL, camT, vw, vh) {
   const deco = !settings.low, sketch = deco && settings.vs !== 'smooth';   // (Smooth: clean straight edges, no pencil shading; the scenery stays)
   const mk = w.mgSkip, mf = w.mgFlr;   // (v238: a mini game's goals and pillars are drawn by the game; nothing grows on an arena's floor)
   const x0 = Math.max(0, Math.floor(camL / TS) - 3), x1 = Math.min(W - 1, Math.floor((camL + vw) / TS) + 3);   // (a few tiles extra: trees and signs lean over the edge, so they never pop in)
-  const y0 = Math.max(0, Math.floor(camT / TS) - 5), y1 = Math.min(w.H - 1, Math.floor((camT + vh) / TS) + 2);
+  const y0 = Math.max(0, Math.floor(camT / TS) - 5), y1 = Math.min(w.H - 1, Math.floor((camT + vh) / TS) + 7);   /* (v275: seven rows below the screen, not two: a tree five blocks tall is drawn from the block it stands on, and used to pop in whole when that came into view) */
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
       const i = ty * W + tx, t = g[i];
@@ -11404,11 +11459,10 @@ function drawTiles(camL, camT, vw, vh) {
     for (let tx = x0; tx <= x1; tx++) {
       const i = ty * W + tx; if (g[i] !== 1 || (S.bare && tx >= S.bare[0] && tx <= S.bare[1]) || (mf && mf.has(i))) continue;   // (S.bare: a stretch with no scenery, only for the pictures in the guide)
       const th = THEMES[tg[i]] || THEMES[0], up = ty > 0 ? g[i - W] : 0, dn = g[i + W];
-      const bt = up === 0 && big ? treeAt(g, W, w.H, tx, ty, th) : 0;   /* (v274: on a big piece of land, now and then a big tree instead of a small one; the giants are drawn behind the ground, by drawBackTrees) */
-      if (bt && bt < 64) bigTree(th, tx, ty, bt);
+      const tth = up === 0 && big ? treeTh(tg, W, tx, ty) : th, bt = up === 0 && big ? treeAt(g, W, w.H, tx, ty, tth) : 0;   /* (v274: on a big piece of land, now and then a big tree instead of a small one; the giants are drawn behind the ground, by drawBackTrees) */
+      if (bt && bt < 64) bigTree(tth, tx, ty, bt);
       else if (up === 0 && !bt && hsh(tx, ty, 11) < 0.26) decoUp(th, tx * TS, ty * TS, hsh(tx, ty, 13));   /* (v265: more trees and plants) */
       if (up === 0 && big && !bt && UNDER_TH[th.id] && hsh(tx, ty, 71) < 0.34 && landSize(g, W, w.H, tx, ty) % 1000 >= 40) underGrowth(th, tx, ty);   /* (a jungle floor: ferns and bushes between the trees) */
-      if (up === 0 && big && !bt && SNAKE_TH[th.id] && hsh(tx, ty, 67) < SNAKE_TH[th.id] && landSize(g, W, w.H, tx, ty) % 1000 >= 40 && tx > 1 && tx < W - 2 && g[i - 1] === 1 && g[i + 1] === 1 && g[i - W - 1] === 0 && g[i - W + 1] === 0) LIFE.snakes.push(tx * TS + 20, ty * TS, hsh(tx, ty, 68));
       if (up === 0 && hsh(tx, ty, 41) < 0.06) LIFE.perch.push(tx * TS + 20, ty * TS, th.id);   /* (places a butterfly or a hopping bird can be) */
       if (up === 0) decoExtra(tx, ty, th, g, i);
       if (dn === 0 && hsh(tx, ty, 12) < 0.2) decoDown(th, tx * TS, ty * TS, hsh(tx, ty, 14));
@@ -11425,42 +11479,50 @@ function drawTiles(camL, camT, vw, vh) {
    scenery on the ground (bigTree from drawTiles). From 6 up they are drawn behind the ground and everything on it (drawBackTrees), faded toward the sky's
    colour the bigger they are, so the giants become part of the background. Each place has its own: leafy giants, pines, palms, willows, giant mushrooms,
    crystals; a desert has few, cactus and tall rock spires, bare where a jungle is thick. In a jungle (that kind of place only) lianas hang between trees
-   that stand near each other, with things swinging along them, birds on them and round the tops, things on the trunks, and snakes on the ground */
-const LAND = { w: null, at: 0, m: new Map(), t: new Map(), r: new Map(), ph: new Map() };
+   that stand near each other, with now and then a monkey going along one or a bird sitting on it, and birds round the tops of the giants.
+   (v275) Much bigger where the land allows (see TREE_TOP and treeAt); the snakes and the things on the trunks are gone; and what lives there no longer depends on what was drawn this frame (drawBackTrees, drawTreeLife) */
+const LAND = { w: null, at: 0, m: new Map(), t: new Map(), r: new Map(), s: new Map() };
 const BIG_DECO = { tree: 'leaf', maple: 'leaf', jungle: 'leaf', pine: 'pine', snowpine: 'pine', palm: 'palm', cactus: 'cactus', mushroom: 'shroom', crystal: 'crystal', icicle: 'crystal', dead: 'dead', reed: 'willow', spike: 'obsidian', ember: 'obsidian', column: 'column', rock: 'stalag' };
 const TREE_P = { jungle: [0.2, 0.06], swamp: [0.1, 0.03], meadow: [0.07, 0.022], forest: [0.1, 0.03], autumn: [0.08, 0.025], snow: [0.07, 0.022], dunes: [0.03, 0.008], desert: [0.018, 0.006], mushroom: [0.07, 0.02], crystal: [0.05, 0.015], wasteland: [0.03, 0.008], volcano: [0.04, 0.014], ashland: [0.03, 0.012], ruins: [0.04, 0.014], icecave: [0.05, 0.015], cave: [0.04, 0.012] };   /* (a desert is nearly bare: a few cacti and, far apart, a spire of rock) */   /* (how often: with the scenery, and as a giant behind it) */
-const SNAKE_TH = { jungle: 0.012, swamp: 0.008, desert: 0.004, dunes: 0.004 };
 const UNDER_TH = { jungle: ['#1f9a3f', '#2fc156'], swamp: ['#557d33', '#76933c'] };
 const mixC = new Map();
 function mixHex(a, b, f) { if (!(f > 0)) return a; const k = a + b + f.toFixed(2); let v = mixC.get(k); if (v) return v; const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = sh => Math.round(((x >> sh) & 255) * (1 - f) + ((y >> sh) & 255) * f); v = '#' + ((1 << 24) | (m(16) << 16) | (m(8) << 8) | m(0)).toString(16).slice(1); if (mixC.size > 4000) mixC.clear(); mixC.set(k, v); return v; }
-function landSize(g, W, H, tx, ty) {   // how much land a surface block stands on: its width (how far the ground runs, a few blocks down, up to 80 each way) + 1000 x its depth (up to 16)
+function landSize(g, W, H, tx, ty) {   // how much land a surface block stands on: its width (how far the ground runs, a few blocks down, up to 220 each way) + 1000 x its depth (up to 40)
   const i = ty * W + tx; let v = LAND.m.get(i); if (v !== undefined) return v;
-  let d = 0; while (d < 16 && ty + d < H && g[(ty + d) * W + tx] === 1) d++;
+  let d = 0; while (d < 40 && ty + d < H && g[(ty + d) * W + tx] === 1) d++;
   v = 0;
-  if (d >= 4) { const row = ty + Math.min(d - 1, 3); let l = 0, r = 0; while (l < 80 && tx - l - 1 >= 0 && g[row * W + tx - l - 1] === 1) l++; while (r < 80 && tx + r + 1 < W && g[row * W + tx + r + 1] === 1) r++;
+  if (d >= 4) { const row = ty + Math.min(d - 1, 9);   /* (v275: measured nine blocks down, not three: hills and steps on top no longer cut a big piece of land into small ones) */ let l = 0, r = 0; while (l < 220 && tx - l - 1 >= 0 && g[row * W + tx - l - 1] === 1) l++; while (r < 220 && tx + r + 1 < W && g[row * W + tx + r + 1] === 1) r++;
     if (Math.min(l, r) >= 3) v = (l + r + 1) + 1000 * d; }
   LAND.m.set(i, v); return v;
 }
-const TREE_TOP = { jungle: 18, forest: 13, swamp: 10, meadow: 9, autumn: 9, snow: 9, mushroom: 10, crystal: 9, cave: 7, icecave: 8, volcano: 9, ashland: 7, ruins: 8, wasteland: 6, dunes: 6, desert: 6 };   /* (how tall a place lets them get: real height is a jungle's) */
+const TREE_TOP = { jungle: 46, forest: 28, swamp: 20, meadow: 12, autumn: 16, snow: 20, mushroom: 30, crystal: 22, cave: 12, icecave: 14, volcano: 18, ashland: 10, ruins: 20, wasteland: 8, dunes: 6, desert: 14 };   /* (how tall a place lets them get, in blocks. (v275) On the biggest, deepest land a jungle's trees, a forest's and a mushroom wood's now go far past the screen; a desert stays nearly bare, with a rare tall spire of rock) */
 const TREE_WIDE = { leaf: 0.34, palm: 0.34, willow: 0.36, shroom: 0.44, pine: 0.22, dead: 0.3 };   /* (half the width of its top, as a part of its height; the rest are slim) */
-function treeAt(g, W, H, tx, ty, th) {   // 0, or how tall in blocks (2 to 18), + 64 for one drawn behind the ground (6 blocks and up)
+/* (v275) which kind of place a tree belongs to: the one it stands in; but within seven blocks of where two kinds of place meet, about one tree in three is the neighbour's.
+   So places stay distinct, and blend a little at their edges instead of stopping on a line */
+function treeTh(tg, W, tx, ty) { const i = ty * W + tx, a = tg[i], h = hsh(tx, ty, 95); if (h < 0.3 && tx > 8 && tx < W - 9) { const o = tg[i + (h < 0.15 ? -7 : 7)]; if (o !== a && THEMES[o] && TREE_P[THEMES[o].id]) return THEMES[o]; } return THEMES[a] || THEMES[0]; }
+function treeAt(g, W, H, tx, ty, th) {   // 0, or how tall in blocks (2 to 46), + 64 for one drawn behind the ground (6 blocks and up)
   const kind = BIG_DECO[th.deco], P0 = TREE_P[th.id]; if (!kind || !P0) return 0;
   const i = ty * W + tx; let v = LAND.t.get(i); if (v !== undefined) return v;
   v = 0; const ls = landSize(g, W, H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000;
-  if (wd >= 20 && tx > 2 && tx < W - 3) { const r = hsh(tx, ty, 61), r2 = hsh(tx, ty, 62), top = Math.min(TREE_TOP[th.id] || 6, Math.round(wd / 9), dp >= 12 ? 18 : dp >= 8 ? 9 : 5), lush = wd >= 56 ? 1 : 0.45;
+  if (wd >= 20 && tx > 2 && tx < W - 3) { const r = hsh(tx, ty, 61), r2 = hsh(tx, ty, 62), top = Math.min(TREE_TOP[th.id] || 6, Math.round(wd / 5), dp >= 14 ? 46 : dp >= 10 ? 30 : dp >= 7 ? 18 : dp >= 5 ? 9 : 5), lush = wd >= 56 ? 1 : 0.45;   /* (as tall as the place, the width of the land and its depth allow) */
     const air = (x, y) => x >= 0 && x < W && (y < 0 || g[y * W + x] === 0), col = (x, n) => { let k = 0; while (k < n && air(x, ty - 1 - k)) k++; return k; };
     if (top >= 6 && r < P0[1] * lush * 1.6) {   /* a giant: only where it wholly fits. Level open ground under it to both sides (never half off a ledge), clear air the whole way up, and room for its top */
-      let h = Math.max(6, Math.round(top * (0.6 + 0.4 * r2))); const foot = Math.max(2, Math.ceil(h / 5)); let flat = true;
-      for (let k = -foot; k <= foot && flat; k++) if (g[ty * W + tx + k] !== 1 || !air(tx + k, ty - 1) || !air(tx + k, ty - 2)) flat = false;
-      if (flat) { h = Math.min(h, col(tx, h)); const hwf = TREE_WIDE[kind] || 0.14;
-        while (h >= 6) { const hw = Math.max(1, Math.round(h * hwf)), y0 = ty - h, y1 = ty - Math.round(h * 0.45); let ok = true; for (let yy = y0; yy <= y1 && ok; yy += 2) for (let xx = tx - hw; xx <= tx + hw && ok; xx += 2) if (!air(xx, yy)) ok = false; if (ok) break; h--; }
+      let h = top <= 18 ? Math.max(6, Math.round(top * (0.6 + 0.4 * r2))) : Math.round(6 + (top - 6) * (0.18 + 0.82 * r2 * r2)), flat = false;   /* (where they can be huge, most are still middling and only now and then is one enormous: not everything is huge) */
+      /* (v275) open ground under it that it fits on: level right under its trunk; further out the ground may step one block up or down, as real ground does, but never drop away: nothing stands half off a ledge.
+         The taller it is, the more ground it wants; where there is not enough for the size it would have been, it is a smaller one that does fit */
+      const level = foot => { for (let k = -foot; k <= foot; k++) { const xx = tx + k;
+        if (Math.abs(k) <= 1) { if (g[ty * W + xx] !== 1 || !air(xx, ty - 1) || !air(xx, ty - 2)) return false; }
+        else if (!((g[ty * W + xx] === 1 && air(xx, ty - 1)) || (g[(ty + 1) * W + xx] === 1 && air(xx, ty) && air(xx, ty - 1)) || (g[(ty - 1) * W + xx] === 1 && air(xx, ty - 2))) || !air(xx, ty - 3)) return false; } return true; };
+      for (;;) { const foot = Math.min(5, Math.max(2, Math.ceil(h / 9))); if (level(foot)) { flat = true; break; } if (foot <= 2) break; h = (foot - 1) * 9; }
+      if (flat) { { const c = col(tx, h); if (c < h) h = Math.min(h, Math.floor(c / 0.62)); } const hwf = TREE_WIDE[kind] || 0.14;   /* (v275: clear air all the way up its trunk; its top may pass behind a ledge or two, which is drawn in front of it, but not behind a hillside) */
+        while (h >= 6) { const hw = Math.max(1, Math.round(h * hwf)), y0 = ty - h, y1 = ty - Math.round(h * 0.45); let bad = 0, all = 0; for (let yy = y0; yy <= y1; yy += 2) for (let xx = tx - hw; xx <= tx + hw; xx += 2) { all++; if (!air(xx, yy)) bad++; } if (bad <= (h >= 10 ? all * 0.22 : 0)) break; h--; }
         if (h >= 6) v = h + 64; } }
     if (!v && r > 0.5 && r < 0.5 + P0[0] * lush) { let h = Math.min(5, Math.max(2, Math.round(Math.min(top, 5) * (0.5 + 0.5 * r2)))), clr = 0; const room = col(tx, h);
       while (clr < h && clr < room && air(tx - 1, ty - 1 - clr) && air(tx + 1, ty - 1 - clr)) clr++; h = Math.min(h, clr); if (h >= 2 && g[ty * W + tx - 1] === 1 && g[ty * W + tx + 1] === 1) v = h; } }
   LAND.t.set(i, v); return v;
 }
-function bigTree(th, tx, ty, bt) {
-  const kind0 = BIG_DECO[th.deco], back = bt >= 64, hb = bt & 63, x = tx * TS + 20, py = ty * TS + (back ? 3 : 0), r = hsh(tx, ty, 63), r2 = hsh(tx, ty, 64), H = hb * TS * (0.9 + r * 0.1);
+function bigTree(th, tx, ty, bt, kf) {   /* (kf: this kind whatever the place grows, for what stands on the sea floor) */
+  const kind0 = kf || BIG_DECO[th.deco], back = bt >= 64, hb = bt & 63, x = tx * TS + 20, py = ty * TS + (back ? 3 : 0), r = hsh(tx, ty, 63), r2 = hsh(tx, ty, 64), H = hb * TS * (0.9 + r * 0.1);
   const kind = kind0 === 'cactus' && back && r2 < 0.55 ? 'spire' : kind0;   /* (in a desert the giants are mostly rock: tall spires of sandstone) */
   const fade = back ? Math.min(0.5, 0.2 + (hb - 6) * 0.028) : 0, bg = th.bg, C = c => fade ? mixHex(c, bg, fade) : c, ink = back ? 'rgba(22,15,12,' + (0.6 - fade * 0.5).toFixed(2) + ')' : INK, lw = back ? Math.min(4, 2.4 + hb * 0.08) : 2.4;
   ctx.save(); ctx.lineWidth = lw; ctx.strokeStyle = ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -11472,11 +11534,13 @@ function bigTree(th, tx, ty, bt) {
     const tw = 5 + H * 0.045, wide = hb >= 6; if (wide) { rad = H * 0.3; topY = py - H * 0.64; }
     trunk(tw + 3 + (wide ? tw * 0.6 : 0), tw * 0.7, H * 0.6, th.deco === 'jungle' ? '#5a3b1e' : '#5b3b22');
     ctx.lineWidth = Math.max(4, tw * 0.6); ctx.strokeStyle = C(th.deco === 'jungle' ? '#5a3b1e' : '#5b3b22'); ctx.beginPath(); ctx.moveTo(x - 1, py - H * 0.42); ctx.lineTo(x - rad * 0.8, py - H * 0.6); ctx.moveTo(x + 1, py - H * 0.47); ctx.lineTo(x + rad * 0.8, py - H * 0.63); ctx.stroke(); ctx.lineWidth = lw; ctx.strokeStyle = ink;
-    const n = wide ? Math.min(13, 6 + (hb >> 1)) : 0;   /* (a big crown is a ring of leaf clouds round a middle, not five circles blown up) */
+    const n = wide ? Math.min(22, 6 + (hb >> 1)) : 0;   /* (a big crown is a ring of leaf clouds round a middle, not five circles blown up) */
     if (n) { for (let k = 0; k < n; k++) { const a = Math.PI * (1.02 + 0.96 * k / (n - 1)) + (hsh(tx + k, ty, 74) - 0.5) * 0.2, rr = rad * (0.48 + hsh(tx, ty + k, 75) * 0.2); blob(x + Math.cos(a) * rad * 1.05, topY + Math.sin(a) * rad * 0.62 + rad * 0.2, rr, cols[k % 4]); }
       blob(x - rad * 0.45, topY - rad * 0.2, rad * 0.62, cols[3]); blob(x + rad * 0.5, topY - rad * 0.15, rad * 0.6, cols[2]); blob(x, topY + rad * 0.1, rad * 0.72, cols[1]); blob(x, topY - rad * 0.5, rad * 0.55, cols[2]); }
     else { blob(x - rad * 0.78, topY + rad * 0.3, rad * 0.72, cols[0]); blob(x + rad * 0.8, topY + rad * 0.26, rad * 0.74, cols[1]); blob(x - rad * 0.3, topY - rad * 0.42, rad * 0.8, cols[3]); blob(x + rad * 0.36, topY - rad * 0.36, rad * 0.78, cols[2]); blob(x, topY + rad * 0.12, rad * 0.86, cols[1]); }
-    if (th.deco === 'jungle') { ctx.strokeStyle = C('#1f7a35'); ctx.lineWidth = back ? 2.6 : 2; ctx.beginPath(); const nv = wide ? 7 : 4; for (let k = 0; k < nv; k++) { const vx = x - rad * 1.2 + k * rad * 2.4 / (nv - 1) + (r2 - 0.5) * 8, vl = H * (0.14 + hsh(tx + k, ty, 65) * 0.2), sw = Math.sin(S.t * 1.1 + tx + k) * (back ? 5 : 3); ctx.moveTo(vx, topY + rad * 0.7); ctx.quadraticCurveTo(vx + sw * 0.5, topY + rad * 0.7 + vl * 0.5, vx + sw, topY + rad * 0.7 + vl); } ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = lw; }
+    if (hb >= 12) { ctx.strokeStyle = C(th.deco === 'maple' ? '#a8401a' : '#1c7a34'); ctx.lineWidth = 2.2; ctx.beginPath(); const na = Math.min(46, hb * 2);   /* (v275: a very big crown is not a few bare discs: leaf after leaf is sketched over it) */
+      for (let k = 0; k < na; k++) { const a = hsh(tx + k, ty, 91) * TAU, d = Math.sqrt(hsh(tx, ty + k, 92)) * rad * 1.05, lx = x + Math.cos(a) * d * 1.15, ly = topY + Math.sin(a) * d * 0.72 + rad * 0.05, lr = 12 + hsh(tx + k, ty + k, 93) * (10 + hb * 0.5); ctx.moveTo(lx - lr, ly); ctx.quadraticCurveTo(lx, ly - lr * 0.9, lx + lr, ly); } ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = lw; }
+    if (th.deco === 'jungle' && hsh(tx, ty, 96) < 0.45) { ctx.strokeStyle = C('#1f7a35'); ctx.lineWidth = back ? 2.6 : 2; ctx.beginPath(); const nv = wide ? 7 : 4;   /* (v275: under half of them trail vines: not every tree) */ for (let k = 0; k < nv; k++) { const vx = x - rad * 1.2 + k * rad * 2.4 / (nv - 1) + (r2 - 0.5) * 8, vl = H * (0.14 + hsh(tx + k, ty, 65) * 0.2), sw = Math.sin(S.t * 1.1 + tx + k) * (back ? 5 : 3); ctx.moveTo(vx, topY + rad * 0.7); ctx.quadraticCurveTo(vx + sw * 0.5, topY + rad * 0.7 + vl * 0.5, vx + sw, topY + rad * 0.7 + vl); } ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = lw; }
     if (r2 > 0.6 && !back) { ctx.fillStyle = th.deco === 'jungle' ? '#ffb02e' : '#ff5a4a'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + (hsh(tx, ty + k, 66) - 0.5) * rad * 1.8, topY + (hsh(tx + k, ty, 69) - 0.4) * rad, 3, 0, TAU); ctx.fill(); } }
   } else if (kind === 'pine') {
     const snow = th.deco === 'snowpine', n = Math.min(9, hb + 1), w0 = H * (back ? 0.2 : 0.3); trunk(5 + hb * 0.5, 4 + hb * 0.3, H * 0.2, '#4a3020');
@@ -11528,7 +11592,6 @@ function bigTree(th, tx, ty, bt) {
     ctx.strokeStyle = C('#4a6a2a'); ctx.lineWidth = back ? 2.6 : 2; ctx.beginPath(); const nv = 9 + hb; for (let k = 0; k < nv; k++) { const vx = x - rad * 1.3 + k * rad * 2.6 / (nv - 1), vl = H * (0.26 + hsh(tx + k, ty, 65) * 0.22), sw = Math.sin(S.t * 0.9 + tx + k * 0.7) * 4; ctx.moveTo(vx, topY + rad * 0.5); ctx.quadraticCurveTo(vx + sw * 0.4, topY + rad * 0.5 + vl * 0.5, vx + sw, topY + rad * 0.5 + vl); } ctx.stroke();
   }
   ctx.restore();
-  if (th.id === 'jungle' && kind === 'leaf') LIFE.trees.push({ x, py, H, tx: topX, ty: topY, rad, back, gx: tx, gy: ty, k: (tx * 7919 + ty * 104729) | 0 });   /* (only a jungle's trees are lived in) */
 }
 function underGrowth(th, tx, ty) {
   const c = UNDER_TH[th.id], x = tx * TS + 6 + hsh(tx, ty, 72) * 28, py = ty * TS, r = hsh(tx, ty, 73), sw = Math.sin(S.t * 1.4 + tx) * 1.5;
@@ -11537,73 +11600,135 @@ function underGrowth(th, tx, ty) {
   else { ctx.lineWidth = 2.2; ctx.strokeStyle = INK; for (const [dx, dy, q] of [[-8, -7, 8], [8, -7, 8], [0, -12, 9]]) { ctx.beginPath(); ctx.arc(x + dx, py + dy, q, 0, TAU); ctx.fillStyle = c[(dx > 0) | 0]; ctx.fill(); ctx.stroke(); } if (r > 0.85) { ctx.fillStyle = '#ff7ab8'; ctx.beginPath(); ctx.arc(x - 3, py - 12, 2.6, 0, TAU); ctx.arc(x + 6, py - 8, 2.6, 0, TAU); ctx.fill(); } }
   ctx.restore();
 }
-function drawBackTrees(camL, camT, vw, vh) {   // the giants, behind the ground and everything on it: biggest (and most faded) first
-  LIFE.trees.length = 0; LIFE.snakes.length = 0;
-  const w = S.world; if (!w || settings.low || S.bare || !(S.map && S.map.world) || !S.tg) return;
-  if (LAND.w !== w || S.t - LAND.at > 6 || S.t < LAND.at) { LAND.w = w; LAND.at = S.t; LAND.m.clear(); LAND.t.clear(); LAND.r.clear(); }   /* (worked out again every few seconds, so trees follow digging and building) */
-  const W = w.W, g = w.grid, tg = S.tg, x0 = Math.max(3, Math.floor(camL / TS) - 9), x1 = Math.min(W - 4, Math.floor((camL + vw) / TS) + 9), y0 = Math.max(1, Math.floor(camT / TS) - 1), y1 = Math.min(w.H - 1, Math.floor((camT + vh) / TS) + 19), L = [];
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[tg[i]] || THEMES[0], bt = treeAt(g, W, w.H, tx, ty, th); if (bt >= 64 && (ty - (bt & 63)) * TS < camT + vh + 40) L.push([bt & 63, tx, ty, th, bt]); }
-  L.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  for (const q of L) bigTree(q[3], q[1], q[2], q[4]);
+/* (v275) water is no window on the sky: behind it is the water itself, deeper blue the further down it goes. Clouds, the sun and birds used to show through it, as if they were in the sea */
+function drawWaterBack(camL, camT, vw, vh) {
+  const w = S.world; if (!w || !S.tg) return; const W = w.W, g = w.grid, tg = S.tg, x0 = Math.max(0, Math.floor(camL / TS) - 1), x1 = Math.min(W - 1, Math.floor((camL + vw) / TS) + 1), y0 = Math.max(0, Math.floor(camT / TS) - 1), y1 = Math.min(w.H - 1, Math.floor((camT + vh) / TS) + 1);
+  for (let tx = x0; tx <= x1; tx++) { let d = 0; if (g[y0 * W + tx] === 5) { let k = y0 - 1; while (k >= 0 && d < 40 && g[k * W + tx] === 5) { d++; k--; } }
+    for (let ty = y0; ty <= y1; ty++) { const i = ty * W + tx; if (g[i] !== 5) { d = 0; continue; } d++;
+      ctx.fillStyle = mixHex((THEMES[tg[i]] || THEMES[0]).bg, '#061737', Math.min(0.82, 0.1 + d * 0.035)); ctx.fillRect(tx * TS, ty * TS, TS + 0.5, TS + 0.5); } }
 }
-function lianaOf(T) {   // the liana from this jungle tree to the nearest one to its right (4 to 16 blocks off, about level with it): where it hangs, or null. Never one that would hang through the ground
+/* (v275) what grows and stands on the sea floor, and it can be huge: forests of kelp that reach nearly to the surface, great fans of coral, drowned columns and stacks of rock. How big goes with how deep and wide the water is */
+function seaAt(g, W, H, tx, ty) {   // 0, or a kind (1 kelp, 2 coral, 3 a drowned column, 4 a stack of rock) x 100 + how tall in blocks
+  const i = ty * W + tx; let v = LAND.s.get(i); if (v !== undefined) return v; v = 0;
+  let d = 0; while (d < 60 && ty - 1 - d >= 0 && g[(ty - 1 - d) * W + tx] === 5) d++;
+  if (d >= 5 && tx > 3 && tx < W - 4) { const my = ty - 1 - (d >> 1); let l = 0, r = 0; while (l < 40 && g[my * W + tx - l - 1] === 5) l++; while (r < 40 && g[my * W + tx + r + 1] === 5) r++;
+    const wd = l + r + 1, q = hsh(tx, ty, 81), q2 = hsh(tx, ty, 82), q3 = hsh(tx, ty, 83);
+    if (wd >= 7 && q < (d >= 14 ? 0.12 : 0.07)) { const kind = q2 < 0.52 ? 1 : q2 < 0.74 ? 2 : q2 < 0.88 ? 3 : 4; let h = kind === 1 ? Math.round((d - 1) * (0.5 + 0.45 * q3)) : kind === 2 ? Math.round(Math.min(d - 2, wd * 0.5, 14) * (0.45 + 0.55 * q3)) : Math.round(Math.min(d - 2, 26) * (0.4 + 0.6 * q3));
+      h = Math.min(h, 46, d - 1);
+      if (kind === 1) { if (g[ty * W + tx - 1] !== 1 || g[ty * W + tx + 1] !== 1 || g[(ty - 1) * W + tx - 1] !== 5 || g[(ty - 1) * W + tx + 1] !== 5) h = 0; }   // (weed too stands in from the edge of its piece of floor, on floor a block wide to each side)
+      else { if (hsh(tx - 1, ty, 81) < 0.12 || hsh(tx - 2, ty, 81) < 0.12) h = 0;   // (never two of the wide ones on top of each other)
+        const fits = hh => { const hw = Math.max(1, Math.round(hh * (kind === 2 ? 0.45 : 0.18))); for (let yy = ty - hh; yy <= ty - 1; yy += 2) for (let xx = tx - hw; xx <= tx + hw; xx += 2) if (g[yy * W + xx] !== 5) return false; return true; };
+        while (h >= 3 && !fits(h)) h--;
+        { const foot = kind === 2 ? 1 : Math.max(1, Math.min(3, Math.ceil(h / 9))); for (let k = -foot; k <= foot; k++) if (g[ty * W + tx + k] !== 1 || g[(ty - 1) * W + tx + k] !== 5) h = 0; } }   // (level sea floor under the whole of its foot: nothing stands half off a ledge down there either)
+      if (h >= 3) v = kind * 100 + h; } }
+  LAND.s.set(i, v); return v;
+}
+const CORAL = [['#ff7aa8', '#ffb3cc'], ['#ff9a4a', '#ffd08a'], ['#b07aff', '#d9c2ff'], ['#ff5a6e', '#ffa3ad'], ['#3fd0b0', '#a8f0de']];
+function seaGiant(tx, ty, v) {
+  const kind = (v / 100) | 0, hb = v % 100, x = tx * TS + 20, py = ty * TS + 2, H = hb * TS * (0.9 + hsh(tx, ty, 84) * 0.1), t = S.t, r = hsh(tx, ty, 85);
+  const vT = (S.vis ? S.vis.t : -1e9) - 50, vB = (S.vis ? S.vis.b : 1e9) + 50; if (S.vis && (x < S.vis.l - (kind === 1 ? 160 : hb * 24 + 120) || x > S.vis.r + (kind === 1 ? 160 : hb * 24 + 120))) return;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (kind === 1) {   /* (v275) weed, and no two alike: kelp (stalks with blades that come where they like: here a bare stretch, there two together, a float now and then, smaller toward the tip), long flat ribbons, or a tuft of thin strands. Nothing repeats evenly all the way up */
+    const sort = r < 0.5 ? 0 : r < 0.8 ? 1 : 2, n = sort === 2 ? 5 + ((r * 40) | 0) % 4 : hb >= 12 ? 3 : hb >= 6 ? 2 : 1, GR = ['#2f7d4a', '#3f9a52', '#5a8a3a', '#4a7a5a', '#2f8f6a'], dk = 'rgba(16,24,20,.8)';
+    for (let q = 0; q < n; q++) { const a1 = hsh(tx * 31 + q, ty, 101), a2 = hsh(tx * 31 + q, ty, 102), a3 = hsh(tx * 31 + q, ty, 103);
+      const hs = H * (sort === 2 ? 0.25 + a1 * 0.75 : 1 - q * (0.14 + a1 * 0.16)), ox = (q - (n - 1) / 2) * (sort === 2 ? 5 : 8 + Math.min(10, hb * 0.3)) + (a2 - 0.5) * 6, lean = (a3 - 0.5) * 0.24, amp = 8 + Math.min(26, hb * 0.6), ph = tx * 0.7 + q * 1.9 + a1 * 3, col = GR[(a2 * 5) | 0];
+      const P = f => [x + ox + lean * hs * f * f + Math.sin(t * 0.8 + f * (3.5 + a3 * 3) + ph) * (2 + f * amp) + Math.sin(f * 9 + a1 * 20) * 5 * f, py - hs * f];   // (its own lean and its own bends, swaying more toward the tip)
+      const seg = Math.max(8, Math.round(hs / 22)), path = (f0, f1) => { ctx.beginPath(); for (let k = 0; k <= seg; k++) { const f = f0 + (f1 - f0) * k / seg, p = P(f); if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } ctx.stroke(); };
+      if (sort === 1) {   // a ribbon: a flat band, wide in the middle, wavy at the edges
+        const wd = 7 + Math.min(12, hb * 0.35) * (0.6 + a2 * 0.6); ctx.beginPath(); const L = [], Rr = [];
+        for (let k = 0; k <= seg; k++) { const f = k / seg, p = P(f), w2 = wd * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.08)) * (1 + 0.18 * Math.sin(f * 23 + a1 * 9)); L.push(p[0] - w2, p[1]); Rr.push(p[0] + w2, p[1]); }
+        ctx.moveTo(L[0], L[1]); for (let k = 2; k < L.length; k += 2) ctx.lineTo(L[k], L[k + 1]); for (let k = Rr.length - 2; k >= 0; k -= 2) ctx.lineTo(Rr[k], Rr[k + 1]); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = dk; ctx.stroke();
+        ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(16,24,20,.35)'; path(0.04, 0.9); continue; }
+      if (sort === 2) { ctx.lineWidth = 5.4; ctx.strokeStyle = dk; path(0, 1); ctx.lineWidth = 3; ctx.strokeStyle = col; path(0, 1); continue; }   // a tuft: thin strands, each its own height
+      const lw = 4 + Math.min(7, hb * 0.2) - q * 0.8;   // kelp: the stalk, thinner toward the tip
+      ctx.lineWidth = lw + 3; ctx.strokeStyle = dk; path(0, 0.62); ctx.lineWidth = lw * 0.65 + 3; path(0.6, 1); ctx.lineWidth = lw; ctx.strokeStyle = col; path(0, 0.62); ctx.lineWidth = lw * 0.65; path(0.6, 1);
+      const bl0 = 10 + Math.min(18, hb * 0.55), lf = GR[((a2 * 5) | 0) === 1 ? 4 : 1]; let y = 26 + a1 * 40, k = 0;
+      while (y < hs - 6 && k < 90) { const b1 = hsh(tx * 31 + q, ty + k, 104), b2 = hsh(tx * 31 + q, ty + k, 105), b3 = hsh(tx * 31 + q, ty + k, 106), f = y / hs, p = P(f); k++;
+        if (b1 > 0.22 && p[1] > vT && p[1] < vB) {   /* (only the blades on the screen are drawn: one of these can be 46 blocks tall) */ const sd = b2 < 0.5 ? -1 : 1, bl = bl0 * (0.55 + b3 * 0.9) * (1 - f * 0.45), two = b1 > 0.86;
+          for (let e = 0; e < (two ? 2 : 1); e++) { const s2 = e ? -sd : sd, a = (0.25 + b2 * 0.75 + Math.sin(t * 1.1 + k + q) * 0.12) * (0.7 + b3 * 0.5); ctx.beginPath(); ctx.ellipse(p[0] + Math.cos(a) * s2 * bl * 0.92, p[1] - Math.sin(a) * bl * 0.62, bl, bl * (0.22 + b1 * 0.14), -a * s2, 0, TAU); ctx.fillStyle = b3 < 0.3 ? col : lf; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(16,24,20,.7)'; ctx.stroke(); }
+          if (b3 > 0.82) { ctx.beginPath(); ctx.arc(p[0] + sd * 3, p[1], 3.4, 0, TAU); ctx.fillStyle = '#b9c96a'; ctx.fill(); ctx.stroke(); } }   // (a float)
+        y += (b1 < 0.12 ? 60 + b2 * 70 : 13 + b2 * 34) * (1 + f * 0.4); } }
+  } else if (kind === 2) {   // coral: a great fan, branch on branch, round at the tips
+    const C = CORAL[(r * CORAL.length) | 0], segs = [], grow = (x0, y0, a, len, wd, dep) => { const x1 = x0 + Math.sin(a) * len, y1 = y0 - Math.cos(a) * len; segs.push(x0, y0, x1, y1, wd, dep); if (dep >= 4 || len < 14) return; const nb = dep === 0 ? 3 : 2; for (let k = 0; k < nb; k++) { const sp = nb === 3 ? (k - 1) * 0.62 : (k ? 0.48 : -0.48); grow(x1, y1, a + sp + (hsh(tx + dep * 7 + k, ty, 86) - 0.5) * 0.3, len * (0.66 + hsh(tx, ty + dep * 5 + k, 87) * 0.12), wd * 0.72, dep + 1); } };
+    grow(x, py, (r - 0.5) * 0.2, H * 0.36, 6 + hb * 1.1, 0);
+    ctx.strokeStyle = 'rgba(22,15,12,.85)'; for (let k = 0; k < segs.length; k += 6) { ctx.lineWidth = segs[k + 4] + 3.4; ctx.beginPath(); ctx.moveTo(segs[k], segs[k + 1]); ctx.lineTo(segs[k + 2], segs[k + 3]); ctx.stroke(); }
+    for (let k = 0; k < segs.length; k += 6) { ctx.lineWidth = segs[k + 4]; ctx.strokeStyle = segs[k + 5] >= 3 ? C[1] : C[0]; ctx.beginPath(); ctx.moveTo(segs[k], segs[k + 1]); ctx.lineTo(segs[k + 2], segs[k + 3]); ctx.stroke(); }
+  } else bigTree({ deco: 'x', bg: '#2a5fae', id: 'sea' }, tx, ty, Math.max(6, hb) + 64, kind === 3 ? 'column' : 'stalag');   // a drowned column, or a stack of rock: the same as on land, faded into the blue
+  ctx.restore();
+}
+function drawSeaGiants(camL, camT, vw, vh) {
+  const w = S.world; if (!w || settings.low || S.bare || !(S.map && S.map.world) || LAND.w !== w) return;
+  const W = w.W, g = w.grid, x0 = Math.max(4, Math.floor(camL / TS) - 14), x1 = Math.min(W - 5, Math.floor((camL + vw) / TS) + 14), y0 = Math.max(2, Math.floor(camT / TS) - 1), y1 = Math.min(w.H - 1, Math.floor((camT + vh) / TS) + 48);
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v && (ty - (v % 100) - 1) * TS < camT + vh) seaGiant(tx, ty, v); }
+}
+function drawBackTrees(camL, camT, vw, vh) {   // the giants, behind the ground and everything on it: biggest (and most faded) first
+  LIFE.trees.length = 0;
+  const w = S.world; if (!w || settings.low || S.bare || !(S.map && S.map.world) || !S.tg) return;
+  if (LAND.w !== w || S.t - LAND.at > 6 || S.t < LAND.at) { LAND.w = w; LAND.at = S.t; LAND.m.clear(); LAND.t.clear(); LAND.r.clear(); LAND.s.clear(); }   /* (worked out again every few seconds, so trees follow digging and building) */
+  /* (v275) one look over the land round the screen, well past its edges: far enough that a giant's top, a liana to the next tree and whatever lives on them are all there
+     before any part of them can be seen, and stay until the last part is gone. Nothing here depends on what happened to be drawn this frame: that made vines and animals pop in and out */
+  const W = w.W, g = w.grid, tg = S.tg, x0 = Math.max(3, Math.floor(camL / TS) - 26), x1 = Math.min(W - 4, Math.floor((camL + vw) / TS) + 18), y0 = Math.max(1, Math.floor(camT / TS) - 8), y1 = Math.min(w.H - 1, Math.floor((camT + vh) / TS) + 46), L = [];
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(tg, W, tx, ty), bt = treeAt(g, W, w.H, tx, ty, th); if (!bt) continue;
+    const hb = bt & 63, back = bt >= 64;
+    if (back && (ty - hb) * TS < camT + vh + 40 && (tx + hb * 0.5 + 2) * TS > camL && (tx - hb * 0.5 - 2) * TS < camL + vw) L.push([hb, tx, ty, th, bt]);
+    if (th.id === 'jungle') { const q = treeShape(tx, ty, bt); q.gx = tx; q.gy = ty; q.k = (tx * 7919 + ty * 104729) | 0; LIFE.trees.push(q); } }   /* (only a jungle's trees are lived in) */
+  L.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  /* (v275) the lianas are drawn here, behind the ground: about half of them before the giants (which then cover them where they cross) and the rest after; the small trees are drawn later still,
+     so a liana that runs into a tree's leaves disappears into them. They used to be drawn last, on top of every tree */
+  for (const T of LIFE.trees) if (hsh(T.gx, T.gy, 98) < 0.5) drawLiana(T);
+  for (const q of L) bigTree(q[3], q[1], q[2], q[4]);
+  for (const T of LIFE.trees) if (hsh(T.gx, T.gy, 98) >= 0.5) drawLiana(T);
+}
+function treeShape(tx, ty, bt) { const hb = bt & 63, back = bt >= 64, x = tx * TS + 20, py = ty * TS + (back ? 3 : 0), H = hb * TS * (0.9 + hsh(tx, ty, 63) * 0.1), wide = hb >= 6; return { x, py, H, tx: x, ty: py - H * (wide ? 0.64 : 0.66), rad: H * (wide ? 0.3 : 0.27), back }; }   /* (where a leafy tree's top is: the same shape bigTree draws) */
+function lianaOf(T) {   // the liana from this jungle tree to the nearest one to its right (4 to 16 blocks off): where it hangs, or null. About one tree in three has one. Never one that would hang through the ground
   const w = S.world, g = w.grid, W = w.W, key = T.gy * W + T.gx; let v = LAND.r.get(key); if (v !== undefined) return v;
-  v = null; const k = (T.gx * 7919 + T.gy * 104729) | 0, h1 = lifeHash(k, 1, 5), h2 = lifeHash(k, 2, 5), h3 = lifeHash(k, 3, 5), myH = (treeAt(g, W, w.H, T.gx, T.gy, THEMES[S.tg[key]] || THEMES[0]) & 63) * TS;
-  if (myH && hsh(T.gx, T.gy, 78) <= 0.6) for (let dx = 4; dx <= 16 && !v; dx++) for (let dy = -5; dy <= 5 && !v; dy++) { const tx = T.gx + dx, ty = T.gy + dy; if (tx >= W - 3 || ty < 1 || ty >= w.H - 1) continue; const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== 'jungle') continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt) continue;
-    const H2 = (bt & 63) * TS, top = Math.min(myH, H2, 9 * TS), ax = T.gx * TS + 20, ay = T.gy * TS - top * (0.5 + h1 * 0.2), bx = tx * TS + 20, by = ty * TS - top * (0.5 + h2 * 0.2), sag = (bx - ax) * (0.16 + h3 * 0.1), mx = (ax + bx) / 2, my = (ay + by) / 2 + sag; let clear = true;
-    for (let q = 1; q < 10 && clear; q++) { const p = q / 10, u = 1 - p, X = u * u * ax + 2 * u * p * mx + p * p * bx, Y = u * u * ay + 2 * u * p * my + p * p * by + 22; if (g[Math.floor(Y / TS) * W + Math.floor(X / TS)]) clear = false; }
-    if (clear) v = { ax, ay, bx, by, sag }; else break; }
+  v = null; const k = (T.gx * 7919 + T.gy * 104729) | 0, h1 = lifeHash(k, 1, 5), h2 = lifeHash(k, 2, 5), h3 = lifeHash(k, 3, 5), b0 = treeAt(g, W, w.H, T.gx, T.gy, treeTh(S.tg, W, T.gx, T.gy));
+  if (b0 && hsh(T.gx, T.gy, 78) <= 0.36) { const A = treeShape(T.gx, T.gy, b0), how = hsh(T.gx, T.gy, 97);
+    /* (v275) where it is tied: from inside one tree's leaves to inside the next one's, from top to top, or (as before) from trunk to trunk */
+    const tie = (Q, hh) => how < 0.42 ? Q.ty + (hh - 0.5) * Q.rad * 0.7 : how < 0.7 ? Q.ty - Q.rad * (0.55 + hh * 0.25) : Q.py - Math.min(Q.H, 9 * TS) * (0.5 + hh * 0.2);
+    for (let dx = 4; dx <= 16 && !v; dx++) for (let dy = -5; dy <= 5 && !v; dy++) { const tx = T.gx + dx, ty = T.gy + dy; if (tx >= W - 3 || ty < 1 || ty >= w.H - 1) continue; const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty); if (th.id !== 'jungle') continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt) continue;
+      const Bq = treeShape(tx, ty, bt), ax = A.x, ay = tie(A, h1), bx = Bq.x, by = tie(Bq, h2); if (Math.abs(by - ay) > (bx - ax) * 1.1) break;   // (not a rope ladder: no steeper than it is long)
+      const sag = (bx - ax) * (0.16 + h3 * 0.1), mx = (ax + bx) / 2, my = (ay + by) / 2 + sag; let clear = true;
+      for (let q = 1; q < 10 && clear; q++) { const p = q / 10, u = 1 - p, X = u * u * ax + 2 * u * p * mx + p * p * bx, Y = u * u * ay + 2 * u * p * my + p * p * by + 22; if (g[Math.floor(Y / TS) * W + Math.floor(X / TS)]) clear = false; }
+      if (clear) v = { ax, ay, bx, by, sag }; else break; } }
   LAND.r.set(key, v); return v;
 }
-function drawTreeLife(camL, camT, vw, vh) {   // what lives in a jungle, in front of the ground: on the lianas, the trunks and round the tops; and the snakes
-  if (settings.low || (!LIFE.trees.length && !LIFE.snakes.length)) return;
-  const t = S.t, B = S.b, night = (S.nightLv || 0) > 0.5, me = B && S.mode === 'play' && !inHome && !(S.dead > 0) ? B : null;
-  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = INK;
-  const eyes = (x, y, s, d) => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - s * 0.34 + d, y - s * 0.12, s * 0.26, 0, TAU); ctx.arc(x + s * 0.34 + d, y - s * 0.12, s * 0.26, 0, TAU); ctx.fill(); ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(x - s * 0.34 + d * 1.6, y - s * 0.12, s * 0.12, 0, TAU); ctx.arc(x + s * 0.34 + d * 1.6, y - s * 0.12, s * 0.12, 0, TAU); ctx.fill(); };
-  const CR = ['#c98a5a', '#8a5a3a', '#e0a060', '#6b4a36', '#b9764a', '#d9b48a'], BC = ['#ff5a4a', '#ffd23d', '#43d6ff', '#7ae05a', '#ff7ab8'];
+const LI_CR = ['#c98a5a', '#8a5a3a', '#e0a060', '#b9764a'], LI_BC = ['#ff5a4a', '#ffd23d', '#43d6ff', '#7ae05a', '#ff7ab8'];
+function liEyes(x, y, s, d) { ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(x - s * 0.3 + d, y - s * 0.1, s * 0.13, 0, TAU); ctx.arc(x + s * 0.3 + d, y - s * 0.1, s * 0.13, 0, TAU); ctx.fill(); }
+function drawLiana(T) {   // one liana and whoever is on it. Every animal is always there to be seen, and where it is comes from the clock alone (no state that can be lost): nothing pops in or out
+  const N = lianaOf(T); if (!N) return; const V = S.vis; if (V && (N.bx < V.l - 60 || N.ax > V.r + 60 || Math.min(N.ay, N.by) > V.b + 40 || Math.max(N.ay, N.by) + N.sag < V.t - 80)) return;
+  const t = S.t, B = S.b, me = B && S.mode === 'play' && !inHome && !(S.dead > 0) ? B : null, h1 = lifeHash(T.k, 1, 5), h2 = lifeHash(T.k, 2, 5), h3 = lifeHash(T.k, 3, 5), h4 = lifeHash(T.k, 4, 5);
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const ax = N.ax, ay = N.ay, bx = N.bx, by = N.by, sag = N.sag + Math.sin(t * 0.8 + h1 * 9) * 3, mx = (ax + bx) / 2 + Math.sin(t * 0.6 + h2 * 7) * 4, my = (ay + by) / 2 + sag;
+  const at = p => { const q = 1 - p; return [q * q * ax + 2 * q * p * mx + p * p * bx, q * q * ay + 2 * q * p * my + p * p * by]; };
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 2.8; ctx.strokeStyle = '#6b8a3a'; ctx.stroke();
+  ctx.lineWidth = 1.8; ctx.strokeStyle = '#2f9a45'; ctx.beginPath(); for (let k = 1; k < 7; k++) { if (lifeHash(T.k, k, 25) < 0.3) continue; const q = at(k / 7 + (lifeHash(T.k, k, 26) - 0.5) * 0.08), l = 8 + lifeHash(T.k, k, 21) * 18; ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] + Math.sin(t * 1.3 + k) * 2, q[1] + l); } ctx.stroke(); ctx.strokeStyle = INK;
+  if (h4 < 0.34) {   // (on about one liana in three) a little monkey, hand over hand along it, slowly, there and back
+    const ph = t * (0.13 + h3 * 0.08) + h1 * 9, p = 0.18 + 0.64 * (0.5 + 0.5 * Math.sin(ph)), q = at(p), d = Math.cos(ph) >= 0 ? 1 : -1, sw = Math.sin(t * 4.2 + h2 * 6), bxp = q[0], byp = q[1] + 15 + Math.abs(sw) * 1.5, s = 7, col = LI_CR[(h2 * 4) | 0];
+    const look = me && Math.hypot(me.x - bxp, me.y - byp) < 200 ? clamp((me.x - bxp) / 70, -1, 1) : d * 0.7;
+    ctx.lineWidth = 3.4; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(bxp - 4, byp - 4); ctx.lineTo(q[0] - 5 + sw * 3, q[1] + 1); ctx.moveTo(bxp + 4, byp - 4); ctx.lineTo(q[0] + 5 - sw * 3, q[1] + 1); ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = col; ctx.stroke(); ctx.strokeStyle = INK;
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bxp - d * 5, byp + 5); ctx.quadraticCurveTo(bxp - d * 13, byp + 11 + sw * 1.5, bxp - d * 10, byp + 1 + sw * 1.5); ctx.stroke();   // its tail
+    ctx.beginPath(); ctx.arc(bxp - 6.5, byp - 4.5, 2.6, 0, TAU); ctx.arc(bxp + 6.5, byp - 4.5, 2.6, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.stroke();   // ears
+    ctx.beginPath(); ctx.arc(bxp, byp, s, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(bxp + look * 1.2, byp + 1.2, s * 0.6, s * 0.52, 0, 0, TAU); ctx.fillStyle = '#f3dfc2'; ctx.fill(); liEyes(bxp + look * 1.2, byp + 0.6, s, look * 0.8); }
+  else if (h3 > 0.7) { const q = at(0.3 + h2 * 0.4), ux = q[0], uy = q[1] - 6.5 + Math.sin(t * 2.2 + h1 * 6) * 0.8, c = LI_BC[(h1 * 5) | 0], fd = h2 < 0.5 ? -1 : 1;   // or a bright little bird sitting on it, looking about
+    ctx.lineWidth = 2.4; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(ux - fd * 4, uy + 1); ctx.lineTo(ux - fd * 11, uy + 4); ctx.stroke(); ctx.strokeStyle = INK;
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ux, uy, 6, 5.2, 0, 0, TAU); ctx.fillStyle = c; ctx.fill(); ctx.stroke(); const hd = Math.sin(t * 0.7 + h3 * 9) > 0.2 ? fd : fd * 0.6;
+    ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.moveTo(ux + hd * 5, uy - 1.5); ctx.lineTo(ux + hd * 10, uy); ctx.lineTo(ux + hd * 5, uy + 1.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(ux + hd * 2, uy - 1.5, 1.1, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function drawTreeLife(camL, camT, vw, vh) {   // what flies round a jungle's trees, in front of everything: birds round the giants' tops, butterflies round the small ones (the lianas are drawn with the giants, behind the ground)
+  if (settings.low || !LIFE.trees.length) return;
+  const t = S.t, night = (S.nightLv || 0) > 0.5;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   for (const T of LIFE.trees) {
-    if (T.tx < camL - 700 || T.tx > camL + vw + 100 || T.ty - T.rad > camT + vh + 60 || T.py < camT - 200) continue;
-    const h1 = lifeHash(T.k, 1, 5), h2 = lifeHash(T.k, 2, 5), h3 = lifeHash(T.k, 3, 5), h4 = lifeHash(T.k, 4, 5);
-    const N = lianaOf(T);
-    if (N) {   // a liana to the next tree: it sags and sways, leaves hang from it, and somebody is usually on it
-      const ax = N.ax, ay = N.ay, bx = N.bx, by = N.by, sag = N.sag + Math.sin(t * 0.8 + h1 * 9) * 3, mx = (ax + bx) / 2 + Math.sin(t * 0.6 + h2 * 7) * 4, my = (ay + by) / 2 + sag;
-      const at = p => { const q = 1 - p; return [q * q * ax + 2 * q * p * mx + p * p * bx, q * q * ay + 2 * q * p * my + p * p * by]; };
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 2.8; ctx.strokeStyle = '#6b8a3a'; ctx.stroke();
-      ctx.lineWidth = 1.8; ctx.strokeStyle = '#2f9a45'; ctx.beginPath(); for (let k = 1; k < 7; k++) { const q = at(k / 7), l = 8 + lifeHash(T.k, k, 21) * 16; ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] + Math.sin(t * 1.3 + k) * 2, q[1] + l); } ctx.stroke(); ctx.strokeStyle = INK;
-      const near = me ? Math.hypot(me.x - mx, me.y - my) : 1e9;
-      const nm = h4 < 0.08 ? 2 : h4 < 0.5 ? 1 : 0;   /* (on about half the lianas somebody; now and then two) */
-      for (let k = 0; k < nm; k++) {   // hand over hand along it, hanging underneath; it stops and looks at you when you are near
-        const sp = 0.16 + lifeHash(T.k, k, 22) * 0.14, pk = T.k * 4 + k; let po = LAND.ph.get(pk); if (!po) { if (LAND.ph.size > 400) LAND.ph.clear(); LAND.ph.set(pk, po = { p: lifeHash(T.k, k, 23) * 9, t }); } if (near >= 170) po.p += clamp(t - po.t, 0, 0.2) * sp; po.t = t; const ph = po.p;
-        const p = 0.12 + 0.76 * (0.5 + 0.5 * Math.sin(ph)), q = at(p), d = Math.cos(ph) >= 0 ? 1 : -1, sw = near < 170 ? 0 : Math.sin(t * 7 + k * 3), bxp = q[0], byp = q[1] + 15 + Math.abs(sw) * 2, s = 7.5, col = CR[(lifeHash(T.k, k, 24) * 6) | 0];
-        ctx.lineWidth = 3.4; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(bxp - 4, byp - 4); ctx.lineTo(q[0] - 5 + sw * 3, q[1] + 1); ctx.moveTo(bxp + 4, byp - 4); ctx.lineTo(q[0] + 5 - sw * 3, q[1] + 1); ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = col; ctx.stroke(); ctx.strokeStyle = INK;
-        ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bxp - d * 5, byp + 5); ctx.quadraticCurveTo(bxp - d * 14, byp + 12 + sw * 2, bxp - d * 11, byp + 1 + sw * 2); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(bxp, byp, s, s * 0.9, 0, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(bxp + d * 1.5, byp + 1, s * 0.55, s * 0.5, 0, 0, TAU); ctx.fillStyle = '#f0d9b8'; ctx.fill(); eyes(bxp + d * 1.5, byp, s * 0.9, near < 170 && me ? clamp((me.x - bxp) / 60, -1, 1) : d * 0.7); }
-      if (h3 > 0.72) { const q = at(0.2 + h2 * 0.6), fl = near < 150;   // a bright bird sitting on it; up and away when you come close
-        const ux = q[0] + (fl ? Math.sin(t * 2 + h1 * 5) * 40 : 0), uy = q[1] - 7 - (fl ? 46 + Math.sin(t * 3) * 8 : 0), c = BC[(h1 * 5) | 0];
-        if (fl) { const f = Math.sin(t * 14) * 5; ctx.lineWidth = 2.4; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(ux - 8, uy - f); ctx.quadraticCurveTo(ux - 3, uy - 2, ux, uy + 1); ctx.quadraticCurveTo(ux + 3, uy - 2, ux + 8, uy - f); ctx.stroke(); ctx.strokeStyle = INK; }
-        else { ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ux, uy, 6, 5.2, 0, 0, TAU); ctx.fillStyle = c; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.moveTo(ux + 5, uy - 1.5); ctx.lineTo(ux + 10, uy); ctx.lineTo(ux + 5, uy + 1.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(ux + 2, uy - 1.5, 1.1, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(ux - 5, uy + 1); ctx.lineTo(ux - 11, uy + 5); ctx.lineWidth = 2.4; ctx.strokeStyle = c; ctx.stroke(); ctx.strokeStyle = INK; } }
-    }
-    const near2 = me ? Math.hypot(me.x - T.x, me.y - (T.py - Math.min(T.H, 200) * 0.4)) : 1e9, scare = clamp((150 - near2) / 90, 0, 1);
-    if (!T.back && h1 < 0.12) {   // something on the trunk, up and down; up into the leaves when you come close
-      const up = 0.5 + 0.5 * Math.sin(t * (0.35 + h2 * 0.3) + h1 * 40), f = Math.max(up, scare), cy = T.py - 10 - f * (T.H * 0.5), sd = h3 < 0.5 ? -1 : 1, cx = T.x + sd * 5, s = 6.5 + h4 * 2.5;
-      if (f < 0.97) { ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, s, s * 0.86, 0, 0, TAU); ctx.fillStyle = CR[(h2 * 6) | 0]; ctx.fill(); ctx.stroke(); eyes(cx, cy, s, sd * 0.8);
-        ctx.lineWidth = 2; ctx.beginPath(); const tw = Math.sin(t * 5 + h1 * 9) * 3; ctx.moveTo(cx - sd * s, cy + 2); ctx.quadraticCurveTo(cx - sd * (s + 7), cy + 4 + tw, cx - sd * (s + 5), cy - 5 + tw); ctx.stroke(); } }
-    { const nb = T.back ? (h4 < 0.5 ? 1 + ((h4 * 4) | 0) : 0) : 0;   // bright birds wheeling round the tops of the big ones
-      for (let k = 0; k < nb; k++) { const sp = 0.5 + lifeHash(T.k, k, 9) * 0.5, a = t * sp + k * 2.1 + h1 * 6, rx = T.rad * (0.9 + k * 0.2), bx = T.tx + Math.cos(a) * rx, by = T.ty - T.rad * (0.75 + scare * 0.5) + Math.sin(a * 1.7) * 10 - k * 9, fl = Math.sin(t * 13 + k * 2) * 4.5;
-        ctx.lineWidth = 2.4; ctx.strokeStyle = BC[(lifeHash(T.k, k, 10) * 5) | 0]; ctx.beginPath(); ctx.moveTo(bx - 8, by - fl); ctx.quadraticCurveTo(bx - 3, by - 2 + fl * 0.3, bx, by + 1); ctx.quadraticCurveTo(bx + 3, by - 2 + fl * 0.3, bx + 8, by - fl); ctx.stroke(); } ctx.strokeStyle = INK; }
-    if (!T.back && (night ? h1 < 0.5 : h2 < 0.2)) {   // fireflies at night, butterflies by day
-      for (let k = 0; k < 3; k++) { const a = t * (0.5 + k * 0.17) + k * 2.4 + h2 * 9, fx = T.tx + Math.cos(a) * T.rad * (1.1 + 0.3 * Math.sin(t * 0.7 + k)), fy = T.ty + Math.sin(a * 1.3) * T.rad * 0.8;
-        if (night) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 4 + k * 1.7); ctx.fillStyle = '#e9ff7a'; ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
-        else { const wv = Math.abs(Math.sin(t * 9 + k)) * 3.5 + 1; ctx.fillStyle = ['#ff7ab8', '#ffd23d', '#7ff0ff'][k]; ctx.beginPath(); ctx.ellipse(fx - 2.5, fy, wv, 3.2, 0, 0, TAU); ctx.ellipse(fx + 2.5, fy, wv, 3.2, 0, 0, TAU); ctx.fill(); } } }
-  }
-  const SN = ['#5fbf4a', '#e0b23a', '#d9603a', '#7a8a3a'], sn = LIFE.snakes;
-  for (let q = 0; q < sn.length; q += 3) {   // snakes: back and forth over a block or so of open ground, tongue flicking
-    const hx = sn[q], gy = sn[q + 1], h = sn[q + 2]; if (hx < camL - 80 || hx > camL + vw + 80 || gy < camT - 30 || gy > camT + vh + 30) continue;
-    const ph = t * (0.28 + h * 0.2) + h * 30, x = hx + Math.sin(ph) * 30, d = Math.cos(ph) >= 0 ? 1 : -1, sp = Math.abs(Math.cos(ph)), y = gy - 4, n = 9;
-    ctx.beginPath(); for (let k = 0; k < n; k++) { const bx = x - d * k * 4.6, by = y + Math.sin(k * 1.05 - t * (4 + sp * 6) + h * 9) * (1.2 + sp * 1.8) * (k ? 1 : 0.4); if (k) ctx.lineTo(bx, by); else ctx.moveTo(bx, by); }
-    ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 4.4; ctx.strokeStyle = SN[(h * 4) | 0]; ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(x + d * 1.5, y - 1, 4.2, 0, TAU); ctx.fillStyle = SN[(h * 4) | 0]; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(x + d * 3, y - 2.2, 1.1, 0, TAU); ctx.fill();
-    if (Math.sin(t * 3.1 + h * 50) > 0.72) { ctx.strokeStyle = '#e8463c'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x + d * 5.5, y - 1); ctx.lineTo(x + d * 10, y - 1); ctx.lineTo(x + d * 12.5, y - 3); ctx.moveTo(x + d * 10, y - 1); ctx.lineTo(x + d * 12.5, y + 1); ctx.stroke(); }
+    if (T.x + T.rad * 1.6 < camL - 40 || T.x - T.rad * 1.6 > camL + vw + 40 || T.ty - T.rad * 1.4 > camT + vh + 40 || T.ty + T.rad * 1.2 < camT - 60) continue;
+    const h1 = lifeHash(T.k, 1, 5), h2 = lifeHash(T.k, 2, 5), h4 = lifeHash(T.k, 4, 5);
+    if (T.back) { const nb = h4 < 0.4 ? 1 + ((h4 * 5) | 0) : 0;   // bright birds wheeling round the tops of the giants
+      for (let k = 0; k < nb; k++) { const sp = 0.4 + lifeHash(T.k, k, 9) * 0.4, a = t * sp + k * 2.1 + h1 * 6, rx = T.rad * (0.9 + k * 0.2), bx = T.tx + Math.cos(a) * rx, by = T.ty - T.rad * 0.75 + Math.sin(a * 1.7) * 10 - k * 9, fl = Math.sin(t * 11 + k * 2) * 4.5;
+        ctx.lineWidth = 2.4; ctx.strokeStyle = LI_BC[(lifeHash(T.k, k, 10) * 5) | 0]; ctx.beginPath(); ctx.moveTo(bx - 8, by - fl); ctx.quadraticCurveTo(bx - 3, by - 2 + fl * 0.3, bx, by + 1); ctx.quadraticCurveTo(bx + 3, by - 2 + fl * 0.3, bx + 8, by - fl); ctx.stroke(); } }
+    else if (h2 < 0.22) {   // butterflies round a small tree's top; at night they glow
+      for (let k = 0; k < 2; k++) { const a = t * (0.5 + k * 0.17) + k * 2.4 + h2 * 9, fx = T.tx + Math.cos(a) * T.rad * (1.1 + 0.3 * Math.sin(t * 0.7 + k)), fy = T.ty + Math.sin(a * 1.3) * T.rad * 0.8, wv = Math.abs(Math.sin(t * 9 + k)) * 3.5 + 1;
+        ctx.fillStyle = night ? '#e9ff7a' : ['#ff7ab8', '#ffd23d'][k]; ctx.globalAlpha = night ? 0.75 : 1; ctx.beginPath(); ctx.ellipse(fx - 2.5, fy, wv, 3.2, 0, 0, TAU); ctx.ellipse(fx + 2.5, fy, wv, 3.2, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; } }
   }
   ctx.restore();
 }
@@ -12027,7 +12152,7 @@ function drawBeacon(camL, camT, vw, vh, sc, part) {   // every 30 minutes, for 1
    character (some worlds teem, some are quiet: lifeWorld) and patches across it (lifePatch: lush stretches, and dead ones with nothing in them).
    Seaweed, shells and crabs on the floor of the water, fish and jellyfish in it; butterflies, dragonflies, fireflies, glow bugs, bats, falling leaves, drifting dust
    and embers in the air; birds, rabbits, frogs, lizards, crows and penguins on the ground (they run or fly off when you come). */
-const LIFE = { weed: [], perch: [], fish: [], fly: [], hop: [], t: 0, trees: [], snakes: [] };
+const LIFE = { weed: [], perch: [], fish: [], fly: [], hop: [], t: 0, trees: [] };
 const FISHC = [['#ff9a3c', '#ffd27a'], ['#4ec3ff', '#c9f0ff'], ['#ff5d8f', '#ffc2d4'], ['#ffd23d', '#fff2a8'], ['#7be07b', '#d8ffd0'], ['#b18cff', '#e4d6ff']];
 // per theme: how lively [0..1.4], the fliers by day and by night, the creatures on the ground
 const LIFE_TH = {
@@ -12303,7 +12428,7 @@ function lifeCreature(h) {   // (v268) kept very simple, like the rest of the dr
 function drawWater() {
   const wt = S.water;
   ctx.globalAlpha = 0.6; ctx.fillStyle = '#2e7be6';
-  for (let i = 0; i < wt.length; i += 3) ctx.fillRect(wt[i], wt[i + 1], TS + 0.5, TS + 0.5);
+  ctx.beginPath(); for (let i = 0; i < wt.length; i += 3) ctx.rect(wt[i], wt[i + 1], TS + 0.5, TS + 0.5); ctx.fill();   /* (v275: all of it as one shape, filled once. Tile by tile, the half pixel where two tiles meet was tinted twice, and over the dark of deep water that showed as a grid of pale lines) */
   ctx.globalAlpha = 1; ctx.strokeStyle = '#d6ecff'; ctx.lineWidth = 2.2; ctx.beginPath();
   for (let i = 0; i < wt.length; i += 3) if (wt[i + 2]) { const x = wt[i], y = wt[i + 1] + 1; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + TS / 4, y - 4 + Math.sin(S.t * 2 + x) * 1.5, x + TS / 2, y); ctx.quadraticCurveTo(x + TS * 0.75, y + 4, x + TS, y); }
   ctx.stroke();
@@ -12895,10 +13020,11 @@ function renderInner(dt, nowT) {
     if (camL + vw > ww + E) ctx.fillRect(ww + E, camT - 10, camL + vw - ww - E + 10, vh + 20);
     if (camT < -E) ctx.fillRect(camL - 10, camT - 10, vw + 20, -E - camT); }
   safe('gamesBack', () => drawGamesBack(camL, camT, vw, vh));
-  safe('backTrees', () => drawBackTrees(camL, camT, vw, vh));   /* (v274: the giant trees, behind everything on the ground) */
+  safe('waterBack', () => drawWaterBack(camL, camT, vw, vh));   /* (v275) */
+  safe('backTrees', () => drawBackTrees(camL, camT, vw, vh)); safe('seaGiants', () => drawSeaGiants(camL, camT, vw, vh));   /* (v275: after the trees, which keep what is worked out about the land) */   /* (v274: the giant trees, behind everything on the ground) */
   safe('life', () => drawLife(dt, camL, camT, vw, vh));   /* (v265; v268: before the ground is drawn, so nothing alive is ever drawn on top of dirt: the ground, its plants and the water go over it) */
   drawTiles(camL, camT, vw, vh);
-  safe('treeLife', () => drawTreeLife(camL, camT, vw, vh));   /* (v274: what lives in the big trees, and the snakes) */
+  safe('treeLife', () => drawTreeLife(camL, camT, vw, vh));   /* (v274: what lives in the big trees) */
   safe('haze', () => edgeHaze(ctx, x => x * TS, y => y * TS, camL - 4, camT - 4, camL + vw + 4, camT + vh + 4));   /* (v265: over the ground, under everybody: a ball out past the edge stays in sight, in the dark) */
   drawSpawn(); drawCheckpoints(camL, camT, vw, vh); drawDeathMark(); drawFinishFlag(); drawGadgets(camL, camT, vw, vh, dt); drawCoins(camL, camT, vw, vh); safe('jk', () => drawJacks(camL, camT, vw, vh)); drawPowers(camL, camT, vw, vh); drawDyn(camL, camT, vw, vh); drawGhost(dt, nowT);
   if (S.beaconOn && beaconOK()) safe('beacon', () => drawBeacon(camL, camT, vw, vh, sc, 'w'));   // (the beacon's light, behind everybody)
@@ -13546,6 +13672,15 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [275, 'Towering trees, a living sea floor, and steadier pushing', [['up', 'Where the land is big and deep, trees now tower far past the screen: a jungle\'s up to 46 blocks tall, forests and mushroom woods not far behind. A desert stays nearly bare.'],
+    ['eye', 'On the sea floor: kelp, ribbons and tufts of weed (no two alike), great fans of coral, drowned columns and stacks of rock. The deeper and wider the water, the bigger they get.'],
+    ['eye', 'Water grows darker the deeper it goes, and the sky no longer shows through it: no more clouds and birds in the sea.'],
+    ['check', 'Vines, and what lives on them, no longer pop in and out. The snakes are gone; now and then a monkey or a bird on a liana.'],
+    ['up', 'Not every jungle tree has vines any more. Lianas can start and end up in the leaves or on top of a tree, and trees cover them where they pass behind. Where two kinds of place meet, their trees mix a little.'],
+    ['gem', 'Fourteen new achievements, for the sea, the giant trees and more: swimming far, diving deep, finding a kelp forest, a reef or a drowned column.'],
+    ['eye', 'Achievements can be looked at in different ways: all, earned, still to get, the ones you are closest to, sorted into kinds, or A to Z.'],
+    ['spark', 'Pushing on a slow connection: what you nudge is no longer snatched back toward you before it goes on.'],
+    ['check', 'Back on the main menu, the count of players no longer includes you for a few seconds.']]],
   [274, 'Parachutes, giant trees, and a code that brings your account back', [['gem', 'Power-ups, two ways: use one right now, or set one down on the map for whoever finds it. Sushi, flowers, and now a parachute.'],
     ['down', 'A parachute opens by itself on a long fall and sets you down safely. It is good for one fall. A few are scattered about every map.'], ['eye', 'What you have going shows under the map: sushi and flowers with their time, a parachute for as long as you have it.'],
     ['spark', 'Trees grow with the land. On big land they tower over you, and the giants stand behind everything like part of the sky. A desert stays nearly bare, with a cactus or a spire of rock; by the lava, black shards glow.'],
