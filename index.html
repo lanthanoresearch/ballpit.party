@@ -1251,7 +1251,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 @media (hover:hover){.shoptabs button:hover{opacity:.9;background:rgba(255,255,255,.05)}}
 .shoptabs button.on{opacity:1;background:var(--accent);color:#1d1708;border:0}
 .shoptabs .stn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#shopKeep,#shopHold{background:#191529;border:1.5px solid rgba(232,220,192,.28);padding:6px 12px;margin:0 0 9px}#shopKeep .ti,#shopHold .ti{align-items:flex-start;text-align:left}
+#shopKeep,#shopHold{background:#191529;border:1.5px solid rgba(232,220,192,.28);padding:6px 12px;margin:0 0 9px}.shopsw{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:7px;margin:0 0 9px}.shopsw>label{margin:0!important;min-width:0}.shopsw>label.hide{display:none}.shopsw .ti{min-width:0}.shopsw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}@media (max-width:640px){.shopsw{gap:5px;margin:0 0 6px}.shopsw>label{padding:3px 8px!important}.shopsw small{display:none}.shopsw b{font-size:14px}}#lvGrid .lvtrymore{margin:2px 0 8px 14px;display:inline-flex;align-items:center;gap:6px;width:auto;justify-self:start}#lvGrid .lvtrymore.lvcol{display:none}#shopKeep .ti,#shopHold .ti{align-items:flex-start;text-align:left}
 .shopitem{background:linear-gradient(180deg,#2d2747,#241e3b);border:2px solid rgba(232,220,192,.4);box-shadow:0 2px 0 rgba(0,0,0,.25);transition:border-color .15s,transform .15s}
 @media (hover:hover){.shopitem:hover{border-color:var(--line);transform:translateY(-1px)}}
 .shopitem .sico{width:48px;height:48px;padding:5px;box-sizing:border-box;border-radius:12px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.14),rgba(255,255,255,.02) 72%);box-shadow:inset 0 0 0 1.5px rgba(232,220,192,.15)}
@@ -1451,7 +1451,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 275; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 276; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1801,8 +1801,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <div id="shopPop" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="card shopcard">
   <div class="chead"><h3 id="shopTitle">Shop</h3><div id="shopWallet" aria-label="What you have"></div><button id="shopClose" class="xbtn" type="button" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div id="shopTabs" class="shoptabs" role="tablist"></div>
-  <label id="shopKeep" class="sw2 hide"><span class="ti"><b>Keep placing</b><small>Place one after another until you cancel or run out</small></span><input type="checkbox" id="setKeep"><i></i></label>
-  <label id="shopHold" class="sw2"><span class="ti"><b>Hold to keep building</b><small>Hold Place or Delete and it goes on, one after another, as you move</small></span><input type="checkbox" id="setHold2"><i></i></label>
+  <div class="shopsw"><label id="shopKeep" class="sw2 hide"><span class="ti"><b>Keep placing</b><small>One after another until you cancel or run out</small></span><input type="checkbox" id="setKeep"><i></i></label>
+  <label id="shopHold" class="sw2" title="Hold to keep building"><span class="ti"><b>Hold to build</b><small>Hold Place or Delete and it goes on as you move</small></span><input type="checkbox" id="setHold2"><i></i></label></div>
   <div id="shopList"></div>
   <div class="small dim shophint">What you buy appears as a ghost beside you: slide it where you want it and tap Place.</div>
 </div></div>
@@ -1956,7 +1956,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
         <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Bigger</b><small>Other players' bases stand out more on the map</small></span></span><input type="checkbox" id="setBaseBigAll"><i></i></label>
       </div></div>
       <h4><span data-ic="flag"></span> Finish and help</h4>
-      <label class="sw2 ic2"><span class="ti"><span data-ic="beacon"></span><span><b>Finish beacon</b><small>Every 30 minutes, for 15 seconds, an arrow points to the finish</small></span></span><input type="checkbox" id="setBeacon"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="beacon"></span><span><b>Finish beacon</b><small>Every 10 minutes, for 15 seconds, an arrow points to the finish</small></span></span><input type="checkbox" id="setBeacon"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="flag"></span><span><b>Finish arrow in private worlds</b><small>On: an arrow on screen always points to the finish. Off: the finish only shows on the map</small></span></span><input type="checkbox" id="setFinArrow"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="down"></span><span><b>Warning sign</b><small>A sign pops up over your ball near lava, edges and long falls</small></span></span><input type="checkbox" id="setFallWarn"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="skull"></span><span><b>Remember where I last died</b><small>A little X on the map</small></span></span><input type="checkbox" id="setDeathMark"><i></i></label>
@@ -2464,8 +2464,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=275"></script>
-<script src="physics.js?v=275"></script>
+<script src="maps.js?v=276"></script>
+<script src="physics.js?v=276"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -4330,6 +4330,7 @@ function setTerrain(w, tx, r, to, anim) {   // lava, ice, water or grey rock, on
   const i = r * w.W + tx, cur = w.grid[i]; if (cur === 4 || cur === 9 || (cur === 6 && to !== 1)) return;   // (a ground spring can only be turned back into plain ground)
   const rock = w.rock && w.rock[i];
   if (to === 1 && S.tg && w === S.world) { for (const j of [i + w.W, i - 1, i + 1, i - w.W]) if (j >= 0 && j < w.grid.length && w.grid[j] === 1) { S.tg[i] = S.tg[j]; break; } }   // new dirt looks like the ground it grows from: same colours and scenery as that part of the map
+  if (w === S.world) try { landDirty(); } catch (e) {}   /* (v276: trees and homes go with their ground at once) */
   if (to === 7) { w.grid[i] = 1; (w.rock = w.rock || new Uint8Array(w.W * w.H))[i] = 1; } else { w.grid[i] = to; if (w.rock) w.rock[i] = 0; }
   if (w.grid[i] === 1 || w.grid[i] === 3) P.liftOut(w, tx, r); else P.wakeAround(w, tx * TS - 4, r * TS - 4, (tx + 1) * TS + 4, (r + 1) * TS + 4);
   if (w === S.world) mmUpdate(tx, r);   // the maps show what was built or dug
@@ -4352,7 +4353,7 @@ function dropTileRecords(tx, r) {   // forget what was built or dug on this one 
 function addMisc(w, q, anim) {   // ['see', column, ground row, 0]: a teeter-totter standing on the ground, centre over the two tiles from that column.  ['pad', column, ground row, direction]: a floor booster, 2 tiles wide
   if (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr') { const n = q[0] === 'bnc' ? 2 : 1, sup = q[0] === 'sspr'; if (anim && q[2] - q[3] > 1) (w.drops = w.drops || []).push({ tx: q[1], r: q[2], y: q[3] * TS, v: 0, n, sup }); else setBouncePad(w, q[1], q[2], n, sup); }
   else if (q[0] === 'tl') { if (q[3] === -1) restoreTile(w, q[1], q[2], anim); else setTerrain(w, q[1], q[2], q[3], anim); }
-  else if (q[0] === 'lav') { { const i = q[2] * w.W + q[1]; if (q[2] < w.H && (w.grid[i] === 1 || w.grid[i] === 3)) { w.grid[i] = 2; P.wakeAround(w, q[1] * TS - 4, q[2] * TS - 4, (q[1] + 1) * TS + 4, (q[2] + 1) * TS + 4); } }   /* (v261: whatever rested on it sinks in and burns, as on the server) */ if (anim) { burst((q[1] + 0.5) * TS, q[2] * TS - 6, ['#ff4d2e', '#ff8a3d', '#ffd23d'], 16, 200, 160); ring((q[1] + 0.5) * TS, q[2] * TS, '#ff8a3d', 5, 50, 0.4); sfx('lava'); } }
+  else if (q[0] === 'lav') { if (w === S.world) try { landDirty(); } catch (e) {} { const i = q[2] * w.W + q[1]; if (q[2] < w.H && (w.grid[i] === 1 || w.grid[i] === 3)) { w.grid[i] = 2; P.wakeAround(w, q[1] * TS - 4, q[2] * TS - 4, (q[1] + 1) * TS + 4, (q[2] + 1) * TS + 4); } }   /* (v261: whatever rested on it sinks in and burns, as on the server) */ if (anim) { burst((q[1] + 0.5) * TS, q[2] * TS - 6, ['#ff4d2e', '#ff8a3d', '#ffd23d'], 16, 200, 160); ring((q[1] + 0.5) * TS, q[2] * TS, '#ff8a3d', 5, 50, 0.4); sfx('lava'); } }
   else if (q[0] === 'see') { const cx = (q[1] + 1) * TS, cy = q[2] * TS - 46; w.see.push({ cx, cy, hl: (q[3] === 1 ? 5 : 3) * TS, tilt: 0, ang: 0, av: 0, tq: 0, uid: P.hash32('s' + Math.round(cx) + ',' + Math.round(cy)) }); }
   else if (q[0] === 'base') { P.addBase(w, q); if (anim) { burst((q[1] + 0.5) * TS, (q[2] + 0.5) * TS, ['#7ff0ff', '#fff', '#ffd23d'], 22, 240, 120); ring((q[1] + 0.5) * TS, (q[2] + 0.5) * TS, '#7ff0ff', 8, P.BASE_R, 0.7); } }
   else if (q[0] === 'por') P.addPortal(w, q);
@@ -5949,12 +5950,24 @@ function foundList() {   // what the server says, plus anybody this device remem
   return out.concat(extra);
 }
 
-function ntFriendAsk() {   // once ever: you have a friend now and notifications are off, so you are asked whether you would like to know when they come and go. Yes: the Notifications page, its switch glowing. No: never asked again
-  if (settings.ntAsked || settings.notify || typeof Notification === 'undefined' || !lks.some(l => l.ok && l.pub && !isMe(l))) return;
-  if (!$('confirm').classList.contains('hide') || !(inHome || paused) || !$('settings').classList.contains('hide')) return;   // (only on the main menu or paused, never over another question or in the middle of playing: asked next time the list arrives)
-  settings.ntAsked = true; save();
-  askConfirm('Know when your friends are on?', 'Turn on notifications to hear when a friend comes online or leaves, and when they message you. You can change this any time in Settings, Notifications.', 'Yes, show me', openNotifyPage, { no: 'No thanks', yesClass: 'go', k: 'ntAsk' });
+/* (v276) the question about notifications, asked at most twice ever, a week or more apart: once you have a friend (so you can play together), or, with no friend yet, once you have been playing for a week.
+   Yes: the Notifications page, its switch glowing. Never while notifications are on, or the browser has them blocked for good. (Before v276: once, and only after the first friend) */
+const NT_WEEK = 7 * 864e5; let ntPrevAt = 0;
+function ntAskDue() {   // 0 not now, 1 you have a friend, 2 a week of playing
+  if (settings.notify || typeof Notification === 'undefined') return 0;
+  let n = settings.ntAskN | 0; if (!n && settings.ntAsked) { n = settings.ntAskN = 1; if (!settings.ntAskAt) settings.ntAskAt = Date.now(); save(); }   // (asked once by an older version: once more, a week from now)
+  if (n >= 2 || (n && Date.now() - (settings.ntAskAt || 0) < NT_WEEK)) return 0;
+  if (lks.some(l => l.ok && l.pub && !isMe(l))) return 1;
+  if (!settings.firstAt) { settings.firstAt = Date.now(); save(); }
+  return Date.now() - settings.firstAt >= NT_WEEK ? 2 : 0;
 }
+function ntFriendAsk() {
+  const why = ntAskDue(); if (!why) return;
+  if (!$('confirm').classList.contains('hide') || !(inHome || paused) || !$('settings').classList.contains('hide')) return;   // (only on the main menu or paused, never over another question or in the middle of playing: asked next time)
+  ntPrevAt = settings.ntAskAt || 0; settings.ntAskN = (settings.ntAskN | 0) + 1; settings.ntAskAt = Date.now(); settings.ntAsked = true; save();
+  askConfirm(why === 1 ? 'Play with your friends?' : 'Know when friends are on?', why === 1 ? 'Turn on notifications and you will know when a friend comes online, invites you to a game or sends you a message, so you can play together. You can change this any time in Settings, Notifications.' : 'Turn on notifications and, once you have friends here, you will know when they come online, invite you to a game or send you a message. You can change this any time in Settings, Notifications.', 'Yes, show me', openNotifyPage, { no: 'No thanks', yesClass: 'go', k: 'ntAsk' });
+}
+function ntAskUndo() { settings.ntAskN = Math.max(0, (settings.ntAskN | 0) - 1); settings.ntAskAt = ntPrevAt; settings.ntAsked = settings.ntAskN > 0; save(); }   // (the question gave way to something else before it was answered: it does not count)
 function openNotifyPage() {
   if ($('settings').classList.contains('hide')) toggleSettings(); showTab('notify');
   setTimeout(() => { const r = $('setNotify').closest('label'); if (!r) return; try { r.scrollIntoView({ block: 'center' }); } catch (e) {} r.classList.add('glow'); setTimeout(() => r.classList.remove('glow'), 7000); }, 250);
@@ -7755,7 +7768,7 @@ function poked(m) {   // a friend in the public world asks you to come and play
   if (!m || typeof m.pub !== 'string' || (mutes[m.pub] || 0) >= 2 || !lkOf(m.pub) || blockedPub(m.pub) || offlineOn()) return; const nm = who(m.name || (lkOf(m.pub) || {}).name);
   if (!inHome && online && settings.mp && !party && room && room.id === m.w) { sfx('notice'); notice(nm + ' is calling you over', ''); return; }
   sysNotify('nInvites', nm + ' invited you', 'Come and play in the public world', 'poke-' + m.pub);
-  if (!$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk') { settings.ntAsked = false; save(); }
+  if (!$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk') ntAskUndo();
   else if (!$('confirm').classList.contains('hide')) { notice(nm + ' invited you to the public world', ''); return; }
   sfx('notice'); const warn = party ? (party.role === 'host' ? ' Joining ends your own private game and sends the friends in it home.' : ' You will leave the game you are in.') : '';
   askConfirm(nm + ' invited you', 'Come and play in the public world with them.' + warn, 'Join', () => joinFriendPublic({ w: m.w | 0 }), { yesClass: 'go', no: 'Not now' });
@@ -9461,7 +9474,7 @@ function partyInvited(m) {
   if (typeof m.pub !== 'string' || (mutes[m.pub] || 0) >= 2) return;
   wsSend({ t: 'invseen', pub: m.pub });   // (it showed: the server does not need to send it again)
   sysNotify('nInvites', who(m.name) + ' invited you', 'Join their private game', 'inv-' + m.pub);
-  if (!$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk') { settings.ntAsked = false; save(); }   // (the notifications question gives way to an invite, and is asked another time)
+  if (!$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk') ntAskUndo();   // (the notifications question gives way to an invite, and is asked another time)
   else if (!$('confirm').classList.contains('hide')) { notice(who(m.name) + ' invited you to their private game', ''); return; }
   sfx('notice');
   const warn = party ? (party.role === 'host' ? ' Joining ends your own private game and sends the friends in it home.' : ' You will leave the game you are in.') : '';
@@ -9570,6 +9583,8 @@ function lvPickUniq(u) {   // one of that kind's maps, picked for you (never the
    v271: no all water) and the classic maps. Each part closes to its heading alone and opens again, and stays as you left it. A tab only takes away what does not
    fit it (New: nothing classic. Saved: only your saved maps. Played: only what you played in the last month. Classic: only the 50. Beaten: only what you
    have beaten); a part with nothing left is not shown at all. No tab adds a part of its own. */
+let lvTry = [];
+function lvTryRoll() { const out = [], W0 = BallMaps.CLASSIC, n = BallMaps.WEND - W0; for (let k = 0; k < 60 && out.length < 8; k++) { const sd = W0 + Math.floor(Math.random() * n); if (!out.includes(sd)) out.push(sd); } lvTry = out; }
 function lvBuild() {
   const bar = $('lvSeedBar'); if (bar && bar.parentNode === $('lvGrid')) $('lvGrid').parentNode.appendChild(bar);   // (keep the dice and number box out of the way while the list is cleared)
   const g = $('lvGrid'); g.innerHTML = ''; const cur = soloMk(); let sec = '';
@@ -9584,6 +9599,8 @@ function lvBuild() {
   const sv = savedOf().sort((a, b) => ((solo2[b] && solo2[b].t) || 0) - ((solo2[a] && solo2[a].t) || 0));
   // 1) a new map: the dice and the number box, nothing else
   { const bar0 = $('lvSeedBar'); if (opts && bar0) { head('Play a new map', 'new'); add(bar0); } }
+  /* (v276) eight worlds picked at random each time the picker opens, so you see names and kinds of map and not only a number; "Show others" picks eight more */
+  if (opts) { if (!lvTry.length) lvTryRoll(); head('Maps to try', 'try', lvTry.length); for (const sd of lvTry) add(lvRowSeed(sd, cur)).classList.add('lvtry'); const mo = document.createElement('button'); mo.type = 'button'; mo.className = 'btn sm lvtrymore'; mo.id = 'lvTryMore'; mo.innerHTML = ico('dice') + '<span>Show others</span>'; mo.onclick = e => { e.stopPropagation(); sfx('ui'); lvTryRoll(); const y = g.scrollTop; lvBuild(); g.scrollTop = y; }; add(mo); }
   // 2) recently played: the last dozen maps you really played, of any kind, newest first (so the other parts are only ever their own lists)
   { const rows = Object.keys(PL).map(Number).filter(k => Number.isInteger(k) && played(k) && (isStd(k) ? BallMaps.seedOk(lvOfK(k)) : !!solo2[k])).sort((x, y) => PL[y] - PL[x]).slice(0, 12).filter(k => keep(k, lvOfK(k), !isStd(k)));
     if (rows.length) { head('Recently played', 'played', rows.length); for (const k of rows) add(isStd(k) ? lvRowSeed(lvOfK(k), cur) : lvRowSaved(k, cur)); } }
@@ -9813,7 +9830,7 @@ addEventListener('resize', () => { if (!$('lvlModal').classList.contains('hide')
 let lvCur = false;   // (v269) the picker opened as Game: only the map you are playing and its settings
 function openGamePage() { if (chatOpen) toggleChat(false); openLevels(); lvCur = true; lvStep = 'detail'; lvSelect(curMk()); const r = document.querySelector('#lvlModal .lvright'); if (r) r.scrollTop = 0; }
 function openLevels() {
-  lvRolled = -1; lvCur = false; lvAsked = false;
+  lvRolled = -1; lvCur = false; lvAsked = false; lvTryRoll();
   loadSolo(); lvBuild(); if (!lvOptHome) lvOptHome = { p: $('lvOptBox').parentNode, n: $('lvOptBox').nextSibling }; $('lvOptSlot').appendChild($('lvOptBox'));   // (the level's options come along into the list: look, set, then play)
   lvStep = 'list'; $('lvlModal').classList.remove('hide'); lvSelect(soloMk()); $('lvNo').textContent = inHome ? 'Cancel' : 'Close';
   setTimeout(() => { $('lvGrid').scrollTop = 0; }, 30);   /* (v265: the list opens at its top: Play a new map, then your saved maps, then the classics) */
@@ -10488,20 +10505,19 @@ function achFill(L, sub, ids, me) {   // the list itself, into the window or the
     r.appendChild(t); L.appendChild(r); };
   const pos = new Map(all.map((id, i) => [id, i])), when = id => (me && achS.got[id]) || 0, frac = id => { const q = me ? achProgOf(id) : null; return q ? q[0] / q[1] : 0; };
   const usual = (a, b) => (have.has(b) - have.has(a)) || (have.has(a) ? when(b) - when(a) : frac(b) - frac(a)) || pos.get(a) - pos.get(b);   // (v258: newest first; then the ones still to get, the nearest done first)   // (v251: one list, chat ones mixed in with the rest: earned first; each chat one still says where it counts)
-  /* (v275) your own list can be looked at in different ways: everything, what you have, what is still to get, what you are closest to, sorted into kinds, or by name */
+  /* (v275) your own list can be looked at in different ways: everything, what you have, what is still to get (the nearest first), sorted into kinds, or by name */
   let view = me ? settings.achView || 'all' : 'all'; if (!ACH_VIEWS.some(v => v[0] === view)) view = 'all';
   if (me) { const bar = el('div', 'achviews'); for (const [k, nm] of ACH_VIEWS) { const bt = el('button', 'btn sm' + (k === view ? ' on' : ''), nm); bt.type = 'button'; bt.dataset.v = k; bt.onclick = () => { settings.achView = k; save(); sfx('ui'); const y = L.scrollTop; achFill(L, sub, ids, me); L.scrollTop = k === view ? y : 0; }; bar.appendChild(bt); } L.appendChild(bar); }
   let list = all.slice().sort(usual), n = 0;
   if (view === 'got') list = list.filter(id => have.has(id)); else if (view === 'todo') list = list.filter(id => !have.has(id));
-  else if (view === 'near') list = list.filter(id => !have.has(id) && frac(id) > 0).sort((a, b) => frac(b) - frac(a) || pos.get(a) - pos.get(b));
   else if (view === 'az') list.sort((a, b) => achInfo(a).name.localeCompare(achInfo(b).name));
   if (view === 'kind') { for (const [k, nm] of ACH_KINDS) { const part = list.filter(id => achKind(id) === k); if (!part.length) continue; const hd = el('div', 'achkind'); hd.appendChild(el('b', '', nm)); hd.appendChild(el('span', '', part.filter(id => have.has(id)).length + ' of ' + part.length)); L.appendChild(hd); for (const id of part) { row(id); n++; } } }
   else for (const id of list) { row(id); n++; }
-  if (!n) L.appendChild(el('div', 'small dim achnone', view === 'near' ? 'Nothing under way just now. Go and play: most of them count up as you do things.' : view === 'got' ? 'None yet.' : 'Nothing here.'));
+  if (!n) L.appendChild(el('div', 'small dim achnone', view === 'got' ? 'None yet.' : 'Nothing here.'));
   sub.textContent = me ? have.size + ' of ' + all.length + ' earned' : have.size + ' earned';
   if (me && all.length) { const bar = el('span', 'achbar'), f = el('i'); f.style.width = Math.round(100 * have.size / all.length) + '%'; bar.appendChild(f); sub.appendChild(bar); }   // (v256: how far through them you are)
 }
-const ACH_VIEWS = [['all', 'All'], ['got', 'Earned'], ['todo', 'Still to get'], ['near', 'Closest'], ['kind', 'By kind'], ['az', 'A to Z']];
+const ACH_VIEWS = [['all', 'All'], ['got', 'Earned'], ['todo', 'Still to get'], ['kind', 'By kind'], ['az', 'A to Z']];   /* (v276: Closest is gone: Still to get already lists them nearest first, so the two showed the same) */
 const ACH_KINDS = [['explore', 'Exploring'], ['water', 'Water'], ['build', 'Building'], ['finish', 'Finishing and speed'], ['mini', 'Mini games'], ['money', 'Coins and treasure'], ['friends', 'Friends and chat'], ['play', 'Playing']];
 function achKind(id) {   // which heading an achievement goes under in the By kind view
   if (achChat.some(c => c[0] === id)) return 'friends';
@@ -10524,7 +10540,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
   treeFind: (o) => { o = o || {}; const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 6; ty < w.H - 2 && out.length < (o.n || 60); ty++) for (let tx = 4; tx < W - 4 && out.length < (o.n || 60); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty); if (o.th && th.id !== o.th) continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt || (o.back && bt < 64) || (o.min && (bt & 63) < o.min)) continue; if (o.liana && !lianaOf({ gx: tx, gy: ty })) continue; out.push({ tx, ty, h: bt & 63, back: bt >= 64, th: th.id, wd: landSize(g, W, w.H, tx, ty) % 1000 }); tx += 6; } return out; },
   towns: () => { const w = S.world, out = { city: [], town: 0, village: 0 }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; if (c.hs.some(h => h.tower)) out.city.push({ x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length, hmax: Math.max(...c.hs.map(h => h.h)) }); else if (c.hs.some(h => h.up)) out.town++; else out.village++; } return out; },
   land: (tx, ty) => landSize(S.world.grid, S.world.W, S.world.H, tx, ty), isWorld: () => !!(S.map && S.map.world),
@@ -11732,6 +11748,9 @@ function drawTreeLife(camL, camT, vw, vh) {   // what flies round a jungle's tre
   }
   ctx.restore();
 }
+/* (v276) the ground changed (dug, built, turned to lava): what was worked out about the land is thrown away now, and every home and animal looks at its ground again on the next frame.
+   It used to wait for the timers (trees up to 6 seconds, homes 2), so a tree or a house hung in the air for a moment after its ground was dug away */
+function landDirty() { LAND.at = -1e9; for (const c of LIFE.cells.values()) { if (c.hs) for (const hs of c.hs) hs.chk = 0; if (c.an) for (const h of c.an) h.chk = 0; } }
 const PADQ = [];
 function padGlow(px, py, oc) { if (!oc) return; ownPool(oc, px + TS / 2, py + 2, TS / 2 + 2); ctx.beginPath(); ctx.rect(px + 1, py + 1, TS - 2, TS - 1); ownHalo(oc); }   /* (v274: its builder's glow, on the ground round it) */
 function drawPad(px, py, tx, sup) {   // bounce pad: a springy cushion with arrows that hop upward (a super one: purple with a gold top and a double arrow, like the super spring)
@@ -13509,9 +13528,9 @@ $('mmbig').addEventListener('pointerdown', e => { if (e.target === $('mmbig')) {
 setInterval(drawMinimapBig, 140);
 
 /* ================= HUD + session warnings ================= */
-const BEACON_LEN = 15000, BEACON_WIN = 600000;   // one beacon in every 10-minute window, at a random moment in its first 5 minutes: 5 to 15 minutes apart
+const BEACON_LEN = 15000, BEACON_WIN = 600000;   // (v276) a beacon every 10 minutes exactly, by the server's clock: the same moment for everybody. It used to come at a random moment in the first half of each 10 minutes, so 5 to 15 minutes apart
 const bhash = n => { let h = Math.imul(n | 0, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-const beaconStart = w => w * BEACON_WIN + Math.floor(bhash(w + 17) * 300000);
+const beaconStart = w => w * BEACON_WIN;
 const privWorld = () => inSolo() || !!party;   // a private world or a private game: its owner decides about the finish and the time of day
 const beaconOK = () => privWorld() ? settings.finArrow : settings.beacon;   // private: the on-screen arrow (the finish is always on the map)
 const mapFin = () => privWorld() || (S.beaconOn && beaconOK());   // is the finish drawn on the maps?
@@ -13672,6 +13691,14 @@ try { ageUI(); } catch (e) {}
 /* ----- (v249) What's new: every update, newest first, in words for players. Settings, More opens it; after an update it shows by itself once on the
    main menu (Settings, More: "Show what's new after an update", on at first; the window itself has "Don't show again"). Never on a first visit ----- */
 const WHATS_NEW = [
+  [276, 'Room for more players, maps to try, and homes that go with their ground', [['up', 'Room for more players at once (36, it was 24), and big piles of things move more smoothly when a lot is going on.'],
+    ['check', 'Dig the ground out from under a home, a tree or anything else that grows on it, and it goes in the same instant. It used to linger for a moment.'],
+    ['spark', 'The finish beacon now comes every 10 minutes, on the dot, for 15 seconds.'],
+    ['eye', 'Picking a new map: under the dice there are now eight maps to try, each with its name, its size and its kinds of place. "Show others" gives eight more.'],
+    ['check', 'Achievements: "Closest" showed the same as "Still to get", so it is gone. Five ways to look at them, each different.'],
+    ['eye', 'The build menu: Keep placing and Hold to build sit side by side on one line, so there is more room for the things themselves on a phone.'],
+    ['plus', 'After your first friend the game asks once whether to turn on notifications, so you can play together. If you say no it asks one more time, a week or more later, and never again.'],
+    ['dev', 'Server: 36 players per full core (never fewer than 30), the physics budget tops out at 900 (was 600), up to 48 things told per update (was 36). No new private world is opened while memory is over 72% of the limit and four or more are open.']]],
   [275, 'Towering trees, a living sea floor, and steadier pushing', [['up', 'Where the land is big and deep, trees now tower far past the screen: a jungle\'s up to 46 blocks tall, forests and mushroom woods not far behind. A desert stays nearly bare.'],
     ['eye', 'On the sea floor: kelp, ribbons and tufts of weed (no two alike), great fans of coral, drowned columns and stacks of rock. The deeper and wider the water, the bigger they get.'],
     ['eye', 'Water grows darker the deeper it goes, and the sky no longer shows through it: no more clouds and birds in the sea.'],

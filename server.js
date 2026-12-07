@@ -31,7 +31,7 @@ const MAX_PLAYERS_ENV = parseInt(process.env.MAX_PLAYERS, 10) > 1 ? parseInt(pro
 const SLOT_MS = 3 * 60 * 60 * 1000;                       // a map "session" lasts 3 hours (12, 3, 6, 9 o'clock)
 const OFFSET_MS = (parseFloat(process.env.MAP_OFFSET_HOURS) || 0) * 3600 * 1000;
 const SEE_X = 2600, SEE_Y = 1800;   // (how far each player hears about every move of every crate and ball: past the edge of the screen zoomed all the way out, so nothing on it ever stops in mid-air waiting for the next full look)
-const TICK_MS = 16, SEND_CAP = 36;   // SEND_CAP: crates and balls told to each player per update at most (about 50 KB a second even when hundreds are moving)                                      // up to 60 updates per second (the world steps and is told about every 1/60 s), and only for players who actually sent something new (the client fills in the motion between them)
+const TICK_MS = 16, SEND_CAP = 48;   /* (v276: 48, was 36) */   // SEND_CAP: crates and balls told to each player per update at most (about 50 KB a second even when hundreds are moving)                                      // up to 60 updates per second (the world steps and is told about every 1/60 s), and only for players who actually sent something new (the client fills in the motion between them)
 const RANGE = 3000;                                       // you only receive players within this many pixels of you (more than a screen)
 const MAX_PER_IP = parseInt(process.env.MAX_PER_IP, 10) || 10;
 const STATS_FILE = process.env.STATS_FILE || path.join(__dirname, 'stats.json');
@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 275;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 276;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -90,8 +90,10 @@ const CPU_LIMIT = (() => { if (+process.env.CPU_LIMIT) return +process.env.CPU_L
    Measured: one such world of 20 takes about three quarters of a processor core, two take a whole core and still run smoothly, three fall behind.
    So: 40 players for each full core, but never fewer than 30 (v245; on a small plan the server eases off as it fills up), and 20 in any one world. MAX_TOTAL and MAX_PLAYERS set them by hand. */
 const CPU_EFF = Math.max(0.05, Math.min(1, CPU_LIMIT));   // (one game server only ever uses one core)
-/* v265: fewer players, far more building: 24 per full core (never fewer than 20), so every world can hold three times as much (ROOM_PROPS) and still run smoothly */
-const MAX_TOTAL = Math.max(2, parseInt(process.env.MAX_TOTAL, 10) || Math.max(20, Math.min(160, Math.round(CPU_EFF * 24))));   // (never fewer than 30: past what the processor can do at full quality, the server eases off step by step, see health)
+/* v265: fewer players, far more building: 24 per full core (never fewer than 20), so every world can hold three times as much (ROOM_PROPS) and still run smoothly.
+   v276: 36 per full core, never fewer than 30. Measured since (tests/cpu263.js, and the real server's own figures): a player far from everybody else costs 2 to 3% of the core, players together far less,
+   and past what the processor can do at full quality the server eases off by itself (health, the physics budget). What a small server runs out of first is memory, in private worlds: see privFull */
+const MAX_TOTAL = Math.max(2, parseInt(process.env.MAX_TOTAL, 10) || Math.max(30, Math.min(160, Math.round(CPU_EFF * 36))));   // (never fewer than 30: past what the processor can do at full quality, the server eases off step by step, see health)
 const MAX_PLAYERS = MAX_PLAYERS_ENV ? Math.min(MAX_PLAYERS_ENV, MAX_TOTAL) : MAX_TOTAL;   // one public world for everybody: it holds everyone the server can take. Past that, people wait on the menu for a place (never a second world)
 const propShare = r => Math.floor(ROOM_PROPS / Math.max(20, r.players.size));   /* (v265: 4,800 shared out: 240 each with up to 20 there, 200 with 24) */   // crates, balls and springs every player in a world is always sure of: 80 each with up to 20 there, less when more share the world (it never holds more than 1600)
 const PAID = CPU_LIMIT > 0.15, HOURS_LIMIT = +process.env.INSTANCE_HOURS || (PAID ? Infinity : 750);   // (a paid server has no monthly hour limit)
@@ -171,7 +173,7 @@ setInterval(() => {
     const g1 = health.loopNow || 0, g3 = health.loop3 = ((health.loop3 || 0) * 2 + g1) / 3;
     if (g1 > 0.85) phys.bud = Math.max(BUD_MIN, phys.bud * 0.45);
     else if (g3 > 0.7 || lateNow > 25) phys.bud = Math.max(BUD_MIN, phys.bud * 0.7);
-    else if (g3 < 0.55 && lateNow < 8) phys.bud = Math.min(600 * Math.max(1, phys.busy), phys.bud * (g3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
+    else if (g3 < 0.55 && lateNow < 8) phys.bud = Math.min(BUD_TOP * Math.max(1, phys.busy), phys.bud * (g3 < 0.4 ? 1.5 : 1.15) + 10); }   // (plenty of room: back up quickly, so a big pile settles at full speed again)
   const down = lateP > 45 || ((health.loopNow || 0) > 0.9 && lateP > 12), up = lateP < 15 && (health.loopNow || 0) < 0.7;   // (v267: fewer updates a second only when the game's own thread is really behind, never because a map is being made on the side)
   if (down && t - health.levelAt > 3000 && health.level < 3) { health.level++; health.levelAt = t; }
   else if (up && t - health.levelAt > 6000 && health.level > 0) { health.level--; health.levelAt = t; }
@@ -197,7 +199,7 @@ function statusNow() {
     hours: { used: +(usage.sec / 3600).toFixed(2), limit: HOURS_LIMIT, upSec: Math.round(process.uptime()) },
     cpu: { used: +health.cpu.toFixed(4), now: +health.cpuNow.toFixed(4), limit: CPU_LIMIT, known: CPU_KNOWN, loop: +health.loop.toFixed(4), loopNow: +health.loopNow.toFixed(4), cores: CORES }, mem: { used: rss, limit: MEM_LIMIT },
     peaks: { players: usage.pkPl, playersAt: usage.pkPlAt, cpu: usage.pkCpu, cpuAt: usage.pkCpuAt, mem: Math.max(usage.pkMem, rss), worlds: usage.pkRm || 0, worldsAt: usage.pkRmAt || 0, moving: usage.pkMv || 0, movingAt: usage.pkMvAt || 0, things: usage.pkTh || 0, outPerSec: usage.pkOut || 0, outAt: usage.pkOutAt || 0, ctx: usage.pkCtx || null }, days: usage.days || [], record: peak,
-    capacity: { total: MAX_TOTAL, perWorld: MAX_PLAYERS, fullQuality: Math.max(1, Math.round(CPU_EFF * 24)) },
+    capacity: { total: MAX_TOTAL, perWorld: MAX_PLAYERS, fullQuality: Math.max(1, Math.round(CPU_EFF * 36)) },
     tick: { ms: +tickMs.toFixed(2), budget: TICK_MS, lateMs: +lateP.toFixed(1), step: SIMDT > 0.01 ? 60 : 120 },
     drops: Object.assign({ since: DROPS0 }, DROPS), players: online, maxPlayers: MAX_TOTAL, perWorld: MAX_PLAYERS, physBudget: physBudget(), physCostMs: +phys.cost.toFixed(4), rooms: [...rooms.values()].filter(r => r.players.size).length, things, moving: awake };
 }
@@ -854,7 +856,9 @@ function pickFin(id) {   // where the finish is in a public world: the same for 
    or when the server is truly falling behind (it has already dropped to its slowest setting) while a fair number are open. */
 const PRIV_ROOMS = Math.max(4, +process.env.PRIV_ROOMS || 80), PRIV_ROOMS_BUSY = Math.max(2, +process.env.PRIV_ROOMS_BUSY || 12);
 function privCount() { let n = 0; for (const r of rooms.values()) if (r.priv) n++; return n; }
-function privFull() { const n = privCount(); return n >= PRIV_ROOMS || (health.level >= 3 && n >= PRIV_ROOMS_BUSY); }
+function privFull() { const n = privCount(); if (n >= PRIV_ROOMS || (health.level >= 3 && n >= PRIV_ROOMS_BUSY)) return true;
+  try { if (n >= 4 && process.memoryUsage().rss > MEM_LIMIT * 0.72) { noteEv('no new private world: memory is short'); return true; } } catch (e) {}   /* (v276: every private world keeps its own map and everything in it in memory, 30 to 50 MB for a big one. On a small server memory runs out long before the processor does, so past 72% no new one is opened until some close) */
+  return false; }
 function roomMap(room) { return maps.withGames(maps.withFin(genMap(seedOfSlot(rslot(room))), room.fk | 0), room.gk | 0); }
 const inZoneT = (w, tx, ty) => P.zoneT(w.map, tx, ty);
 function miscOkZ(w, q) {   // (the same rule every device uses: nothing built in the start zone or around the finish, wherever the finish is this round)
@@ -1021,9 +1025,10 @@ function giveBack(r, d, by) {   // a built thing is gone (deleted by anyone, or 
 /* The physics share: at most about half of what this server may use goes to crates and balls moving, shared out between the worlds where a lot is moving.
    Past that, what is nearest to the players moves first and what is further away waits its turn, so a world where everybody built everything never slows the server down. */
 const BUD_MIN = 90;
-const phys = { cost: 0.012, busy: 1, busyN: 0, bud: 600 };   // (bud: how many moving things in all; it is turned down when the server is short of processor or running late, and back up when there is room)   // (cost: milliseconds per moving thing per step, measured as it runs)
+const BUD_TOP = 900;   /* (v276: with room to spare, up to 900 things move at full speed at once; it was 600. It is still turned down the moment the game's thread gets busy) */
+const phys = { cost: 0.012, busy: 1, busyN: 0, bud: BUD_TOP };   // (bud: how many moving things in all; it is turned down when the server is short of processor or running late, and back up when there is room)   // (cost: milliseconds per moving thing per step, measured as it runs)
 let testBud = TEST_HOOKS ? +process.env.PHYS_BUD || 0 : 0;
-function physBudget(room) { if (testBud > 0) return testBud; const b = Math.max(BUD_MIN, Math.min(600, Math.floor(phys.bud / phys.busy))); return room && room.priv && (health.level >= 1 || phys.bud < 400) ? Math.max(BUD_MIN >> 1, b >> 1) : b; }   /* (v269: never under BUD_MIN: at 30, a big pile being built had 15 things moving properly and hundreds hanging in the air at a fraction of their speed. Resting piles cost far less now, so there is room) */   // (v227: when the server is short of processor, private worlds give way first, so the public world everybody shares stays smooth)   // (PHYS_BUD: tests only, a server pretending to be very busy)   // (shared between the worlds where a lot is moving)
+function physBudget(room) { if (testBud > 0) return testBud; const b = Math.max(BUD_MIN, Math.min(BUD_TOP, Math.floor(phys.bud / phys.busy))); return room && room.priv && (health.level >= 1 || phys.bud < 400) ? Math.max(BUD_MIN >> 1, b >> 1) : b; }   /* (v269: never under BUD_MIN: at 30, a big pile being built had 15 things moving properly and hundreds hanging in the air at a fraction of their speed. Resting piles cost far less now, so there is room) */   // (v227: when the server is short of processor, private worlds give way first, so the public world everybody shares stays smooth)   // (PHYS_BUD: tests only, a server pretending to be very busy)   // (shared between the worlds where a lot is moving)
 const privHold = (r, now) => !r.priv.ready ? now - (r.priv.at || 0) < 4000 : !!(r.priv.seedAt && !r.priv.seeded && now - r.priv.seedAt < 3000);   // (never more than a few seconds, in case the host's device is an old one or a part goes missing)
 /* (v248) errors are written down at most a few times a minute, so one that repeats every update cannot fill the log and the CPU. A public world that keeps
    failing is built again from its map; a private one is left to its host's device to send again */
