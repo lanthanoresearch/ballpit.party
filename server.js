@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 276;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 278;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -116,8 +116,8 @@ function useMerge(u) {   // a player's device remembers the counts from before t
 function movingMix() {   // (the busiest world at that moment: what kinds of things were moving, and how many near players or far away)
   let best = null; for (const r of rooms.values()) if (r.world && (!best || (r.world.nAct || 0) > (best.world.nAct || 0))) best = r;
   if (!best) return {};
-  const k = [0, 0, 0, 0, 0, 0, 0, 0], w = best.world; let near = 0, far = 0;
-  for (const d of w.dyn) { if (d.nap || d.gone || d.burn > 0) continue; const i = d.kind | 0; if (i >= 0 && i < 8) k[i]++; if (d._far) far++; else near++; }
+  const k = [0, 0, 0, 0, 0, 0, 0, 0, 0], w = best.world; let near = 0, far = 0;
+  for (const d of w.dyn) { if (d.nap || d.gone || d.burn > 0) continue; const i = d.kind | 0; if (i >= 0 && i < 9) k[i]++; if (d._far) far++; else near++; }
   return { mk: k, mn: near, mf: far, mp: best.priv ? 1 : 0, mt: w.dyn.length };
 }
 const cleanCtx = c => c && typeof c === 'object' ? { pl: Math.max(0, Math.min(1e4, c.pl | 0)), rm: Math.max(0, Math.min(1e4, c.rm | 0)), mv: Math.max(0, Math.min(1e6, c.mv | 0)), th: Math.max(0, Math.min(1e6, c.th | 0)), out: Math.max(0, Math.min(1e10, +c.out || 0)), lv: Math.max(0, Math.min(3, c.lv | 0)), ev: Array.isArray(c.ev) ? c.ev.filter(x => typeof x === 'string' && EV_OK.has(x)).slice(0, 4) : [], ...(Array.isArray(c.mk) && c.mk.length === 8 ? { mk: c.mk.map(x => Math.max(0, Math.min(1e6, x | 0))), mn: Math.max(0, Math.min(1e6, c.mn | 0)), mf: Math.max(0, Math.min(1e6, c.mf | 0)), mp: c.mp ? 1 : 0, mt: Math.max(0, Math.min(1e6, c.mt | 0)) } : {}) } : null;
@@ -674,10 +674,43 @@ function moveOut(req, res) {
     for (const ws of wss.clients) tellMoved(ws);
   });
 }
+/* ---------- (v278) music: real songs, from the folder named music beside this file (in the repo). Each folder in it is a mood, every music file in a mood's
+   folder is a song of that mood (the same song may sit in several). Files whose name starts with a dot (.gitkeep) and anything that is not music are left
+   out. /music.json is the list (looked at again every half minute, so a new song shows up without a restart); /music/<mood>/<file> is a song, in parts when
+   asked (a phone's player asks for a song in pieces). Only files that are in the list are ever served. ---------- */
+const MUSIC_DIR = process.env.MUSIC_DIR || path.join(__dirname, 'music');
+const MUSIC_EXT = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', flac: 'audio/flac', webm: 'audio/webm', weba: 'audio/webm' };
+const musicExt = n => { const m = /\.([a-z0-9]+)$/i.exec(n); return m ? m[1].toLowerCase() : ''; };
+let musicIdx = { at: 0, json: '{"moods":[],"loose":[]}', files: new Map() };
+function musicScan() {
+  const now = Date.now(); if (now - musicIdx.at < 30000) return musicIdx; const files = new Map(), moods = [], loose = [];
+  const songsIn = (dir, pre) => { const out = []; let ls = []; try { ls = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
+    for (const d of ls.sort((a, b) => a.name.localeCompare(b.name))) { if (out.length >= 500) break; const n = d.name; if (!d.isFile() || n.charAt(0) === '.' || n.length > 160 || /[\\\/\0]/.test(n)) continue; const type = MUSIC_EXT[musicExt(n)]; if (!type) continue;
+      let size = 0; try { size = fs.statSync(path.join(dir, n)).size; } catch (e) { continue; } if (!(size > 0)) continue; const f = pre + n; files.set(f, { file: path.join(dir, n), type, size }); out.push({ f, n: n.replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ').trim() || n }); }
+    return out; };
+  let top = []; try { top = fs.readdirSync(MUSIC_DIR, { withFileTypes: true }); } catch (e) { top = []; }
+  for (const d of top.sort((a, b) => a.name.localeCompare(b.name))) { const n = d.name; if (!d.isDirectory() || n.charAt(0) === '.' || n.length > 60 || moods.length >= 60) continue; const songs = songsIn(path.join(MUSIC_DIR, n), n + '/'); if (songs.length) moods.push({ id: n, songs }); }
+  for (const sg of songsIn(MUSIC_DIR, '')) loose.push(sg);   // (songs put straight into music, in no mood's folder: only ever in Random)
+  musicIdx = { at: now, json: JSON.stringify({ moods, loose }), files }; return musicIdx;
+}
+function musicServe(req, res, url) {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' };
+  if (url === '/music.json') { const b = musicScan().json; useOut(b.length + 200); res.writeHead(200, Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, cors)); return res.end(req.method === 'HEAD' ? undefined : b); }
+  let rel = ''; try { rel = decodeURIComponent(url.slice(7)); } catch (e) { rel = ''; }
+  let f = musicScan().files.get(rel); if (!f) { musicIdx.at = 0; f = musicScan().files.get(rel); }   /* (a song added a moment ago) */
+  if (!f) { res.writeHead(404, cors); return res.end('Not found'); }
+  const head = Object.assign({ 'Content-Type': f.type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' }, cors); let a = 0, b = f.size - 1, code = 200;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+  if (m && (m[1] || m[2])) { if (m[1]) { a = +m[1]; if (m[2]) b = Math.min(b, +m[2]); } else { a = Math.max(0, f.size - +m[2]); }
+    if (!(a >= 0 && a <= b && a < f.size)) { res.writeHead(416, Object.assign({ 'Content-Range': 'bytes */' + f.size }, cors)); return res.end(); } code = 206; head['Content-Range'] = 'bytes ' + a + '-' + b + '/' + f.size; }
+  head['Content-Length'] = b - a + 1; res.writeHead(code, head); if (req.method === 'HEAD') return res.end();
+  const st = fs.createReadStream(f.file, { start: a, end: b }); st.on('data', d => useOut(d.length)); st.on('error', () => { try { res.destroy(); } catch (e) {} }); res.on('close', () => { try { st.destroy(); } catch (e) {} }); st.pipe(res);
+}
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/move-out' && req.method === 'POST') return moveOut(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  if (url === '/music.json' || url.startsWith('/music/')) { try { return musicServe(req, res, url); } catch (e) { try { res.writeHead(500); res.end(); } catch (x) {} return; } }
   if (url === '/stats') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({
@@ -1199,7 +1232,7 @@ function topScored(L, cap) {   // the cap highest scores, highest first (picked 
   L.sort((a, b) => b._sc - a._sc); return L.length > cap ? L.slice(0, cap) : L;
 }
 
-const okProp = q => (Array.isArray(q) && q.length === 3 && (q[0] | 0) >= 0 && (q[0] | 0) <= 7 && Number.isFinite(q[1]) && Number.isFinite(q[2]) ? [q[0] | 0, Math.round(q[1]), Math.round(q[2])] : null);
+const okProp = q => (Array.isArray(q) && q.length === 3 && (q[0] | 0) >= 0 && (q[0] | 0) <= P.KINDS_MAX && Number.isFinite(q[1]) && Number.isFinite(q[2]) ? [q[0] | 0, Math.round(q[1]), Math.round(q[2])] : null);
 const okGate = q => (Array.isArray(q) && (q.length === 5 || (q.length === 7 && Math.round(q[2]) >= 100)) && q.every(Number.isFinite) && P.gateOkH(Math.round(q[2])) ? q.map(Math.round) : null);   /* (v266: 7 numbers: a gate with two buttons) */
 const MG_CODE = 'devgames';   // (v242: the code that unlocks the Games tab: building and taking away mini games)
 const mgDevOf = (p, r) => !!(p.mgDev || p.admin || (p.pub && mods.perk[p.pub] && mods.perk[p.pub].g) || (r && r.priv && r.mgb));   // (v246: in a private game whose maker turned on "Build mini games", everybody in it may)
@@ -1210,7 +1243,7 @@ const okMisc = q => Array.isArray(q) && q.length === 5 && q[0] === 'mg' && q.sli
   : Array.isArray(q) && q.length === 4 && q[0] === 'base' && q.slice(1).every(Number.isFinite) ? ['base', Math.round(q[1]), Math.round(q[2]), q[3] >>> 0]   // (a base, with its owner's number: it must come with the world, or nobody but the host would see it)
   : Array.isArray(q) && q.length === 5 && q[0] === 'rope' && q.slice(1).every(Number.isFinite) ? ['rope', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])]
   : Array.isArray(q) && (q.length === 6 || q.length === 8) && q[0] === 'elv' && q.slice(1).every(Number.isFinite) ? q.map((v, i) => i ? Math.round(v) : v)   // (v255: an elevator: its column, the ledge's row, the ground's row, then where its one or two buttons are)
-  : (Array.isArray(q) && q.length === 4 && (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || q[0] === 'tl' || q[0] === 'pwr') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pwr' ? (q[3] === 2 ? 2 : q[3] ? 1 : 0) : Math.round(q[3])] : Array.isArray(q) && q.length === 4 && (q[0] === 'see' || q[0] === 'pad') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[3] < 0 ? -1 : q[3] > 0 ? 1 : 0] : (Array.isArray(q) && (q.length === 5 || q.length === 6) && q[0] === 'por' && q.slice(1).every(Number.isFinite) ? ['por', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])].concat(q.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(q[5])))] : []) : null));
+  : (Array.isArray(q) && q.length === 4 && (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || q[0] === 'tl' || q[0] === 'pwr') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pwr' ? (q[3] === 3 ? 3 : q[3] === 2 ? 2 : q[3] ? 1 : 0) : Math.round(q[3])] : Array.isArray(q) && q.length === 4 && (q[0] === 'see' || q[0] === 'pad') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[3] < 0 ? -1 : q[3] > 0 ? 1 : 0] : (Array.isArray(q) && (q.length === 5 || q.length === 6) && q[0] === 'por' && q.slice(1).every(Number.isFinite) ? ['por', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])].concat(q.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(q[5])))] : []) : null));
 const okDel = q => (Array.isArray(q) && (((q[0] === 'b' || q[0] === 's' || q[0] === 'g' || q[0] === 'r' || q[0] === 'e') && q.length === 2 && Number.isFinite(q[1]) && q[1] >= 0 && q[1] < 4294967296) || ((q[0] === 'pad' || q[0] === 'por' || q[0] === 'c' || q[0] === 'base' || q[0] === 'pwr' || q[0] === 'mg') && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2]))) ? (q.length === 2 ? [q[0], Math.round(q[1])] : [q[0], Math.round(q[1]), Math.round(q[2])]) : null);   // something removed with the delete tool
 const okCp = q => (Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) ? [Math.round(q[0]), Math.round(q[1])] : null);
 function send(p, obj) { if (p.ws.readyState === 1) p.ws.send(JSON.stringify(obj)); }
@@ -1238,7 +1271,8 @@ function jackBurst(r, p, k, now) {
   const m = roomMap(r), sd = jackSeedOf(r), q = maps.jackList(m, sd)[parseInt(k.slice(1), 10)]; if (!q) return;
   const w = roomWorld(r); if (!w) return; const jdr = r.jdr || (r.jdr = new Map());
   for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
-  const recs = P.jackFountain(w, q.x, q.y, q.c, q.d, jdnOf(r)); r.jdn = jdnOf(r) + recs.length + 1;
+  const jw = r.priv ? [q.c, q.d] : P.jackWorth(mods.pub || cleanPub(), parseInt(k.slice(1), 10), sd, q.c, q.d);   /* (v278: what a jackpot is worth in the public game) */
+  const recs = P.jackFountain(w, q.x, q.y, jw[0], jw[1], jdnOf(r)); r.jdn = jdnOf(r) + recs.length + 1;
   for (const e of recs) if (!e[10]) jdr.set(e[0], { x: e[6], y: e[7], v: e[1], w: e[2], land: now + e[8] + e[9], t0: now, rec: e });
   const msg = { t: 'jf', d: recs, at: now, by: p.id }; broadcast(r, msg, p); send(p, msg);
 }
@@ -1247,7 +1281,7 @@ function jackBurst(r, p, k, now) {
    gets it. The block is noted (r.taken, 'd' + its number, for good), so filling it in and digging again gives nothing. */
 function digTreasure(r, p, tx, ty) {
   const w = r.world; if (!w) return; const key = 'd' + (ty * w.W + tx), tk = r.taken || (r.taken = new Map()), now = Date.now(); if ((tk.get(key) || 0) > now) return;
-  const sd = r.priv ? ((r.priv.idx >>> 0) ^ 0x51ED) >>> 0 : (seedOfSlot(curSlot) ^ Math.imul(curSlot + 1, 2654435761)) >>> 0, k = maps.digLoot(sd, tx, ty); if (!k) return;
+  const sd = r.priv ? ((r.priv.idx >>> 0) ^ 0x51ED) >>> 0 : (seedOfSlot(curSlot) ^ Math.imul(curSlot + 1, 2654435761)) >>> 0, k = r.priv ? maps.digLoot(sd, tx, ty) : P.digKind((mods.pub || cleanPub()).den, maps.digLoot(sd, tx, ty), sd, tx, ty) /* (v278: the rules say how much treasure the public game's ground holds) */; if (!k) return;
   tk.set(key, now + DIG_BACK);
   const jdr = r.jdr || (r.jdr = new Map()); for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
   const n = jdnOf(r), rec = P.digPiece(n, tx, ty, k); r.jdn = n + 1;
@@ -1257,10 +1291,12 @@ function digTreasure(r, p, tx, ty) {
 const jdrSnap = (r, now) => { const L = []; if (r.jdr) for (const o of r.jdr.values()) if (now - o.t0 < JDR_LIFE) L.push(o.rec.concat([now - o.t0])); return L; };   // (for somebody arriving: what is still lying about, and how long ago it burst)
 function pickPos(r, k) {   // where a pick-up is: k is 'c<n>' (a coin or diamond of the map), 'w<n>' (sushi or flowers of the map) or 'p<tx>,<ty>' (power-ups somebody set down)
   const m = roomMap(r);
-  if (/^c\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; return c ? [c[0], c[1]] : null; }
-  if (/^j\d{1,2}x[0-9a-z]{1,7}$/.test(k)) { const sd = jackSeedOf(r), ji = parseInt(k.slice(1), 10); if (k !== maps.jackKey(ji, sd)) return null; const q = maps.jackList(m, sd)[ji];   /* (v264: up to 16 in a world) */ return q ? [q.x, q.y] : null; }   // (v248: a jackpot; v250: of this game)
+  const pubR = !r.priv ? (mods.pub || cleanPub()) : null, den = pubR ? pubR.den : null;   /* (v278: in the public game the rules say what is there) */
+  if (/^c\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; if (c && den && !P.spotIs(den, +k.slice(1), c[2] | 0) && !maps.jackList(m, jackSeedOf(r)).some(q => q.i === +k.slice(1))) return null; return c ? [c[0], c[1]] : null; }
+  if (/^x\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; return c && den && P.spotTwin(den, +k.slice(1), c[2] | 0) ? [c[0] + P.TWIN_DX, c[1]] : null; }   /* (v278: a coin's twin, when the rules ask for more coins than the map has) */
+  if (/^j\d{1,2}x[0-9a-z]{1,7}$/.test(k)) { const sd = jackSeedOf(r), ji = parseInt(k.slice(1), 10); if (k !== maps.jackKey(ji, sd)) return null; const q = maps.jackList(m, sd)[ji];   /* (v264: up to 16 in a world) */ if (q && den && !P.jackOn(den, ji, sd)) return null; return q ? [q.x, q.y] : null; }   // (v248: a jackpot; v250: of this game)
   if (/^q\d{1,7}$/.test(k)) { const o = r.jdr && r.jdr.get(+k.slice(1)); return o && Date.now() >= o.land - 150 ? [o.x, o.y] : null; }   // (v250: a coin or diamond from a jackpot's fountain, once it has landed)
-  if (/^w\d{1,4}$/.test(k)) { const q = (m.powers || [])[+k.slice(1)]; return q ? [q[0], q[1]] : null; }
+  if (/^w\d{1,4}$/.test(k)) { const q = (m.powers || [])[+k.slice(1)]; if (q && den && !P.powOn(den, +k.slice(1))) return null; return q ? [q[0], q[1]] : null; }
   if (/^p-?\d{1,6},-?\d{1,6}$/.test(k)) { const [tx, ty] = k.slice(1).split(',').map(Number); const w = r.world; if (!w) return [(tx + 0.5) * P.TS, (ty + 0.5) * P.TS]; const pw = (w.pwrs || []).find(q => q.tx === tx && q.ty === ty && !q.gone); return pw ? [pw.x, pw.y] : null; }
   return null;
 }
@@ -1388,10 +1424,30 @@ const BAN_HOURS = [1, 24, 168, -1];   // (one hour, a day, a week, for good)
 const PERMS = ['m', 'b', 'boot', 'ban', 'lock', 'bugv', 'buge', 'pg'];   /* (v274: pg, the public game's settings) */   // (v234: bugv see the bug reports, buge change them: mark done or not, stop someone sending them)   // money; building and codes; boot; ban; close the game
 /* (v274) the public game's settings, set by an owner (or a dev with that power) and kept until changed: ns 1 = no shroud, ul 1 = unlimited coins and diamonds for everybody there,
    pr = prices that differ from the game's own: item id -> [coins, diamonds]. Money and prices live on players' devices, as they always did: the server keeps the settings and tells every device */
-const cleanPub = o => { const r = { ns: o && o.ns ? 1 : 0, ul: o && o.ul ? 1 : 0, pr: {} }; let n = 0; const pr = o && o.pr;
+/* (v278) they are the game's rules now, and only the holder of the dev tools key (an owner: the "king dev") may change any of them; the old pg power no longer
+   does anything. Besides the public game's shroud, money and prices:
+     off: { item id: 1 } things nobody can buy or build (anywhere); on: { id: 1 } for the things that are off until turned on (P.DEF_OFF: the tiny square, coins for a diamond)
+     nu 1: no unlimited coins in private games. nc 1: no cheat codes anywhere. npc 1: none in private games. nmg 1: no building mini games in private games
+     wel: { on, ti, tx, ev, n } a message every player sees when they open the game (ev 1: every time; else once per message, n counts the messages)
+     hol: { on, h: { holiday id: { on, c, g, ul, len } } } the holiday events (what is not said is the usual: P.holSet). The server says which one is on today (hn). */
+const idMap = (o, max) => { const r = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { if (n >= max) break; if (/^[a-z0-9]{1,12}$/i.test(k) && o[k]) { r[k] = 1; n++; } } return r; };
+const CTRL_RE = new RegExp('[' + String.fromCharCode(0) + '-' + String.fromCharCode(31) + String.fromCharCode(127) + String.fromCharCode(0x2028) + String.fromCharCode(0x2029) + ']+', 'g');
+const cleanText = (t, max) => String(t === undefined || t === null ? '' : t).replace(CTRL_RE, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+const cleanHol = o => { const r = { on: !o || o.on === undefined || o.on ? 1 : 0, h: {} }, hs = o && o.h; if (hs && typeof hs === 'object') for (const h of P.HOLS) { const v = hs[h.id]; if (!v || typeof v !== 'object') continue; const q = {};
+    if (v.on !== undefined) q.on = v.on ? 1 : 0; if (Number.isFinite(+v.c) && v.c !== undefined && v.c !== null) q.c = Math.max(0, Math.min(1e7, Math.floor(+v.c))); if (Number.isFinite(+v.g) && v.g !== undefined && v.g !== null) q.g = Math.max(0, Math.min(1e6, Math.floor(+v.g))); if (v.ul) q.ul = 1; if (Number.isFinite(+v.len) && v.len !== undefined && v.len !== null) q.len = Math.max(1, Math.min(14, Math.floor(+v.len)));
+    if (Object.keys(q).length) r.h[h.id] = q; } return r; };
+const cleanPub = o => { o = o || {}; const r = { ns: o.ns ? 1 : 0, ul: o.ul ? 1 : 0, pr: {}, off: idMap(o.off, 150), on: idMap(o.on, 20), nu: o.nu ? 1 : 0, nc: o.nc ? 1 : 0, npc: o.npc ? 1 : 0, nmg: o.nmg ? 1 : 0 }; let n = 0; const pr = o.pr;
   if (pr && typeof pr === 'object' && !Array.isArray(pr)) for (const k in pr) { const v = pr[k]; if (n >= 150) break; if (!/^[a-z0-9]{1,12}$/i.test(k) || !Array.isArray(v)) continue; const c = Math.floor(+v[0]), g = Math.floor(+v[1]); if (!(c >= 0 && c <= 1e7) || !(g >= 0 && g <= 1e6)) continue; r.pr[k] = [c, g]; n++; }
-  return r; };
-const pubSetMsg = () => { const q = mods.pub || cleanPub(); return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr }; };
+  const w = o.wel || {}; r.wel = { on: w.on ? 1 : 0, ti: cleanText(w.ti, 40), tx: cleanText(w.tx, 400), ev: w.ev ? 1 : 0, n: Math.max(0, Math.floor(+w.n) || 0) };
+  r.hol = cleanHol(o.hol); r.den = P.denOf(o); r.pm = P.pmObj(o); r.jk = P.jkOf(o);   /* (what lies around the public map) */ return r; };
+const HOL_TZ = process.env.HOL_TZ || 'America/Chicago';   // (whose calendar the holidays go by)
+function holToday() {   // the holiday event that is on today, or null. TEST_DATE=2026-12-25 pretends it is that day (tests only)
+  let y, m, d; const td = /^(\d{4})-(\d\d)-(\d\d)$/.exec(process.env.TEST_DATE || '');
+  if (td) { y = +td[1]; m = +td[2]; d = +td[3]; } else { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: HOL_TZ, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()); y = +p.find(q => q.type === 'year').value; m = +p.find(q => q.type === 'month').value; d = +p.find(q => q.type === 'day').value; } catch (e) { const t = new Date(); y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); } }
+  try { return P.holNow((mods.pub || cleanPub()).hol, y, m, d); } catch (e) { return null; }
+}
+const pubSetMsg = () => { const q = mods.pub || cleanPub(), hn = holToday(); pubSetMsg.hk = hn ? hn.id + ':' + hn.y + ':' + hn.c + ':' + hn.g + ':' + hn.ul : ''; return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr, off: q.off, on: q.on, nu: q.nu, nc: q.nc, npc: q.npc, nmg: q.nmg, wel: q.wel, hol: q.hol, hn, den: q.den, pm: q.pm, jk: q.jk }; };
+setInterval(() => { try { const was = pubSetMsg.hk, ps = pubSetMsg(); if (was !== undefined && was !== pubSetMsg.hk) for (const q of allConns()) send(q, ps); } catch (e) {} }, 10 * 60000).unref();   /* (a holiday begins or ends: every device is told) */
 let mods = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: 0, lockAt: 0, pub: cleanPub() }, modsDirty = false, modsFresh = true;   // modsFresh: nothing was loaded and no owner has changed anything yet (an owner's device may then hand back what it remembers)
 const banLive = b => !!b && (b.until === -1 || b.until > Date.now());
 const CHEATS = ['inf', 'nc', 'mon'];   // the codes a player can have on: inf unlimited coins and diamonds (themaker#1), nc no building limits (unlimitedpower), mon money set by a code (maker, zeros)
@@ -1465,7 +1521,7 @@ function barOut(q, why, until) {   // out of the game, with a reason their game 
   send(q, { t: 'barred', why, until });
   setTimeout(() => { try { q.ws.close(4003, why); } catch (e) {} }, 300);
 }
-function admList(a) {   // every player now, the ones seen in the last three days, the bans and the dev team
+function admList(a, find) {   // every player now, the ones seen in the last three days, the bans and the dev team
   const now = Date.now(), fr = links.get(a.pub) || new Set(), on = [], seen = new Set();
   const look = (pub, x) => ({ pub, code: codeFor(pub), name: x.name || '', color: HEX.test(x.color) ? x.color : '#ff4d4d', color2: HEX.test(x.color2) ? x.color2 : '#ffffff', pat: x.pat | 0, fr: fr.has(pub) ? 1 : 0, nb: mods.nob[pub] ? 1 : 0, nc: mods.noc[pub] ? 1 : 0, ban: banLive(mods.bans[pub]) ? 1 : 0, dev: mods.devs[pub] ? 1 : 0 });
   const named = (pub, nm) => !!String(nm || '').trim() || !!mods.devs[pub];   // (the same players as the Add a friend list: only people with a name. Somebody who never picked one is not listed, unless they are on the dev team)
@@ -1487,7 +1543,11 @@ function admList(a) {   // every player now, the ones seen in the last three day
   const friends = [], onBy = new Map(on.map(e => [e.pub, e]));   // (v235: the dev's own friends, online or not)
   for (const k of fr) { if (k === a.pub) continue; const o = onBy.get(k); if (o) { friends.push(o); continue; } const kn = known.get(k) || {}; const e = look(k, kn); e.on = 0; e.last = kn.last || 0; friends.push(e); }
   friends.sort((x, y) => ((y.on !== 0) - (x.on !== 0)) || ((y.last || 0) - (x.last || 0)));
-  const out = { t: 'admlist', on, recent, bans, devs, friends, lock: mods.lock, lockAt: mods.lockAt };
+  /* (v278) All: everybody with a name the server has ever known, the ones seen last first (400 of them; alln says how many there are). With something typed (find): the 200 whose name or friend code has it */
+  const all = [], fq = String(find || '').toLowerCase().replace(/^#/, '').trim().slice(0, 40); let alln = 0;
+  for (const [k, v] of known) { if (!named(k, v.name)) continue; alln++; if (fq && !(String(v.name || '').toLowerCase().includes(fq) || String(codeFor(k)).toLowerCase().includes(fq))) continue; const e = look(k, v); e.last = v.last || 0; e.on = seen.has(k) ? 1 : 0; all.push(e); }
+  all.sort((x, y) => (y.on - x.on) || (y.last - x.last)); if (all.length > (fq ? 200 : 400)) all.length = fq ? 200 : 400;
+  const out = { t: 'admlist', on, recent, bans, devs, friends, all, alln, allq: fq, lock: mods.lock, lockAt: mods.lockAt };
   if (a.role === 'owner') out.snap = mods;   // (only owners keep a copy: it has network addresses in it)
   return out;
 }
@@ -1515,10 +1575,13 @@ function admMsg(p, m, ip) {
     for (const q of allConns()) { const was = q.role; if (!was) q.showDev = false; setRole(q); if (q.role !== was) send(q, roleMsg(q)); }   // (the Dev badge starts off for anyone who just became staff)
     staffTell({ t: 'admchg', lock: mods.lock }); return;
   }
-  if (m.t === 'admls') { if (now - (p.admLs || 0) < 600) return; p.admLs = now; send(p, admList(p)); return; }
-  if (m.t === 'admpub') {   /* (v274) the public game's settings: the shroud, unlimited money, prices. Whatever is not in the message stays as it is */
-    if (!can(p, 'pg')) return no();
-    const cur = mods.pub || cleanPub(); mods.pub = cleanPub({ ns: m.ns !== undefined ? m.ns : cur.ns, ul: m.ul !== undefined ? m.ul : cur.ul, pr: m.pr !== undefined ? m.pr : cur.pr }); modsChanged(); saveMods(false);
+  if (m.t === 'admls') { if (now - (p.admLs || 0) < 600) return; p.admLs = now; send(p, admList(p, typeof m.q === 'string' ? m.q : '')); return; }
+  if (m.t === 'admpub') {   /* (v274) the public game's settings: the shroud, unlimited money, prices. (v278) and every other rule of the game. Whatever is not in the message stays as it is; reset: 1 puts every one of them back as the game came. Only an owner (the key holder) may */
+    if (p.role !== 'owner') return no();
+    if (now - (p.pubAt || 0) < 150) return; p.pubAt = now;
+    const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'hol', 'den', 'pm', 'jk']) if (m[k] !== undefined) nx[k] = m[k];
+    if (!m.reset && m.wel && typeof m.wel === 'object') { const w = Object.assign({}, cur.wel, m.wel), t0 = cleanText(cur.wel.ti, 40) + '|' + cleanText(cur.wel.tx, 400), t1 = cleanText(w.ti, 40) + '|' + cleanText(w.tx, 400); w.n = t0 !== t1 || m.wel.again ? (cur.wel.n | 0) + 1 : (cur.wel.n | 0); nx.wel = w; }   /* (new words, or "show it again": everybody sees it once more) */
+    mods.pub = cleanPub(nx); modsChanged(); saveMods(false); noteEv(m.reset ? 'the game\'s rules were all put back' : 'the game\'s rules were changed');
     const ps = pubSetMsg(); for (const q of allConns()) send(q, ps);
     send(p, { t: 'admok', what: 'pub' }); return;
   }
@@ -1815,7 +1878,7 @@ wss.on('connection', (ws, req) => {
       const pos = pickPos(r, m.k); if (!pos) { send(p, { t: 'tookno', k: m.k }); return; }
       const tk = r.taken || (r.taken = new Map());
       if ((tk.get(m.k) || 0) > now || Math.hypot(pos[0] - p.x, pos[1] - p.y) > 420) { send(p, { t: 'tookno', k: m.k, back: tk.get(m.k) || 0 }); return; }
-      const back = m.k[0] === 'q' ? now + JDR_LIFE : now + (m.k[0] === 'j' ? JACK_BACK : m.k[0] === 'c' ? COIN_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again; v261: coins and diamonds stay taken for the rest of the game)
+      const back = m.k[0] === 'q' ? now + JDR_LIFE : now + (m.k[0] === 'j' ? JACK_BACK : (m.k[0] === 'c' || m.k[0] === 'w' || m.k[0] === 'x') && !r.priv ? (mods.pub || cleanPub()).den.b * 60000 /* (v278: the rules say when coins, diamonds and power-ups are back in the public game) */ : m.k[0] === 'c' ? COIN_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again; v261: coins and diamonds stay taken for the rest of the game)
       if (m.k[0] === 'q' && r.jdr) r.jdr.delete(+m.k.slice(1));
       broadcast(r, { t: 'took', k: m.k, back }, p); send(p, { t: 'took', k: m.k, back, mine: 1 });
       if (m.k[0] === 'j') { try { jackBurst(r, p, m.k, now); } catch (e) { errLog('jackpot', e); } }   // (v250: it bursts into a fountain)
@@ -1963,7 +2026,7 @@ wss.on('connection', (ws, req) => {
         if (g0 && r.bots && r.bots.length && (g0[2] === 1 || g0[2] === 3)) roomCtx(r).builds.push({ x: g0[0], y: g0[1] });
         return;
       }
-      const e = m.g[0] === 'elv' ? m.g.map((v, i) => i ? Math.round(v) : v) : m.g[0] === 'pwr' ? ['pwr', Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] === 2 ? 2 : m.g[3] ? 1 : 0] : (m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl') ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])] : m.g[0] === 'por' || m.g[0] === 'rope' ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3]), Math.round(m.g[4])].concat(m.g[0] === 'por' && m.g.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(m.g[5])))] : []) : [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] < 0 ? -1 : m.g[3] > 0 ? 1 : 0];
+      const e = m.g[0] === 'elv' ? m.g.map((v, i) => i ? Math.round(v) : v) : m.g[0] === 'pwr' ? ['pwr', Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] === 3 ? 3 : m.g[3] === 2 ? 2 : m.g[3] ? 1 : 0] : (m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl') ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])] : m.g[0] === 'por' || m.g[0] === 'rope' ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3]), Math.round(m.g[4])].concat(m.g[0] === 'por' && m.g.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(m.g[5])))] : []) : [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] < 0 ? -1 : m.g[3] > 0 ? 1 : 0];
       if (e[0] === 'elv') { const ww = roomWorld(r), why = !ww ? 'room' : !miscOkZ(ww, e) ? 'zone' : P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) ? 'base' : P.recInGames(ww, 'm', e) ? 'game' : !P.elvOk(ww, e) ? 'room' : ''; if (why) send(p, { t: 'elvno', why }); }   // (v256: a refused elevator: the builder is told why and gets it back)
       if (e[0] === 'elv' && (!roomWorld(r) || !P.elvOk(roomWorld(r), e) || !miscOkZ(roomWorld(r), e) || P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) || P.recInGames(roomWorld(r), 'm', e))) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v255: an elevator only where it really fits, as the server sees the world: if not, that device gets the world as it really is)
       if (r.world && P.recInGames(r.world, 'm', e)) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v238: nothing is built inside a mini game)
@@ -2134,7 +2197,8 @@ wss.on('connection', (ws, req) => {
       const r = p.room; if (!bstate(p.room)) return;
       if (!addOk(p)) { if (m.t === 'padd' && Number.isFinite(m.x) && Number.isFinite(m.y)) send(p, { t: 'pno', k: m.k | 0, x: Math.round(m.x), y: Math.round(m.y), fast: 1 }); return; }   // (faster than anybody builds by hand: that one is not built, and the builder's device is told so, so it takes it back at once instead of keeping something this world does not have)
       if (m.t === 'padd') {
-        const k = m.k | 0; if (k < 0 || k > 7 || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
+        const k = m.k | 0; if (k < 0 || k > P.KINDS_MAX || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
+        if (P.kindOff(mods.pub, k)) { send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y), off: 1 }); return; }   /* (v278: the key holder turned this thing off for everybody) */
         if (roomWorld(r) && (P.zoneP(r.world, m.x, m.y, P.TS * 0.6) || bLock(r.world, m.x, m.y, p.otag) || (!(TEST_HOOKS && process.env.TEST_ELV_PUT) && P.elvBox(r.world, m.x, m.y, P.propDims(k).hw || P.propDims(k).r, P.propDims(k).half)))) {   /* (TEST_ELV_PUT: tests only, a stack set straight on a deck) */ send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y) }); return; }   /* (v266: never in an elevator's shaft) */
         { // a fair share for everybody: each player in the world always has room for their share of crates, balls and springs of their own; past that they may go on building only while that leaves every other player here their share
           const B = bstate(r), own = owCounts(B, 'p', 'props'), mine = own.get(p.otag >>> 0) || 0; let used = B.props.length, keep = 0;   // (counted from who really built each one, so leaving and coming back changes nothing)

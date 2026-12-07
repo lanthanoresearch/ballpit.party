@@ -191,6 +191,30 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     s = baseOf(seedClamp(s)); if (s < CLASSIC) return DEFS[s].name; if (isUniq(s)) return UNAMES[uniqOf(s)]; const h = sHash(s, 3), h2 = sHash(s, 5);
     const base = N_ADJ[h % N_ADJ.length] + ' ' + N_NOUN[(h >>> 8) % N_NOUN.length]; return (h2 & 3) === 0 ? base : base + ' ' + N_OF[(h2 >>> 4) % N_OF.length];
   }
+  /* (v277) looking through the million worlds for the picker's Find a map, a slice at a time (from..to, at most max; returns { list, next }: next is where to
+     carry on). findNames: q somewhere in the name. findMaps: every word of terms (lower case) somewhere in the name, the kind of world (Oceans, Wild, …), the
+     kinds of place it likes (jungle, snow, desert, …) or its number. Names are made exactly as nameOf makes them. */
+  let N_LOW = null;
+  const nLow = () => N_LOW || (N_LOW = [N_ADJ.map(t => t.toLowerCase()), N_NOUN.map(t => t.toLowerCase()), N_OF.map(t => t.toLowerCase())]);
+  const TH_WORDS = { meadow: 'meadow grass', dunes: 'dunes desert sand', jungle: 'jungle', swamp: 'swamp water sea', crystal: 'crystal cave', sky: 'sky', ashland: 'ashland lava ash', snow: 'snow ice', ruins: 'ruins' };
+  function kindWords(s) {   // what a search may call this map besides its name
+    const m = metaOf(s), out = [m.kind || '', m.size === 0 ? 'classic' : m.uniq ? 'unique' : 'world']; for (const t of (m.th || [])) out.push(TH_WORDS[t] || t); return out.join(' ').toLowerCase();
+  }
+  function findNames(q, from, to, max) {
+    const L = nLow(), A = L[0], B = L[1], O = L[2], out = []; let s = Math.max(from | 0, CLASSIC); const end = Math.min(to, WEND); max = max || 20; q = String(q || '');
+    for (; s < end && out.length < max; s++) { const h = sHash(s, 3), h2 = sHash(s, 5); let nm = A[h % A.length] + ' ' + B[(h >>> 8) % B.length]; if ((h2 & 3) !== 0) nm += ' ' + O[(h2 >>> 4) % O.length]; if (nm.indexOf(q) >= 0) out.push(s); }
+    return { list: out, next: s };
+  }
+  function findMaps(terms, from, to, max) {
+    const L = nLow(), A = L[0], B = L[1], O = L[2], out = []; let s = Math.max(from | 0, CLASSIC); const end = Math.min(to, WEND); max = max || 20; terms = (terms || []).map(t => String(t)).filter(Boolean); if (!terms.length) return { list: out, next: end };
+    const KW = WKEYS.map((k, i) => { let sd = CLASSIC; for (let n = 0; n < 4000; n++) if (sHash(CLASSIC + n, 61) % WKEYS.length === i) { sd = CLASSIC + n; break; } return kindWords(sd); });   /* (the words of each kind of world, from any world of that kind) */
+    const kOk = terms.map(t => KW.map(w => w.indexOf(t) >= 0)), num = terms.map(t => /^\d+$/.test(t)), nT = terms.length;
+    for (; s < end && out.length < max; s++) { const wk = sHash(s, 61) % WKEYS.length; let nm = null, ok = true;
+      for (let i = 0; i < nT && ok; i++) { if (kOk[i][wk]) continue; if (num[i]) { ok = ('000000' + (s - CLASSIC + 1)).slice(-7).indexOf(terms[i]) >= 0; continue; }
+        if (nm === null) { const h = sHash(s, 3), h2 = sHash(s, 5); nm = A[h % A.length] + ' ' + B[(h >>> 8) % B.length]; if ((h2 & 3) !== 0) nm += ' ' + O[(h2 >>> 4) % O.length]; } ok = nm.indexOf(terms[i]) >= 0; }
+      if (ok) out.push(s); }
+    return { list: out, next: s };
+  }
   const defMemo = new Map();
   function defOf(s) {   // the recipe of a seed's map
     s = seedClamp(s); if (s < CLASSIC) return DEFS[s]; if (defMemo.has(s)) return defMemo.get(s);
@@ -2506,7 +2530,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     s = seedClamp(s); if (s < CLASSIC) return 0; const m = generate(s), n = (m.fins || [1]).length; return Math.min(n - 1, Math.floor(fixedOf(s).u * n));
   }
   const worldKey = sd => (sd = seedClamp(sd), sd < CLASSIC ? sd : sd + 9000000);   /* (v270: laid out anew again) */   /* (v269: the worlds are laid out anew, so what was built on the public ones before is left behind) */   // (v264: what a public world is remembered under: the seeds' maps changed in v264, so what was built on them in v263 is left behind)
-  const api = { WORLD_KINDS: Object.keys(WORLD_NAMES), has, put, worldKey, TS, R, count: DEFS.length, CLASSIC, SEEDS, WEND, BLANK0, BLANKS, DIRT0, WATER0, UEND, UNIQ0, UNAMES, OLD0, OLD1, gen, isOld, isBlank, isUniq, uniqOf, baseOf, oldOf, ofGen, digLoot, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
+  const api = { findNames, findMaps, kindWords, WORLD_KINDS: Object.keys(WORLD_NAMES), has, put, worldKey, TS, R, count: DEFS.length, CLASSIC, SEEDS, WEND, BLANK0, BLANKS, DIRT0, WATER0, UEND, UNIQ0, UNAMES, OLD0, OLD1, gen, isOld, isBlank, isUniq, uniqOf, baseOf, oldOf, ofGen, digLoot, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallMaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);

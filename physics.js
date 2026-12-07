@@ -3,6 +3,7 @@
   'use strict';
   const TS = 40, R = 14;
   const CHUTE_T = 0.9, CHUTE_FALL = 475, CHUTE_BRAKE = 2600;   /* (v274) a parachute: it opens once you have been falling for most of a second (long before a fall can kill), and holds the fall to half of what falling tops out at; it is used up when you touch down */
+  const JET_V = 340, JET_A = 2600;   /* (v278: a jetpack climbs at 340 px a second, and gets there fast) */
   const GRAV = 1900, JUMP = 900, MAXV = 270, MAXFALL = 950, BOUNCE = 1080, BOUNCE_HELD = 1300, FALL_WARN = 1.6, FALL_DIE = 2.8;   // jump is ~210px high (about 5 tiles)
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const approach = (a, t, d) => (a < t ? Math.min(a + d, t) : Math.max(a - d, t));
@@ -22,12 +23,21 @@
     (G.plates || []).forEach(p => w.plates.push({ x: p[0], y: p[1], w: p[2], to: p[3], on: false }));
     (G.btns || []).forEach(p => w.btns.push({ x: p[0], y: p[1], to: p[2], on: false }));
     (G.see || []).forEach(p => w.see.push({ cx: p[0] * TS, cy: p[1] * TS, hl: p[2] * TS, tilt: p[3], ang: p[3], av: 0, tq: 0, uid: hash32('s' + Math.round(p[0] * TS) + ',' + Math.round(p[1] * TS)) }));
-    const nb = noBuild(map), box = p => { const q = propDims(p[0]), h = q.half, x = (p[1] + 0.5) * TS, y = p[2] * TS - h - 0.5; return [x - h, y - h, x + h, y + h]; };
-    const PB = (map.props || []).map(box), cut = PB.map(b => nb.some(z => b[2] > z.tx0 * TS && b[0] < (z.tx1 + 1) * TS && b[3] > z.ty0 * TS && b[1] < (z.ty1 + 1) * TS));
+    const nb = noBuild(map);
+    /* (v277) nothing of the map's own is in a no-build zone (round the start, round the finish flag): players cannot build there, so the map does not either.
+       zin: does this box (px) reach into one of the circles? Things there are left out (as the ones right at the start always were), a ground spring there is
+       plain ground, and natural rope bridges and elevators that would reach in are not made (natRopes, natElv: the others stay exactly the ones they were) */
+    const zin = (x0, y0, x1, y1) => { for (const z of nb) { const dx = Math.max(x0 - z.cx, 0, z.cx - x1), dy = Math.max(y0 - z.cy, 0, z.cy - y1); if (dx * dx + dy * dy < z.r * z.r) return true; } return false; };
+    w._zin = zin;
+    for (const z of nb) { const x0 = Math.max(0, Math.floor((z.cx - z.r) / TS)), x1 = Math.min(W - 1, Math.ceil((z.cx + z.r) / TS)), y0 = Math.max(0, Math.floor((z.cy - z.r) / TS)), y1 = Math.min(H - 1, Math.ceil((z.cy + z.r) / TS));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (grid[y * W + x] === 6 && zin(x * TS, y * TS, (x + 1) * TS, (y + 1) * TS)) grid[y * W + x] = 1; }
+    const box = p => { const q = propDims(p[0]), h = q.half, x = (p[1] + 0.5) * TS, y = p[2] * TS - h - 0.5; return [x - h, y - h, x + h, y + h]; };
+    const PB = (map.props || []).map(box), cut = PB.map(b => zin(b[0], b[1], b[2], b[3]) || nb.some(z => b[2] > z.tx0 * TS && b[0] < (z.tx1 + 1) * TS && b[3] > z.ty0 * TS && b[1] < (z.ty1 + 1) * TS));
     for (let more = true; more;) { more = false; for (let i = 0; i < PB.length; i++) if (!cut[i]) for (let j = 0; j < PB.length; j++) if (cut[j] && PB[i][2] > PB[j][0] + 2 && PB[i][0] < PB[j][2] - 2 && Math.abs(PB[i][3] - PB[j][1]) < 6) { cut[i] = more = true; break; } }   // (nothing of the map's own starts in the start zone or by the finish flag, nor anything stacked on such a thing)
     (map.props || []).forEach((p, i) => { if (cut[i]) return; const d = addProp(w, p[0], (p[1] + 0.5) * TS, p[2] * TS - propDims(p[0]).half - 0.5); d.nap = true; d.m0 = true; });   /* (the map's own things start out at rest: each one checks it is held up once somebody comes near) */   // pushable yellow things; each player has their own copy (never shared)
     natRopes(w, map); natElv(w, map);
-    if (Array.isArray(map.elvs)) for (const q of map.elvs) { const e = ['elv', q[0], q[1], q[2]]; try { if (elvOk(w, e)) addElv(w, e).nat = true; } catch (x) {} }   /* (v264: a world's shafts between its rows, each with an elevator where one can go) */
+    if (Array.isArray(map.elvs)) for (const q of map.elvs) { const e = ['elv', q[0], q[1], q[2]]; try { if (elvOk(w, e) && !elvInZone(w, q[0], q[1], q[2])) addElv(w, e).nat = true; } catch (x) {} }
+    delete w._zin;   /* (v264: a world's shafts between its rows, each with an elevator where one can go) */
     w.games = [];   // (v238: the mini games come in once the world knows what was built: see setGames)
     for (const L of [w.see, w.pads, w.portals, w.ropes || [], w.elv || [], w.doors, w.btns, w.plates]) for (const q of L) q.mm = 1;   // (the map's own: never anybody's)
     return w;
@@ -103,9 +113,9 @@
 
 
   /* ---------- pushable objects (yellow crates and balls) ---------- */
-  /* ---------- pushable things: kinds 0 small crate, 1 big crate, 2 / 3 / 4 / 7 balls, 5 spring, 6 super spring (bought in the shop) ---------- */
+  /* ---------- pushable things: kinds 0 small crate, 1 big crate, 2 / 3 / 4 / 7 balls, 5 spring, 6 super spring, (v278) 8 tiny crate (bought in the shop) ---------- */
   function propDims(kind) {
-    const hw = kind === 0 || kind === 5 || kind === 6 ? 18 : kind === 1 ? 36 : 0, r = kind === 2 ? 16 : kind === 3 ? 34 : kind === 4 ? 14 : kind === 7 ? 9 : 0;
+    const hw = kind === 0 || kind === 5 || kind === 6 ? 18 : kind === 1 ? 36 : kind === 8 ? 9 : 0, r = kind === 2 ? 16 : kind === 3 ? 34 : kind === 4 ? 14 : kind === 7 ? 9 : 0;
     return { hw, r, half: r || hw };
   }
   function addProp(w, kind, x, y) {   // x, y: the centre
@@ -734,7 +744,7 @@
     }
     cand.sort((p, q) => p[3] - q[3]);
     const bigR = (map.idx | 0) >= 50, out = [], want = bigR ? Math.max(6, Math.min(48, Math.round(W * H / 90000))) : Math.max(2, Math.min(5, Math.round(W / 400)));   /* (v265: a world has rope bridges all over it; the classic 50 as they were) */
-    for (const c of cand) { if (out.length >= want) break; if (out.some(o => Math.abs(o[0] - c[0]) < (bigR ? 50 : 70) && Math.abs(o[1] - c[1]) < 30)) continue; out.push(c); addRope(w, ['rope', c[0], c[1], c[2], c[1]]).nat = true; }
+    for (const c of cand) { if (out.length >= want) break; if (out.some(o => Math.abs(o[0] - c[0]) < (bigR ? 50 : 70) && Math.abs(o[1] - c[1]) < 30)) continue; out.push(c); if (w._zin && w._zin((c[0] + 1) * TS, c[1] * TS - TS, c[2] * TS, c[1] * TS + TS)) continue;   /* (v277: not into a no-build zone. It still counts as picked, so every other bridge is the one it always was) */ addRope(w, ['rope', c[0], c[1], c[2], c[1]]).nat = true; }
     w.natRopes = out.length;
   }
   const ROPE_MAX = 40;
@@ -971,6 +981,10 @@
     return false;
   }
   // a few elevators that are simply part of the map (fewer than rope bridges): beside real drops, spread out, never where the marked routes go, never near the start
+  function elvInZone(w, x, yt, yb) {   // (v277) would a natural elevator's shaft (two blocks above its ledge down to the ground) or either of its buttons reach into a no-build zone?
+    const zin = w._zin; if (!zin) return false; if (zin(x * TS, (yt - 2) * TS, (x + ELV_W) * TS, (yb + 1) * TS)) return true;
+    const sd = elvSides(w, x, yt, yb) || { tb: [x - 1, yt], bb: [x + ELV_W, yb] }; for (const b of [sd.tb, sd.bb]) if (zin(b[0] * TS, (b[1] - 1) * TS, (b[0] + 1) * TS, (b[1] + 1) * TS)) return true; return false;
+  }
   function natElv(w, map) {
     const W = w.W, H = w.H, T = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : w.grid[y * W + x]), cand = [];
     const nodes = []; for (const c of (map.chains || [])) for (const e of c) nodes.push(e);
@@ -988,7 +1002,7 @@
     }
     cand.sort((p, q) => p[3] - q[3]);
     const big = (map.idx | 0) >= 50, out = [], want = big ? Math.max(4, Math.min(24, Math.round(W / 250 + H / 200))) : Math.max(1, Math.min(3, Math.round(W / 600)));   /* (v264: a big seed has more of them, a few up and down the height too; the classic 50 as they were) */
-    for (const c of cand) { if (out.length >= want) break; if (out.some(o => Math.abs(o[0] - c[0]) < 90 && (!big || Math.abs(o[1] - c[1]) < 80))) continue; if (!elvOk(w, ['elv', c[0], c[1], c[2]])) continue; out.push(c); addElv(w, ['elv', c[0], c[1], c[2]]).nat = true; }
+    for (const c of cand) { if (out.length >= want) break; if (out.some(o => Math.abs(o[0] - c[0]) < 90 && (!big || Math.abs(o[1] - c[1]) < 80))) continue; if (!elvOk(w, ['elv', c[0], c[1], c[2]])) continue; out.push(c); if (elvInZone(w, c[0], c[1], c[2])) continue;   /* (v277: its shaft or a button would be in a no-build zone: not made. It still counts as picked, so every other elevator is the one it always was) */ addElv(w, ['elv', c[0], c[1], c[2]]).nat = true; }
   }
   function hasSupport(w, d, H) {   // (a resting thing checks now and then that something is still under it: by the true shapes, with the thing let down a hair. Only what holds it from below counts, or being wedged between two sides at once, never a wall it leans on or a crate beside it, so nothing is ever left floating)
     const G = 2.5, sh = d.r ? null : shapeOf(d), ex = d.r || sh.ex, ey = d.r || sh.ey, dn = sh ? { x: sh.x, y: sh.y + G, hw: sh.hw, hh: sh.hh, c: sh.c, s: sh.s, ex: sh.ex, ey: sh.ey } : null, out = SUPO;
@@ -1053,7 +1067,7 @@
   /* A base: one per player, a no-build circle the size of the one around the start, centred where they stood. ['base', column, row, owner tag].
      It may go anywhere (even in the air) as long as it does not overlap another no-build circle: touching is fine. */
   const BASE_R = 7.5 * TS;
-  function addPwr(w, q) { if (!w.pwrs) w.pwrs = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.pwrs.some(p => !p.gone && p.tx === tx && p.ty === ty)) return; w.pwrs.push({ tx, ty, t: q[3] === 2 ? 2 : q[3] ? 1 : 0, x: (tx + 0.5) * TS, y: (ty + 0.5) * TS }); }   // a bought power-up: ['pwr', column, row, 0 sushi / 1 flowers], floating where it was set down
+  function addPwr(w, q) { if (!w.pwrs) w.pwrs = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.pwrs.some(p => !p.gone && p.tx === tx && p.ty === ty)) return; w.pwrs.push({ tx, ty, t: q[3] === 3 ? 3 /* (v278: a jetpack) */ : q[3] === 2 ? 2 : q[3] ? 1 : 0, x: (tx + 0.5) * TS, y: (ty + 0.5) * TS }); }   // a bought power-up: ['pwr', column, row, 0 sushi / 1 flowers], floating where it was set down
   function addBase(w, q) { if (!w.bases) w.bases = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.bases.some(b => b.tx === tx && b.ty === ty)) return; w.bases.push({ tx, ty, o: q[3] >>> 0, cx: (tx + 0.5) * TS, cy: (ty + 0.5) * TS, r: BASE_R, k: 'b' }); w._nbv = (w._nbv | 0) + 1; }
   function baseOk(w, tx, ty, otag) {   // (the rule every device and the server use)
     const cx = (tx + 0.5) * TS, cy = (ty + 0.5) * TS;
@@ -1857,6 +1871,9 @@
         } else b.jmt = 0;   // frozen while you are in the air
       }
       if (b.pJump > 0) { b.pJump = Math.max(0, b.pJump - dt); b.jm = 1; b.jmt = 0; if (b.pJump <= 0) b.jm = 0; }   // a flower bouquet: a minute where every jump can be the extra tall one
+      /* (v278) a jetpack: for as long as it lasts, holding jump is not a jump: it lifts you, steadily, wherever you are (like swimming up, but in the air). Let go and you fall as usual */
+      if (b.pJet > 0) { b.pJet = Math.max(0, b.pJet - dt); b.jetOn = !!jheld && b.pJet > 0; if (b.jetOn) b.jbuf = 0; } else b.jetOn = false;
+      const vyJet = b.vy;
       if (b.jbuf > 0 && b.coyote > 0) {
         const sup = (b.pJump > 0 || !b.noJm) && b.jm >= 1 && (!b.sjSep || b.sjReq > 0);
         b.vy = sup ? -JUMP * SJ_MUL : -JUMP; b.coyote = 0; b.jbuf = 0; b.ground = false; ev.jumped = true;   // (a boost carries on through a jump)
@@ -1868,6 +1885,7 @@
       const g = GRAV * ((b.vy < 0 && !jheld && !b.launched && !b.ground && !(b.holdLeft > 0)) ? 7 : 1);   // (only in the air: rolling up a slope or a corner also has a tiny upward speed, and must not be slammed down)
          // let go early = tiny hop, hold = full jump
       b.vy = Math.min(MAXFALL + clamp((b.fall - 1.2) * 420, 0, 950), b.vy + g * dt);   // fall for long enough and you keep getting faster
+      if (b.jetOn) { b.vy = approach(Math.min(vyJet, 600), -JET_V, JET_A * dt); b.fall = 0; }
       if (b.chute && !b.chuteOpen && !b.ground && b.vy > 300 && b.fall >= CHUTE_T) { b.chuteOpen = true; ev.chuteOpen = true; }   /* (v274) */
       if (b.chuteOpen && b.vy > CHUTE_FALL) b.vy = Math.max(CHUTE_FALL, b.vy - (CHUTE_BRAKE + GRAV) * dt);
     }
@@ -2550,7 +2568,78 @@
     return '';
   }
   const PII_WHY = { email: 'an email address', link: 'a link', app: 'an account on another app', phone: 'a phone number', address: 'an address' };
-  const api = { CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 276, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  /* ---------- (v278) the game's rules, which only the holder of the dev tools key sets (the server keeps them and tells every device), and the holidays.
+     KINDS_MAX: the highest kind of pushable thing. ITEM_KIND: which shop item makes which kind (so the server can turn away a thing that is switched off).
+     DEF_OFF: things that are off until the key holder turns them on. ---------- */
+  const KINDS_MAX = 8, ITEM_KIND = { box0: 0, box1: 1, ball1: 2, ball2: 3, ball0: 7, spring0: 5, spring: 6, boxt: 8 }, DEF_OFF = { boxt: 1, gems: 1 };
+  const itemOff = (cfg, id) => !!cfg && (!!(cfg.off && cfg.off[id]) || (!!DEF_OFF[id] && !(cfg.on && cfg.on[id])));
+  /* (v278) what lies around the public map, by the game's rules (cfg.den, cfg.nw, cfg.jk): how many of the map's coins (c, 0 to 200 %: over 100, some plain coins have a twin beside them, key x<n>), diamonds (g) and
+     power-ups (p, both 0 to 400 %: over 100, some coins become diamonds or power-ups) and jackpots (j, 0 to 100 %) are there, what a coin is worth (w),
+     how many minutes until something taken is back (b). The same answer on the server and on every device: it only depends on the spot's number. */
+  const POW_IDS = ['pu0', 'pu1', 'pu2', 'pu3'], DEN_DEF = { c: 100, g: 100, p: 100, j: 100, w: 1, b: 10, uc: 100, ug: 100, t: 60 }, DEN_LIM = { c: [0, 200], g: [0, 400], p: [0, 400], j: [0, 100], w: [1, 100], b: [1, 30], uc: [0, 1000], ug: [0, 1000], t: [15, 600] };   /* (uc, ug: coins and diamonds found in the ground, % of the usual; t: how many seconds a power-up lasts) */
+  const denOf = cfg => { const d = (cfg && cfg.den) || {}, r = {}; for (const k in DEN_DEF) { const v = d[k] === null || d[k] === undefined || d[k] === '' ? NaN : +d[k]; r[k] = Number.isFinite(v) ? Math.max(DEN_LIM[k][0], Math.min(DEN_LIM[k][1], Math.round(v))) : DEN_DEF[k]; } return r; };
+  const denPlain = d => d.c === 100 && d.g === 100 && d.p === 100, TWIN_DX = 20;
+  const spotTwin = (den, i, kind) => den.c > 100 && !kind && dh('dt', i) < (den.c - 100) / 100 && spotIs(den, i, 0) === 1;   // (a second coin beside a plain coin of the map, TWIN_DX px to its right)
+  const dh = (s, i) => (hash32(s + i) % 10000) / 10000;
+  function spotIs(den, i, kind) {   // a coin spot of the map: 0 nothing there, 1 what the map put there, 2 a diamond instead, 3 a power-up instead
+    if (kind === 2) return dh('dg', i) < den.g / 100 ? 1 : 0;
+    if (!kind) { const h = dh('dx', i); let lo = 0; if (den.p > 100) { lo = (den.p - 100) / 100 * 0.012; if (h < lo) return 3; } if (den.g > 100 && h >= lo && h < lo + (den.g - 100) / 100 * 0.012) return 2; }
+    return dh('dc', i) < den.c / 100 ? 1 : 0;
+  }
+  function digKind(den, base, seed, tx, ty) {   // what digging a block of the map's own dirt gives: 0 nothing, 1 a coin, 2 a five, 3 a diamond. base: what the map says (the usual odds: 6.4 %, 2 %, 0.6 %)
+    if (den.uc === 100 && den.ug === 100) return base; const u = (hash32('ug' + (seed >>> 0) + ':' + tx + ',' + ty) % 100000) / 100000, pg = 0.006 * den.ug / 100, pf = 0.02 * den.uc / 100, pc = 0.064 * den.uc / 100;
+    return u < pg ? 3 : u < pg + pf ? 2 : u < pg + pf + pc ? 1 : 0;
+  }
+  const powOn = (den, i) => den.p >= 100 || dh('dp', i) < den.p / 100;   // (one of the map's own power-ups: is it there)
+  const jackOn = (den, i, seed) => den.j >= 100 || dh('dj' + (seed >>> 0) + ':', i) < den.j / 100;
+  /* how common each power-up is around a map (cfg.pm: a share of 0 to 10 for each of POW_IDS; 0: never). Left as it comes (POW_MIX), a map's power-ups are
+     the sushi and flowers the map made, with a parachute and a jetpack each at one spot in nine */
+  const POW_MIX = [4, 4, 1, 1];
+  const pmOf = cfg => { const m = (cfg && cfg.pm) || {}; return POW_IDS.map((id, t) => { const v = m[id] === undefined || m[id] === null || m[id] === '' ? NaN : +m[id]; return Number.isFinite(v) ? Math.max(0, Math.min(10, Math.round(v))) : POW_MIX[t]; }); };
+  const pmObj = cfg => { const w = pmOf(cfg), o = {}; POW_IDS.forEach((id, t) => { o[id] = w[t]; }); return o; };
+  const powKinds = cfg => { const w = pmOf(cfg), out = []; for (let t = 0; t < w.length; t++) if (w[t] > 0) out.push(t); return out; };   // (which power-ups may lie around a map)
+  function powPick(cfg, x, y, base) {   // which power-up lies at a spot (0 sushi, 1 flowers, 2 parachute, 3 jetpack), -1: none may
+    const h = hash32('pc' + Math.round(x) + ',' + Math.round(y)), w = pmOf(cfg);
+    if (w[0] === POW_MIX[0] && w[1] === POW_MIX[1] && w[2] === POW_MIX[2] && w[3] === POW_MIX[3]) { const r = h % 9; return base === 2 || r === 0 ? 2 : r === 4 ? 3 : base ? 1 : 0; }
+    const tot = w[0] + w[1] + w[2] + w[3]; if (!tot) return -1; let u = (hash32('pm' + h) % 10000) / 10000 * tot; for (let t = 0; t < 4; t++) { if (u < w[t]) return t; u -= w[t]; } return 3;
+  }
+  const jkOf = cfg => { const j = (cfg && cfg.jk) || {}, n = (v, hi) => { v = Math.floor(+v); return v >= 0 ? Math.min(hi, v) : 0; }, r = { m: j.m === 1 || j.m === 2 ? j.m : 0, c0: n(j.c0, 1e6), c1: n(j.c1, 1e6), g0: n(j.g0, 1e4), g1: n(j.g1, 1e4) }; if (r.c1 < r.c0) r.c1 = r.c0; if (r.g1 < r.g0) r.g1 = r.g0; return r; };
+  function jackWorth(cfg, i, seed, c, d) {   // what a jackpot holds: [coins, diamonds]. m 0: what the map says, 1: all the same, 2: each its own amount between two numbers
+    const j = jkOf(cfg); if (!j.m) return [c, d]; if (j.m === 1) return [j.c0, j.g0];
+    const k = 'jw' + (seed >>> 0) + ':'; return [Math.round(j.c0 + (j.c1 - j.c0) * dh(k + 'c', i)), Math.round(j.g0 + (j.g1 - j.g0) * dh(k + 'g', i))];
+  }
+  const kindOff = (cfg, k) => { for (const id in ITEM_KIND) if (ITEM_KIND[id] === k) return itemOff(cfg, id); return false; };
+  /* the holidays. Each: its name, when it falls (m/d every year; nth: the n-th weekday wd of month m, n = -1 the last; easter + off days; or a table of
+     dates for the years known), and big: 1 for the ones that last a week and give more. What it gives by default: HOL_DEF. */
+  const HOL_DEF = { small: { c: 2000, g: 20, len: 1 }, big: { c: 10000, g: 100, len: 7 } };
+  const HOLS = [
+    { id: 'newyear', nm: "New Year's Day", m: 1, d: 1, big: 1 }, { id: 'mlk', nm: 'Martin Luther King Jr. Day', nth: [1, 1, 3] }, { id: 'lunar', nm: 'Lunar New Year', big: 1, tab: { 2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3], 2031: [1, 23] } },
+    { id: 'groundhog', nm: 'Groundhog Day', m: 2, d: 2 }, { id: 'valentine', nm: "Valentine's Day", m: 2, d: 14, big: 1 }, { id: 'presidents', nm: "Presidents' Day", nth: [2, 1, 3] }, { id: 'mardigras', nm: 'Mardi Gras', easter: -47 },
+    { id: 'piday', nm: 'Pi Day', m: 3, d: 14 }, { id: 'stpat', nm: "St. Patrick's Day", m: 3, d: 17, big: 1 }, { id: 'eid', nm: 'Eid al-Fitr', big: 1, tab: { 2026: [3, 20], 2027: [3, 10], 2028: [2, 27], 2029: [2, 15], 2030: [2, 5] } },
+    { id: 'aprilfools', nm: "April Fools' Day", m: 4, d: 1 }, { id: 'easter', nm: 'Easter', easter: 0, big: 1 }, { id: 'earth', nm: 'Earth Day', m: 4, d: 22 },
+    { id: 'starwars', nm: 'Star Wars Day', m: 5, d: 4 }, { id: 'cinco', nm: 'Cinco de Mayo', m: 5, d: 5 }, { id: 'mothers', nm: "Mother's Day", nth: [5, 0, 2] }, { id: 'memorial', nm: 'Memorial Day', nth: [5, 1, -1] },
+    { id: 'fathers', nm: "Father's Day", nth: [6, 0, 3] }, { id: 'juneteenth', nm: 'Juneteenth', m: 6, d: 19 }, { id: 'summer', nm: 'First day of summer', m: 6, d: 21 }, { id: 'canada', nm: 'Canada Day', m: 7, d: 1 },
+    { id: 'july4', nm: 'Independence Day', m: 7, d: 4, big: 1 }, { id: 'friendship', nm: 'Friendship Day', m: 7, d: 30 }, { id: 'labor', nm: 'Labor Day', nth: [9, 1, 1] }, { id: 'pirate', nm: 'Talk Like a Pirate Day', m: 9, d: 19 },
+    { id: 'indigenous', nm: "Indigenous Peoples' Day", nth: [10, 1, 2] }, { id: 'diwali', nm: 'Diwali', big: 1, tab: { 2026: [11, 8], 2027: [10, 29], 2028: [10, 17], 2029: [11, 5], 2030: [10, 26] } }, { id: 'halloween', nm: 'Halloween', m: 10, d: 31, big: 1 },
+    { id: 'veterans', nm: 'Veterans Day', m: 11, d: 11 }, { id: 'thanksgiving', nm: 'Thanksgiving', nth: [11, 4, 4], big: 1 }, { id: 'blackfriday', nm: 'Black Friday', nth: [11, 4, 4], plus: 1 },
+    { id: 'hanukkah', nm: 'Hanukkah', big: 1, tab: { 2026: [12, 5], 2027: [12, 25], 2028: [12, 13], 2029: [12, 2], 2030: [12, 21] } }, { id: 'winter', nm: 'First day of winter', m: 12, d: 21 },
+    { id: 'xmaseve', nm: 'Christmas Eve', m: 12, d: 24 }, { id: 'xmas', nm: 'Christmas', m: 12, d: 25, big: 1 }, { id: 'boxing', nm: 'Boxing Day', m: 12, d: 26 }, { id: 'nye', nm: "New Year's Eve", m: 12, d: 31, big: 1 }
+  ];
+  const dayNo = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);   // (a day as a number, so days can be counted)
+  function easterOf(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return dayNo(y, mo, da); }
+  function holDay(h, y) {   // the day (as dayNo) this holiday falls on in year y, or null when it is not known
+    if (h.m) return dayNo(y, h.m, h.d); if (h.easter !== undefined) return easterOf(y) + h.easter; if (h.tab) { const t = h.tab[y]; return t ? dayNo(y, t[0], t[1]) : null; }
+    if (h.nth) { const [m, wd, n] = h.nth; let dn; if (n > 0) { const first = dayNo(y, m, 1), w0 = new Date(first * 864e5).getUTCDay(); dn = first + ((wd - w0 + 7) % 7) + 7 * (n - 1); } else { const last = dayNo(y, m + 1, 0), w1 = new Date(last * 864e5).getUTCDay(); dn = last - ((w1 - wd + 7) % 7); } return dn + (h.plus || 0); }
+    return null;
+  }
+  const holSet = (cfg, h) => { const d = h.big ? HOL_DEF.big : HOL_DEF.small, o = (cfg && cfg.h && cfg.h[h.id]) || {}; return { on: o.on === undefined ? 1 : (o.on ? 1 : 0), c: o.c === undefined ? d.c : o.c, g: o.g === undefined ? d.g : o.g, ul: o.ul ? 1 : 0, len: o.len === undefined ? d.len : o.len }; };   // what a holiday gives: its own setting, or the usual
+  function holWindow(h, set, y) { const dn = holDay(h, y); if (dn === null) return null; const len = Math.max(1, Math.min(14, set.len | 0)); return [dn - Math.floor((len - 1) / 2), dn + Math.ceil((len - 1) / 2), dn]; }   // (a week: three days before to three after)
+  function holNow(cfg, y, m, d) {   // the holiday event going on that day (cfg: the dev's holiday settings), or null. Two at once: the one whose own day is nearest
+    if (!cfg || cfg.on === 0) return null; const today = dayNo(y, m, d); let best = null, bd = 99;
+    for (const h of HOLS) { const set = holSet(cfg, h); if (!set.on) continue; for (const yy of [y - 1, y, y + 1]) { const w = holWindow(h, set, yy); if (!w || today < w[0] || today > w[1]) continue; const dist = Math.abs(today - w[2]); if (dist < bd) { bd = dist; best = { id: h.id, y: yy, nm: h.nm, c: set.c, g: set.g, ul: set.ul, to: w[1] - today }; } } }
+    return best;
+  }
+  const api = { POW_IDS, DEN_DEF, DEN_LIM, denOf, denPlain, spotIs, spotTwin, TWIN_DX, digKind, powOn, jackOn, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 278, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
