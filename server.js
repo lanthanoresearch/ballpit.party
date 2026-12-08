@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 279;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 280;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1254,10 +1254,10 @@ function bcastFrom(room, from, obj) {   // something said by one player: to ever
 }
 /* ---------- coins, diamonds, sushi and flowers are shared in a world: whoever touches one first gets it, and it is gone for everybody. v261: coins and diamonds stay
    gone for the rest of the game (3 hours, as long as a public map lasts; a new map has them all again); sushi and flowers come back 10 minutes later ---------- */
-const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = PICK_BACK /* (v270: coins and diamonds come back 10 minutes after they are taken, like sushi and flowers; they were gone for 3 hours) */, BACK_MAX = JACK_BACK + 60000, DIG_BACK = 3650 * 86400000;   /* (DIG_BACK: a block that gave up its treasure never does again) */
+const PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = PICK_BACK /* (v270: coins and diamonds come back 10 minutes after they are taken, like sushi and flowers; they were gone for 3 hours) */, BACK_MAX = P.NEVER_MS + 60000 /* (v280: the rules can keep something gone for the rest of the game) */, DIG_BACK = 3650 * 86400000;   /* (DIG_BACK: a block that gave up its treasure never does again) */
 const jkOf = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.max(-1, Math.min(24, Math.round(+v))) : -1;   // (v248: jackpots out in a private game, 0 to 5, or -1 for the map's own 1 to 5)
 const takenList = r => { const now = Date.now(), out = []; if (r.taken) for (const [k, t] of r.taken) { if (t > now) out.push([k, t]); else r.taken.delete(k); } return out; };
-const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 20000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + (e[0][0] === 'd' ? DIG_BACK + 60000 : BACK_MAX)) m.set(e[0], e[1]); return m; };
+const takenFrom = L => { const now = Date.now(), m = new Map(); if (Array.isArray(L)) for (const e of L.slice(0, 80000)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0].length <= 20 && Number.isFinite(e[1]) && e[1] > now && e[1] <= now + (e[0][0] === 'd' ? DIG_BACK + 60000 : BACK_MAX)) m.set(e[0], e[1]); return m; };
 const privTaken = new Map();   // what was taken in each player's own private world, kept while it is closed (it comes back 10 minutes after it was taken, as everywhere): leave and come straight back, and it is still gone
 function privTakenKeep(r) { if (!r || !r.priv || !r.priv.hostPub) return; const L = takenList(r); if (L.length) privTaken.set(privKey(r.priv.hostPub), { idx: r.priv.idx, L }); else privTaken.delete(privKey(r.priv.hostPub)); if (privTaken.size > 5000) privTaken.delete(privTaken.keys().next().value); }
 function privTakenGet(r) { const e = r && r.priv && r.priv.hostPub ? privTaken.get(privKey(r.priv.hostPub)) : null; return e && e.idx === r.priv.idx ? takenFrom(e.L) : new Map(); }
@@ -1271,7 +1271,7 @@ function jackBurst(r, p, k, now) {
   const m = roomMap(r), sd = jackSeedOf(r), q = maps.jackList(m, sd)[parseInt(k.slice(1), 10)]; if (!q) return;
   const w = roomWorld(r); if (!w) return; const jdr = r.jdr || (r.jdr = new Map());
   for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
-  const jw = r.priv ? [q.c, q.d] : P.jackWorth(mods.pub || cleanPub(), parseInt(k.slice(1), 10), sd, q.c, q.d);   /* (v278: what a jackpot is worth in the public game) */
+  const jw = P.jackWorth(mods.pub || cleanPub(), parseInt(k.slice(1), 10), sd, q.c, q.d);   /* (v278: what a jackpot is worth; v280: in every game) */
   const recs = P.jackFountain(w, q.x, q.y, jw[0], jw[1], jdnOf(r)); r.jdn = jdnOf(r) + recs.length + 1;
   for (const e of recs) if (!e[10]) jdr.set(e[0], { x: e[6], y: e[7], v: e[1], w: e[2], land: now + e[8] + e[9], t0: now, rec: e });
   const msg = { t: 'jf', d: recs, at: now, by: p.id }; broadcast(r, msg, p); send(p, msg);
@@ -1281,7 +1281,7 @@ function jackBurst(r, p, k, now) {
    gets it. The block is noted (r.taken, 'd' + its number, for good), so filling it in and digging again gives nothing. */
 function digTreasure(r, p, tx, ty) {
   const w = r.world; if (!w) return; const key = 'd' + (ty * w.W + tx), tk = r.taken || (r.taken = new Map()), now = Date.now(); if ((tk.get(key) || 0) > now) return;
-  const sd = r.priv ? ((r.priv.idx >>> 0) ^ 0x51ED) >>> 0 : (seedOfSlot(curSlot) ^ Math.imul(curSlot + 1, 2654435761)) >>> 0, k = r.priv ? maps.digLoot(sd, tx, ty) : P.digKind((mods.pub || cleanPub()).den, maps.digLoot(sd, tx, ty), sd, tx, ty) /* (v278: the rules say how much treasure the public game's ground holds) */; if (!k) return;
+  const sd = r.priv ? ((r.priv.idx >>> 0) ^ 0x51ED) >>> 0 : (seedOfSlot(curSlot) ^ Math.imul(curSlot + 1, 2654435761)) >>> 0, k = P.digKind((mods.pub || cleanPub()).den, maps.digLoot(sd, tx, ty), sd, tx, ty) /* (v278: the rules say how much treasure the ground holds; v280: in every game) */; if (!k) return;
   tk.set(key, now + DIG_BACK);
   const jdr = r.jdr || (r.jdr = new Map()); for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
   const n = jdnOf(r), rec = P.digPiece(n, tx, ty, k); r.jdn = n + 1;
@@ -1289,16 +1289,24 @@ function digTreasure(r, p, tx, ty) {
   const msg = { t: 'jf', d: [rec], at: now, by: p.id, dig: 1 }; broadcast(r, msg, p); send(p, msg);
 }
 const jdrSnap = (r, now) => { const L = []; if (r.jdr) for (const o of r.jdr.values()) if (now - o.t0 < JDR_LIFE) L.push(o.rec.concat([now - o.t0])); return L; };   // (for somebody arriving: what is still lying about, and how long ago it burst)
-function pickPos(r, k) {   // where a pick-up is: k is 'c<n>' (a coin or diamond of the map), 'w<n>' (sushi or flowers of the map) or 'p<tx>,<ty>' (power-ups somebody set down)
-  const m = roomMap(r);
-  const pubR = !r.priv ? (mods.pub || cleanPub()) : null, den = pubR ? pubR.den : null;   /* (v278: in the public game the rules say what is there) */
-  if (/^c\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; if (c && den && !P.spotIs(den, +k.slice(1), c[2] | 0) && !maps.jackList(m, jackSeedOf(r)).some(q => q.i === +k.slice(1))) return null; return c ? [c[0], c[1]] : null; }
-  if (/^x\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; return c && den && P.spotTwin(den, +k.slice(1), c[2] | 0) ? [c[0] + P.TWIN_DX, c[1]] : null; }   /* (v278: a coin's twin, when the rules ask for more coins than the map has) */
-  if (/^j\d{1,2}x[0-9a-z]{1,7}$/.test(k)) { const sd = jackSeedOf(r), ji = parseInt(k.slice(1), 10); if (k !== maps.jackKey(ji, sd)) return null; const q = maps.jackList(m, sd)[ji];   /* (v264: up to 16 in a world) */ if (q && den && (!P.jackOn(den, ji, sd) || ji >= P.jackHow(den, maps.fixedOf(seedOfSlot(curSlot)).jk, 99))) return null;   /* (v279: and no more of them than the rules ask for) */ return q ? [q.x, q.y] : null; }   // (v248: a jackpot; v250: of this game)
+function pickPos(r, k) {   // where a pick-up is: k is 'c<n>' (a coin or diamond the map placed), 'n<block>' (one the rules put near the ground), 'w<n>' (a power-up the map placed) or 'p<tx>,<ty>' (power-ups somebody set down)
+  const m = roomMap(r), den = (mods.pub || cleanPub()).den;   /* (v280: the rules say what lies around a map, in every game) */
+  if (/^c\d{1,6}$/.test(k)) { const c = m.coins[+k.slice(1)]; return c && P.ownOn(den, c[2] | 0, c[0], c[1]) ? [c[0], c[1]] : null; }
+  if (/^n\d{1,8}$/.test(k)) { const w = r.world; if (!w || !w.orig) return null; const i = +k.slice(1), tx = i % w.W, ty = Math.floor(i / w.W); return P.spotThere(m, w.orig, w.W, w.H, w.games, den, tx, ty) ? [(tx + 0.5) * P.TS, (ty + 0.5) * P.TS] : null; }   /* (v280: a coin, diamond or power-up at a place near the ground) */
+  if (/^j\d{1,2}x[0-9a-z]{1,7}$/.test(k)) { const sd = jackSeedOf(r), ji = parseInt(k.slice(1), 10); if (k !== maps.jackKey(ji, sd)) return null; const L = maps.jackList(m, sd), q = L[ji];   /* (v264: up to 16 in a world) */
+    if (q && ji >= P.jackHow(den, r.priv ? L.length : maps.fixedOf(seedOfSlot(curSlot)).jk, L.length)) return null;   /* (v279: no more of them than the rules ask for) */ return q ? [q.x, q.y] : null; }   // (v248: a jackpot; v250: of this game)
   if (/^q\d{1,7}$/.test(k)) { const o = r.jdr && r.jdr.get(+k.slice(1)); return o && Date.now() >= o.land - 150 ? [o.x, o.y] : null; }   // (v250: a coin or diamond from a jackpot's fountain, once it has landed)
-  if (/^w\d{1,4}$/.test(k)) { const q = (m.powers || [])[+k.slice(1)]; if (q && den && !P.powOn(den, +k.slice(1))) return null; return q ? [q[0], q[1]] : null; }
+  if (/^w\d{1,4}$/.test(k)) { const q = (m.powers || [])[+k.slice(1)]; return q && P.ownPow(den, q[0], q[1]) ? [q[0], q[1]] : null; }
   if (/^p-?\d{1,6},-?\d{1,6}$/.test(k)) { const [tx, ty] = k.slice(1).split(',').map(Number); const w = r.world; if (!w) return [(tx + 0.5) * P.TS, (ty + 0.5) * P.TS]; const pw = (w.pwrs || []).find(q => q.tx === tx && q.ty === ty && !q.gone); return pw ? [pw.x, pw.y] : null; }
   return null;
+}
+/* (v280) how long something taken stays gone: the rules' own time for a coin, a diamond, a power-up or a jackpot, in every game */
+function pickBack(r, k) {
+  const den = (mods.pub || cleanPub()).den, c0 = k[0];
+  if (c0 === 'j') return P.backMs(den, 'j'); if (c0 === 'w' || c0 === 'p') return P.backMs(den, 'p');
+  if (c0 === 'c') { const c = roomMap(r).coins[+k.slice(1)]; return P.backMs(den, c && c[2] === 2 ? 'g' : 'c'); }
+  if (c0 === 'n') { const w = r.world, i = +k.slice(1), kd = w && w.orig ? P.spotThere(roomMap(r), w.orig, w.W, w.H, null, den, i % w.W, Math.floor(i / w.W)) : 1; return P.backMs(den, kd === 4 ? 'p' : kd === 3 ? 'g' : 'c'); }
+  return PICK_BACK;
 }
 function broadcast(room, obj, except) {
   const s = JSON.stringify(obj);
@@ -1433,12 +1441,14 @@ const PERMS = ['m', 'b', 'boot', 'ban', 'lock', 'bugv', 'buge', 'pg'];   /* (v27
 const idMap = (o, max) => { const r = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { if (n >= max) break; if (/^[a-z0-9]{1,12}$/i.test(k) && o[k]) { r[k] = 1; n++; } } return r; };
 const CTRL_RE = new RegExp('[' + String.fromCharCode(0) + '-' + String.fromCharCode(31) + String.fromCharCode(127) + String.fromCharCode(0x2028) + String.fromCharCode(0x2029) + ']+', 'g');
 const cleanText = (t, max) => String(t === undefined || t === null ? '' : t).replace(CTRL_RE, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-const cleanHol = o => { const r = { on: !o || o.on === undefined || o.on ? 1 : 0, h: {} }, hs = o && o.h; if (hs && typeof hs === 'object') for (const h of P.HOLS) { const v = hs[h.id]; if (!v || typeof v !== 'object') continue; const q = {};
-    if (v.on !== undefined) q.on = v.on ? 1 : 0; if (Number.isFinite(+v.c) && v.c !== undefined && v.c !== null) q.c = Math.max(0, Math.min(1e7, Math.floor(+v.c))); if (Number.isFinite(+v.g) && v.g !== undefined && v.g !== null) q.g = Math.max(0, Math.min(1e6, Math.floor(+v.g))); if (v.ul) q.ul = 1; if (v.uld !== undefined && v.uld !== null) q.uld = v.uld ? 1 : 0; if (Number.isFinite(+v.len) && v.len !== undefined && v.len !== null) q.len = Math.max(1, Math.min(14, Math.floor(+v.len)));
+const cleanHol = o => { const r = { on: !o || o.on === undefined || o.on ? 1 : 0, h: {}, my: P.holMyOf(o && o.my).map(q => Object.assign(q, { nm: cleanText(q.nm, 30) })).filter(q => q.nm) /* (v280: holidays the owner made) */ }, hs = o && o.h; if (hs && typeof hs === 'object') for (const h of P.holAll(r)) { const v = hs[h.id]; if (!v || typeof v !== 'object') continue; const q = {};
+    if (v.on !== undefined) q.on = v.on ? 1 : 0; if (Number.isFinite(+v.c) && v.c !== undefined && v.c !== null) q.c = Math.max(0, Math.min(1e7, Math.floor(+v.c))); if (Number.isFinite(+v.g) && v.g !== undefined && v.g !== null) q.g = Math.max(0, Math.min(1e6, Math.floor(+v.g))); if (v.ul) q.ul = 1; if (v.uld !== undefined && v.uld !== null) q.uld = v.uld ? 1 : 0; if (Number.isFinite(+v.len) && v.len !== undefined && v.len !== null) q.len = Math.max(1, Math.min(29, Math.floor(+v.len)));
+    for (const k of ['bf', 'af']) if (Number.isFinite(+v[k]) && v[k] !== undefined && v[k] !== null) q[k] = Math.max(0, Math.min(14, Math.floor(+v[k]))); if (v.dm === 'g' || v.dm === 'u') q.dm = v.dm; if (Number.isFinite(+v.dc) && v.dc !== undefined && v.dc !== null) q.dc = Math.max(0, Math.min(1e7, Math.floor(+v.dc))); if (Number.isFinite(+v.dg) && v.dg !== undefined && v.dg !== null) q.dg = Math.max(0, Math.min(1e6, Math.floor(+v.dg)));   /* (v280: days before and after, and what the day itself gives) */
     if (Object.keys(q).length) r.h[h.id] = q; } return r; };
 const cleanPub = o => { o = o || {}; const r = { ns: o.ns ? 1 : 0, ul: o.ul ? 1 : 0, pr: {}, off: idMap(o.off, 150), on: idMap(o.on, 20), nu: o.nu ? 1 : 0, nc: o.nc ? 1 : 0, npc: o.npc ? 1 : 0, nmg: o.nmg ? 1 : 0, ncp: o.ncp ? 1 : 0, pmg: o.pmg ? 1 : 0, tod: ['morning', 'midday', 'night'].indexOf(o.tod) >= 0 ? o.tod : 'live' }; let n = 0; const pr = o.pr;
   if (pr && typeof pr === 'object' && !Array.isArray(pr)) for (const k in pr) { const v = pr[k]; if (n >= 150) break; if (!/^[a-z0-9]{1,12}$/i.test(k) || !Array.isArray(v)) continue; const c = Math.floor(+v[0]), g = Math.floor(+v[1]); if (!(c >= 0 && c <= 1e7) || !(g >= 0 && g <= 1e6)) continue; r.pr[k] = [c, g]; n++; }
   const w = o.wel || {}; r.wel = { on: w.on ? 1 : 0, ti: cleanText(w.ti, 40), tx: cleanText(w.tx, 400), ev: w.ev ? 1 : 0, n: Math.max(0, Math.floor(+w.n) || 0) };
+  { const q = o.st && typeof o.st === 'object' ? o.st : {}, n = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.st = { pc: n(q.pc, 1e7), pg: n(q.pg, 1e6), vc: n(q.vc, 1e7), vg: n(q.vg, 1e6) }; }   /* (v280: what everybody starts a public game with, and a new private game) */
   r.hol = cleanHol(o.hol); r.den = P.denOf(o); r.pm = P.pmObj(o); r.jk = P.jkOf(o);   /* (what lies around the public map) */ return r; };
 const HOL_TZ = process.env.HOL_TZ || 'America/Chicago';   // (whose calendar the holidays go by)
 function holToday() {   // the holiday event that is on today, or null. TEST_DATE=2026-12-25 pretends it is that day (tests only)
@@ -1446,7 +1456,7 @@ function holToday() {   // the holiday event that is on today, or null. TEST_DAT
   if (td) { y = +td[1]; m = +td[2]; d = +td[3]; } else { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: HOL_TZ, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()); y = +p.find(q => q.type === 'year').value; m = +p.find(q => q.type === 'month').value; d = +p.find(q => q.type === 'day').value; } catch (e) { const t = new Date(); y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); } }
   try { return P.holNow((mods.pub || cleanPub()).hol, y, m, d); } catch (e) { return null; }
 }
-const pubSetMsg = () => { const q = mods.pub || cleanPub(), hn = holToday(); pubSetMsg.hk = hn ? hn.id + ':' + hn.y + ':' + hn.c + ':' + hn.g + ':' + hn.ul : ''; return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr, off: q.off, on: q.on, nu: q.nu, nc: q.nc, npc: q.npc, nmg: q.nmg, ncp: q.ncp, pmg: q.pmg, tod: q.tod, wel: q.wel, hol: q.hol, hn, den: q.den, pm: q.pm, jk: q.jk }; };
+const pubSetMsg = () => { const q = mods.pub || cleanPub(), hn = holToday(); pubSetMsg.hk = hn ? hn.id + ':' + hn.y + ':' + hn.c + ':' + hn.g + ':' + hn.ul : ''; return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr, off: q.off, on: q.on, nu: q.nu, nc: q.nc, npc: q.npc, nmg: q.nmg, ncp: q.ncp, pmg: q.pmg, tod: q.tod, wel: q.wel, hol: q.hol, hn, den: q.den, pm: q.pm, jk: q.jk, st: q.st }; };
 setInterval(() => { try { const was = pubSetMsg.hk, ps = pubSetMsg(); if (was !== undefined && was !== pubSetMsg.hk) for (const q of allConns()) send(q, ps); } catch (e) {} }, 10 * 60000).unref();   /* (a holiday begins or ends: every device is told) */
 let mods = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: 0, lockAt: 0, pub: cleanPub() }, modsDirty = false, modsFresh = true;   // modsFresh: nothing was loaded and no owner has changed anything yet (an owner's device may then hand back what it remembers)
 const banLive = b => !!b && (b.until === -1 || b.until > Date.now());
@@ -1578,12 +1588,13 @@ function admMsg(p, m, ip) {
   if (m.t === 'admls') { if (now - (p.admLs || 0) < 600) return; p.admLs = now; send(p, admList(p, typeof m.q === 'string' ? m.q : '')); return; }
   if (m.t === 'admpub') {   /* (v274) the public game's settings: the shroud, unlimited money, prices. (v278) and every other rule of the game. Whatever is not in the message stays as it is; reset: 1 puts every one of them back as the game came. Only an owner (the key holder) may */
     if (p.role !== 'owner') return no();
-    if (now - (p.pubAt || 0) < 150) return; p.pubAt = now;
-    const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'den', 'pm', 'jk']) if (m[k] !== undefined) nx[k] = m[k];
+    if (now - (p.pubAt || 0) < 60) return; p.pubAt = now;   /* (v280: a device sends its changes together, 200 ms apart at most) */
+    const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'den', 'pm', 'jk', 'st']) if (m[k] !== undefined) nx[k] = m[k];
+    if (!m.reset && m.hol && typeof m.hol === 'object' && m.hol.my === undefined) nx.hol = Object.assign({}, m.hol, { my: (cur.hol && cur.hol.my) || [] });   /* (v280: the owner's own holidays stay unless the message says otherwise) */
     if (!m.reset && m.wel && typeof m.wel === 'object') { const w = Object.assign({}, cur.wel, m.wel), t0 = cleanText(cur.wel.ti, 40) + '|' + cleanText(cur.wel.tx, 400), t1 = cleanText(w.ti, 40) + '|' + cleanText(w.tx, 400); w.n = t0 !== t1 || m.wel.again ? (cur.wel.n | 0) + 1 : (cur.wel.n | 0); nx.wel = w; }   /* (new words, or "show it again": everybody sees it once more) */
     mods.pub = cleanPub(nx); modsChanged(); saveMods(false); noteEv(m.reset ? 'the game\'s rules were all put back' : 'the game\'s rules were changed');
     const ps = pubSetMsg(); for (const q of allConns()) send(q, ps);
-    send(p, { t: 'admok', what: 'pub' }); return;
+    send(p, { t: 'admok', what: 'pub', n: Math.floor(+m.n) || 0 }); return;   /* (v280: which change this answers, so the device can say Saved) */
   }
   if (m.t === 'admlock') {   // close the game to everyone but owners and devs, or open it again
     if (!can(p, 'lock')) return no();
@@ -1875,11 +1886,11 @@ wss.on('connection', (ws, req) => {
       if (p.room.bots && p.room.bots.length) { const k = P.askKind('say', a, b); if (k) roomCtx(p.room).asks.push({ kind: k, x: p.x, y: p.y, id: p.id }); }
     } else if (m.t === 'take') {   // picking something up: the first one there gets it (and only somebody really next to it)
       const r = p.room; if (!r || p.dead || typeof m.k !== 'string' || m.k.length > 20) return;
-      const now = Date.now(); if (now - (p.takeT || 0) > 1000) { p.takeT = now; p.takeN = 0; } if (++p.takeN > 40) return;
+      const now = Date.now(); if (now - (p.takeT || 0) > 1000) { p.takeT = now; p.takeN = 0; } if (++p.takeN > 120) { send(p, { t: 'tookno', k: m.k }); return; }   /* (v280: a map filled to the brim gives a fast ball far more to take; and the device is told, so it never keeps one the server did not give) */
       const pos = pickPos(r, m.k); if (!pos) { send(p, { t: 'tookno', k: m.k }); return; }
       const tk = r.taken || (r.taken = new Map());
       if ((tk.get(m.k) || 0) > now || Math.hypot(pos[0] - p.x, pos[1] - p.y) > 420) { send(p, { t: 'tookno', k: m.k, back: tk.get(m.k) || 0 }); return; }
-      const back = m.k[0] === 'q' ? now + JDR_LIFE : now + (m.k[0] === 'j' ? JACK_BACK : (m.k[0] === 'c' || m.k[0] === 'w' || m.k[0] === 'x') && !r.priv ? (mods.pub || cleanPub()).den.b * 60000 /* (v278: the rules say when coins, diamonds and power-ups are back in the public game) */ : m.k[0] === 'c' ? COIN_BACK : PICK_BACK); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again; v261: coins and diamonds stay taken for the rest of the game)
+      const back = m.k[0] === 'q' ? now + JDR_LIFE : now + pickBack(r, m.k); tk.set(m.k, back);   // (v248: a jackpot takes half an hour to fill up again; v261: coins and diamonds stay taken for the rest of the game)
       if (m.k[0] === 'q' && r.jdr) r.jdr.delete(+m.k.slice(1));
       broadcast(r, { t: 'took', k: m.k, back }, p); send(p, { t: 'took', k: m.k, back, mine: 1 });
       if (m.k[0] === 'j') { try { jackBurst(r, p, m.k, now); } catch (e) { errLog('jackpot', e); } }   // (v250: it bursts into a fountain)

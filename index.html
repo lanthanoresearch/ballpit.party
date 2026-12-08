@@ -194,7 +194,7 @@
   #touch #tb svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   #touch #tb.rdy{border-color:#fff;box-shadow:0 0 0 4px rgba(255,210,61,.55),0 0 22px rgba(255,210,61,.9);animation:rdy .55s ease-in-out infinite alternate}
   @keyframes rdy{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.09)}}
-  #touch #tj.jet{border-color:#fff;box-shadow:0 0 0 3px rgba(20,14,30,.5),0 0 18px rgba(255,150,70,.9);background:conic-gradient(rgba(255,150,70,.95) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
+  #touch #tj.jet{border-color:#ffb27a}#touch #tj.jet::after{content:'';position:absolute;inset:-11px;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(255,150,70,.98) calc(var(--jp,0)*1%),rgba(20,14,30,.45) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));filter:drop-shadow(0 0 5px rgba(255,150,70,.8))}   /* (v280: the jetpack's time left is a ring of its own round the jump button; the button keeps showing the flowers' time or the jump meter) */
   #touch #tb.pw,#touch #tj.pw,#touch2 #ts.pw{border-color:#fff;box-shadow:0 0 0 3px rgba(20,14,30,.5),0 0 18px var(--pwc)}#touch #tb.pw{--pwc:rgba(127,240,255,.9);background:conic-gradient(rgba(127,240,255,.92) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}#touch #tj.pw,#touch2 #ts.pw{--pwc:rgba(255,122,184,.9);background:conic-gradient(rgba(255,122,184,.92) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
   #joy{position:fixed;z-index:3;width:0;height:0;pointer-events:none}
   #joy .jb{position:absolute;left:-54px;top:-54px;width:108px;height:108px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12)}
@@ -658,8 +658,8 @@
 
   body.uedit #stack{pointer-events:auto!important;cursor:move;touch-action:none;outline:2px dashed #ffd23d;outline-offset:3px}body.uedit #stack *{pointer-events:none!important}body.uedit #stack>:not(#msgDemo){display:none!important}body.uedit #stack>#msgDemo{display:block!important}
   html body #top>#stack.popset{position:fixed!important;left:var(--popX)!important;top:var(--popY)!important;right:auto!important;bottom:auto!important;transform:translateX(-50%) scale(var(--popS,1))!important;transform-origin:50% 0;width:max-content!important;max-width:min(92vw,520px)!important;justify-self:auto!important;align-self:auto!important;align-items:center!important;margin:0!important;z-index:7}
-  body.uedit #hudCard,body.uedit #corner,body.uedit #stLine{pointer-events:auto!important;outline:2px dashed #ffd23d;outline-offset:3px;cursor:move;touch-action:none}
-  body.uedit #hudCard *,body.uedit #corner *,body.uedit #stLine *{pointer-events:none!important}
+  body.uedit #hudCard,body.uedit #corner,body.uedit #stLine,body.uedit #actBar{pointer-events:auto!important;outline:2px dashed #ffd23d;outline-offset:3px;cursor:move;touch-action:none}
+  body.uedit #hudCard *,body.uedit #corner *,body.uedit #stLine *,body.uedit #actBar *{pointer-events:none!important}
   body.uedit .usel{outline:3px solid #ffd23d!important}body.uedit #corner .ibtn{outline:1px dashed rgba(255,210,61,.6);outline-offset:2px}body.uedit #corner .ibtn.usel{outline:3px solid #7ff0ff!important;outline-offset:3px}body.uedit .ubad{outline-color:#ff4d4d!important}
   #editbar.ebdown{top:auto;bottom:max(8px,env(safe-area-inset-bottom))}#ebSwap{padding:4px 8px}#ebSwap svg{width:18px;height:18px}
   /* the info and the mini map are one card: they grow together and move together */
@@ -669,7 +669,7 @@
   /* (v254) the map's bottom corners take the card's own curve, so its square corners never poke out past the card (the hand-drawn look has a different curve on every corner, which a sum like calc(var(--wob) - 2px) cannot use) */
   .hudcard #mm{border:0!important;border-top:2px solid var(--line)!important;border-radius:0!important;border-bottom-left-radius:inherit!important;border-bottom-right-radius:inherit!important;margin:0!important;width:100%!important;height:auto!important;aspect-ratio:170/110}
   .hudcard #mm.hide,.hudcard #mm[hidden]{display:none}
-  #hudCard,#corner,#stLine{transform-origin:top left}#corner{transform-origin:top right}
+  #hudCard,#corner,#stLine,#actBar{transform-origin:top left}#corner{transform-origin:top right}
   #songBar{display:flex;align-items:center;gap:4px;padding:3px 4px 5px;border-top:2px solid var(--line);pointer-events:auto;font-size:12px;min-width:0;position:relative}
   #songBar.hide{display:none}#songBar #sbName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;opacity:.9;font-size:11px;letter-spacing:-.2px}
   #songBar button{flex:none;width:24px;height:22px;display:grid;place-items:center;background:#120f1c;border:2px solid var(--line);border-radius:8px;color:var(--ink);padding:0;font-size:13px}
@@ -862,7 +862,7 @@
   #actBar .achip .ab{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
   #actBar .achip .ab i{display:block;height:100%;background:var(--accent);border-radius:3px}
   #actBar .achip small{opacity:.75;font-size:10.5px}
-  body.home #actBar,body.uedit #actBar{display:none}
+  body.home #actBar{display:none}
   #stLine{display:flex;flex-wrap:wrap;gap:2px 8px;align-self:flex-start;max-width:100%;padding:2px 7px;font-size:12px;line-height:1.3;color:var(--ink);background:rgba(20,17,30,.62);border-radius:7px;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
   #stLine span{opacity:.6;margin-left:3px;font-size:11px}#stLine b{font-weight:normal}#stLine b.q0{color:var(--good)}#stLine b.q1{color:var(--accent)}#stLine b.q2{color:#ff8a3d}#stLine b.q3{color:var(--bad)}
   #liveHud{position:fixed;left:12px;top:72px;z-index:25;width:236px;max-width:calc(100vw - 16px);background:rgba(20,17,30,.92);border:2px solid var(--line);border-radius:12px;color:var(--ink);font-size:13px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none;-webkit-user-select:none;user-select:none}
@@ -1484,6 +1484,20 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 .dwbody h4{margin:6px 0 0}.amonecard #amOneSlot{overflow-y:auto;min-height:0;flex:1;overscroll-behavior:contain}.amonecard{display:flex;flex-direction:column;max-height:min(90vh,820px)}
 .rlfld{display:flex;flex-direction:column;gap:4px;font-size:13px}.rlfld>span{opacity:.8}.rlfld input,.rlfld textarea{font:inherit;font-size:16px;color:inherit;background:rgba(0,0,0,.3);border:2px solid var(--line);border-radius:12px;padding:8px 10px;resize:vertical;min-width:0}
 .rlbtns{display:flex;flex-wrap:wrap;gap:6px}.rlbtns .btn{flex:1 1 auto}
+/* (v280) Dev tools by what each part reaches: every game, the public game only, private games only, everyone who opens the game, people, only you. A colour for each, on the menu's headings and rows and at the top of each window */
+.devmenu .devgrp{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;opacity:1;margin:12px 2px 0;padding-left:10px;border-left:4px solid var(--gc,#8a84a3);text-transform:none;letter-spacing:0}.devmenu .devgrp:first-child{margin-top:2px}
+.devmenu .devgrp b{font-size:15px;font-weight:800;color:var(--gc,#e8dcc0)}.devmenu .devgrp small{font-size:12.5px;opacity:.75;font-family:system-ui,sans-serif;font-weight:400}
+.devmenu .devrow{border-left:4px solid var(--gc,rgba(232,220,192,.35))}
+.g-all{--gc:#ffd23d}.g-pub{--gc:#5fd38a}.g-priv{--gc:#62a8ff}.g-open{--gc:#c08bff}.g-ppl{--gc:#ff9d6b}.g-me{--gc:#9aa3b8}
+.devscope{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--gc,#8a84a3);background:rgba(0,0,0,.22);font-size:13px;line-height:1.35;font-family:system-ui,sans-serif}.devscope b{color:var(--gc,#e8dcc0)}.devscope>span:first-child{color:var(--gc,#e8dcc0);flex:none;margin-top:1px}
+.dwsaved{flex:none;width:auto;letter-spacing:0;text-transform:none;margin-left:auto;margin-right:8px;font-size:12.5px;font-family:system-ui,sans-serif;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .15s}.dwsaved.ok,.dwsaved.wait,.dwsaved.bad{opacity:1}
+.dwsaved.ok{background:rgba(95,211,138,.2);color:#7fe3a4;border:1.5px solid #5fd38a}.dwsaved.wait{background:rgba(255,210,61,.16);color:#ffd23d;border:1.5px solid rgba(255,210,61,.7)}.dwsaved.bad{background:rgba(255,91,74,.2);color:#ff8a7a;border:1.5px solid #ff5b4a}
+.dwcard .chead{display:flex;align-items:center;gap:6px}.dwcard .chead h3{min-width:0;flex:1 1 auto}.devmenu .devrow:hover,.devmenu .devrow:focus-visible{border-left-color:var(--gc,var(--line))}
+.dnnote{font-size:12.5px;opacity:.8;font-family:system-ui,sans-serif;margin:-2px 2px 2px;line-height:1.35}
+.dnsl .dnown{margin-top:2px}.dnsl.own input[type=range],.dnsl.own .zrow .btn{opacity:.35}.dnsl.own .dnslh b{opacity:.8;font-weight:400}
+.dnpow .dnsl+.dnsl{margin-top:6px;padding-top:6px;border-top:1px solid rgba(232,220,192,.18);border-radius:0}
+.hollist .holrow.mine b::after{content:"Yours";font-size:11px;font-family:system-ui,sans-serif;font-weight:700;margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(95,211,138,.2);color:#7fe3a4;border:1px solid #5fd38a;vertical-align:middle}
+#holOneArWrap{display:flex;flex-direction:column;gap:8px}#holOneArWrap.off{opacity:.45}.holcard .amsubh{margin-top:4px}.holcard .dnrow{margin:0}.holcard{gap:8px;max-height:min(92vh,820px);overflow-y:auto}#holMyBox{display:flex;flex-direction:column;gap:8px}#holMyBox.hide{display:none}#holMyBox .holall label:first-child{flex:2 1 170px}#holMyBox select{flex:1;min-width:0;height:38px;border-radius:10px;border:2px solid var(--line);background:#2c2644;color:inherit;font:inherit;font-size:15px;padding:0 6px}
 .dnrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:14px}.dnrow>span{display:flex;align-items:center;gap:8px;min-width:0}
 .dnrow select{flex:0 1 200px;min-width:0;width:50%;height:40px;border-radius:12px;border:2px solid var(--line);background:#2c2644;color:inherit;font:inherit;font-size:15px;padding:0 8px}
 .dnsl{padding:8px 12px 6px;border:2px solid rgba(232,220,192,.35);border-radius:14px;background:#2c2644;margin:6px 0}.dnsl.chg{border-color:var(--accent)}
@@ -1535,7 +1549,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 279; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 280; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2015,6 +2029,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <label class="sw2 ic2"><span class="ti"><span data-ic="tag"></span><span><b>Name tags</b><small>Names above players</small></span></span><input type="checkbox" id="setTags"><i></i></label>
       <div class="dep sub" data-dep="tags"><div><label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Show my own name</b><small>Your name over your own ball. Others still see it</small></span></span><input type="checkbox" id="setMyName"><i></i></label></div></div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="tag"></span><span><b>Names on the map</b><small>A tiny name over every player and bot on both maps</small></span></span><input type="checkbox" id="setMapNames"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="clock"></span><span><b>Power-up timers on your ball</b><small>Rings round your ball for the time a power-up has left. Off: only the bar of what you have going shows it</small></span></span><input type="checkbox" id="setBallTimers"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bot"></span><span><b>Robot icon on bots</b><small>Over a bot's ball in the game</small></span></span><input type="checkbox" id="setBotMark"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Person icon on players</b><small>Over every real player's ball in the game</small></span></span><input type="checkbox" id="setPeopleMark"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bot"></span><span><b>Robot icon in messages</b><small>Next to a bot's name in the messages that pop up</small></span></span><input type="checkbox" id="setBotMsg"><i></i></label>
@@ -2155,47 +2170,68 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <div class="amnote hide" id="devVerNote"></div>
       <label class="sw2 ic2" id="devShowRow"><span class="ti"><span data-ic="eye"></span><span><b>Show that I'm a dev <span class="devpill">Dev</span></b><small>Other players see this badge by your name</small></span></span><input type="checkbox" id="setDevShow"><i></i></label>
       <div class="devmenu" id="devMenu">
-        <div class="devgrp">People</div>
-        <button class="msrow devrow" id="admPlayers" type="button"><span class="msic" data-ic="users"></span><span class="mst"><b>Players</b><small id="admPlN">Everybody, who is on, your friends, who was here lately, who is banned</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow kingonly" type="button" data-dev="team"><span class="msic" data-ic="crown"></span><span class="mst"><b>Dev team</b><small id="devSub_team">Who is a dev, and what each may do</small></span><span class="mschev" data-ic="right"></span></button>
-        <div class="devgrp kingonly">The game</div>
-      <button class="msrow devrow kingonly" type="button" data-dev="pub"><span class="msic" data-ic="globe"></span><span class="mst"><b>The public game</b><small id="devSub_pub">Shroud, money, cheat codes, mini games, time of day</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow kingonly" id="pgPrices" type="button"><span class="msic" data-ic="gcoin"></span><span class="mst"><b>Things and prices</b><small id="pgPriceN">Turn anything off, and set what it costs</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow kingonly" type="button" data-dev="den"><span class="msic" data-ic="spark"></span><span class="mst"><b>Coins, diamonds and power-ups</b><small id="devSub_den">How many lie around the map, and what jackpots hold</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow kingonly" type="button" data-dev="priv"><span class="msic" data-ic="lock"></span><span class="mst"><b>Private games and cheats</b><small id="devSub_priv">What players may switch on for themselves</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow kingonly" type="button" data-dev="wel"><span class="msic" data-ic="chat"></span><span class="mst"><b>Welcome message</b><small id="devSub_wel">A message everybody sees when they open the game</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow kingonly" type="button" data-dev="hol"><span class="msic" data-ic="gem"></span><span class="mst"><b>Holiday events</b><small id="devSub_hol">Gifts or unlimited money on holidays</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow lockonly" type="button" data-dev="lock"><span class="msic" data-ic="warn"></span><span class="mst"><b>Opening and closing</b><small id="devSub_lock">Close the game to everyone</small></span><span class="mschev" data-ic="right"></span></button>
-        <div class="devgrp">For you</div>
-      <button class="msrow devrow bugonly" type="button" data-dev="bugs"><span class="msic" data-ic="info"></span><span class="mst"><b>Bug reports</b><small id="devSub_bugs">What players have reported</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow" type="button" data-dev="ntf"><span class="msic" data-ic="bell"></span><span class="mst"><b>Notifications</b><small id="devSub_ntf">What you are told as a dev</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow" type="button" data-dev="srv"><span class="msic" data-ic="bolt"></span><span class="mst"><b>Server</b><small id="devSub_srv">How the server is doing</small></span><span class="mschev" data-ic="right"></span></button>
-      <button class="msrow devrow" type="button" data-dev="scr"><span class="msic" data-ic="search"></span><span class="mst"><b>On my screen</b><small id="devSub_scr">Stats and panels on this device</small></span><span class="mschev" data-ic="right"></span></button>
-        <button class="msrow devrow danger kingonly" id="rlReset" type="button"><span class="msic" data-ic="reset"></span><span class="mst"><b>Reset the game's rules</b><small>Everything under "The game" back as it came. It asks twice</small></span><span class="mschev" data-ic="right"></span></button>
+        <div class="devgrp g-all kingonly"><b>Every game</b><small>Public and private games alike</small></div>
+        <button class="msrow devrow kingonly g-all" type="button" data-dev="den"><span class="msic" data-ic="map"></span><span class="mst"><b>What lies around every map</b><small id="devSub_den">How many coins, diamonds, power-ups and jackpots a map has, above and under the ground</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow kingonly g-all" type="button" data-dev="how"><span class="msic" data-ic="spark"></span><span class="mst"><b>How coins, diamonds and power-ups work</b><small id="devSub_how">What each is worth, when it comes back, how long each power-up lasts, what jackpots hold</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow kingonly g-all" type="button" id="pgPrices"><span class="msic" data-ic="gcoin"></span><span class="mst"><b>Things and prices</b><small id="pgPriceN">Turn anything off for every game, and set its price in the public game</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow kingonly g-all" type="button" data-dev="cheat"><span class="msic" data-ic="key"></span><span class="mst"><b>Cheat codes</b><small id="devSub_cheat">Where codes work: everywhere, the public game, private games</small></span><span class="mschev" data-ic="right"></span></button>
+        <div class="devgrp g-pub kingonly"><b>The public game only</b><small>Nothing here changes a private game</small></div>
+        <button class="msrow devrow kingonly g-pub" type="button" data-dev="pub"><span class="msic" data-ic="globe"></span><span class="mst"><b>The public game</b><small id="devSub_pub">Shroud, unlimited money, building mini games, time of day</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow kingonly g-pub" type="button" data-dev="hol"><span class="msic" data-ic="gem"></span><span class="mst"><b>Holiday events</b><small id="devSub_hol">Gifts or unlimited money on holidays, and holidays of your own</small></span><span class="mschev" data-ic="right"></span></button>
+        <div class="devgrp g-priv kingonly"><b>Private games only</b><small>Nothing here changes the public game</small></div>
+        <button class="msrow devrow kingonly g-priv" type="button" data-dev="priv"><span class="msic" data-ic="lock"></span><span class="mst"><b>Private games</b><small id="devSub_priv">What players may switch on in their own games</small></span><span class="mschev" data-ic="right"></span></button>
+        <div class="devgrp g-open openonly"><b>Everyone who opens the game</b><small>Before anybody plays</small></div>
+        <button class="msrow devrow kingonly g-open" type="button" data-dev="wel"><span class="msic" data-ic="chat"></span><span class="mst"><b>Welcome message</b><small id="devSub_wel">A message everybody sees when they open the game</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow lockonly g-open" type="button" data-dev="lock"><span class="msic" data-ic="warn"></span><span class="mst"><b>Opening and closing</b><small id="devSub_lock">Close the game to everyone</small></span><span class="mschev" data-ic="right"></span></button>
+        <div class="devgrp g-ppl"><b>People</b><small>Players and the dev team</small></div>
+        <button class="msrow devrow g-ppl" type="button" id="admPlayers"><span class="msic" data-ic="users"></span><span class="mst"><b>Players</b><small id="admPlN">Everybody, who is on, your friends, who was here lately, who is banned</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow kingonly g-ppl" type="button" data-dev="team"><span class="msic" data-ic="crown"></span><span class="mst"><b>Dev team</b><small id="devSub_team">Who is a dev, and what each may do</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow bugonly g-ppl" type="button" data-dev="bugs"><span class="msic" data-ic="info"></span><span class="mst"><b>Bug reports</b><small id="devSub_bugs">What players have reported</small></span><span class="mschev" data-ic="right"></span></button>
+        <div class="devgrp g-me"><b>Only for you</b><small>On this device, and the server's figures</small></div>
+        <button class="msrow devrow g-me" type="button" data-dev="ntf"><span class="msic" data-ic="bell"></span><span class="mst"><b>Notifications</b><small id="devSub_ntf">What you are told as a dev</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow g-me" type="button" data-dev="srv"><span class="msic" data-ic="bolt"></span><span class="mst"><b>Server</b><small id="devSub_srv">How the server is doing</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow g-me" type="button" data-dev="scr"><span class="msic" data-ic="search"></span><span class="mst"><b>On my screen</b><small id="devSub_scr">Stats and panels on this device</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow danger kingonly" id="rlReset" type="button"><span class="msic" data-ic="reset"></span><span class="mst"><b>Reset the game's rules</b><small>Everything under the first four headings back as it came. It asks twice</small></span><span class="mschev" data-ic="right"></span></button>
       </div>
       <div id="devSecs" class="hide">
         <div class="devsec" data-sec="team"><div id="devTeamBox"><div class="amsubh">Dev team</div>
         <div class="small dim" id="devTeamNote">To add someone, open Players, pick them, and turn on Dev. You choose what each dev can do.</div>
         <div id="devTeam" class="nflist devteam"></div></div></div>
         <div class="devsec" data-sec="pub"><div id="devPubBox" class="hide"><h4><span data-ic="globe"></span> The public game</h4>
-        <div class="small dim">For everybody in the public game, and kept until you change it back.</div>
+        <div class="devscope g-pub"><span data-ic="globe"></span><span><b>The public game only.</b> For everybody playing there, and kept until you change it back.</span></div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Shroud the map</b><small>On: each player uncovers the map as they go. Off: everybody sees the whole public map from the start</small></span></span><input type="checkbox" id="pgShroud"><i></i></label>
         <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Unlimited coins and diamonds</b><small>Nobody in the public game runs out of money, whatever they build</small></span></span><input type="checkbox" id="pgUnl"><i></i></label>
-        <label class="sw2 ic2"><span class="ti"><span data-ic="key"></span><span><b>Cheat codes</b><small>Off: no code works in the public game, and ones typed earlier stop</small></span></span><input type="checkbox" id="pgCheat"><i></i></label>
         <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Everybody can build mini games</b><small>And take them away, without the games code</small></span></span><input type="checkbox" id="pgMg"><i></i></label>
         <label class="dnrow"><span><span data-ic="clock"></span>Time of day</span><select id="pgTod"><option value="live">Follows the clock</option><option value="morning">Always morning</option><option value="midday">Always midday</option><option value="night">Always night</option></select></label>
+          <div class="amsubh">Everybody starts each public game with</div>
+          <div class="holall"><label><span data-ic="gcoin"></span><input id="stPC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="stPG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label></div>
+          <div class="small dim">From the next public game on. A holiday gift comes on top.</div>
+          <div class="rlbtns"><button class="btn prim" id="stPSave" type="button"><span data-ic="check"></span>Save</button></div>
         
       </div></div>
         <div class="devsec" data-sec="priv" id="devPrivBox">
-          <div class="small dim">For every private game, whoever made it. On means players may use it.</div>
+          <div class="devscope g-priv"><span data-ic="lock"></span><span><b>Private games only.</b> For every private game, whoever made it. On means players may use it.</span></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Unlimited coins in private games</b><small>The switch in a private game's settings</small></span></span><input type="checkbox" id="rlUnl"><i></i></label>
           <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Building mini games in private games</b><small>The switch in a private game's settings</small></span></span><input type="checkbox" id="rlMg"><i></i></label>
-          <label class="sw2 ic2"><span class="ti"><span data-ic="key"></span><span><b>Cheat codes in private games</b><small>Off: no code works in any private game</small></span></span><input type="checkbox" id="rlCheatP"><i></i></label>
-          <label class="sw2 ic2"><span class="ti"><span data-ic="key"></span><span><b>Cheat codes anywhere</b><small>Off: no code works anywhere, the public game included</small></span></span><input type="checkbox" id="rlCheat"><i></i></label>
+          <div class="amsubh">A new private game starts with</div>
+          <div class="holall"><label><span data-ic="gcoin"></span><input id="stVC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="stVG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label></div>
+          <div class="small dim">A saved map keeps what it had.</div>
+          <div class="rlbtns"><button class="btn prim" id="stVSave" type="button"><span data-ic="check"></span>Save</button></div>
+        </div>
+        <div class="devsec" data-sec="cheat" id="devCheatBox">
+          <div class="devscope g-all"><span data-ic="key"></span><span><b>Every game.</b> Where cheat codes work. The first switch is over the other two.</span></div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="key"></span><span><b>Cheat codes</b><small>Off: no code works anywhere, and ones typed earlier stop</small></span></span><input type="checkbox" id="rlCheat"><i></i></label>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="globe"></span><span><b>In the public game</b><small>Off: no code works in the public game</small></span></span><input type="checkbox" id="pgCheat"><i></i></label>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="lock"></span><span><b>In private games</b><small>Off: no code works in any private game</small></span></span><input type="checkbox" id="rlCheatP"><i></i></label>
         </div>
         <div class="devsec" data-sec="den" id="devDenBox">
-          <div class="small dim">For the public game. Slide, or tap − and + for one step.</div>
+          <div class="devscope g-all"><span data-ic="map"></span><span><b>Every game.</b> How much each map has. Every slider starts at Normal, in the middle: slide, or tap − and + for one step, down to a quarter or up to four times.</span></div>
           <div id="dnRows"></div>
+          <div class="rlbtns"><button class="btn" id="dnBack" type="button"><span data-ic="back"></span>All back to normal</button></div>
+        </div>
+        <div class="devsec" data-sec="how" id="devHowBox">
+          <div class="devscope g-all"><span data-ic="spark"></span><span><b>Every game.</b> What coins, diamonds, power-ups and jackpots do once they are there.</span></div>
+          <div id="dnHow"></div>
           <div class="amsubh">Each power-up</div>
           <div id="dnPow"></div>
           <div class="amsubh">What a jackpot holds</div>
@@ -2205,9 +2241,10 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
             <div class="holall"><label><span data-ic="gem"></span><input id="dnJkG0" type="number" min="0" max="10000" step="1" inputmode="numeric" aria-label="Diamonds"></label><label class="dnto"><span>to</span><input id="dnJkG1" type="number" min="0" max="10000" step="1" inputmode="numeric" aria-label="Diamonds, at most"></label></div>
             <div class="rlbtns"><button class="btn prim" id="dnJkSave" type="button"><span data-ic="check"></span>Save</button></div>
           </div>
-          <div class="rlbtns"><button class="btn" id="dnBack" type="button"><span data-ic="back"></span>All back to normal</button></div>
+          <div class="rlbtns"><button class="btn" id="dnBack2" type="button"><span data-ic="back"></span>All back to normal</button></div>
         </div>
         <div class="devsec" data-sec="wel" id="devWelBox">
+          <div class="devscope g-open"><span data-ic="chat"></span><span><b>Everyone who opens the game.</b> Type it, then tap Save.</span></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="chat"></span><span><b>Show a welcome message</b><small>Everybody sees it when they open the game</small></span></span><input type="checkbox" id="rlWelOn"><i></i></label>
           <label class="rlfld"><span>Heading</span><input id="rlWelTi" type="text" maxlength="40" placeholder="Welcome!" autocomplete="off"></label>
           <label class="rlfld"><span>Message</span><textarea id="rlWelTx" maxlength="400" rows="4" placeholder="What do you want to tell everybody?"></textarea></label>
@@ -2216,12 +2253,14 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
           <div class="small dim" id="rlWelNote"></div>
         </div>
         <div class="devsec" data-sec="hol" id="devHolBox">
+          <div class="devscope g-pub"><span data-ic="gem"></span><span><b>The public game only.</b> What everybody playing there gets on a holiday.</span></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Holiday events</b><small>On a holiday everybody in the public game gets a gift at the start of each game there, or unlimited money</small></span></span><input type="checkbox" id="rlHolOn"><i></i></label>
           <div class="amnote" id="holNow"></div>
           <div class="amsubh">Give the same on every holiday</div>
           <div class="holall"><label><span data-ic="gcoin"></span><input id="holAllC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="holAllG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label><label><span>Days</span><input id="holAllLen" type="number" min="1" max="14" step="1" inputmode="numeric" aria-label="How many days"></label></div>
           <div class="rlbtns"><button class="btn" id="holAllSet" type="button"><span data-ic="check"></span>Set them all to this</button><button class="btn" id="holAllBack" type="button"><span data-ic="back"></span>All back to the usual</button></div>
           <div class="rlbtns"><button class="btn" id="holTry" type="button"><span data-ic="eye"></span>See the pop-up players get</button></div>
+          <div class="rlbtns"><button class="btn prim" id="holAdd" type="button"><span data-ic="plus"></span>Make a holiday of your own</button></div>
           <div class="amsubh">Each holiday <span class="small dim">(tap one to change it, or turn it on)</span></div>
           <div id="holList" class="nflist hollist"></div>
         </div>
@@ -2473,17 +2512,25 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   <div class="btns"><button id="orgNew" type="button"><svg class="ic"><use href="#i-plus"/></svg><span>New folder</span></button><button id="orgDone" type="button" class="go">Done</button></div>
 </div></div>
 <div id="devWin" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="devWinT"><div class="card nfcard dwcard">
-  <div class="chead"><h3 id="devWinT"></h3><button id="devWinX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="chead"><h3 id="devWinT"></h3><span id="devSaved" class="dwsaved" role="status" aria-live="polite"></span><button id="devWinX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div class="dwbody" id="devWinB"></div>
 </div></div>
 <div id="holOne" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="holOneT"><div class="card nfcard dwcard holcard">
   <div class="chead"><h3 id="holOneT"></h3><button id="holOneX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div class="small dim" id="holOneWhen"></div>
+  <div id="holMyBox" class="hide"><label class="rlfld"><span>Its name</span><input id="holMyNm" type="text" maxlength="30" placeholder="My holiday" autocomplete="off"></label>
+  <div class="holall"><label><span>Month</span><select id="holMyM"><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label><label><span>Day</span><input id="holMyD" type="number" min="1" max="31" step="1" inputmode="numeric" aria-label="Day of the month"></label></div>
+  <div class="small dim" id="holMyNote"></div></div>
   <label class="sw2 ic2"><span class="ti"><span data-ic="check"></span><span><b>On</b><small>Off: nothing happens on this holiday</small></span></span><input type="checkbox" id="holOneOn"><i></i></label>
-  <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Unlimited money on the day itself</b><small>The gift on the other days</small></span></span><input type="checkbox" id="holOneUld"><i></i></label>
-  <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Unlimited money the whole time</b><small>Instead of a gift</small></span></span><input type="checkbox" id="holOneUl"><i></i></label>
-  <div class="holall"><label><span data-ic="gcoin"></span><input id="holOneC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="holOneG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label><label><span>Days</span><input id="holOneLen" type="number" min="1" max="14" step="1" inputmode="numeric" aria-label="How many days"></label></div>
-  <div class="btns"><button id="holOneBack" type="button">The usual</button><button id="holOneSave" type="button" class="go">Save</button></div>
+  <div class="amsubh">The day itself</div>
+  <label class="dnrow"><span><span data-ic="spark"></span>It gives</span><select id="holOneDm"><option value="g">A gift</option><option value="u">Unlimited money</option></select></label>
+  <div class="holall" id="holOneDayBox"><label><span data-ic="gcoin"></span><input id="holOneDC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins on the day"></label><label><span data-ic="gem"></span><input id="holOneDG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds on the day"></label></div>
+  <div class="amsubh">The days around it</div>
+  <div class="holall"><label><span>Days before</span><input id="holOneBf" type="number" min="0" max="14" step="1" inputmode="numeric" aria-label="Days before"></label><label><span>Days after</span><input id="holOneAf" type="number" min="0" max="14" step="1" inputmode="numeric" aria-label="Days after"></label></div>
+  <div id="holOneArWrap"><label class="dnrow"><span><span data-ic="gem"></span>Each of them gives</span><select id="holOneAr"><option value="g">A gift</option><option value="u">Unlimited money</option></select></label>
+  <div class="holall" id="holOneArBox"><label><span data-ic="gcoin"></span><input id="holOneC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins on the other days"></label><label><span data-ic="gem"></span><input id="holOneG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds on the other days"></label></div></div>
+  <div class="amnote" id="holOneSum"></div>
+  <div class="btns"><button id="holOneDel" type="button" class="hide">Delete</button><button id="holOneBack" type="button">The usual</button><button id="holOneSave" type="button" class="go">Save</button></div>
 </div></div>
 <div id="holGift" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="holGiftT"><div class="card nmcard hgcard">
   <div class="hgtop" id="holGiftK">Holiday gift</div>
@@ -2659,8 +2706,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=279"></script>
-<script src="physics.js?v=279"></script>
+<script src="maps.js?v=280"></script>
+<script src="physics.js?v=280"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2704,7 +2751,7 @@ function defMKeys() { return { mup: ['ArrowUp', 'KeyW'], mdown: ['ArrowDown', 'K
 function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['ShiftLeft', 'ShiftRight'], power: ['KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'] }; }
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
-    tags: true, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
+    tags: true, ballTimers: true, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
     minimap: true, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, tod: 'live', vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
@@ -2800,7 +2847,7 @@ function normalize() {
   settings.ambVol = Number.isFinite(+settings.ambVol) ? Math.max(0, Math.min(1, +settings.ambVol)) : 0.7;
   settings.uiMul = Number.isFinite(+settings.uiMul) ? Math.max(0.7, Math.min(1.4, +settings.uiMul)) : 1;   /* (v267: on a computer, how big the menus and buttons are on top of growing with the window) */
   if (settings.scheme !== 'buttons') settings.scheme = 'swipebtn';   // (the full-swipe and tap-to-jump styles are gone: you swipe or press to move, the rest is buttons)
-  ['amb', 'mgCam', 'altPow', 'mgBuild', 'shroud', 'tags', 'songBar', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
+  ['amb', 'ballTimers', 'mgCam', 'altPow', 'mgBuild', 'shroud', 'tags', 'songBar', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
   ['btnMul', 'btnMulP'].forEach(n => { const bm = settings[n] && typeof settings[n] === 'object' ? settings[n] : {}, o = {}; ['l', 'r', 'j', 'b', 's', 'p', 'c'].forEach(k => { const v = +bm[k]; if (isFinite(v) && Math.abs(v - 1) > 0.001) o[k] = clamp(v, 0.5, 1.8); }); settings[n] = o; });
   ['btnPos', 'btnPosP'].forEach(n => {
     const bp = settings[n];
@@ -3815,8 +3862,8 @@ const cheatsOff = () => !!pubSet.nc || (settings.mp && !party && !!pubSet.ncp) /
    nc / npc (no cheat codes anywhere / in private games), nmg (no building mini games in private games), wel (the welcome message), hol (the holiday settings), hn (the holiday event on today) */
 const pubSetOf = o => { o = o && typeof o === 'object' ? o : {}; const ids = q => { const r = {}; if (q && typeof q === 'object') for (const k in q) if (q[k]) r[k] = 1; return r; }, w = o.wel && typeof o.wel === 'object' ? o.wel : {}, hn = o.hn && typeof o.hn === 'object' && typeof o.hn.id === 'string' ? o.hn : null;
   return { ns: o.ns ? 1 : 0, ul: o.ul ? 1 : 0, pr: o.pr && typeof o.pr === 'object' ? o.pr : {}, off: ids(o.off), on: ids(o.on), nu: o.nu ? 1 : 0, nc: o.nc ? 1 : 0, npc: o.npc ? 1 : 0, nmg: o.nmg ? 1 : 0, ncp: o.ncp ? 1 : 0, pmg: o.pmg ? 1 : 0, tod: ['morning', 'midday', 'night'].indexOf(o.tod) >= 0 ? o.tod : 'live',   /* (v279: the public game's own options: cheat codes off there, everybody may build mini games, one time of day) */
-    wel: { on: w.on ? 1 : 0, ti: String(w.ti || '').slice(0, 40), tx: String(w.tx || '').slice(0, 400), ev: w.ev ? 1 : 0, n: Math.floor(+w.n) || 0 }, hol: o.hol && typeof o.hol === 'object' ? { on: o.hol.on === 0 ? 0 : 1, h: o.hol.h && typeof o.hol.h === 'object' ? o.hol.h : {} } : { on: 1, h: {} },
-    den: P.denOf(o), pm: P.pmObj(o), jk: P.jkOf(o),   /* (what lies around the public map) */
+    wel: { on: w.on ? 1 : 0, ti: String(w.ti || '').slice(0, 40), tx: String(w.tx || '').slice(0, 400), ev: w.ev ? 1 : 0, n: Math.floor(+w.n) || 0 }, hol: o.hol && typeof o.hol === 'object' ? { on: o.hol.on === 0 ? 0 : 1, h: o.hol.h && typeof o.hol.h === 'object' ? o.hol.h : {}, my: P.holMyOf(o.hol.my) } : { on: 1, h: {}, my: [] },
+    den: P.denOf(o), pm: P.pmObj(o), jk: P.jkOf(o), st: (() => { const q = o.st && typeof o.st === 'object' ? o.st : {}, n = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v) || 0)); return { pc: n(q.pc, 1e7), pg: n(q.pg, 1e6), vc: n(q.vc, 1e7), vg: n(q.vg, 1e6) }; })(),   /* (v280: what a game starts you with) */   /* (what lies around the public map) */
     hn: hn ? { id: hn.id, y: hn.y | 0, nm: String(hn.nm || '').slice(0, 40), c: Math.max(0, Math.floor(+hn.c) || 0), g: Math.max(0, Math.floor(+hn.g) || 0), ul: hn.ul ? 1 : 0, ud: hn.ud ? 1 : 0, to: hn.to | 0 } : null }; };
 let pubSet = pubSetOf(null); try { pubSet = pubSetOf(JSON.parse(localStorage.getItem('ballrun4_pubset') || 'null')); } catch (e) {}
 const itemOff = id => P.itemOff(pubSet, id);   // (a thing nobody can buy or build right now)
@@ -3887,9 +3934,9 @@ function ppSend() { try { if (!party || party.role !== 'host' || !ws || ws.ready
 setInterval(() => { purTell(); if (party && party.role === 'host' && typeof others !== 'undefined' && others.size) purAsk(); }, 2500);   /* (a leader with company keeps up with what the others have, so a map that keeps itself as you go keeps that too) */
 const guestPurseKey = () => party && party.role === 'guest' && party.host && (party.mk | 0) > 0 ? String(party.host) + ':' + (party.mk | 0) : '';
 function guestPurseKeep() { const k = guestPurseKey(); if (!k || !S.map) return; try { const o = guestPurses(), q = purseOf(S.idx); o[k] = { c: Math.max(0, q.c | 0), g: Math.max(0, q.g | 0), t: Date.now() }; const ks = Object.keys(o); if (ks.length > 80) for (const x of ks.sort((a, b) => (o[a].t || 0) - (o[b].t || 0)).slice(0, ks.length - 80)) delete o[x]; localStorage.setItem(GPK, JSON.stringify(o)); } catch (e) {} }
-function purseStartOwn() { if (settings.mp) return; const mk = soloMk(), o = !isStd(mk) ? solo2[mk] : null, q = purseOf(lvOfK(mk)); q.c = o ? Math.max(0, o.pc | 0) : 0; q.g = o ? Math.max(0, o.pg | 0) : 0; delete q.pre; saveWallet(); }
+function purseStartOwn() { if (settings.mp) return; const mk = soloMk(), o = !isStd(mk) ? solo2[mk] : null, q = purseOf(lvOfK(mk)); q.c = o ? Math.max(0, o.pc | 0) : pubSet.st.vc; q.g = o ? Math.max(0, o.pg | 0) : pubSet.st.vg; /* (v280: a new game starts with what the game's rules say; a saved map with what it had) */ delete q.pre; saveWallet(); }
 function purseStartGuest() { if (!S.map) return; const q = purseOf(S.idx), k = guestPurseKey(), pu = party && party.priv && Array.isArray(party.priv.pur) ? party.priv.pur : null, st = k && guestPurses()[k] ? guestPurses()[k] : pu ? { c: pu[0], g: pu[1] } : null;   /* (v272: nothing of your own kept for this map: what you had when its owner saved it) */ q.c = st ? Math.max(0, st.c | 0) : 0; q.g = st ? Math.max(0, st.g | 0) : 0; delete q.pre; saveWallet(); }
-function pubPurse(slot) { if (!Number.isFinite(slot) || purseP.sl === slot) return; if (purseP.sl === undefined && typeof params !== 'undefined' && params && params.get('test')) { purseP.sl = slot; return; }   /* (tests only: a purse a test put there is left as it is for the first world) */ purseP.c = 0; purseP.g = 0; delete purseP.pre; purseP.sl = slot; saveWallet(); }
+function pubPurse(slot) { if (!Number.isFinite(slot) || purseP.sl === slot) return; if (purseP.sl === undefined && typeof params !== 'undefined' && params && params.get('test')) { purseP.sl = slot; return; }   /* (tests only: a purse a test put there is left as it is for the first world) */ purseP.c = pubSet.st.pc; purseP.g = pubSet.st.pg; /* (v280: or what the game's rules give everybody at the start) */ delete purseP.pre; purseP.sl = slot; saveWallet(); }
 const isBeaten = idx => { try { return !!JSON.parse(localStorage.getItem(BEATKEY) || '{}')[idx]; } catch (e) { return false; } };
 const beatCount = () => { try { return Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}')).length; } catch (e) { return 0; } };
 /* (v273) what you have beaten, by kind: [classic maps (of 50), unique maps, worlds]. A world beaten on an older layout and on today's counts once */
@@ -3912,11 +3959,11 @@ function touchFlags() {   // checkpoint flags: touch one and your next fall brin
   }
 }
 /* power-ups: sushi = a minute of always-full boost, a flower bouquet = a minute of extra tall jumps */
-const POW_T = 60000, PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = PICK_BACK /* (v270: coins and diamonds are back in 10 minutes too) */, BACK_MAX = JACK_BACK + 60000, DIG_BACK = 3650 * 86400000;   // (sushi and flowers come back 10 minutes after they are taken; v248: a jackpot fills up again after half an hour; v261: coins and diamonds stay taken for the rest of the game, 3 hours, as on the server)
-const powLen = () => { try { return inPub() ? pubSet.den.t * 1000 : POW_T; } catch (e) { return POW_T; } };   /* (v278: how long a power-up lasts: a minute, unless the public game's rules say otherwise) */
-const powFor = () => { const s = Math.round(powLen() / 1000); return s === 60 ? 'a minute' : s % 60 === 0 ? s / 60 + ' minutes' : s + ' seconds'; };
+const POW_T = 60000, PICK_BACK = 10 * 60000, JACK_BACK = 30 * 60000, COIN_BACK = PICK_BACK /* (v270: coins and diamonds are back in 10 minutes too) */, BACK_MAX = P.NEVER_MS + 60000 /* (v280: the rules can keep something gone for the rest of the game) */, DIG_BACK = 3650 * 86400000;   // (sushi and flowers come back 10 minutes after they are taken; v248: a jackpot fills up again after half an hour; v261: coins and diamonds stay taken for the rest of the game, 3 hours, as on the server)
+const powLen = ty => { try { return P.powSecs(pubSet.den, ty) * 1000; } catch (e) { return POW_T; } };   /* (v280: each power-up can have its own time) */   /* (v278: how long a power-up lasts: a minute, unless the game's rules say otherwise; v280: in every game) */
+const powFor = ty => { const s = Math.round(powLen(ty) / 1000); return s === 60 ? 'a minute' : s % 60 === 0 ? s / 60 + ' minutes' : s + ' seconds'; };
 const POW_INFO = [['Sushi!', ''], ['Flowers!', ''], ['Parachute!', 'It opens by itself on a long fall and sets you down safely. Good for one fall'], ['Jetpack!', '']];
-Object.defineProperty(POW_INFO[0], 1, { get: () => 'Your boost is full for ' + powFor() + ': boost any time' }); Object.defineProperty(POW_INFO[1], 1, { get: () => 'Super jumps for ' + powFor() }); Object.defineProperty(POW_INFO[3], 1, { get: () => 'Hold jump to fly, for ' + powFor() });
+Object.defineProperty(POW_INFO[0], 1, { get: () => 'Your boost is full for ' + powFor(0) + ': boost any time' }); Object.defineProperty(POW_INFO[1], 1, { get: () => 'Super jumps for ' + powFor(1) }); Object.defineProperty(POW_INFO[3], 1, { get: () => 'Hold jump to fly, for ' + powFor(3) });
 const powName = k => k === 3 ? 'Jetpack' : k === 2 ? 'Parachute' : altPowOn() ? (k ? 'Coke' : 'Shroom') : (k ? 'Flowers' : 'Sushi');
 /* (v274) the parachute: you have one or you do not (no timer, and a second one adds nothing). Kept on this device, so it is still yours after a reload */
 let chuteHave = false; try { chuteHave = localStorage.getItem('ballrun4_chute') === '1'; } catch (e) {}
@@ -3924,16 +3971,36 @@ function chuteSet(on) { chuteHave = !!on; try { if (on) localStorage.setItem('ba
 function chuteTell(on) { try { if (shared() || party) wsSend({ t: 'chute', on: on ? 1 : 0 }); } catch (e) {} }
 /* about one in nine of a map's own power-ups is a parachute: worked out from where it is, so every device and every visit agrees, and no map had to change */
 const powT = p => P.powPick(pubSet, p[0], p[1], p[2]);   /* (v278: sushi, flowers, now and then a parachute or a jetpack; never a kind the game's rules keep off the map. -1: none may lie there) */
-/* (v278) what the game's rules leave at each coin spot of the public map (P.spotIs), worked out once per map and set of rules */
-let denC = { m: null, sig: '', a: null, pw: [], tw: null };
-function denNow() { const m = S.map, pub = inPub(); if (denC.m === m && denC.ps === pubSet && denC.pub === pub) return denC;   /* (asked for every coin on the screen, every frame: nothing is worked out unless the map or the rules changed) */
-  const d = P.denOf(pub ? pubSet : null), sig = d.c + ',' + d.g + ',' + d.p; if (denC.m === m && denC.sig === sig) { denC.ps = pubSet; denC.pub = pub; return denC; }
-  let a = null, tw = null; const pw = []; if (m && !P.denPlain(d)) { const cs = m.coins || []; a = new Uint8Array(cs.length); if (d.c > 100) tw = new Uint8Array(cs.length); for (let i = 0; i < cs.length; i++) { a[i] = P.spotIs(d, i, cs[i][2] | 0); if (a[i] === 3) pw.push(i); if (tw && P.spotTwin(d, i, cs[i][2] | 0)) tw[i] = 1; } }
-  denC = { m, sig, a, pw, tw, ps: pubSet, pub }; return denC; }   /* (tw: plain coins with a twin beside them, when there are to be more coins than the map has) */
-const coinIs = i => { const a = denNow().a; return a ? a[i] : 1; };   // 0 nothing, 1 what the map put there, 2 a diamond, 3 a power-up
-const coinWorth = () => inPub() ? pubSet.den.w : 1;
+/* (v280) what lies around a map by the game's rules, the same in every game (P.denOf in physics.js). A coin or diamond the map itself placed is there
+   unless the rules fill the places near the ground instead (coinIs). Those places are worked out a square of blocks at a time, as they come into view
+   (spotChunk: 16 by 16 blocks, kept until the map, the rules or the mini games change), never for the whole map at once. */
+const coinIs = i => { const c = S.map.coins[i]; return c && P.ownOn(pubSet.den, c[2] | 0, c[0], c[1]) ? 1 : 0; };   // (one of the map's own coins or diamonds: is it there)
+const coinWorth = () => pubSet.den.w, gemWorth = () => pubSet.den.gw;
+const SPC = 16; let spotC = { m: null, ps: null, gv: -1, map: new Map() };
+function spotChunk(cx, cy) {   // what lies in one square of blocks: [x, y, kind (1 coin, 2 five, 3 diamond, 4 power-up), key, which power-up]
+  const w = S.world, g = S.orig; if (!w || !g) return [];
+  if (spotC.m !== S.map || spotC.ps !== pubSet || spotC.gv !== (w.gamesV | 0)) spotC = { m: S.map, ps: pubSet, gv: w.gamesV | 0, map: new Map() };
+  const id = cy * 4096 + cx; let L = spotC.map.get(id); if (L) return L; L = []; const den = pubSet.den, W = w.W, H = w.H;
+  for (let ty = cy * SPC; ty < cy * SPC + SPC; ty++) for (let tx = cx * SPC; tx < cx * SPC + SPC; tx++) { const k = P.spotThere(S.map, g, W, H, w.games, den, tx, ty); if (!k) continue; const x = (tx + 0.5) * TS, y = (ty + 0.5) * TS, t = k === 4 ? P.powPick(pubSet, x, y, (tx + ty) & 1) : 0; if (k === 4 && t < 0) continue; L.push([x, y, k, 'n' + (ty * W + tx), t]); }
+  if (spotC.map.size > 900) spotC.map.clear(); spotC.map.set(id, L); return L;
+}
+function spotsIn(x0, y0, x1, y1, fn) {   // every such thing in a stretch of the map
+  if (P.denPlain(pubSet.den) || !S.world) return; const W = S.world.W, H = S.world.H, a = Math.max(0, Math.floor(x0 / TS / SPC)), b = Math.min(Math.floor((W - 1) / SPC), Math.floor(x1 / TS / SPC)), c = Math.max(0, Math.floor(y0 / TS / SPC)), d = Math.min(Math.floor((H - 1) / SPC), Math.floor(y1 / TS / SPC));
+  for (let cy = c; cy <= d; cy++) for (let cx = a; cx <= b; cx++) { const L = spotChunk(cx, cy); for (let i = 0; i < L.length; i++) { const it = L[i]; if (it[0] >= x0 && it[0] <= x1 && it[1] >= y0 && it[1] <= y1) fn(it); } }
+}
+function collectSpots() {
+  const b = S.b; if (!b || P.denPlain(pubSet.den)) return;
+  spotsIn(b.x - 40, b.y - 40, b.x + 40, b.y + 40, it => { const dx = it[0] - b.x, dy = it[1] - b.y; if (dx * dx + dy * dy > 32 * 32 || pkGone(it[3]) || buriedAt(it[0], it[1])) return; const k = it[2];
+    if (k === 4) { powTake(it[0], it[1], it[4], it[3]); return; }
+    const gem = k === 3, v = gem ? 25 : (k === 2 ? 5 : 1) * coinWorth(), gn = gemWorth();
+    pickGet(it[3], () => { S.coinN += v; wallet.c += v; if (gem) wallet.g += gn; saveWallet(); wDirty = true; try { achCoin(gem, v); } catch (e) {} });
+    sfx(gem ? 'gem' : k === 2 ? 'big' : 'coin'); burst(it[0], it[1], gem ? ['#7af0ff', '#fff', '#c58bff'] : ['#ffd23d', '#fff3a0'], k > 1 ? 14 : 6, k > 1 ? 220 : 120, 40); });
+}
+/* how long something taken stays gone when this device decides it (playing alone): the rules' own times */
+function backLocal(k) { const den = pubSet.den, c0 = k[0]; if (c0 === 'j') return P.backMs(den, 'j'); if (c0 === 'w' || c0 === 'p') return P.backMs(den, 'p'); if (c0 === 'c') { const c = S.map.coins[+k.slice(1)]; return P.backMs(den, c && c[2] === 2 ? 'g' : 'c'); }
+  if (c0 === 'n') { const i = +k.slice(1), W = S.world.W, kd = P.spotThere(S.map, S.orig, W, S.world.H, null, den, i % W, Math.floor(i / W)); return P.backMs(den, kd === 4 ? 'p' : kd === 3 ? 'g' : 'c'); } return PICK_BACK; }
 const powActive = k => k === 3 ? (S.pwJet || 0) > Date.now() : k === 2 ? chuteHave : k === 1 ? (S.pwJump || 0) > Date.now() : (S.pwSpeed || 0) > Date.now();
-function powGive(ty) { const now = Date.now(), T = powLen(); if (ty === 3) S.pwJet = now + T; else if (ty === 2) chuteSet(true); else if (ty === 0) S.pwSpeed = now + T; else S.pwJump = now + T; try { actBar(); } catch (e) {} }   // (v244: what the two power-ups are called on this screen: Party power-ups changes their look and names)
+function powGive(ty) { const now = Date.now(), T = powLen(ty); if (ty === 3) S.pwJet = now + T; else if (ty === 2) chuteSet(true); else if (ty === 0) S.pwSpeed = now + T; else S.pwJump = now + T; try { actBar(); } catch (e) {} }   // (v244: what the two power-ups are called on this screen: Party power-ups changes their look and names)
 /* pick-ups are shared in an online world: once somebody takes one it is gone for everyone until it comes back (the server says who got it first) */
 let pickTaken = new Map(); const pickPend = new Map();
 /* (v255) a world that lives on the server, with the connection to it lost for a moment: you carry on moving, but nothing is taken or built until it is back */
@@ -3958,7 +4025,7 @@ function pkGone(k) {   // (in a shared world: what the server says, and what thi
   const t = S.pickLoc && S.pickLoc[k]; return (!!t && t > Date.now()) || pickStGone(k);
 }
 function pickMem(k, back) { if (!Number.isFinite(back)) return; const t = back - clockOff; if (k[0] === 'd' || t <= Date.now() || t > Date.now() + BACK_MAX) return; S.pickLoc = S.pickLoc || {};   /* ('d': the server's own note of a block whose treasure is out: nothing for this device to keep) */ if (!(S.pickLoc[k] >= t)) { S.pickLoc[k] = t; wDirty = true; } pickStPut(k, t); }   // (the server's time for it to come back, as this device's clock has it)
-function pickLocal(k, award) { S.pickLoc = S.pickLoc || {}; S.pickLoc[k] = Date.now() + (k[0] === 'j' ? JACK_BACK : k[0] === 'c' ? COIN_BACK : PICK_BACK); wDirty = true; pickStPut(k, S.pickLoc[k]); award(); }
+function pickLocal(k, award) { S.pickLoc = S.pickLoc || {}; S.pickLoc[k] = Date.now() + backLocal(k); wDirty = true; pickStPut(k, S.pickLoc[k]); award(); }
 function pickGet(k, award) {   // the burst and sound come at once; what you get is given when the server says you were first
   if (netDown()) return;   // (v255: reconnecting: it stays there for when you are back)
   if (!pickShared()) { pickLocal(k, award); return; }
@@ -3978,10 +4045,7 @@ let powC = { m: null, ps: null, t: null };
 function powTs() { const m = S.map; if (powC.m !== m || powC.ps !== pubSet) { const ps = (m && m.powers) || [], t = new Int8Array(ps.length); for (let i = 0; i < ps.length; i++) t[i] = powT(ps[i]); powC = { m, ps: pubSet, t }; } return powC.t; }   /* (v278: which kind each of the map's power-ups is, worked out once per map and set of rules. It used to be worked out for every one of them several times a frame) */
 function allPowers() {   // [x, y, type, key]: the map's own power-ups, then the ones people bought and set down
   const out = [], ps = S.map.powers || [];
-  const den = inPub() ? pubSet.den : null, T = powTs();
-  for (let i = 0; i < ps.length; i++) { if (den && !P.powOn(den, i)) continue; const t = T[i]; if (t >= 0 && !buriedAt(ps[i][0], ps[i][1])) out.push([ps[i][0], ps[i][1], t, 'w' + i]); }
-  { const dn = denNow(); if (dn.pw.length) { const cs = S.map.coins; if (dn.pwPs !== pubSet) { dn.pwT = dn.pw.map(i => powT([cs[i][0], cs[i][1], i & 1])); dn.pwPs = pubSet; }
-    for (let n = 0; n < dn.pw.length; n++) { const i = dn.pw[n], c = cs[i]; if (jackAt(i)) continue; const t = dn.pwT[n]; if (t >= 0 && !buriedAt(c[0], c[1])) out.push([c[0], c[1] - 4, t, 'c' + i]); } } }   /* (v278: more power-ups than the map has: some of its coins are power-ups instead) */
+  const T = powTs(); for (let i = 0; i < ps.length; i++) { const t = T[i]; if (t >= 0 && P.ownPow(pubSet.den, ps[i][0], ps[i][1]) && !buriedAt(ps[i][0], ps[i][1])) out.push([ps[i][0], ps[i][1], t, 'w' + i]); }   /* (v280: the map's own are there unless the rules fill the places near the ground instead) */
   const pw = S.world && S.world.pwrs; if (pw) for (const p of pw) if (!p.gone && !buriedAt(p.x, p.y)) out.push([p.x, p.y, p.t, 'p' + p.tx + ',' + p.ty]);
   return out;
 }
@@ -3990,10 +4054,13 @@ function collectPowers() {
   for (let i = 0; i < ps.length; i++) {
     const p = ps[i]; if (Math.abs(p[0] - b.x) > 40 || Math.abs(p[1] - b.y) > 40 || pkGone(p[3])) continue;
     const dx = p[0] - b.x, dy = p[1] - b.y; if (dx * dx + dy * dy > 34 * 34) continue;
-    const ty = p[2]; if (ty === 2 && chuteHave) continue;   /* (v274: you already have a parachute: this one stays for somebody else) */
-    sfx('ready'); burst(p[0], p[1], ty === 3 ? ['#ff9646', '#fff', '#ffd23d'] : ty === 2 ? ['#ffd23d', '#fff', '#ff8a3d'] : ty === 0 ? ['#ff8a6a', '#fff', '#3a2a20'] : ['#ff7ab8', '#fff', '#7ad36a', '#ffd23d'], 22, 240, 60); ring(p[0], p[1], ty === 0 ? '#7ff0ff' : '#ff7ab8', 6, 60, 0.5);
-    pickGet(p[3], () => { powGive(ty); if (ty === 1 && altPowOn()) { try { achNum('coke', 1, [[51, 'coke50']]); } catch (e) {} } notice(powName(ty) + '! ' + POW_INFO[ty][1], ''); });
+    powTake(p[0], p[1], p[2], p[3]);
   }
+}
+function powTake(x, y, ty, key) {
+  if (ty === 2 && chuteHave) return;   /* (v274: you already have a parachute: this one stays for somebody else) */
+  sfx('ready'); burst(x, y, ty === 3 ? ['#ff9646', '#fff', '#ffd23d'] : ty === 2 ? ['#ffd23d', '#fff', '#ff8a3d'] : ty === 0 ? ['#ff8a6a', '#fff', '#3a2a20'] : ['#ff7ab8', '#fff', '#7ad36a', '#ffd23d'], 22, 240, 60); ring(x, y, ty === 0 ? '#7ff0ff' : '#ff7ab8', 6, 60, 0.5);
+  pickGet(key, () => { powGive(ty); if (ty === 1 && altPowOn()) { try { achNum('coke', 1, [[51, 'coke50']]); } catch (e) {} } notice(powName(ty) + '! ' + POW_INFO[ty][1], ''); });
 }
 function buriedAt(x, y) {   // built ground (dirt, ice and the rest) over a coin, diamond or power-up hides it: dig it out to get it
   const w = S.world; if (!w) return false; const t = P.tile(w, Math.floor(x / TS), Math.floor(y / TS));
@@ -4020,8 +4087,8 @@ function jackN() {
   return BallMaps.fixedOf(S.seed | 0).jk;   // (v263)
 }
 let jackC = { m: null, n: -1, sd: -1, L: [], at: new Set() };
-function jacksNow() { const m = S.map, n = jackN(), sd = jackSeed(), pb = inPub(), rs = pb ? pubSet.den.j + ':' + JSON.stringify(pubSet.jk) : ''; if (jackC.m !== m || jackC.n !== n || jackC.sd !== sd || jackC.rs !== rs) { let L = []; try { const full = BallMaps.jackList(m, sd); L = full.slice(0, pb ? P.jackHow(pubSet.den, n, full.length) : n); } catch (e) {} const at = new Set(L.map(o => o.i));   /* (v279: the public game's rules can ask for more jackpots than the map shows by itself) */
-  if (pb) L = L.map((o, ji) => { if (!P.jackOn(pubSet.den, ji, sd)) return null; const w = P.jackWorth(pubSet, ji, sd, o.c, o.d); return Object.assign({}, o, { c: w[0], d: w[1], big: w[1] > 0 ? o.big || w[1] >= 20 : false, ji }); });   /* (v278: the public game's rules say which jackpots are there and what each holds; a spot stays a jackpot's, so no coin shows there) */
+function jacksNow() { const m = S.map, n = jackN(), sd = jackSeed(), rs = pubSet.den.fj + ':' + JSON.stringify(pubSet.jk); if (jackC.m !== m || jackC.n !== n || jackC.sd !== sd || jackC.rs !== rs) { let L = []; try { const full = BallMaps.jackList(m, sd); L = full.slice(0, P.jackHow(pubSet.den, n, full.length)); } catch (e) {} const at = new Set(L.map(o => o.i));   /* (v279: the rules can ask for more or fewer jackpots than the map shows by itself; v280: in every game) */
+  L = L.map((o, ji) => { const w = P.jackWorth(pubSet, ji, sd, o.c, o.d); return Object.assign({}, o, { c: w[0], d: w[1], big: w[1] > 0 ? o.big || w[1] >= 20 : false, ji }); });   /* (v278: and what each holds) */
   jackC = { m, n, sd, rs, L, at }; } return jackC.L; }
 const jackAt = i => { jacksNow(); return jackC.at.has(i); };
 const jackK = j => BallMaps.jackKey(j, jackSeed());
@@ -4056,18 +4123,16 @@ function collectJacks() {
 }
 function collectCoins() {
   try { collectJacks(); } catch (e) {}
+  try { collectSpots(); } catch (e) {}   /* (v280: the places near the ground the rules fill) */
   const cs = S.map.coins, b = S.b; if (!cs.length) return;
   let lo = 0, hi = cs.length; const x0 = b.x - 36;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid][0] < x0) lo = mid + 1; else hi = mid; }
-  { const tw = denNow().tw; if (tw) { let l2 = lo; while (l2 > 0 && cs[l2 - 1][0] >= x0 - P.TWIN_DX) l2--;   /* (v278: twins) */
-    for (let i = l2; i < cs.length && cs[i][0] <= b.x + 36; i++) { if (!tw[i] || pkGone('x' + i) || jackAt(i)) continue; const x = cs[i][0] + P.TWIN_DX, y = cs[i][1], dx = x - b.x, dy = y - b.y; if (dx * dx + dy * dy > 32 * 32 || buriedAt(x, y)) continue;
-      const v = coinWorth(); pickGet('x' + i, () => { S.coinN += v; wallet.c += v; saveWallet(); wDirty = true; try { achCoin(false, v); } catch (e) {} }); sfx('coin'); burst(x, y, ['#ffd23d', '#fff3a0'], 6, 120, 40); } } }
   for (let i = lo; i < cs.length && cs[i][0] <= b.x + 36; i++) {
-    if (pkGone('c' + i) || jackAt(i)) continue; const is = coinIs(i); if (!is || is === 3) continue;   /* (v278: not there by the game's rules, or a power-up instead) */
-    const c0 = cs[i], dx = c0[0] - b.x, dy = c0[1] - b.y; if (dx * dx + dy * dy <= 32 * 32 && buriedAt(c0[0], c0[1])) continue;
-    if (dx * dx + dy * dy > 32 * 32) continue; const c = is === 2 ? [c0[0], c0[1], 2] : c0;
-    const v = c[2] === 2 ? 25 : (c[2] === 1 ? 5 : 1) * coinWorth(), gem = c[2] === 2;
-    pickGet('c' + i, () => { S.coinN += v; wallet.c += v; if (gem) wallet.g++; saveWallet(); wDirty = true; try { achCoin(gem, v); } catch (e) {} });   // coins and diamonds you can spend in the shop
+    if (pkGone('c' + i) || jackAt(i) || !coinIs(i)) continue;   /* (v278: not there by the game's rules) */
+    const c = cs[i], dx = c[0] - b.x, dy = c[1] - b.y; if (dx * dx + dy * dy <= 32 * 32 && buriedAt(c[0], c[1])) continue;
+    if (dx * dx + dy * dy > 32 * 32) continue;
+    const v = c[2] === 2 ? 25 : (c[2] === 1 ? 5 : 1) * coinWorth(), gem = c[2] === 2, gn = gemWorth();
+    pickGet('c' + i, () => { S.coinN += v; wallet.c += v; if (gem) wallet.g += gn; saveWallet(); wDirty = true; try { achCoin(gem, v); } catch (e) {} });   // coins and diamonds you can spend in the shop
     sfx(c[2] === 2 ? 'gem' : c[2] === 1 ? 'big' : 'coin');
     burst(c[0], c[1], c[2] === 2 ? ['#7af0ff', '#fff', '#c58bff'] : ['#ffd23d', '#fff3a0'], c[2] ? 14 : 6, c[2] ? 220 : 120, 40);
   }
@@ -4159,7 +4224,7 @@ function followWorld(dt) {
       if (s !== d._lsv) { d._lsv = s; if (e > L + 45) NET.conflict(e, e > 220 ? 'snap' : 'push'); d.vx += (s.vx - d.vx) * 0.4; d.vy += (s.vy - d.vy) * 0.4; d.av += ((s.av || 0) - d.av) * 0.4; }   // (each word from the server also steers how fast it goes here, so the two never drift apart)
       /* (v275) the lead it already has is given up only slowly (45 px a second): the limit stops it going further ahead of the server's picture, it never snatches it back. It used to: on a slow connection the server's picture is from before your push,
          so whatever you nudged sprang back toward you (taking you with it) and was then carried forward again. It still comes back when the server really holds it still (the two branches below), and with another player at it too nothing changes: it stays close to the server's picture as before */
-      const Lh = shr ? L : Math.max(L, Math.min(d._pe || 0, 60) - 45 * dt), onWay = e > 1.5 && ex * s.vx + ey * s.vy > 0 && Math.abs(s.vx) + Math.abs(s.vy) > 8;   // (onWay: the server's copy is coming to where this one stands)
+      const pe0 = d._pe || 0, Lh = shr ? L : Math.max(L, pe0 - (45 + Math.max(0, pe0 - 60) * 4) * dt) /* (v280: a lead of more than 60 px is given up quickly but smoothly, a quarter of a second for most of it. It was cut to 60 in one go: the thing sprang back into you) */, onWay = e > 1.5 && ex * s.vx + ey * s.vy > 0 && Math.abs(s.vx) + Math.abs(s.vy) > 8;   // (onWay: the server's copy is coming to where this one stands)
       if (e > 220) { d.x = tx; d.y = ty; d.vx = s.vx; d.vy = s.vy; }   // (far apart: the server's picture, at once)
       else if (e > Lh) {   // (a little ahead of the server is fine; further and it waits for it, and so do you if you are pushing it)
         const k = Lh / e, nx = tx + ex * k, ny = ty + ey * k;
@@ -5119,9 +5184,10 @@ function startEdit(ui) {
     edHome = true; paused = true; $('home').classList.add('hide'); document.body.classList.remove('home');
   }
   edStill = 1; try { releaseInputs(); } catch (e) {} edSess = true; edFrom = ui ? 'ui' : 'btn'; uiEdit = ui; editMode = !ui; edKind = ui ? 'ui' : 'btn'; cbSel = null; if (ui && !uiVis(uiSel)) uiSel = 'info';
+  try { actBarDemo(); } catch (e) {}
   $('pause').classList.add('hide'); $('settings').classList.add('hide'); $('editbar').classList.remove('hide'); $('ebMsg').classList.add('hide'); applyTouchUI(); editRefresh(); layoutTouch(); edZone();
 }
-function endEdit() { edStill = 0; if (edHome) { edHome = false; paused = false; document.body.classList.add('home'); $('home').classList.remove('hide'); } $('msgDemo').classList.add('hide'); editMode = false; edSess = false; ebSwapped = false; $('editbar').classList.remove('ebdown'); uiEdit = false; document.body.classList.remove('uedit'); uiMark(); edZone(); save(); try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} if (flipFs) { flipFs = false; if (!settings.fs) exitFs(); } $('ebMsg').classList.add('hide'); if (paused) $('pause').classList.remove('hide'); $('editbar').classList.add('hide'); BK.forEach(q => $(BEL[q]).classList.remove('sel', 'bad')); applyTouchUI(); $('settings').classList.remove('hide'); }
+function endEdit() { try { setTimeout(actBarDemo, 0); } catch (e) {} edStill = 0; if (edHome) { edHome = false; paused = false; document.body.classList.add('home'); $('home').classList.remove('hide'); } $('msgDemo').classList.add('hide'); editMode = false; edSess = false; ebSwapped = false; $('editbar').classList.remove('ebdown'); uiEdit = false; document.body.classList.remove('uedit'); uiMark(); edZone(); save(); try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} if (flipFs) { flipFs = false; if (!settings.fs) exitFs(); } $('ebMsg').classList.add('hide'); if (paused) $('pause').classList.remove('hide'); $('editbar').classList.add('hide'); BK.forEach(q => $(BEL[q]).classList.remove('sel', 'bad')); applyTouchUI(); $('settings').classList.remove('hide'); }
 $('editDone').onclick = endEdit;
 function resetLayout() { settings[posK()] = null; settings[mulK()] = {}; if (curPreset() === 'custom') settings[presetK()] = 'moveleft'; selPreset.set(curPreset()); save(); applyTouchUI(); if (editMode) { editChips(); selectBtn(editSel); } }
 const askReset = () => { if (!(settings[posK()] || Object.keys(curMul()).length)) { return; } askConfirm('Reset your buttons?', 'Your moved buttons and sizes go back to the layout you picked. This only changes the layout for how you hold your phone right now.', 'Reset', resetLayout, { no: 'Keep them' }); };
@@ -5190,7 +5256,7 @@ function releaseInputs() {   // entering or leaving full screen cancels touches 
 
 // ----- moving and resizing the screen info: the info panel, the mini map, the stats line and the corner buttons (as a group, or each button on its own).
 // Every piece has a box of room a little bigger than itself; the touch buttons have a square of room each. Neither may go on the other's room, anywhere on the screen -----
-const UIP = { info: 'hudCard', stats: 'stLine', corner: 'corner', feed: 'feed', pop: 'stack' }, UIN = { info: 'Info and map', stats: 'Stats', corner: 'Corner buttons', feed: 'Chat and joins', pop: 'Pop-up messages' };   // (pop: where pop-up messages show. They show over everything, so they never push anything and nothing pushes them)
+const UIP = { info: 'hudCard', stats: 'stLine', act: 'actBar', corner: 'corner', feed: 'feed', pop: 'stack' }, UIN = { info: 'Info and map', stats: 'Stats', act: 'Power-ups you have', corner: 'Corner buttons', feed: 'Chat and joins', pop: 'Pop-up messages' };   /* (v280: act, the bar of power-ups you have going, can be moved and sized too) */   // (pop: where pop-up messages show. They show over everything, so they never push anything and nothing pushes them)
 const uiPushOn = () => settings.uiPush !== false;
 const CBN = { reset: 'Reset button', pause: 'Pause button', build: 'Build button', chat: 'Chat button' };
 const UI_M = 8, BTN_M = 8;   // (the extra room around each piece, and around each touch button)
@@ -5601,7 +5667,7 @@ function buildLook() {
 }
 function syncUI() {
   nameUI();
-  [['setTags', 'tags'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
+  [['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
     ['setMinimap', 'minimap'], ['setMmPlayers', 'mmPlayers'], ['setMmBots', 'mmBots'], ['setDeathMark', 'deathMark'], ['setFs', 'fs'], ['setAnnounce', 'announce'], ['setJoinMsg', 'joinMsg'], ['setNotify', 'notify'], ['setNFriends', 'nFriends'], ['setNMsgs', 'nMsgs'], ['setNRequests', 'nRequests'], ['setNInvites', 'nInvites'], ['setNMaps', 'nMaps'], ['setNShares', 'nShares'], ['setNJoins', 'nJoins'], ['setNGifts', 'nGifts'], ['setNBugFix', 'nBugFix'], ['setNBugNew', 'nBugNew'],
     ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
     .forEach(p => { $(p[0]).checked = settings[p[1]]; });
@@ -5637,7 +5703,7 @@ bindToggle('setMinimap', 'minimap', () => { applyMmVisibility(); });
 bindToggle('setBotsOff', 'botsOff', () => applyDeps()); bindToggle('setFamily', 'family', () => { if (settings.teen && !settings.family) { settings.family = true; $('setFamily').checked = true; save(); } try { shopRender(); } catch (e) {} }); bindToggle('setMyName', 'myName'); bindToggle('setBaseArrow', 'baseArrow'); bindToggle('setBaseBig', 'baseBig'); bindToggle('setBaseShow', 'baseShow', () => applyDeps()); bindToggle('setBaseOthers', 'baseOthers', () => applyDeps()); function scNShow() { const n = Math.max(2, Math.min(5, settings.scN | 0 || 3)); if (scNSel) scNSel.set(n); }
 var scNSel = makeSelect($('scNSel'), [2, 3, 4, 5].map(n => ({ v: n, label: n + ' shortcuts' })), v => { settings.scN = v; save(); sfx('ui'); scNShow(); buildKeys(); });   // (v234: the game's own drop-down)
 scNShow();
-bindToggle('setScOn', 'scOn', () => { applyDeps(); buildKeys(); if (!settings.scOn && typeof scRingClose === 'function') scRingClose(); if (typeof shopOpen !== 'undefined' && shopOpen) shopRender(); }); bindToggle('setBaseBigAll', 'baseBigAll'); bindToggle('setMapNames', 'mapNames'); document.body.classList.toggle('nofeed', settings.feedOn === false); bindToggle('setPopMsgs', 'popMsgs', () => { if (!settings.popMsgs) { $('notice').className = ''; $('worldpop').classList.add('hide'); $('dmToast').classList.add('hide'); } }); bindToggle('setFeedOn', 'feedOn', () => document.body.classList.toggle('nofeed', settings.feedOn === false)); bindToggle('setMusicOn', 'musicOn', () => { applyDeps(); if (!AU.ctx) auInit(); musicStart(); auVol(); }); bindToggle('setBotChat', 'botChat'); bindToggle('setBotAnn', 'botAnnounce'); bindToggle('setBotCrown', 'botCrowns'); bindToggle('setMmBigP', 'mmBigP'); bindToggle('setMmBigB', 'mmBigB'); bindToggle('setBots', 'botsPriv', () => { applyDeps(); if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'bots', on: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0 })); } catch (e) {} } });
+bindToggle('setScOn', 'scOn', () => { applyDeps(); buildKeys(); if (!settings.scOn && typeof scRingClose === 'function') scRingClose(); if (typeof shopOpen !== 'undefined' && shopOpen) shopRender(); }); bindToggle('setBaseBigAll', 'baseBigAll'); bindToggle('setMapNames', 'mapNames'); bindToggle('setBallTimers', 'ballTimers'); document.body.classList.toggle('nofeed', settings.feedOn === false); bindToggle('setPopMsgs', 'popMsgs', () => { if (!settings.popMsgs) { $('notice').className = ''; $('worldpop').classList.add('hide'); $('dmToast').classList.add('hide'); } }); bindToggle('setFeedOn', 'feedOn', () => document.body.classList.toggle('nofeed', settings.feedOn === false)); bindToggle('setMusicOn', 'musicOn', () => { applyDeps(); if (!AU.ctx) auInit(); musicStart(); auVol(); }); bindToggle('setBotChat', 'botChat'); bindToggle('setBotAnn', 'botAnnounce'); bindToggle('setBotCrown', 'botCrowns'); bindToggle('setMmBigP', 'mmBigP'); bindToggle('setMmBigB', 'mmBigB'); bindToggle('setBots', 'botsPriv', () => { applyDeps(); if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'bots', on: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0 })); } catch (e) {} } });
 bindToggle('setBoost', 'boost', () => { applyTouchUI(); }); bindToggle('setBoostAuto', 'boostAuto', () => { applyTouchUI(); applyDeps(); }); bindToggle('setBoostBtn', 'boostBtn', () => { settings.boostPull = !settings.boostBtn; $('setBoostPull').checked = settings.boostPull; save(); applyTouchUI(); });   /* (a button, or pull farther: one or the other) */ bindToggle('setShopBtn', 'shopBtn', () => { applyTouchUI(); applyDeps(); }); bindToggle('setShopBoth', 'shopBoth', () => applyTouchUI()); bindToggle('setBoostPull', 'boostPull', () => { settings.boostBtn = !settings.boostPull; $('setBoostBtn').checked = settings.boostBtn; save(); applyTouchUI(); }); bindToggle('setSuperBtn', 'superBtn', () => { applyTouchUI(); }); bindToggle('setJoy', 'joy', () => joyUpdate());
 bindToggle('setSfx', 'sfx', () => { auVol(); if (settings.sfx) sfx('on'); }); bindToggle('setAmb', 'amb', () => { applyDeps(); auVol(); }); $('setAmbVol').oninput = () => { settings.ambVol = +$('setAmbVol').value; save(); auVol(); }; $('setSfxVol').oninput = () => { settings.sfxVol = +$('setSfxVol').value; save(); auVol(); }; $('setSfxVol').onchange = () => sfx('coin');
 $('setMusicVol').oninput = () => { settings.musicVol = +$('setMusicVol').value; save(); auVol(); };
@@ -6890,14 +6956,16 @@ $('rcInGo').onclick = () => { const d = $('rcIn').value.replace(/\D/g, ''); if (
 let actSig = '';
 function actBar() {
   const box = $('actBar'); if (!box) return; const now = Date.now(), L = [];
-  if (!inHome && S.mode === 'play') { if ((S.pwSpeed || 0) > now) L.push([0, Math.min(1, (S.pwSpeed - now) / powLen())]); if ((S.pwJump || 0) > now) L.push([1, Math.min(1, (S.pwJump - now) / powLen())]); if ((S.pwJet || 0) > now) L.push([3, Math.min(1, (S.pwJet - now) / powLen())]); if (chuteHave) L.push([2, -1]); }
-  const sig = L.map(q => q[0]).join() + '|' + (altPowOn() ? 1 : 0);
+  const demo = typeof edSess !== 'undefined' && edSess && uiEdit; if (demo) L.push([0, 0.7], [3, 0.45]);   /* (v280: while the screen is being laid out, two to show where it sits) */
+  else if (!inHome && S.mode === 'play') { if ((S.pwSpeed || 0) > now) L.push([0, Math.min(1, (S.pwSpeed - now) / powLen(0))]); if ((S.pwJump || 0) > now) L.push([1, Math.min(1, (S.pwJump - now) / powLen(1))]); if ((S.pwJet || 0) > now) L.push([3, Math.min(1, (S.pwJet - now) / powLen(3))]); if (chuteHave) L.push([2, -1]); }
+  const sig = L.map(q => q[0]).join() + '|' + (altPowOn() ? 1 : 0) + (demo ? 'd' : '');
   if (sig !== actSig) { actSig = sig; box.innerHTML = ''; box.classList.toggle('hide', !L.length);
     for (const [k] of L) { const c = el('div', 'achip'); c.setAttribute('data-k', k); const cv = document.createElement('canvas'); cv.width = cv.height = 52; try { drawPowerIcon(cv.getContext('2d'), 26, 29, k, 30, 0); } catch (e) {} c.appendChild(cv);
       const t = el('span', 'at'); t.appendChild(el('b', '', powName(k))); if (k === 2) t.appendChild(el('small', '', (S.b && S.b.chuteOpen) ? 'Open' : 'Ready')); else { const ab = el('span', 'ab'); ab.appendChild(document.createElement('i')); t.appendChild(ab); } c.appendChild(t); box.appendChild(c); } }
   for (const [k, f] of L) { const c = box.querySelector('.achip[data-k="' + k + '"]'); if (!c) continue; if (k === 2) { const sm = c.querySelector('small'), tx = (S.b && S.b.chuteOpen) ? 'Open' : 'Ready'; if (sm && sm.textContent !== tx) sm.textContent = tx; } else { const i = c.querySelector('.ab i'); if (i) i.style.width = Math.round(clamp(f, 0, 1) * 100) + '%'; } }
 }
 setInterval(() => { try { actBar(); } catch (e) {} }, 500);
+function actBarDemo() { actSig = ''; actBar(); try { relayUi(); } catch (e) {} }
 function varAsk(ent, mode) {   // "which kind?": every kind with its picture, what it does and its price; tap one to build it (or, from the bolt, to put it on a shortcut)
   varAskClose(); const ov = document.createElement('div'); ov.id = 'varAsk'; ov.className = 'overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Which ' + ent.grp + '?');
   ov.innerHTML = '<div class="card varcard"><div class="chead"><h3></h3><button type="button" class="btn dmback varx" aria-label="Close">' + ic('close') + '</button></div><div class="small dim"></div><div class="varlist"></div></div>';
@@ -7775,7 +7843,7 @@ function poked(m) {   // a friend in the public world asks you to come and play
   askConfirm(nm + ' invited you', 'Come and play in the public world with them.' + warn, 'Join', () => joinFriendPublic({ w: m.w | 0 }), { yesClass: 'go', no: 'Not now' });
 }
 /* (v270) treasure in the ground, when no server is in it (offline): the same rule the server uses, worked out here. The block is noted in the level's own memory, for good */
-function digLootLocal(tx, ty) { try { if (pickShared() || netNeed()) return; const w = S.world, key = 'd' + (ty * w.W + tx); if (S.pickLoc && S.pickLoc[key] > Date.now()) return; const k = BallMaps.digLoot(((S.seed >>> 0) ^ 0x51ED) >>> 0, tx, ty); if (!k) return;
+function digLootLocal(tx, ty) { try { if (pickShared() || netNeed()) return; const w = S.world, key = 'd' + (ty * w.W + tx); if (S.pickLoc && S.pickLoc[key] > Date.now()) return; const sd0 = ((S.seed >>> 0) ^ 0x51ED) >>> 0, k = P.digKind(pubSet.den, BallMaps.digLoot(sd0, tx, ty), sd0, tx, ty); if (!k) return;   /* (v280: the rules say how much the ground holds, in every game) */
   S.pickLoc = S.pickLoc || {}; S.pickLoc[key] = Date.now() + DIG_BACK; wDirty = true; let n = 1; for (const q of jdr.keys()) if (q >= n) n = q + 1; const rec = P.digPiece(n, tx, ty, k); jdrAdd([rec]); const o = jdr.get(n); if (o) o.dig = true; sfx(k === 3 ? 'gem' : 'coin'); burst(rec[3], rec[4], k === 3 ? ['#7af0ff', '#fff'] : ['#ffd23d', '#fff3a0'], 8, 150, 50); } catch (e) {} }
 const canMessage = l => !!l && !blockedPub(l.pub) && !offlineOn() && chatOk() && !l.noch;   // (v249: noch: they have chat off)
 function friendCard(l) {
@@ -8779,7 +8847,7 @@ function admRender() {   // the top of Dev tools: who you are and what you can d
   $('devMeS').textContent = !live ? 'Connecting to the server to check…' : owner ? 'You can do everything here: the game\'s rules are yours alone to set, and you choose who else is a dev.' : 'You can: ' + permText(admPerms) + '.';
   $('devOut').textContent = owner ? 'Sign out of dev tools on this device' : 'Leave the dev team';
   $('admPlayers').disabled = !live; $('admPlN').textContent = admData && live ? admData.on.length + ' online now' + (admData.alln ? ' \u00b7 ' + fmtN(admData.alln) + ' in all' : '') : 'Everybody, who is on, your friends, who was here lately';
-  { const king = owner && live, show = (sel, on) => document.querySelectorAll('#devMenu ' + sel).forEach(e => e.classList.toggle('hide', !on)); show('.kingonly', king); show('.lockonly', canDo('lock')); show('.bugonly', bugCanSee()); if (devWinSec && ((['team', 'pub', 'priv', 'wel', 'hol'].indexOf(devWinSec) >= 0 && !king) || (devWinSec === 'lock' && !canDo('lock')))) devWinClose(); }
+  { const king = owner && live, show = (sel, on) => document.querySelectorAll('#devMenu ' + sel).forEach(e => e.classList.toggle('hide', !on)); show('.kingonly', king); show('.lockonly', canDo('lock')); show('.bugonly', bugCanSee()); show('.openonly', king || canDo('lock')); if (devWinSec && ((['team', 'pub', 'priv', 'wel', 'hol', 'den', 'how', 'cheat'].indexOf(devWinSec) >= 0 && !king) || (devWinSec === 'lock' && !canDo('lock')))) devWinClose(); }
   $('admLockRow').classList.toggle('hide', !canDo('lock')); $('devOnlineBox').classList.toggle('hide', !canDo('lock')); $('admLockSw').checked = !!admLock; pubDevRender();
   $('devTeamBox').classList.toggle('hide', !(owner && live)); if (owner && live) devTeamRender();
 }
@@ -8804,14 +8872,14 @@ let prDraft = null;
 function pubDevRender() {
   const box = $('devPubBox'); if (!box) return; const ok = king(); box.classList.toggle('hide', !ok); if (!ok) { $('priceModal').classList.add('hide'); return; }
   $('pgShroud').checked = !pubSet.ns; $('pgUnl').checked = !!pubSet.ul; $('pgCheat').checked = !pubSet.ncp && !pubSet.nc; $('pgCheat').disabled = !!pubSet.nc; $('pgMg').checked = !!pubSet.pmg; if (document.activeElement !== $('pgTod')) $('pgTod').value = pubSet.tod; const n = Object.keys(pubSet.pr).length, off = SHOP.filter(it => itemOff(it.id)).length;
-  $('pgPriceN').textContent = [off ? off + ' off' : '', n ? n + ' price' + (n === 1 ? '' : 's') + ' changed' : ''].filter(Boolean).join(' · ') || 'Turn anything off, and set what it costs';
+  $('pgPriceN').textContent = [off ? off + ' off' : '', n ? n + ' price' + (n === 1 ? '' : 's') + ' changed' : ''].filter(Boolean).join(' · ') || 'Turn anything off for every game, and set its price in the public game';
   try { rulesRender(); } catch (e) {}
 }
-$('pgShroud').onchange = () => { const on = $('pgShroud').checked; $('pgShroud').checked = !pubSet.ns; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', ns: on ? 0 : 1 }); };
-$('pgCheat').onchange = () => { const on = $('pgCheat').checked; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', ncp: on ? 0 : 1 }); };   /* (v279: the public game's own options, like a private game's) */
-$('pgMg').onchange = () => { const on = $('pgMg').checked; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', pmg: on ? 1 : 0 }); };
-$('pgTod').onchange = () => { if (!king()) return; sfx('ui'); wsSend({ t: 'admpub', tod: $('pgTod').value }); };
-$('pgUnl').onchange = () => { const on = $('pgUnl').checked; $('pgUnl').checked = !!pubSet.ul; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', ul: on ? 1 : 0 }); };
+$('pgShroud').onchange = () => { const on = $('pgShroud').checked; $('pgShroud').checked = !pubSet.ns; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ ns: on ? 0 : 1 }); };
+$('pgCheat').onchange = () => { const on = $('pgCheat').checked; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ ncp: on ? 0 : 1 }); };   /* (v279: the public game's own options, like a private game's) */
+$('pgMg').onchange = () => { const on = $('pgMg').checked; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ pmg: on ? 1 : 0 }); };
+$('pgTod').onchange = () => { if (!king()) return; sfx('ui'); rlSend({ tod: $('pgTod').value }); };
+$('pgUnl').onchange = () => { const on = $('pgUnl').checked; $('pgUnl').checked = !!pubSet.ul; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ ul: on ? 1 : 0 }); };
 /* (v278) Things and prices: every thing in the build menu with a switch (off: nobody can buy or build it, anywhere) and its price in the public game */
 let prOff = null;
 function priceRender() {
@@ -8833,41 +8901,61 @@ function priceClose() { $('priceModal').classList.add('hide'); prDraft = null; p
 $('pgPrices').onclick = () => { sfx('ui'); priceOpen(); };
 $('prClose').onclick = () => { sfx('ui'); priceClose(); };
 $('prReset').onclick = () => { sfx('ui'); prDraft = {}; prOff = {}; for (const id in P.DEF_OFF) prOff[id] = 1; priceRender(); };
-$('prSave').onclick = () => { if (!king() || !prDraft) return; sfx('on'); const off = {}, on = {}; for (const it of SHOP) { if (P.DEF_OFF[it.id]) { if (!prOff[it.id]) on[it.id] = 1; } else if (prOff[it.id]) off[it.id] = 1; } wsSend({ t: 'admpub', pr: prDraft, off, on }); priceClose(); };
+$('prSave').onclick = () => { if (!king() || !prDraft) return; sfx('on'); const off = {}, on = {}; for (const it of SHOP) { if (P.DEF_OFF[it.id]) { if (!prOff[it.id]) on[it.id] = 1; } else if (prOff[it.id]) off[it.id] = 1; } rlSend({ pr: prDraft, off, on }); priceClose(); rlN = 0; rlFlush(); okPop('Saved', 'What is switched off, and every price, is kept'); };
 /* (v278) Dev tools is a menu: each row opens its part in a window of its own (#devWin). The parts live in #devSecs and are moved into the window while it is open, so every switch keeps its id */
-const DEV_SECS = { team: 'Dev team', pub: 'The public game', den: 'Coins, diamonds and power-ups', priv: 'Private games and cheats', wel: 'Welcome message', hol: 'Holiday events', lock: 'Opening and closing', bugs: 'Bug reports', ntf: 'Notifications', srv: 'Server', scr: 'On my screen' };
+const DEV_SECS = { team: 'Dev team', pub: 'The public game', den: 'What lies around every map', how: 'How coins, diamonds and power-ups work', cheat: 'Cheat codes', priv: 'Private games', wel: 'Welcome message', hol: 'Holiday events', lock: 'Opening and closing', bugs: 'Bug reports', ntf: 'Notifications', srv: 'Server', scr: 'On my screen' };
 let devWinSec = '';
-function devWinClose() { const n = $('devWinB').firstElementChild; if (n) $('devSecs').appendChild(n); devWinSec = ''; $('devWin').classList.add('hide'); try { $('holOne').classList.add('hide'); } catch (e) {} }
-function devWinOpen(sec) { if (!DEV_SECS[sec] || !devOn()) return; devWinClose(); const n = document.querySelector('#devSecs .devsec[data-sec="' + sec + '"]'); if (!n) return; devWinSec = sec; $('devWinT').textContent = DEV_SECS[sec]; $('devWinB').appendChild(n);
-  try { rlDirty = false; rulesRender(); if (sec === 'bugs') bugDevOpen(); } catch (e) {} $('devWin').classList.remove('hide'); }
+function devWinClose(quiet) { const n = $('devWinB').firstElementChild, was = devWinSec; if (n) $('devSecs').appendChild(n); devWinSec = ''; $('devWin').classList.add('hide'); try { $('holOne').classList.add('hide'); } catch (e) {} if (was && !quiet) try { rlClosed(); } catch (e) {} }   /* (v280: closing says that what was changed is kept) */
+function devWinOpen(sec) { if (!DEV_SECS[sec] || !devOn()) return; devWinClose(true); rlN = 0; const n = document.querySelector('#devSecs .devsec[data-sec="' + sec + '"]'); if (!n) return; devWinSec = sec; $('devWinT').textContent = DEV_SECS[sec]; $('devWinB').appendChild(n);
+  try { rlDirty = false; rulesRender(); if (sec === 'bugs') bugDevOpen(); } catch (e) {} try { rlNote(); } catch (e) {} $('devWin').classList.remove('hide'); }
 document.querySelectorAll('#devMenu [data-dev]').forEach(b => { b.onclick = () => { sfx('ui'); devWinOpen(b.getAttribute('data-dev')); }; });
 $('devWinX').onclick = () => { sfx('ui'); devWinClose(); }; $('devWin').addEventListener('pointerdown', e => { if (e.target === $('devWin')) devWinClose(); });
 /* (v278) the game's rules, the key holder's alone: what private games may switch on, cheat codes, the welcome message, the holidays. A switch shows what the server last said */
 let rlDirty = false, holOneId = '';
 const holWhen = h => { const now = new Date(), y = now.getFullYear(), today = P.dayNo(y, now.getMonth() + 1, now.getDate()); let dn = P.holDay(h, y); if (dn !== null && dn < today - 7) dn = P.holDay(h, y + 1); if (dn === null) dn = P.holDay(h, y + 1); return dn; };
 const holDate = dn => (dn === null ? 'no date known yet' : new Date(dn * 864e5).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }));
-const holGives = q => (q.ul ? 'Unlimited money' : [q.c ? fmtN(q.c) + ' coins' : '', q.g ? fmtN(q.g) + ' diamonds' : ''].filter(Boolean).join(', ') || 'Nothing') + ' · ' + q.len + (q.len === 1 ? ' day' : ' days') + (!q.ul && q.uld ? ' · unlimited on the day' : '');
+const holGift = (c, g) => [c ? fmtN(c) + ' coins' : '', g ? fmtN(g) + ' diamonds' : ''].filter(Boolean).join(', ') || 'Nothing';
+const holGives = q => { const one = q.bf + q.af === 0, ar = q.ul ? 'Unlimited money' : holGift(q.c, q.g), day = q.du ? 'unlimited on the day' : holGift(q.dc, q.dg).toLowerCase() + ' on the day'; if (one) return (q.du ? 'Unlimited money' : holGift(q.dc, q.dg)) + ' · 1 day'; return ar + ' · ' + q.len + ' days' + ((q.du ? 1 : 0) !== q.ul || (!q.du && q.dm === 'g' && (q.dc !== q.c || q.dg !== q.g)) ? ' · ' + day : ''); };   /* (v280: the days around it, then the day itself where it differs) */
 function rulesRender() {
   if (!king()) return; const ps = pubSet; try { denRender(); } catch (e) {}
   $('rlUnl').checked = !ps.nu; $('rlMg').checked = !ps.nmg; $('rlCheat').checked = !ps.nc; $('rlCheatP').checked = !ps.nc && !ps.npc; $('rlCheatP').disabled = !!ps.nc;
+  for (const [id, k] of [['stPC', 'pc'], ['stPG', 'pg'], ['stVC', 'vc'], ['stVG', 'vg']]) if (document.activeElement !== $(id) && !stDirty[id]) $(id).value = ps.st[k];
   if (!rlDirty) { $('rlWelOn').checked = !!ps.wel.on; $('rlWelTi').value = ps.wel.ti || ''; $('rlWelTx').value = ps.wel.tx || ''; $('rlWelEv').checked = !!ps.wel.ev; }
   $('rlWelNote').textContent = !ps.wel.tx ? 'No message yet.' : ps.wel.on ? (ps.wel.ev ? 'On: everybody sees it every time they open the game.' : 'On: everybody sees it once.') : 'Off: nobody sees it.';
   $('rlHolOn').checked = ps.hol.on !== 0; const hn = ps.hn;
   $('holNow').textContent = ps.hol.on === 0 ? 'Holiday events are off.' : hn ? 'On now: ' + hn.nm + ' (' + (hn.ud ? 'unlimited money today, the gift on the other days' : hn.ul ? 'unlimited money' : [hn.c ? fmtN(hn.c) + ' coins' : '', hn.g ? fmtN(hn.g) + ' diamonds' : ''].filter(Boolean).join(' and ') || 'nothing') + '), ' + (hn.to > 0 ? hn.to + ' more day' + (hn.to === 1 ? '' : 's') : 'until tonight') + '.' : 'No holiday today.';
   if (document.activeElement !== $('holAllC') && !$('holAllC').value) { $('holAllC').value = P.HOL_DEF.big.c; $('holAllG').value = P.HOL_DEF.big.g; $('holAllLen').value = P.HOL_DEF.big.len; }
-  const L = $('holList'); L.textContent = ''; const rows = P.HOLS.map(h => [h, holWhen(h), P.holSet(ps.hol, h).on]).sort((a, b) => (b[2] - a[2]) || ((a[1] === null ? 1e9 : a[1]) - (b[1] === null ? 1e9 : b[1]))), nOn = rows.filter(q => q[2]).length;   /* (v279: the ones that are on first, each group by what comes next) */
+  const L = $('holList'); L.textContent = ''; const rows = P.holAll(ps.hol).map(h => [h, holWhen(h), P.holSet(ps.hol, h).on]).sort((a, b) => (b[2] - a[2]) || ((a[1] === null ? 1e9 : a[1]) - (b[1] === null ? 1e9 : b[1]))), nOn = rows.filter(q => q[2]).length;   /* (v279: the ones that are on first, each group by what comes next) */
   let offHead = false; if (nOn) L.appendChild(el('div', 'holsub', 'On (' + nOn + ')'));
-  for (const [h, dn, isOn] of rows) { if (!isOn && !offHead) { offHead = true; L.appendChild(el('div', 'holsub', 'Off (' + (rows.length - nOn) + ')')); } const set = P.holSet(ps.hol, h), own = !!(ps.hol.h && ps.hol.h[h.id]), r = el('button', 'holrow' + (set.on ? '' : ' off') + (hn && hn.id === h.id ? ' now' : '') + (own ? ' own' : '')); r.type = 'button'; r.setAttribute('data-h', h.id);
+  for (const [h, dn, isOn] of rows) { if (!isOn && !offHead) { offHead = true; L.appendChild(el('div', 'holsub', 'Off (' + (rows.length - nOn) + ')')); } const set = P.holSet(ps.hol, h), own = !!(ps.hol.h && ps.hol.h[h.id]), r = el('button', 'holrow' + (set.on ? '' : ' off') + (hn && hn.id === h.id ? ' now' : '') + (own ? ' own' : '') + (h.mine ? ' mine' : '')); r.type = 'button'; r.setAttribute('data-h', h.id);
     const a = el('span'); a.appendChild(el('b', '', h.nm)); a.appendChild(el('small', '', holDate(dn))); r.appendChild(a); r.appendChild(el('span', 'hg', set.on ? holGives(set) : 'Off')); r.onclick = () => { sfx('ui'); holOneOpen(h.id); }; L.appendChild(r); }
 }
-const rlSend = o => { if (!king()) return; wsSend(Object.assign({ t: 'admpub' }, o)); };
-/* (v278) Coins, diamonds and power-ups: how many lie around the public map, what a coin is worth, when things are back, where each power-up is (the shop,
-   the map, both or neither) and what a jackpot holds. Every choice is sent at once; the jackpot amounts with Save. */
-const dnPct = v => v === 100 ? 'Normal' : v === 0 ? 'None' : v + '%', dnSec = v => v < 60 ? v + ' s' : Math.floor(v / 60) + ' min' + (v % 60 ? ' ' + v % 60 + ' s' : '');
-const DN_SL = [   // [heading] or [key, id, icon, name, min, max, step, how it reads]
-  ['On the map'], ['c', 'dnC', 'gcoin', 'Coins', 0, 200, 5, dnPct], ['g', 'dnG', 'gem', 'Diamonds', 0, 400, 10, dnPct], ['p', 'dnP', 'bolt', 'Power-ups', 0, 400, 10, dnPct], ['j', 'dnJ', 'trophy', 'Jackpots', 0, 300, 10, dnPct],
-  ['In the ground, for digging up'], ['uc', 'dnUC', 'gcoin', 'Coins', 0, 1000, 25, dnPct], ['ug', 'dnUG', 'gem', 'Diamonds', 0, 1000, 25, dnPct],
-  ['Worth and time'], ['w', 'dnW', 'coin', 'A coin is worth', 1, 100, 1, v => v === 1 ? '1 coin' : v + ' coins'], ['b', 'dnB', 'clock', 'Back after it is taken', 1, 30, 1, v => v + ' min'], ['t', 'dnT', 'bolt', 'A power-up lasts', 15, 600, 15, dnSec]];
+/* (v280) every change to the game's rules goes through here. Changes made close together are sent as one (200 ms apart at most), each with a number the server
+   answers with, so the window can say Saving and then Saved, and closing it says that what was changed is kept */
+let rlQ = null, rlQT = 0, rlSeq = 0, rlAck = 0, rlN = 0, rlLast = 0;
+function rlNote() { const e = $('devSaved'); if (!e) return; const wait = !!rlQ || rlSeq > rlAck, late = rlSeq > rlAck && Date.now() - rlLast > 4000; e.className = 'dwsaved' + (late ? ' bad' : wait ? ' wait' : rlN ? ' ok' : ''); e.textContent = late ? 'Not saved yet' : wait ? 'Saving' : rlN ? 'Saved' : ''; }
+function rlFlush() { clearTimeout(rlQT); rlQT = 0; const o = rlQ; rlQ = null; if (!o || !king()) { rlNote(); return; } rlSeq++; rlLast = Date.now(); wsSend(Object.assign({ t: 'admpub', n: rlSeq }, o)); rlNote(); setTimeout(rlNote, 4100); }
+const rlSend = o => { if (!king()) return; rlQ = o.reset ? { reset: 1 } : Object.assign(rlQ && !rlQ.reset ? rlQ : {}, o); rlN++; rlNote(); if (!rlQT) rlQT = setTimeout(rlFlush, clamp(200 - (Date.now() - rlLast), 0, 200)); };
+const rlDen = (key, v) => rlSend({ den: Object.assign({}, pubSet.den, rlQ && rlQ.den, { [key]: v }) });   /* (one rule about what lies around: on top of any change still waiting to go) */
+function rlAcked(n) { rlAck = n > 0 ? Math.max(rlAck, n) : rlSeq; rlNote(); }
+function rlClosed() {   // a Dev tools window was closed: say that what was changed there is kept (or that it is not)
+  if (!rlN) { rlNote(); return; } rlN = 0; if (rlQ) rlFlush(); const done = () => { rlNote(); okPop('Saved', 'What you changed is kept, and every player has it now'); };
+  if (rlSeq <= rlAck) { done(); return; } const t0 = Date.now(), iv = setInterval(() => { if (rlSeq <= rlAck) { clearInterval(iv); done(); } else if (Date.now() - t0 > 4000) { clearInterval(iv); sfx('warn'); notice('Not saved: the server did not answer. Open Dev tools and set it again', 'urgent'); } }, 80);
+}
+/* (v280) What lies around every map, and how coins, diamonds and power-ups work: two windows, the same rules in every game, public and private.
+   Around a map: how many coins, diamonds, power-ups and jackpots it has, and coins and diamonds in its ground, each as a share of the usual: Normal (what
+   the map made) in the middle of its slider, down to a quarter (and None) and up to four times. Fewer leaves some of the map's own out; more adds them at
+   places near the ground where nothing lies yet. How they work: what each is worth, how long each power-up lasts (all the same, or its own time), when
+   each comes back after it is taken (or never), which power-ups are in the shop and around, what a jackpot holds. Every choice is sent at once; the
+   jackpot amounts with Save. */
+const dnSec = v => v === 0 ? 'Never' : v < 60 ? v + ' s' : v < 3600 ? Math.floor(v / 60) + ' min' + (v % 60 ? ' ' + v % 60 + ' s' : '') : Math.floor(v / 3600) + ' h' + (v % 3600 ? ' ' + Math.round(v % 3600 / 60) + ' min' : '');
+const DN_BACK = [10, 30, 60, 120, 300, 600, 1200, 1800, 3600, 7200, 10800, 0];   // (when something taken is back: ten seconds to three hours, or never)
+const DN_MUL = [0]; for (let i = -20; i <= 20; i++) DN_MUL.push(Math.round(100 * Math.pow(4, i / 20)));   // (how many, against the usual: none, then a quarter to four times in even steps, Normal in the middle)
+const dnMul = v => v === 0 ? 'None' : v === 100 ? 'Normal' : v === 25 ? 'A quarter' : v === 50 ? 'Half' : v === 200 ? 'Twice' : v === 400 ? '4 times' : '×' + String(+(v / 100).toFixed(2));
+const DN_FILL = [   // [heading, note] or [key, id, icon, name]
+  ['Lying around the map', 'Normal is what each map made. Fewer leaves whole groups of them out. More adds rows and clumps near the ground, first by the ones a map already has.'],
+  ['fc', 'dnFC', 'gcoin', 'Coins'], ['fg', 'dnFG', 'gem', 'Diamonds'], ['fp', 'dnFP', 'bolt', 'Power-ups'], ['fj', 'dnFJ', 'trophy', 'Jackpots'],
+  ['In the ground, for digging up', 'How many blocks of dirt hold something.'], ['dc', 'dnDC', 'gcoin', 'Coins'], ['dg', 'dnDG', 'gem', 'Diamonds']];
 let dnDirty = false; const dnHold = {};   // (a slider just moved keeps its place until the server has answered)
 function dnSlider(box, id, icon, name, min, max, step, fmt, normal, send) {   // a slider with − and + for one step; it is sent when let go
   const r = el('div', 'dnsl'), h = el('div', 'dnslh'), nm = el('span'); nm.innerHTML = ico(icon); nm.appendChild(document.createTextNode(name)); const val = el('b'); h.appendChild(nm); h.appendChild(val); r.appendChild(h);
@@ -8875,46 +8963,93 @@ function dnSlider(box, id, icon, name, min, max, step, fmt, normal, send) {   //
   sl.type = 'range'; sl.id = id; sl.min = min; sl.max = max; sl.step = step; sl.setAttribute('aria-label', name); z.appendChild(dn); z.appendChild(sl); z.appendChild(up); r.appendChild(z); box.appendChild(r);
   const show = () => { const v = +sl.value; val.textContent = fmt(v); sl.setAttribute('aria-valuetext', fmt(v)); r.classList.toggle('chg', v !== normal); }, go = () => { show(); if (!king()) return; dnHold[id] = Date.now(); send(+sl.value); };
   sl.oninput = show; sl.onchange = () => { sfx('ui'); go(); }; const nudge = d => { const v = clamp(+sl.value + d * step, min, max); if (v === +sl.value) return; sl.value = v; sfx('ui'); go(); }; dn.onclick = () => nudge(-1); up.onclick = () => nudge(1);
-  return { set: v => { if (document.activeElement === sl || Date.now() - (dnHold[id] || 0) < 1200) return; sl.value = v; show(); } };
+  return { row: r, sl, dn, up, val, show, set: v => { if (document.activeElement === sl || Date.now() - (dnHold[id] || 0) < 1200) return; sl.value = v; show(); } };
 }
-const dnCtl = {}; { const box = $('dnRows'); for (const q of DN_SL) { if (q.length === 1) { box.appendChild(el('div', 'amsubh', q[0])); continue; } const [key, id, icon, name, min, max, step, fmt] = q;
-  dnCtl[key] = dnSlider(box, id, icon, name, min, max, step, fmt, P.DEN_DEF[key], v => rlSend({ den: Object.assign({}, pubSet.den, { [key]: v }) })); } }
+function dnOpt(box, key, id, icon, name, min, max, step, fmt, start, offLabel) {   // a slider that can also be left alone (-1): a tick box under it, and the slider greyed while it is ticked
+  const c = dnSlider(box, id, icon, name, min, max, step, fmt, NaN, v => rlDen(key, v)), l = el('label', 'dnchk dnown'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = id + 'Own'; l.appendChild(cb); l.appendChild(document.createTextNode(offLabel)); c.row.appendChild(l);
+  const look = own => { c.row.classList.toggle('own', own); c.row.classList.toggle('chg', !own); c.sl.disabled = c.dn.disabled = c.up.disabled = own; if (own) c.val.textContent = offLabel; else c.show(); };
+  cb.onchange = () => { if (!king()) { cb.checked = !cb.checked; return; } sfx(cb.checked ? 'off' : 'on'); dnHold[id] = Date.now(); if (!cb.checked) c.sl.value = start(); look(cb.checked); rlDen(key, cb.checked ? -1 : +c.sl.value); };
+  return { set: v => { if (document.activeElement === c.sl || Date.now() - (dnHold[id] || 0) < 1200) return; cb.checked = v < 0; c.sl.value = v < 0 ? start() : v; look(v < 0); } };
+}
+function dnStops(box, key, id, icon, name, stops, fmt) {   // a slider over a list of fixed values
+  const at = v => { let b = 0; for (let i = 1; i < stops.length; i++) if (stops[i] === v || (stops[b] !== v && v > 0 && stops[i] > 0 && Math.abs(stops[i] - v) < Math.abs(stops[b] - v))) b = i; return b; };
+  const c = dnSlider(box, id, icon, name, 0, stops.length - 1, 1, i => fmt(stops[i]), at(P.DEN_DEF[key]), i => rlDen(key, stops[i])); return { set: v => c.set(at(v)) };
+}
+const dnCtl = {}; { const box = $('dnRows'); for (const q of DN_FILL) { if (q.length === 2) { box.appendChild(el('div', 'amsubh', q[0])); box.appendChild(el('div', 'dnnote', q[1])); continue; } const [key, id, icon, name] = q; dnCtl[key] = dnStops(box, key, id, icon, name, DN_MUL, dnMul); }
+  const hb = $('dnHow'); hb.appendChild(el('div', 'amsubh', 'What each is worth'));
+  dnCtl.w = dnSlider(hb, 'dnW', 'coin', 'A coin is worth', 1, 100, 1, v => v === 1 ? '1 coin' : v + ' coins', P.DEN_DEF.w, v => rlDen('w', v));
+  dnCtl.gw = dnSlider(hb, 'dnGW', 'gem', 'A diamond is worth', 1, 20, 1, v => v === 1 ? '1 diamond' : v + ' diamonds', P.DEN_DEF.gw, v => rlDen('gw', v));
+  hb.appendChild(el('div', 'amsubh', 'Back after it is taken'));
+  for (const [key, id, icon, name] of [['rc', 'dnRC', 'gcoin', 'Coins'], ['rg', 'dnRG', 'gem', 'Diamonds'], ['rp', 'dnRP', 'bolt', 'Power-ups'], ['rj', 'dnRJ', 'trophy', 'Jackpots']]) dnCtl[key] = dnStops(hb, key, id, icon, name, DN_BACK, dnSec);
+  hb.appendChild(el('div', 'amsubh', 'How long a power-up lasts')); hb.appendChild(el('div', 'dnnote', 'This is for every power-up. Each one below can have its own time instead.'));
+  dnCtl.t = dnSlider(hb, 'dnT', 'clock', 'Every power-up', 15, 600, 15, dnSec, P.DEN_DEF.t, v => rlDen('t', v)); }
 const dnMix = v => v === 0 ? 'Never' : v <= 2 ? 'Rare' : v <= 5 ? 'Now and then' : v <= 8 ? 'Often' : 'Everywhere';
 const dnPw = {}; { const box = $('dnPow'); P.POW_IDS.forEach((id, t) => { const it = SHOP.find(q => q.id === id); if (!it) return; const both = [id, 'pw' + id.slice(2)].filter(q => SHOP.some(it2 => it2.id === q));   /* (in the shop: to use at once, and to set down on the map) */
-  const r = el('div', 'dnpow'), h = el('div', 'dnslh'); h.appendChild(el('b', '', it.card || it.name)); const l = el('label', 'dnchk'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.setAttribute('data-pw', id + ':s'); l.appendChild(cb); l.appendChild(el('span', '', 'In the shop')); h.appendChild(l); r.appendChild(h);
+  const r = el('div', 'dnpow'), h = el('div', 'dnslh'); h.appendChild(el('b', '', it.card || it.name)); const l = el('label', 'dnchk'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.setAttribute('data-pw', id + ':s'); l.appendChild(cb); l.appendChild(document.createTextNode('In the shop')); h.appendChild(l); r.appendChild(h);
   cb.onchange = () => { if (!king()) return; sfx(cb.checked ? 'on' : 'off'); const off = Object.assign({}, pubSet.off), on = Object.assign({}, pubSet.on); for (const q of both) { if (cb.checked) delete off[q]; else off[q] = 1; } rlSend({ off, on }); };
-  const sl = dnSlider(r, 'dnM_' + id, 'map', 'Around the map', 0, 10, 1, dnMix, P.POW_MIX[t], v => rlSend({ pm: Object.assign({}, pubSet.pm, { [id]: v }) })); box.appendChild(r); dnPw[id] = { cb, sl, both }; }); }
+  const sl = dnSlider(r, 'dnM_' + id, 'map', 'Around the map', 0, 10, 1, dnMix, P.POW_MIX[t], v => rlSend({ pm: Object.assign({}, pubSet.pm, rlQ && rlQ.pm, { [id]: v }) }));
+  const tm = P.DEN_DEF['t' + t] !== undefined ? dnOpt(r, 't' + t, 'dnT' + t, 'clock', 'It lasts', 15, 600, 15, dnSec, () => pubSet.den.t, 'As long as the others') : null;   /* (v280: its own time; a parachute has none: it is used up when it opens) */
+  box.appendChild(r); dnPw[id] = { cb, sl, tm, both, t }; }); }
 function denRender() {
   if (!king()) return; const d = pubSet.den; for (const k in dnCtl) dnCtl[k].set(d[k]);
-  for (const id in dnPw) { const q = dnPw[id]; q.cb.checked = q.both.some(x => !itemOff(x)); q.sl.set(pubSet.pm[id]); }
+  for (const id in dnPw) { const q = dnPw[id]; q.cb.checked = q.both.some(x => !itemOff(x)); q.sl.set(pubSet.pm[id]); if (q.tm) q.tm.set(d['t' + q.t]); }
   if (!dnDirty) { const j = pubSet.jk; $('dnJkM').value = j.m; $('dnJkC0').value = j.m ? j.c0 : 500; $('dnJkC1').value = j.m === 2 ? j.c1 : 2000; $('dnJkG0').value = j.m ? j.g0 : 5; $('dnJkG1').value = j.m === 2 ? j.g1 : 50; }
   const m = +$('dnJkM').value; $('dnJkBox').classList.toggle('hide', !m); $('dnJkBox').classList.toggle('same', m === 1);
+  const fl = [['fc', 'coins'], ['fg', 'diamonds'], ['fp', 'power-ups'], ['fj', 'jackpots'], ['dc', 'coins in the ground'], ['dg', 'diamonds in the ground']].filter(q => d[q[0]] !== 100).map(q => q[1] + ' ' + dnMul(d[q[0]]).toLowerCase());
+  $('devSub_den').textContent = fl.length ? 'Set by you: ' + fl.join(', ') : 'How many coins, diamonds, power-ups and jackpots a map has, above and under the ground';
+  const hw = Object.keys(P.DEN_DEF).filter(k => !/^[fd]/.test(k) && d[k] !== P.DEN_DEF[k]).length + (pubSet.jk.m ? 1 : 0) + P.POW_IDS.filter((id, t) => pubSet.pm[id] !== P.POW_MIX[t]).length;
+  $('devSub_how').textContent = hw ? hw + (hw === 1 ? ' thing' : ' things') + ' changed by you' : 'What each is worth, when it comes back, how long each power-up lasts, what jackpots hold';
 }
 $('dnJkM').onchange = () => { sfx('ui'); if (!+$('dnJkM').value) { dnDirty = false; rlSend({ jk: { m: 0 } }); } else dnDirty = true; denRender(); };
 for (const id of ['dnJkC0', 'dnJkC1', 'dnJkG0', 'dnJkG1']) $(id).addEventListener('input', () => { dnDirty = true; });
 $('dnJkSave').onclick = () => { if (!king()) return; const m = +$('dnJkM').value, n = (id, hi) => clamp(Math.floor(+$(id).value) || 0, 0, hi), c0 = n('dnJkC0', 1e6), g0 = n('dnJkG0', 1e4), c1 = Math.max(c0, n('dnJkC1', 1e6)), g1 = Math.max(g0, n('dnJkG1', 1e4));
   sfx('on'); dnDirty = false; rlSend({ jk: { m, c0, c1, g0, g1 } }); okPop('Saved', m === 1 ? 'Every jackpot holds ' + fmtN(c0) + ' coins and ' + fmtN(g0) + ' diamonds' : 'Each jackpot holds ' + fmtN(c0) + ' to ' + fmtN(c1) + ' coins and ' + fmtN(g0) + ' to ' + fmtN(g1) + ' diamonds'); };
-$('dnBack').onclick = () => { if (!king()) return; askConfirm('All back to normal?', 'Coins, diamonds, power-ups and jackpots as each map has them.', 'Back to normal', () => { dnDirty = false; for (const k in dnHold) delete dnHold[k]; try { document.activeElement.blur(); } catch (e) {} rlSend({ den: {}, pm: {}, jk: { m: 0 } }); }, { no: 'Cancel' }); };
+const dnFree = () => { for (const k in dnHold) delete dnHold[k]; try { document.activeElement.blur(); } catch (e) {} };
+$('dnBack').onclick = () => { if (!king()) return; askConfirm('All back to normal?', 'Coins, diamonds, power-ups and jackpots as each map made them, above and under the ground.', 'Back to normal', () => { dnFree(); rlSend({ den: Object.assign({}, pubSet.den, rlQ && rlQ.den, { fc: 100, fg: 100, fp: 100, fj: 100, dc: 100, dg: 100 }) }); }, { no: 'Cancel' }); };
+$('dnBack2').onclick = () => { if (!king()) return; askConfirm('All back to normal?', 'What each is worth, when it comes back, how long power-ups last, where each power-up is and what jackpots hold: all as the game came.', 'Back to normal', () => { dnDirty = false; dnFree(); const d = Object.assign({}, pubSet.den, rlQ && rlQ.den), keep = {}; for (const k of ['fc', 'fg', 'fp', 'fj', 'dc', 'dg']) keep[k] = d[k]; rlSend({ den: keep, pm: {}, jk: { m: 0 } }); }, { no: 'Cancel' }); };
 for (const [id, key, inv] of [['rlUnl', 'nu', 1], ['rlMg', 'nmg', 1], ['rlCheat', 'nc', 1], ['rlCheatP', 'npc', 1]]) $(id).onchange = () => { const on = $(id).checked; rulesRender(); if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ [key]: inv ? (on ? 0 : 1) : (on ? 1 : 0) }); };
 for (const id of ['rlWelTi', 'rlWelTx']) $(id).addEventListener('input', () => { rlDirty = true; });
 $('rlWelOn').onchange = () => { rlDirty = true; }; $('rlWelEv').onchange = () => { rlDirty = true; };
-$('rlWelSave').onclick = () => { if (!king()) return; const tx = $('rlWelTx').value.trim(); if ($('rlWelOn').checked && !tx) { sfx('warn'); $('rlWelNote').textContent = 'Write the message first.'; return; } sfx('on'); rlDirty = false; rlSend({ wel: { on: $('rlWelOn').checked ? 1 : 0, ti: $('rlWelTi').value.trim(), tx, ev: $('rlWelEv').checked ? 1 : 0 } }); okPop('Saved', $('rlWelOn').checked ? 'Everybody sees it when they open the game' : 'The message is off'); };
-$('rlWelAgain').onclick = () => { if (!king()) return; askConfirm('Show it to everybody again?', 'Everybody who has already seen the message sees it once more.', 'Show it again', () => { rlSend({ wel: { again: 1 } }); okPop('Done', 'Everybody sees it once more'); }, { no: 'Cancel', yesClass: 'prim' }); };
+$('rlWelSave').onclick = () => { if (!king()) return; const tx = $('rlWelTx').value.trim(); if ($('rlWelOn').checked && !tx) { sfx('warn'); $('rlWelNote').textContent = 'Write the message first.'; return; } sfx('on'); rlDirty = false; rlSend({ wel: { on: $('rlWelOn').checked ? 1 : 0, ti: $('rlWelTi').value.trim(), tx, ev: $('rlWelEv').checked ? 1 : 0 } }); rlN = 0; okPop('Saved', $('rlWelOn').checked ? 'Everybody sees it when they open the game' : 'The message is off'); };
+$('rlWelAgain').onclick = () => { if (!king()) return; askConfirm('Show it to everybody again?', 'Everybody who has already seen the message sees it once more.', 'Show it again', () => { rlSend({ wel: { again: 1 } }); rlN = 0; okPop('Done', 'Everybody sees it once more'); }, { no: 'Cancel', yesClass: 'prim' }); };
 $('rlWelTry').onclick = () => { sfx('ui'); welShow($('rlWelTi').value.trim(), $('rlWelTx').value.trim() || 'Your message shows here.', true); };
 $('rlHolOn').onchange = () => { const on = $('rlHolOn').checked; rulesRender(); if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ hol: { on: on ? 1 : 0, h: pubSet.hol.h || {} } }); };
 const holNum = (id, max, min) => clamp(Math.floor(+$(id).value) || 0, min || 0, max);
+/* (v280) what a game starts you with: every public game, and a new private game */
+const stDirty = {}; for (const id of ['stPC', 'stPG', 'stVC', 'stVG']) $(id).addEventListener('input', () => { stDirty[id] = 1; });
+$('stPSave').onclick = () => { if (!king()) return; sfx('on'); const pc = holNum('stPC', 1e7), pg = holNum('stPG', 1e6); delete stDirty.stPC; delete stDirty.stPG; rlSend({ st: Object.assign({}, pubSet.st, rlQ && rlQ.st, { pc, pg }) }); rlN = 0; okPop('Saved', pc || pg ? 'Every public game starts with ' + fmtN(pc) + ' coins and ' + fmtN(pg) + ' diamonds' : 'Every public game starts with nothing'); };
+$('stVSave').onclick = () => { if (!king()) return; sfx('on'); const vc = holNum('stVC', 1e7), vg = holNum('stVG', 1e6); delete stDirty.stVC; delete stDirty.stVG; rlSend({ st: Object.assign({}, pubSet.st, rlQ && rlQ.st, { vc, vg }) }); rlN = 0; okPop('Saved', vc || vg ? 'A new private game starts with ' + fmtN(vc) + ' coins and ' + fmtN(vg) + ' diamonds' : 'A new private game starts with nothing'); };
 $('holAllSet').onclick = () => { if (!king()) return; const c = holNum('holAllC', 1e7), g = holNum('holAllG', 1e6), len = holNum('holAllLen', 14, 1);
-  askConfirm('Give this on every holiday?', 'Every holiday gives ' + fmtN(c) + ' coins and ' + fmtN(g) + ' diamonds, for ' + len + (len === 1 ? ' day' : ' days') + '. Which ones are on stays as it is.', 'Set them all', () => { const h = {}; for (const q of P.HOLS) { const was = (pubSet.hol.h || {})[q.id] || {}; h[q.id] = { c, g, len }; if (was.on !== undefined) h[q.id].on = was.on ? 1 : 0; if (was.uld !== undefined) h[q.id].uld = was.uld ? 1 : 0; } rlSend({ hol: { on: pubSet.hol.on, h } }); }, { no: 'Cancel', yesClass: 'prim' }); };
-$('holAllBack').onclick = () => { if (!king()) return; askConfirm('Every holiday back to the usual?', 'Christmas: ' + fmtN(P.HOL_DEF.big.c) + ' coins and ' + fmtN(P.HOL_DEF.big.g) + ' diamonds for a week, and unlimited money on the day. The other big American holidays: ' + fmtN(P.HOL_DEF.small.c) + ' and ' + fmtN(P.HOL_DEF.small.g) + ' on the day. Every other one off.', 'Back to the usual', () => rlSend({ hol: { on: pubSet.hol.on, h: {} } }), { no: 'Cancel' }); };
-function holOneOpen(id) { const h = P.HOLS.find(q => q.id === id); if (!h || !king()) return; holOneId = id; const set = P.holSet(pubSet.hol, h); $('holOneT').textContent = h.nm; $('holOneWhen').textContent = holDate(holWhen(h)) + (h.big ? ' · the big one' : '');
-  $('holOneOn').checked = !!set.on; $('holOneUl').checked = !!set.ul; $('holOneUld').checked = !!set.uld; $('holOneC').value = set.c; $('holOneG').value = set.g; $('holOneLen').value = set.len; $('holOne').classList.remove('hide'); }
+  askConfirm('Give this on every holiday?', 'Every holiday gives ' + fmtN(c) + ' coins and ' + fmtN(g) + ' diamonds, for ' + len + (len === 1 ? ' day' : ' days') + '. Which ones are on stays as it is.', 'Set them all', () => { const h = {}; for (const q of P.holAll(pubSet.hol)) { const was = (pubSet.hol.h || {})[q.id] || {}; h[q.id] = { c, g, len }; if (was.on !== undefined) h[q.id].on = was.on ? 1 : 0; if (was.uld !== undefined) h[q.id].uld = was.uld ? 1 : 0; } rlSend({ hol: { on: pubSet.hol.on, h } }); }, { no: 'Cancel', yesClass: 'prim' }); };
+$('holAllBack').onclick = () => { if (!king()) return; askConfirm('Every holiday back to the usual?', 'Christmas: ' + fmtN(P.HOL_DEF.big.c) + ' coins and ' + fmtN(P.HOL_DEF.big.g) + ' diamonds for a week, and unlimited money on the day. The other big American holidays: ' + fmtN(P.HOL_DEF.small.c) + ' and ' + fmtN(P.HOL_DEF.small.g) + ' on the day. Every other one off. Holidays you made stay, and give the usual.', 'Back to the usual', () => rlSend({ hol: { on: pubSet.hol.on, h: {} } }), { no: 'Cancel' }); };
+/* (v280) one holiday's window. A holiday of your own also has its name and its day here, and Delete; 'new' is one being made */
+const holMyDays = m => [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][clamp(m | 0, 1, 12) - 1];
+function holOneOpen(id) { if (!king()) return; const isNew = id === 'new', h = isNew ? { id: 'new', nm: '', mine: 1, def: 1 } : P.holAll(pubSet.hol).find(q => q.id === id); if (!h) return; if (isNew && (pubSet.hol.my || []).length >= P.HOL_MY_MAX) { sfx('warn'); notice('You have ' + P.HOL_MY_MAX + ' holidays of your own: delete one first', 'urgent'); return; }
+  holOneId = id; const set = P.holSet(pubSet.hol, h), now = new Date(); $('holOneT').textContent = isNew ? 'A holiday of your own' : h.nm; $('holOneWhen').textContent = isNew ? 'Give it a name and a day. It comes round every year.' : holDate(holWhen(h)) + (h.big ? ' · the big one' : '') + (h.mine ? ' · yours' : '');
+  $('holMyBox').classList.toggle('hide', !h.mine); $('holOneDel').classList.toggle('hide', !h.mine || isNew); $('holOneBack').classList.toggle('hide', isNew);
+  if (h.mine) { $('holMyNm').value = h.nm; $('holMyM').value = isNew ? now.getMonth() + 1 : h.m; $('holMyD').value = isNew ? now.getDate() : h.d; $('holMyNote').textContent = ''; }
+  $('holOneOn').checked = !!set.on; $('holOneDm').value = set.du ? 'u' : 'g'; $('holOneDC').value = set.dc; $('holOneDG').value = set.dg; $('holOneBf').value = set.bf; $('holOneAf').value = set.af; $('holOneAr').value = set.ul ? 'u' : 'g'; $('holOneC').value = set.c; $('holOneG').value = set.g; holOneLook(); $('holOne').classList.remove('hide'); }
+/* (v280) one holiday: what its own day gives, how many days before and after it runs, and what each of those gives. The line at the foot says it in words, with the dates of the next time it comes round */
+function holOneRead() { const bf = holNum('holOneBf', 14), af = holNum('holOneAf', 14), du = $('holOneDm').value === 'u', ul = $('holOneAr').value === 'u'; return { on: $('holOneOn').checked ? 1 : 0, c: holNum('holOneC', 1e7), g: holNum('holOneG', 1e6), ul: ul ? 1 : 0, uld: du ? 1 : 0, dm: du ? 'u' : 'g', dc: holNum('holOneDC', 1e7), dg: holNum('holOneDG', 1e6), bf, af, len: bf + af + 1 }; }
+function holOneLook() { const q = holOneRead(), none = q.bf + q.af === 0; $('holOneDayBox').classList.toggle('hide', q.dm === 'u'); $('holOneArBox').classList.toggle('hide', !!q.ul); $('holOneArWrap').classList.toggle('off', none);
+  let when = ''; try { const mine = !$('holMyBox').classList.contains('hide'), h = mine ? { m: clamp(Math.floor(+$('holMyM').value) || 1, 1, 12), d: clamp(Math.floor(+$('holMyD').value) || 1, 1, 31) } : P.holAll(pubSet.hol).find(x => x.id === holOneId), dn = h ? holWhen(h) : null, f = n => new Date(n * 864e5).toLocaleDateString(undefined, { timeZone: 'UTC', month: 'short', day: 'numeric' }); if (dn !== null && dn !== undefined) when = none ? f(dn) + ': ' : f(dn - q.bf) + ' to ' + f(dn + q.af) + ': '; } catch (e) {}
+  const day = q.dm === 'u' ? 'unlimited money' : holGift(q.dc, q.dg).toLowerCase(), ar = q.ul ? 'unlimited money' : holGift(q.c, q.g).toLowerCase();
+  $('holOneSum').textContent = !q.on ? 'Off: nothing happens.' : when + (none ? day + ' at the start of each public game, that day only.' : (q.bf ? q.bf + (q.bf === 1 ? ' day' : ' days') + ' before' : '') + (q.bf && q.af ? ' and ' : '') + (q.af ? q.af + (q.af === 1 ? ' day' : ' days') + ' after' : '') + ' give ' + ar + '; the day itself gives ' + day + '.'); }
+for (const id of ['holOneOn', 'holOneDm', 'holOneAr', 'holMyM']) $(id).addEventListener('change', () => { sfx('ui'); holOneLook(); }); for (const id of ['holOneDC', 'holOneDG', 'holOneBf', 'holOneAf', 'holOneC', 'holOneG', 'holMyD']) $(id).addEventListener('input', holOneLook);
 function holOneClose() { $('holOne').classList.add('hide'); holOneId = ''; }
+$('holAdd').onclick = () => { sfx('ui'); holOneOpen('new'); };
 $('holOneX').onclick = () => { sfx('ui'); holOneClose(); }; $('holOne').addEventListener('pointerdown', e => { if (e.target === $('holOne')) holOneClose(); });
-$('holOneSave').onclick = () => { if (!king() || !holOneId) return; sfx('on'); const h = Object.assign({}, pubSet.hol.h || {}); h[holOneId] = { on: $('holOneOn').checked ? 1 : 0, c: holNum('holOneC', 1e7), g: holNum('holOneG', 1e6), ul: $('holOneUl').checked ? 1 : 0, uld: $('holOneUld').checked ? 1 : 0, len: holNum('holOneLen', 14, 1) }; rlSend({ hol: { on: pubSet.hol.on, h } }); holOneClose(); };
-$('holOneBack').onclick = () => { if (!king() || !holOneId) return; sfx('ui'); const h = Object.assign({}, pubSet.hol.h || {}); delete h[holOneId]; rlSend({ hol: { on: pubSet.hol.on, h } }); holOneClose(); };
+$('holOneSave').onclick = () => { if (!king() || !holOneId) return; const h = Object.assign({}, pubSet.hol.h || {}); let my = (pubSet.hol.my || []).slice(), id = holOneId; const mine = id === 'new' || my.some(q => q.id === id);
+  if (mine) { const nm = $('holMyNm').value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30), m = clamp(Math.floor(+$('holMyM').value) || 1, 1, 12), d = Math.floor(+$('holMyD').value) || 0;
+    if (!nm) { sfx('warn'); $('holMyNote').textContent = 'Give it a name first.'; try { $('holMyNm').focus(); } catch (e) {} return; }
+    if (d < 1 || d > holMyDays(m)) { sfx('warn'); $('holMyNote').textContent = 'That month has days 1 to ' + holMyDays(m) + '.'; try { $('holMyD').focus(); } catch (e) {} return; }
+    if (id === 'new') { let n = 1; while (my.some(q => q.id === 'my' + n)) n++; id = 'my' + n; my.push({ id, nm, m, d }); } else my = my.map(q => q.id === id ? { id, nm, m, d } : q); }
+  sfx('on'); h[id] = holOneRead(); rlSend({ hol: { on: pubSet.hol.on, h, my } }); holOneClose(); };
+$('holOneBack').onclick = () => { if (!king() || !holOneId) return; sfx('ui'); const h = Object.assign({}, pubSet.hol.h || {}); delete h[holOneId]; rlSend({ hol: { on: pubSet.hol.on, h, my: pubSet.hol.my || [] } }); holOneClose(); };
+$('holOneDel').onclick = () => { if (!king() || !holOneId) return; const id = holOneId, q = (pubSet.hol.my || []).find(x => x.id === id); if (!q) return; askConfirm('Delete ' + q.nm + '?', 'This holiday of yours is gone for good.', 'Delete', () => { const h = Object.assign({}, pubSet.hol.h || {}); delete h[id]; rlSend({ hol: { on: pubSet.hol.on, h, my: (pubSet.hol.my || []).filter(x => x.id !== id) } }); holOneClose(); }, { no: 'Keep it', yesClass: 'danger' }); };
 $('rlReset').onclick = () => { if (!king()) return; sfx('warn');
-  askConfirm('Reset the game\'s rules?', 'Everything under "The game" goes back as it came: the public game\'s shroud and money, every price, everything you turned off or on, what private games may do, cheat codes, the welcome message and the holidays. Players, bans and the dev team are not touched.', 'Reset', () => setTimeout(() =>
-    askConfirm('Are you sure?', 'This cannot be undone. Every rule you set is lost.', 'Yes, reset everything', () => { rlSend({ reset: 1 }); rlDirty = false; okPop('Reset', 'The game\'s rules are back as they came'); }, { no: 'Keep my rules', yesClass: 'danger' }), 120), { no: 'Cancel', yesClass: 'danger' }); };
+  askConfirm('Reset the game\'s rules?', 'Every rule of the game goes back as it came: what lies around the maps and how it works, the public game\'s shroud and money, every price, everything you turned off or on, what private games may do, cheat codes, the welcome message and the holidays (the ones you made are deleted). Players, bans and the dev team are not touched.', 'Reset', () => setTimeout(() =>
+    askConfirm('Are you sure?', 'This cannot be undone. Every rule you set is lost.', 'Yes, reset everything', () => { rlSend({ reset: 1 }); rlN = 0; rlDirty = false; okPop('Reset', 'The game\'s rules are back as they came'); }, { no: 'Keep my rules', yesClass: 'danger' }), 120), { no: 'Cancel', yesClass: 'danger' }); };
 /* (v278) the welcome message, for everybody: when the main menu is up with nothing over it. Once per message (ballrun4_welseen), or every time the game is opened */
 let welLoad = false, welPrev = false;
 function welShow(ti, tx, prev) { welPrev = !!prev; $('welMsgT').textContent = ti || 'Welcome!'; $('welMsgX').textContent = tx; $('welMsg').classList.remove('hide'); }
@@ -8937,7 +9072,6 @@ function holGiftShow(hn, prev) {
 function holGiftClose() { $('holGift').classList.add('hide'); holGiftPrev = false; }
 $('holGiftOk').onclick = () => { sfx('ui'); holGiftClose(); }; $('holGift').addEventListener('pointerdown', e => { if (e.target === $('holGift')) holGiftClose(); });
 $('holTry').onclick = () => { sfx('ui'); const h = pubSet.hn || (() => { const q = P.HOLS.find(x => x.id === 'xmas'), set = P.holSet(pubSet.hol, q); return { nm: q.nm, c: set.c, g: set.g, ul: set.ul, to: 3 }; })(); holGiftShow(h, true); };
-$('holOneUl').addEventListener('change', () => { if ($('holOneUl').checked) $('holOneUld').checked = false; }); $('holOneUld').addEventListener('change', () => { if ($('holOneUld').checked) $('holOneUl').checked = false; });   /* (one or the other) */
 setInterval(() => { try { const hn = pubSet.hn; if (!hn || inHome || !inPub() || !S.worldReady || S.mode !== 'play' || purseP.sl === undefined) return; const key = hn.id + ':' + hn.y + ':' + purseP.sl; if (hn.ul ? purseP.hu === key : purseP.hg === key) return;   /* (the gift once a game, and being told of unlimited money once a game: each kept by itself, so switching one on and off never gives the gift twice) */
   if (topWin() || paused || S.dead > 0) return;   /* (not while a window is open: it comes as soon as you are back in the game) */
   if (hn.ul) { purseP.hu = key; saveWallet(); sfx('big'); holGiftShow(hn); return; } purseP.hg = key; if (!(hn.c || hn.g)) { saveWallet(); return; }
@@ -9152,6 +9286,7 @@ function admIn(m) {   // messages for the admin tools, and the ones an admin sen
       admOneRender(); return true;
     case 'admw': if (admOne && m.pub === admOne.pub) { admOne.wl = { c: Math.max(0, +m.c || 0), g: Math.max(0, +m.g || 0), inf: m.inf ? 1 : 0, at: Date.now(), ch: Array.isArray(m.ch) ? m.ch : null, pre: Array.isArray(m.pre) ? m.pre : null }; if (Array.isArray(m.ch)) admOne.chOff = {}; admMoneyRender(); } return true;
     case 'admok': {
+      if (m.what === 'pub') { rlAcked(m.n | 0); break; }   /* (v280: a rule change was taken: the window says Saved; no message for every slider) */
       const t = { pub: 'The public game is set', money: 'Their money is set', moneyme: 'Your money is set', moneylater: 'Their money is set for the next time they play', pkc1: 'Unlimited coins and diamonds for them, for good', pkg1: 'They can build mini games now', pkg0: 'They can no longer build mini games', unchinf: 'Their unlimited coins and diamonds are off', unchnc: 'Their building limits are back', unchmon: 'The money from their code is gone: they have what they had before it', unchinfL: 'Their unlimited coins and diamonds go off the next time they play', unchncL: 'Their building limits come back the next time they play', unchmonL: 'The money from their code goes the next time they play', pkc0: 'Their unlimited coins and diamonds are off', pkb1: 'No building limits for them, for good', pkb0: 'Their building limits are back', nob1: 'They can build again', nob0: 'They can\u2019t build now', noc1: 'They can use codes again', noc0: 'Codes are off for them', boot: 'Booted', ban: 'Banned', unban: 'Unbanned', closed: 'The game is closed to everyone', opened: 'The game is open again', admin: 'That is a dev: nothing changed', owner: 'That is an owner: nothing changed', noperm: 'You can\u2019t do that: ask an owner', dev1: 'Saved: they are on the dev team', dev0: 'They are off the dev team' }[m.what];
       if (t) notice(admOne && admOne.me && m.pub === admOne.pub && /^unch/.test(m.what) ? t.replace(/^Their /, 'Your ').replace(/^The money from their/, 'The money from your').replace(/\bthey\b/g, 'you') : t, m.what === 'admin' || m.what === 'owner' || m.what === 'noperm' ? 'urgent' : '');
       admAsk(); if (admOne && m.pub === admOne.pub) wsSend({ t: 'admp', pub: admOne.pub });
@@ -10561,8 +10696,8 @@ function achMg(s, winnerMe) { try {
 function achCoin(gem, v) { try {   // (v255: and what was picked up)
   if (gem) achNumQ('gems', 1, ACH_CNT.gems); else { achNumQ('coins', v || 1, ACH_CNT.coins); const now = Date.now(); achCoinT = achCoinT.filter(t => now - t < 5000); achCoinT.push(now); if (achCoinT.length >= 10) achGet('greedy'); }
 } catch (e) {} try {   // (after a pick-up: was that the last coin or diamond on the map, leaving out the mini games and the jackpots?)
-  const cs = S.map && S.map.coins; if (!cs || !cs.length) return; const G = (S.world && S.world.games) || [];
-  for (let i = 0; i < cs.length; i++) { if (pkGone('c' + i) || jackAt(i) || coinIs(i) !== 1 && coinIs(i) !== 2) continue; const c = cs[i]; if (G.some(g => P.inGame(g, c[0], c[1]))) continue; return; }
+  const cs = S.map && S.map.coins; if (!cs || !cs.length) return; if (!P.denPlain(pubSet.den)) return;   /* (v280: with more than the usual lying at the places near the ground there is no last one to find) */ const G = (S.world && S.world.games) || [];
+  for (let i = 0; i < cs.length; i++) { if (pkGone('c' + i) || jackAt(i) || !coinIs(i)) continue; const c = cs[i]; if (G.some(g => P.inGame(g, c[0], c[1]))) continue; return; }
   achGet('last_scoop');
 } catch (e) {} }
 let achDieT = [], achCoinT = [];   // (v255: kept in memory only)
@@ -10825,7 +10960,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v279: { goTo: name => { const o = [...others.values()].find(q => q.name === name); if (o && S.b) { S.b.x = o.cx + 110; S.b.y = o.cy; S.b.vx = S.b.vy = 0; } return !!o; }, fx: () => ({ flame: fx.filter(q => q.k === 4).length, smoke: fx.filter(q => q.k === 3).length }), phase: () => dayPhase(), jets: () => [...others.values()].map(o => [o.name, o.jet | 0]), canMg: () => mgDevNow(), cheats: () => ({ off: cheatsOff(), inf: infOn() }), icon: id => shopIcon(id), endSoon: ms => { S.nextAt = nowMs() + ms; }, fade: () => ({ mode: S.mode, on: $('fade').classList.contains('on'), quiet: !!S.fadeQuiet, slot: S.slot }) }, v278: { coinIs: i => coinIs(i), twin: i => { const tw = denNow().tw; return !!(tw && tw[i]); }, around: () => { const cs = S.map.coins, n = [0, 0, 0, 0]; for (let i = 0; i < cs.length; i++) { if (jackAt(i)) continue; const is = coinIs(i); if (is === 3) n[3]++; else if (is) n[is === 2 || cs[i][2] === 2 ? 2 : 1]++; else n[0]++; } const ps = allPowers(), k = [0, 0, 0, 0]; for (const p of ps) k[p[2]]++; const tw = denNow().tw; let twins = 0; if (tw) for (let i = 0; i < tw.length; i++) twins += tw[i]; return { twins, gone: n[0], coins: n[1], gems: n[2], extra: n[3], pow: ps.length, kinds: k, jacks: jacksNow().map(q => q ? [q.c, q.d] : null), worth: coinWorth() }; }, rules: () => ({ den: pubSet.den, pm: pubSet.pm, jk: pubSet.jk, free: unlimitedNow(), nu: pubSet.nu, nc: pubSet.nc, npc: pubSet.npc, nmg: pubSet.nmg, unl: unlimitedSet(), cheatsOff: cheatsOff(), off: SHOP.filter(it => itemOff(it.id)).map(it => it.id), wel: pubSet.wel, hn: pubSet.hn, holOn: pubSet.hol.on, king: king(), role: devRole }), shop: tab => { shopTab = tab; shopRender(); return [...new Set(SHOP.filter(it => (tab === 'all' || it.cat === tab) && !itemOff(it.id) && !((it.give || it.giveG) && unlimitedNow())).map(it => it.id))]; }, jet: () => ({ on: powActive(3), jetOn: !!(S.b && S.b.jetOn), y: S.b ? S.b.y : 0, vy: S.b ? S.b.vy : 0, ground: !!(S.b && S.b.ground) }), folders: () => foldGet(), devOpen: sec => { devWinOpen(sec); return devWinSec; }, orgOpen: () => orgOpen(), purse: () => [purseP.c, purseP.g, purseP.hg || ''] }, v277: { hist: () => histAll().map(e => e.slice()), histNote: () => { histNote(); return histAll().length; }, histCur: () => histCur(), histSet: a => { histMem = a; histSave(); return histMem.length; }, histOpen: () => histOpen(), openLevels: () => openLevels(), find: v => { lvFindSet(v); return lvQ; }, scan: () => (lvScan ? { q: lvScan.q, n: lvScan.list.length, done: lvScan.done, next: lvScan.next } : null), wn: () => WHATS_NEW.slice(0, 4).map(v => [v[0], v[1], v[2].map(l => (Array.isArray(l) ? l : ['', l]))]), live: (k, on) => { lvSaveSet(k, !on); return lvSaveOn(k); }, curMk: () => curMk(), saved: () => savedOf().map(k => [k, savedName(k), lvSaveOn(k) ? 1 : 0, (solo2[k] && solo2[k].t) || 0]) }, v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v279: { goTo: name => { const o = [...others.values()].find(q => q.name === name); if (o && S.b) { S.b.x = o.cx + 110; S.b.y = o.cy; S.b.vx = S.b.vy = 0; } return !!o; }, fx: () => ({ flame: fx.filter(q => q.k === 4).length, smoke: fx.filter(q => q.k === 3).length }), phase: () => dayPhase(), jets: () => [...others.values()].map(o => [o.name, o.jet | 0]), canMg: () => mgDevNow(), cheats: () => ({ off: cheatsOff(), inf: infOn() }), icon: id => shopIcon(id), endSoon: ms => { S.nextAt = nowMs() + ms; }, fade: () => ({ mode: S.mode, on: $('fade').classList.contains('on'), quiet: !!S.fadeQuiet, slot: S.slot }) }, v280: { spots: (x0, y0, x1, y1) => { const L = []; spotsIn(x0, y0, x1, y1, q => { if (q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1) L.push([q[0], q[1], q[2], q[3], q[4], pkGone(q[3]) ? 1 : 0]); }); return L; }, free: (tx, ty) => P.spotUp(S.orig, S.world.W, S.world.H, tx, ty), powLen: ty => powLen(ty), saved: () => ({ q: !!rlQ, seq: rlSeq, ack: rlAck, n: rlN, txt: $('devSaved').textContent, cls: $('devSaved').className }), close: () => devWinClose(), dig: (tx, ty) => { const sd0 = ((S.seed >>> 0) ^ 0x51ED) >>> 0; return P.digKind(pubSet.den, BallMaps.digLoot(sd0, tx, ty), sd0, tx, ty); }, hols: () => P.holAll(pubSet.hol).filter(h => h.mine).map(h => [h.id, h.nm, h.m, h.d, P.holSet(pubSet.hol, h)]), holOpen: id => holOneOpen(id), groups: () => [...document.querySelectorAll('#devMenu > *')].filter(e => !e.classList.contains('hide')).map(e => e.classList.contains('devgrp') ? '# ' + e.querySelector('b').textContent : (e.querySelector('b') || e).textContent) }, v278: { coinIs: i => coinIs(i), around: () => { const cs = S.map.coins, n = [0, 0, 0]; for (let i = 0; i < cs.length; i++) { if (jackAt(i)) continue; if (!coinIs(i)) n[0]++; else n[(cs[i][2] | 0) === 2 ? 2 : 1]++; } const ps = allPowers(), k = [0, 0, 0, 0]; for (const p of ps) k[p[2]]++; return { gone: n[0], coins: n[1], gems: n[2], pow: ps.length, kinds: k, jacks: jacksNow().map(q => [q.c, q.d]), worth: coinWorth(), gem: gemWorth() }; }, rules: () => ({ den: pubSet.den, pm: pubSet.pm, jk: pubSet.jk, free: unlimitedNow(), nu: pubSet.nu, nc: pubSet.nc, npc: pubSet.npc, nmg: pubSet.nmg, unl: unlimitedSet(), cheatsOff: cheatsOff(), off: SHOP.filter(it => itemOff(it.id)).map(it => it.id), wel: pubSet.wel, hn: pubSet.hn, holOn: pubSet.hol.on, king: king(), role: devRole }), shop: tab => { shopTab = tab; shopRender(); return [...new Set(SHOP.filter(it => (tab === 'all' || it.cat === tab) && !itemOff(it.id) && !((it.give || it.giveG) && unlimitedNow())).map(it => it.id))]; }, jet: () => ({ on: powActive(3), jetOn: !!(S.b && S.b.jetOn), y: S.b ? S.b.y : 0, vy: S.b ? S.b.vy : 0, ground: !!(S.b && S.b.ground) }), folders: () => foldGet(), devOpen: sec => { devWinOpen(sec); return devWinSec; }, orgOpen: () => orgOpen(), purse: () => [purseP.c, purseP.g, purseP.hg || ''] }, v277: { hist: () => histAll().map(e => e.slice()), histNote: () => { histNote(); return histAll().length; }, histCur: () => histCur(), histSet: a => { histMem = a; histSave(); return histMem.length; }, histOpen: () => histOpen(), openLevels: () => openLevels(), find: v => { lvFindSet(v); return lvQ; }, scan: () => (lvScan ? { q: lvScan.q, n: lvScan.list.length, done: lvScan.done, next: lvScan.next } : null), wn: () => WHATS_NEW.slice(0, 4).map(v => [v[0], v[1], v[2].map(l => (Array.isArray(l) ? l : ['', l]))]), live: (k, on) => { lvSaveSet(k, !on); return lvSaveOn(k); }, curMk: () => curMk(), saved: () => savedOf().map(k => [k, savedName(k), lvSaveOn(k) ? 1 : 0, (solo2[k] && solo2[k].t) || 0]) }, v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
   treeFind: (o) => { o = o || {}; const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 6; ty < w.H - 2 && out.length < (o.n || 60); ty++) for (let tx = 4; tx < W - 4 && out.length < (o.n || 60); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty); if (o.th && th.id !== o.th) continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt || (o.back && bt < 64) || (o.min && (bt & 63) < o.min)) continue; if (o.liana && !lianaOf({ gx: tx, gy: ty })) continue; out.push({ tx, ty, h: bt & 63, back: bt >= 64, th: th.id, wd: landSize(g, W, w.H, tx, ty) % 1000 }); tx += 6; } return out; },
   towns: () => { const w = S.world, out = { city: [], town: 0, village: 0 }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; if (c.hs.some(h => h.tower)) out.city.push({ x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length, hmax: Math.max(...c.hs.map(h => h.h)) }); else if (c.hs.some(h => h.up)) out.town++; else out.village++; } return out; },
   land: (tx, ty) => landSize(S.world.grid, S.world.W, S.world.H, tx, ty), isWorld: () => !!(S.map && S.map.world),
@@ -12306,19 +12441,21 @@ function drawPowers(camL, camT, vw, vh) {
   }
 }
 function drawCoins(camL, camT, vw, vh) {
-  const cs = S.map.coins; if (!cs.length) return;
+  const cs = S.map.coins, t = S.t; ctx.lineWidth = 2; ctx.strokeStyle = INK;
+  spotsIn(camL - 30, camT - 30, camL + vw + 30, camT + vh + 30, it => {   /* (v280: what the rules put at the places near the ground: only the squares of the map on the screen are looked at) */
+    if (pkGone(it[3]) || buriedAt(it[0], it[1])) return; const k = it[2];
+    if (k === 4) { const y = it[1] + Math.sin(t * 2.4 + it[0] * 0.013) * 3, ty = it[4]; ctx.save(); ctx.globalAlpha = 0.2 + 0.08 * Math.sin(t * 4 + it[0]); ctx.fillStyle = ty === 3 ? '#ff9646' : ty === 2 ? '#ffd23d' : ty === 0 ? '#7ff0ff' : '#ff7ab8'; ctx.beginPath(); ctx.arc(it[0], y, R * 1.7, 0, TAU); ctx.fill(); ctx.restore(); ctx.lineWidth = 2; ctx.strokeStyle = INK; drawPowerIcon(ctx, it[0], y, ty, R * 1.15, t); ctx.lineWidth = 2; ctx.strokeStyle = INK; return; }
+    pickArt(it[0], it[1] + Math.sin(t * 3 + it[0] * 0.05) * 2.5, k === 3 ? 2 : k === 2 ? 1 : 0, Math.abs(Math.cos(t * 3.2 + it[0] * 0.03)) * 0.8 + 0.2); });
+  if (!cs.length) return;
   let lo = 0, hi = cs.length; const xa = camL - 30;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid][0] < xa) lo = mid + 1; else hi = mid; }
-  const t = S.t; ctx.lineWidth = 2; ctx.strokeStyle = INK;
   for (let i = lo; i < cs.length && cs[i][0] <= camL + vw + 30; i++) {
-    if (pkGone('c' + i) || jackAt(i)) continue; const is = coinIs(i); if (!is || is === 3) continue;   /* (v278: not there by the game's rules, or a power-up instead) */
+    if (pkGone('c' + i) || jackAt(i) || !coinIs(i)) continue;   /* (v278: not there by the game's rules) */
     if (buriedAt(cs[i][0], cs[i][1])) continue;   // (under built ground: hidden until it is dug out)
     const c = cs[i], y = c[1] + Math.sin(t * 3 + c[0] * 0.05) * 2.5;
     if (y < camT - 30 || y > camT + vh + 30) continue;
-    pickArt(c[0], y, is === 2 ? 2 : c[2], Math.abs(Math.cos(t * 3.2 + c[0] * 0.03)) * 0.8 + 0.2);
+    pickArt(c[0], y, c[2], Math.abs(Math.cos(t * 3.2 + c[0] * 0.03)) * 0.8 + 0.2);
   }
-  { const tw = denNow().tw; if (tw) { let l2 = lo; while (l2 > 0 && cs[l2 - 1][0] >= xa - P.TWIN_DX) l2--;   /* (v278: twins, when there are to be more coins than the map has) */
-    for (let i = l2; i < cs.length && cs[i][0] <= camL + vw + 30; i++) { if (!tw[i] || pkGone('x' + i) || jackAt(i)) continue; const x = cs[i][0] + P.TWIN_DX, y = cs[i][1] + Math.sin(t * 3 + x * 0.05) * 2.5; if (y < camT - 30 || y > camT + vh + 30 || buriedAt(x, cs[i][1])) continue; pickArt(x, y, 0, Math.abs(Math.cos(t * 3.2 + x * 0.03)) * 0.8 + 0.2); } } }
 }
 function drawJacks(camL, camT, vw, vh) {   // (v248) jackpots: a glowing chest heaped with coins (and diamonds on the diamond ones)
   if (jdr.size) { const now = nowMs();   // (v250: the fountain: coins and diamonds flying, then floating where they landed until somebody grabs them)
@@ -12378,11 +12515,12 @@ function drawTrail(b) {
   ctx.restore();
 }
 function drawSuper(b) {   // the jump meter: a ring that fills with quick back-to-back jumps. Full = your next jump is extra tall.
-  if (b.pJet > 0) {   /* (v279) a jetpack: an orange ring a little further out, running down like the others */
-    const f = Math.min(1, b.pJet / (powLen() / 1000)), rr = R + (b.pJump > 0 ? 15 : 8); ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ff9646'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(b.x, b.y, rr, 0, TAU); ctx.stroke();
-    ctx.globalAlpha = 0.95; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.strokeStyle = '#ff9646'; ctx.lineWidth = 3.6 + Math.sin(S.t * 8) * 0.5; ctx.beginPath(); ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.restore(); if (!(b.pJump > 0)) return; }
+  const tm = settings.ballTimers !== false;   /* (v280: Display, "Power-up timers on your ball". Off: the bar of what you have going shows the time left, and nothing is drawn round the ball for it) */
+  if (b.pJet > 0 && tm) {   /* (v279) a jetpack: an orange ring, running down like the others. (v280) always the outer ring, so it never sits on the flowers' ring or the jump meter, which keep showing inside it */
+    const f = Math.min(1, b.pJet / (powLen(3) / 1000)), rr = R + 17; ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ff9646'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(b.x, b.y, rr, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.95; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.strokeStyle = '#ff9646'; ctx.lineWidth = 3.4 + Math.sin(S.t * 8) * 0.5; ctx.beginPath(); ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.restore(); }
   if (b.pJump > 0) {   // flowers: the ring turns pink and ticks down until the minute is up
-    const f = Math.min(1, b.pJump / (powLen() / 1000)), pul = Math.sin(S.t * 8);
+    if (!tm) return; const f = Math.min(1, b.pJump / (powLen(1) / 1000)), pul = Math.sin(S.t * 8);
     ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ff7ab8'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(b.x, b.y, R + 8, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 0.95; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.arc(b.x, b.y, R + 8, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
     ctx.strokeStyle = '#ff7ab8'; ctx.lineWidth = 4 + pul * 0.6; ctx.beginPath(); ctx.arc(b.x, b.y, R + 8, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.restore(); return;
@@ -12396,12 +12534,13 @@ function drawSuper(b) {   // the jump meter: a ring that fills with quick back-t
   if (rdy) { ctx.globalAlpha = 0.3; ctx.strokeStyle = '#ff9a3d'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(b.x, b.y, R + 8, 0, TAU); ctx.stroke(); }
   ctx.restore();
 }
-function meterAt(b) { const t = S.lblTop !== undefined ? S.lblTop : b.y - R - 6; return [b.x, Math.min(b.y - R - 16, t - 12)]; }   // (the boost meter pops up above your name and crown; nothing moves to make room for it)
-const meterUp = b => (b.pSpeed > 0 || (settings.boost && (b.bcharge || 0) >= 0.04 && !b.boost)) ? 26 : 0;
+function meterAt(b) { const t = S.lblTop !== undefined ? S.lblTop : b.y - R - 6; return [b.x, Math.min(b.y - R - (b.pJet > 0 && settings.ballTimers !== false ? 35 : 16), t - 12)]; }   /* (v280: with a jetpack on, clear of its ring) */   // (the boost meter pops up above your name and crown; nothing moves to make room for it)
+const meterUp = b => ((b.pSpeed > 0 && settings.ballTimers !== false) || (settings.boost && (b.bcharge || 0) >= 0.04 && !b.boost)) ? 26 : 0;
 function drawBoost(b) {   // the boost ring above your ball: fills while you roll one way, glows when it is ready, trails while you boost
   const q = b.bcharge, rdy = q >= 1, [x, y] = meterAt(b), r = 9, t = S.t;
   if (b.pSpeed > 0) {   // sushi: the meter turns cyan, full, and ticks down until the minute is up
-    const f = Math.min(1, b.pSpeed / (powLen() / 1000)); ctx.save();
+    if (settings.ballTimers === false) return;   /* (v280) */
+    const f = Math.min(1, b.pSpeed / (powLen(0) / 1000)); ctx.save();
     ctx.fillStyle = 'rgba(20,16,30,.75)'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, TAU); ctx.fill();
     ctx.fillStyle = '#7ff0ff'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, f)); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 10); ctx.beginPath(); ctx.arc(x, y, r + 3, 0, TAU); ctx.stroke(); ctx.restore(); return;
@@ -12944,7 +13083,7 @@ function mgEvents(list) {
       s.item = null; s.sc.set(e.id, e.n | 0); const mine = e.id === myId || !online;
       if (near) { burst(e.x, e.y, ({ g: ['#7ff0ff', '#43d6ff', '#fff'], s: ['#ff8a6b', '#fff', '#1f3a2a'], f: ['#ff7ac8', '#ffd23d', '#fff'] })[e.v] || ['#ffd23d', '#ffb020', '#fff'], mine ? 22 : 12, 240, 120); if (mine || e.v === 'g') sfx(e.v === 'g' ? 'gem' : e.v === 'c' ? 'coin' : 'pop'); }
       if (mine && e.rw) { if (e.v === 'g') wallet.g++; else wallet.c += e.rw | 0; saveWallet(); wDirty = true; }
-      if (mine && (e.v === 's' || e.v === 'f')) { const ty = e.v === 's' ? 0 : 1, t = Date.now(); if (ty === 0) S.pwSpeed = t + powLen(); else S.pwJump = t + powLen(); notice(powName(ty) + '! ' + POW_INFO[ty][1], ''); sfx('ready'); }   // (v244: sushi and flowers do what they do everywhere else)
+      if (mine && (e.v === 's' || e.v === 'f')) { const ty = e.v === 's' ? 0 : 1, t = Date.now(); if (ty === 0) S.pwSpeed = t + powLen(0); else S.pwJump = t + powLen(1); notice(powName(ty) + '! ' + POW_INFO[ty][1], ''); sfx('ready'); }   // (v244: sushi and flowers do what they do everywhere else)
     } else if (e.k === 'st') { s.tag = { st: e.st | 0, cd: +e.cd, h: e.h, hs: +e.hs, bars: new Map(e.b || []) }; s.lives = new Map(e.lv || []); }   // (v242: where the round is: waiting, counting down, playing; bomb tag's bars; the shoot-out's lives)
     else if (e.k === 'out') { const p = mgPos(e.id); s.lives.set(e.id, 0); if (p && near) { burst(p.x, p.y, ['#ff6b6b', '#fff', '#1c1820'], 26, 300, 160); sfx('boom'); } if (e.id === myId && online) notice('Out of lives: you are watching till the next game', ''); }
     else if (e.k === 'pass') { const p = mgPos(e.to); if (p && near) { burst(p.x, p.y - 10, ['#ff8a3d', '#ffd23d', '#fff'], 12, 200, 100); sfx(e.to === myId || e.from === myId ? 'pass' : 'pass2'); } }
@@ -13300,11 +13439,11 @@ function renderInner(dt, nowT) {
   const sc = Math.max(sc0 * S.mgZ, sw / VIEW_MAX_W, sh / VIEW_MAX_H);
   const vw = sw / sc, vh = sh / sc;
   updateFx(dt);
-  { const pjet = b.pJet > 0, tjb = $('tj'); if (pjet !== !!S.tjjet) { S.tjjet = pjet; tjb.classList.toggle('jet', pjet); if (pjet) tjb.classList.remove('rdy', 'pw'); S.tjq = -1; } if (pjet) { const q = Math.round(Math.min(1, b.pJet / (powLen() / 1000)) * 100); if (q !== S.tjjq) { S.tjjq = q; tjb.style.setProperty('--p', q); } } }   /* (v279: with a jetpack the jump button is the fly button: it turns orange and its ring runs down with the time left) */
-  if (!(b.pJet > 0)) { const sep = !!settings.superBtn, pj = b.pJump > 0, tg = pj ? Math.min(1, b.pJump / (powLen() / 1000)) : settings.powerJump ? clamp(b.jm || 0, 0, 1) : 0; S.jmv = (S.jmv || 0) + (tg - (S.jmv || 0)) * Math.min(1, dt * 14); if (Math.abs(tg - S.jmv) < 0.004) S.jmv = tg;   // the meter glides instead of jumping
+  { const pjet = b.pJet > 0, tjb = $('tj'); if (pjet !== !!S.tjjet) { S.tjjet = pjet; tjb.classList.toggle('jet', pjet); S.tjq = -1; S.tjjq = -1; } if (pjet) { const q = Math.round(Math.min(1, b.pJet / (powLen(3) / 1000)) * 100); if (q !== S.tjjq) { S.tjjq = q; tjb.style.setProperty('--jp', q); } } }   /* (v279: with a jetpack the jump button is the fly button. v280: its time left is a ring of its own round the button, so the button itself still shows the flowers' time or the jump meter) */
+  { const sep = !!settings.superBtn, pj = b.pJump > 0, tg = pj ? Math.min(1, b.pJump / (powLen(1) / 1000)) : settings.powerJump ? clamp(b.jm || 0, 0, 1) : 0; S.jmv = (S.jmv || 0) + (tg - (S.jmv || 0)) * Math.min(1, dt * 14); if (Math.abs(tg - S.jmv) < 0.004) S.jmv = tg;   // the meter glides instead of jumping
     const q = Math.round(S.jmv * 100);
     if (q !== S.tjq || sep !== S.tjsep || pj !== S.tjpw) { S.tjq = q; S.tjsep = sep; S.tjpw = pj; const el = sep ? $('ts') : $('tj'), other = sep ? $('tj') : $('ts'); el.style.setProperty('--p', q); el.classList.toggle('rdy', !pj && q >= 99 && !editMode); el.classList.toggle('pw', pj); other.style.setProperty('--p', 0); other.classList.remove('rdy', 'pw'); } }   // (with the separate power-jump button the ring lives on that button)
-  { const tb = $('tb'); if (!tb.classList.contains('hide') && !editMode) { const ps = b.pSpeed > 0, q = Math.round(clamp(ps ? b.pSpeed / (powLen() / 1000) : b.bcharge || 0, 0, 1) * 100); if (q !== S.tbq || ps !== S.tbpw || !!b.boost !== S.tbb) { S.tbq = q; S.tbpw = ps; S.tbb = !!b.boost; tb.style.setProperty('--p', q); tb.classList.toggle('rdy', (ps || q >= 100) && !b.boost); tb.classList.toggle('pw', ps); } } }
+  { const tb = $('tb'); if (!tb.classList.contains('hide') && !editMode) { const ps = b.pSpeed > 0, q = Math.round(clamp(ps ? b.pSpeed / (powLen(0) / 1000) : b.bcharge || 0, 0, 1) * 100); if (q !== S.tbq || ps !== S.tbpw || !!b.boost !== S.tbb) { S.tbq = q; S.tbpw = ps; S.tbb = !!b.boost; tb.style.setProperty('--p', q); tb.classList.toggle('rdy', (ps || q >= 100) && !b.boost); tb.classList.toggle('pw', ps); } } }
   const k = 1 - Math.exp(-7 * dt);
   { let tx = b.x; if (gIn) { const L = gIn.x0 * TS - 20, Rr = gIn.x1 * TS + 20; tx = Rr - L <= vw ? (L + Rr) / 2 : clamp(b.x, L + vw / 2, Rr - vw / 2); } S.camx += (tx - S.camx) * k; }
   { let ty = b.y + clamp(b.vy * 0.12, -60, 90); if (gIn) { const top = P.mgBoardR(gIn).y0 * TS - 80, bot = (gIn.y1 + 1) * TS; ty = (top + bot) / 2; if (bot - top > vh) ty = clamp(b.y, top + vh / 2, bot - vh / 2); }   // (the whole game in view, the billboard included; if it cannot all fit, it follows you)
@@ -13542,16 +13681,17 @@ function fogDraw(g, X, Y, z, cw, ch) {   // over a map drawn with X(tile x) / Y(
 }
 function fogShare() { if (!FOG.a) return 0; let n = 0; const a = FOG.a, cw = FOG.cw; for (let y = FOG_MT; y < FOG_MT + Math.ceil(S.world.H / FOG_C); y++) for (let x = FOG_MX; x < cw - FOG_MX; x++) if (a[y * cw + x] > 127) n++; return n / ((cw - 2 * FOG_MX) * Math.ceil(S.world.H / FOG_C)); }   // (how much of the map itself you have uncovered, 0 to 1)
 function mapCoins(g, X, Y, z, L, T, Rr, B, lod) {   // (v262) coins, diamonds, power-ups and jackpots still there (v264: lod 1 or 2 on the big map zoomed out: no coins; 2 no power-ups either)
-  const m = S.map, cs = m.coins; if (!cs || !cs.length) return;
-  if (!(lod > 0)) {
+  const m = S.map, cs = m.coins || [];
+  if (!(lod > 0) && (Rr - L) * (B - T) <= 60000) { const r = Math.max(0.8, Math.min(5, z * 0.22)), COL = ['', '#ffd23d', '#ffb02e', '#7af0ff'], PC = ['#7ff0ff', '#ff7ab8', '#ffd23d', '#ff9646'];   /* (v280: the places near the ground the rules fill, while the map shows a small enough stretch to look at them all) */
+    spotsIn((L - 1) * TS, (T - 1) * TS, (Rr + 1) * TS, (B + 1) * TS, it => { if (pkGone(it[3]) || buriedAt(it[0], it[1])) return; const k = it[2], x = X(it[0] / TS), y = Y(it[1] / TS), rr = k >= 3 ? r * 1.25 : r; g.fillStyle = k === 4 ? PC[it[4]] : COL[k]; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }); }
+  if (!(lod > 0) && cs.length) {
   const r = Math.max(0.8, Math.min(5, z * 0.22)), sq = r < 1.6, x0 = (L - 1) * TS; let lo = 0, hi = cs.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (cs[mid][0] < x0) lo = mid + 1; else hi = mid; }
   const COL = ['#ffd23d', '#ffb02e', '#7af0ff'];
   for (let k = 0; k < 3; k++) { g.fillStyle = COL[k]; if (!sq) g.beginPath();
-    for (let i = lo; i < cs.length; i++) { const q = cs[i], tx = q[0] / TS; if (tx > Rr + 1) break; const is = coinIs(i); if (!is || is === 3 || (is === 2 ? 2 : q[2] | 0) !== k) continue; const ty = q[1] / TS; if (ty < T - 1 || ty > B + 1) continue;
+    for (let i = lo; i < cs.length; i++) { const q = cs[i], tx = q[0] / TS; if (tx > Rr + 1) break; if (!coinIs(i) || (q[2] | 0) !== k) continue; const ty = q[1] / TS; if (ty < T - 1 || ty > B + 1) continue;
       if (pkGone('c' + i) || buriedAt(q[0], q[1])) continue; const x = X(tx), y = Y(ty), rr = k === 2 ? r * 1.25 : r;
       if (sq) g.fillRect(x - rr, y - rr, rr * 2, rr * 2); else { g.moveTo(x + rr, y); g.arc(x, y, rr, 0, TAU); } }
-    if (k === 0) { const tw = denNow().tw; if (tw && z > 2.5) for (let i = lo; i < cs.length; i++) { const q = cs[i], tx = (q[0] + P.TWIN_DX) / TS; if (tx > Rr + 1) break; if (!tw[i] || pkGone('x' + i)) continue; const ty = q[1] / TS; if (ty < T - 1 || ty > B + 1 || buriedAt(q[0] + P.TWIN_DX, q[1])) continue; const x = X(tx), y = Y(ty); if (sq) g.fillRect(x - r, y - r, r * 2, r * 2); else { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } } }   /* (v278: twins, once the map is zoomed in enough to tell them apart) */
     if (!sq) g.fill(); }
   }
   if (!(lod > 1)) try { const ps = allPowers(), pr = Math.max(1, Math.min(6, z * 0.26)); for (const p of ps) { if (pkGone(p[3])) continue; const tx = p[0] / TS, ty = p[1] / TS; if (tx < L - 1 || tx > Rr + 1 || ty < T - 1 || ty > B + 1) continue;
@@ -13992,6 +14132,11 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [280, 'Fuller maps and a steadier push', [['gcoin', 'A game can have more or fewer coins, diamonds and power-ups lying about, in private games too.'],
+    ['ball', 'A ball you push stays in front of you: it no longer rolls over or under you.'],
+    ['fly', 'The jetpack has its own timer ring. Display can turn the timers round your ball off.'],
+    ['edit', 'The bar of power-ups you have can be moved when you lay out your screen.'],
+    ['dev', 'Dev tools are sorted by what they reach and say Saved. Make your own holidays, days before and after.']]],
   [279, 'Holiday gifts, a better jetpack, and fixes', [['gem', 'Holidays come with a big pop-up saying what you got. Christmas is the big one.'],
     ['up', 'The jetpack shows on your ball, smokes, and counts down on the jump button.'],
     ['map', 'Play a new map opens on eight maps to look at.'],

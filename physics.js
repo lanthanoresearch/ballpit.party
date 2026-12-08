@@ -221,8 +221,14 @@
     if (hx !== undefined && (hx || hy) && nx * hx + ny * hy < 0) { const hl = Math.hypot(hx, hy), ux = hx / hl, uy = hy / hl; let k = 0, hit = true;
       while (hit && k < 96) { k += 2; const qx = b.x + ux * k, qy = b.y + uy * k; hit = d.k === 'b' ? !!circBox(shapeOf(d), qx, qy, R) : Math.hypot(qx - d.x, qy - d.y) < R + d.r; }
       if (!hit && !boxHits(w, b.x + ux * k, b.y + uy * k, R - 3, R - 3)) { b.x += ux * k; b.y += uy * k; const v = b.vx * ux + b.vy * uy; if (v < 0) { b.vx -= v * ux; b.vy -= v * uy; } return true; } }
+    /* (v280) on the ground beside something round you are put back along the ground, level, until the two just touch. The straight way out of a ball bigger than
+       yours points down into the ground (and out of a smaller one, up): you stayed half inside it, it was then pushed out of you up that same slope, and a ball
+       held back by the server rolled up over you, or was pressed under you. And you keep the thing's own pace instead of stopping dead */
+    const dvx = d.vx || 0, dvy = d.vy || 0;
+    if (d.k !== 'b' && b.ground && Math.abs(nx) > 0.5) { const dy = b.y - d.y, rr = R + d.r, sx = nx < 0 ? -1 : 1, qx = d.x + sx * (Math.sqrt(Math.max(0, rr * rr - dy * dy)) + 0.01);
+      if (Math.abs(qx - b.x) < 90 && !boxHits(w, qx, b.y, R - 3, R - 3)) { b.x = qx; if ((b.vx - dvx) * sx < 0) b.vx = dvx; return true; } }
     if (!boxHits(w, b.x + nx * pen, b.y + ny * pen, R - 3, R - 3)) { b.x += nx * pen; b.y += ny * pen; }
-    const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= vn * nx; b.vy -= vn * ny; } return true;
+    const vn = (b.vx - dvx) * nx + (b.vy - dvy) * ny; if (vn < 0) { b.vx -= vn * nx; b.vy -= vn * ny; } return true;   /* (v280: against how the thing itself is moving: pushed along at its pace, you are not stopped) */
   }
   function outOfBall(w, b, skip) {   // shown the server's picture: nothing is ever drawn inside your own ball (the server keeps everything out of it too, only a moment later on a slow connection)
     const L = w.cand || w.dyn;
@@ -2573,26 +2579,82 @@
      DEF_OFF: things that are off until the key holder turns them on. ---------- */
   const KINDS_MAX = 8, ITEM_KIND = { box0: 0, box1: 1, ball1: 2, ball2: 3, ball0: 7, spring0: 5, spring: 6, boxt: 8 }, DEF_OFF = { boxt: 1, gems: 1 };
   const itemOff = (cfg, id) => !!cfg && (!!(cfg.off && cfg.off[id]) || (!!DEF_OFF[id] && !(cfg.on && cfg.on[id])));
-  /* (v278) what lies around the public map, by the game's rules (cfg.den, cfg.nw, cfg.jk): how many of the map's coins (c, 0 to 200 %: over 100, some plain coins have a twin beside them, key x<n>), diamonds (g) and
-     power-ups (p, both 0 to 400 %: over 100, some coins become diamonds or power-ups) and jackpots (j, 0 to 300 %: over 100, more of the spots a map keeps for them are used, as far as it has any: jackHow) are there, what a coin is worth (w),
-     how many minutes until something taken is back (b). The same answer on the server and on every device: it only depends on the spot's number. */
-  const POW_IDS = ['pu0', 'pu1', 'pu2', 'pu3'], DEN_DEF = { c: 100, g: 100, p: 100, j: 100, w: 1, b: 10, uc: 100, ug: 100, t: 60 }, DEN_LIM = { c: [0, 200], g: [0, 400], p: [0, 400], j: [0, 300], w: [1, 100], b: [1, 30], uc: [0, 1000], ug: [0, 1000], t: [15, 600] };   /* (uc, ug: coins and diamonds found in the ground, % of the usual; t: how many seconds a power-up lasts) */
-  const denOf = cfg => { const d = (cfg && cfg.den) || {}, r = {}; for (const k in DEN_DEF) { const v = d[k] === null || d[k] === undefined || d[k] === '' ? NaN : +d[k]; r[k] = Number.isFinite(v) ? Math.max(DEN_LIM[k][0], Math.min(DEN_LIM[k][1], Math.round(v))) : DEN_DEF[k]; } return r; };
-  const denPlain = d => d.c === 100 && d.g === 100 && d.p === 100, TWIN_DX = 20;
-  const spotTwin = (den, i, kind) => den.c > 100 && !kind && dh('dt', i) < (den.c - 100) / 100 && spotIs(den, i, 0) === 1;   // (a second coin beside a plain coin of the map, TWIN_DX px to its right)
-  const dh = (s, i) => (hash32(s + i) % 10000) / 10000;
-  function spotIs(den, i, kind) {   // a coin spot of the map: 0 nothing there, 1 what the map put there, 2 a diamond instead, 3 a power-up instead
-    if (kind === 2) return dh('dg', i) < den.g / 100 ? 1 : 0;
-    if (!kind) { const h = dh('dx', i); let lo = 0; if (den.p > 100) { lo = (den.p - 100) / 100 * 0.012; if (h < lo) return 3; } if (den.g > 100 && h >= lo && h < lo + (den.g - 100) / 100 * 0.012) return 2; }
-    return dh('dc', i) < den.c / 100 ? 1 : 0;
+  /* (v280) what lies around a map, by the game's rules (cfg.den, cfg.pm, cfg.jk). The same in every game, public or private.
+     Coins, diamonds and power-ups each either lie where the map itself put them (the rule is -1, how the game comes) or fill a share of every place one can
+     be (0 to 100): a place is open air with ground one, two or three blocks under it (spotFree), anywhere on the map. One place in five is kept for
+     power-ups, one in ten for diamonds, the rest for coins (spotClass), so the three never get in each other's way and 100 % of all three fills every
+     place. fc, fg, fp: that share. fj: jackpots, a share of the spots a map keeps for them (-1: the map's own number). dc, dg: coins and diamonds in the
+     ground, a share of every block of the map's own dirt (-1: the usual odds). w: what a coin is worth; gw: how many diamonds a diamond is; t: seconds a
+     power-up lasts; rc, rg, rp, rj: seconds until a coin, a diamond, a power-up, a jackpot is back after it is taken (0: not for the rest of the game).
+     The same answer on the server and on every device: it only depends on the block and the rules. */
+  const POW_IDS = ['pu0', 'pu1', 'pu2', 'pu3'], NEVER_MS = 3650 * 86400000;
+  const DEN_DEF = { fc: 100, fg: 100, fp: 100, fj: 100, dc: 100, dg: 100, w: 1, gw: 1, t: 60, t0: -1, t1: -1, t3: -1, rc: 600, rg: 600, rp: 600, rj: 1800 };   /* (fc, fg, fp, fj, dc, dg: how many coins, diamonds, power-ups and jackpots a map has, and coins and diamonds in its ground, as a share of the usual: 100 is what each map made, 25 a quarter, 400 four times, 0 none. t0, t1, t3: how long sushi, flowers and the jetpack last by themselves; -1: as long as every power-up, t) */
+  const DEN_LIM = { fc: [0, 400], fg: [0, 400], fp: [0, 400], fj: [0, 400], dc: [0, 400], dg: [0, 400], w: [1, 100], gw: [1, 20], t: [15, 600], t0: [-1, 600], t1: [-1, 600], t3: [-1, 600], rc: [0, 10800], rg: [0, 10800], rp: [0, 10800], rj: [0, 10800] };
+  const denOf = cfg => { const d = (cfg && cfg.den) || {}, r = {}; for (const k in DEN_DEF) { const v = d[k] === null || d[k] === undefined || d[k] === '' ? NaN : +d[k]; r[k] = Number.isFinite(v) ? Math.max(DEN_LIM[k][0], Math.min(DEN_LIM[k][1], Math.round(v))) : DEN_DEF[k]; }
+    for (const k of ['rc', 'rg', 'rp', 'rj']) if (r[k] > 0 && r[k] < 10) r[k] = 10; for (const k of ['t0', 't1', 't3']) if (r[k] >= 0 && r[k] < 15) r[k] = 15; return r; };
+  const powSecs = (den, ty) => { const v = den ? den['t' + ty] : -1; return v >= 15 ? v : den ? den.t : 60; };   // (how long power-up ty lasts: its own time, or the one for them all)
+  const denPlain = d => d.fc <= 100 && d.fg <= 100 && d.fp <= 100;   // (nothing lies anywhere but where each map placed it)
+  const dh = (s, i) => (hash32(s + i) % 10000) / 10000;   // (a number from 0 to 1 for a name and a number)
+  const ih = (a, b, salt) => { let h = Math.imul(a + 0x9E3779B9 | 0, 0x85EBCA6B) ^ Math.imul(b + salt * 0x632BE5AB | 0, 0xC2B2AE35); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };   // (a number from 0 to 1 for a block, quick, the same everywhere)
+  /* (v280) More than the usual, kept tidy. The map is cut into patches (PW by PH blocks). Coins are added a patch at a time, as a row that follows the ground:
+     every block or every other one of the patch (its own choice), one or two blocks up (its own choice). The more is asked for, the more patches have their
+     row, and then a second row over the first: longer trails and thicker clumps, never a loose scatter. Patches that hold some of the map's own coins, or lie
+     beside one, come first, so what the map made grows before anything turns up in empty country. A diamond or a power-up is one to a patch, at its own
+     column: a diamond three blocks up (over the row), a power-up two. Nothing is put on a block where the map already put something, in the ground, in water
+     or lava, or more than three blocks over the ground. How many patches are used is worked out for each map so the amounts come out right (spotT): at Twice
+     as many again as the map's own, at 4 times three times as many again (diamonds and power-ups count as at least 1 to every 170 and 80 coins).
+     What is there at Twice is still there at 4 times. Fewer than the usual: whole patches of the map's own are left out (ownOn, ownPow), so the rows and
+     arcs that stay are whole, and the same ones for everybody */
+  const PW = 10, PH = 8, DIG_C = 0.085, DIG_G = 0.006, B_LATE = 0.3;
+  const patchOf = (tx, ty) => Math.floor(ty / PH) * 4096 + Math.floor(tx / PW);
+  function spotUp(grid, W, H, tx, ty) {   // how far over the ground this block of open air is: 1, 2 or 3; 0 when nothing can lie here
+    if (tx < 1 || tx >= W - 1 || ty < 1 || ty >= H - 1 || grid[ty * W + tx] !== 0) return 0;
+    for (let d = 1; d <= 3; d++) { if (ty + d >= H) return 0; const t = grid[(ty + d) * W + tx]; if (t === 1 || t === 3 || t === 4) return d; if (t !== 0) return 0; } return 0;
   }
+  function spotRaw(I, cx, cy, tx, d) {   // what a patch would put at a block d over the ground: 0 nothing, 1 the first row of coins, 2 the second, 3 its diamond, 4 its power-up
+    if (d === 2 && tx === cx * PW + Math.floor(ih(cx, cy, 41) * PW)) return 4;
+    if (d === 3 && tx === cx * PW + Math.floor(ih(cx, cy, 43) * PW)) return 3;
+    const hr = ih(cx, cy, 45) < 0.5 ? 1 : 2; if (ih(cx, cy, 47) < 0.4 && (tx & 1)) return 0; return d === hr ? 1 : d === hr + 1 ? 2 : 0;
+  }
+  function spotInfo(map, grid, W, H) {   // worked out once a map: where the map's own things are, and how much every patch could hold
+    if (map._si && map._siW === W) return map._si; const occ = new Set(), own = new Set(); let coins = 0, gems = 0;
+    for (const c of map.coins || []) { const tx = Math.floor(c[0] / TS), ty = Math.floor(c[1] / TS); occ.add(ty * W + tx); own.add(patchOf(tx, ty)); if ((c[2] | 0) === 2) gems++; else coins++; }
+    for (const q of map.powers || []) occ.add(Math.floor(q[1] / TS) * W + Math.floor(q[0] / TS));
+    const I = { occ, own, coins, gems, pow: (map.powers || []).length, T: {} }, cells = new Map(); let nP = 0, nG = 0;
+    for (let tx = 1; tx < W - 1; tx++) { let d = -1; const cx = Math.floor(tx / PW);
+      for (let ty = H - 1; ty >= 1; ty--) { const t = grid[ty * W + tx]; if (t === 1 || t === 3 || t === 4) { d = 0; continue; } if (t !== 0) { d = -1; continue; } if (d < 0) continue; d++; if (d > 3 || ty >= H - 1 || occ.has(ty * W + tx)) continue;
+        const cy = Math.floor(ty / PH), k = spotRaw(I, cx, cy, tx, d); if (!k) continue; if (k === 4) { nP++; continue; } if (k === 3) { nG++; continue; }
+        const id = cy * 4096 + cx; let e = cells.get(id); if (!e) { e = [spotRank(I, cx, cy), 0, 0]; cells.set(id, e); } e[k]++; } }
+    const L = [...cells.values()].sort((a, b) => a[0] - b[0]), n = L.length, r = new Float64Array(n), a = new Float64Array(n + 1), b = new Float64Array(n + 1);
+    for (let k = 0; k < n; k++) { r[k] = L[k][0]; a[k + 1] = a[k] + L[k][1]; b[k + 1] = b[k] + L[k][2]; }
+    I.r = r; I.a = a; I.b = b; I.nP = nP; I.nG = nG;
+    try { Object.defineProperty(map, '_si', { value: I, writable: true, enumerable: false, configurable: true }); Object.defineProperty(map, '_siW', { value: W, writable: true, enumerable: false, configurable: true }); } catch (e) {} return I;
+  }
+  const spotRank = (I, cx, cy) => ih(cx, cy, 49) * (I.own.has(cy * 4096 + cx) ? 0.25 : I.own.has(cy * 4096 + cx - 1) || I.own.has(cy * 4096 + cx + 1) ? 0.5 : 1);   // (when a patch gets its row: the lower, the sooner. By the map's own coins first)
+  function spotT(I, den) {   // how far down the list of patches to go for these amounts: [coins, diamonds, power-ups]
+    const key = den.fc + '|' + den.fg + '|' + den.fp; let T = I.T[key]; if (T) return T; const r = I.r, n = r.length;
+    const upTo = t => { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (r[m] < t) lo = m + 1; else hi = m; } return lo; }, cnt = t => I.a[upTo(t)] + I.b[upTo(t * B_LATE)];
+    let tc = 0; const want = (den.fc - 100) / 100 * I.coins; if (den.fc > 100 && want > 0) { let lo = 0, hi = 1 / B_LATE; if (cnt(hi) <= want) tc = hi; else { for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (cnt(m) < want) lo = m; else hi = m; } tc = hi; } }
+    T = [tc, den.fg > 100 ? Math.min(1, (den.fg - 100) / 100 * Math.max(I.gems, I.coins / 170) / Math.max(1, I.nG)) : 0, den.fp > 100 ? Math.min(1, (den.fp - 100) / 100 * Math.max(I.pow, I.coins / 80) / Math.max(1, I.nP)) : 0];
+    const ks = Object.keys(I.T); if (ks.length > 12) delete I.T[ks[0]]; I.T[key] = T; return T;
+  }
+  const inGames = (games, tx, ty, pad) => { if (games) for (const g of games) if (tx >= g.x0 - pad && tx <= g.x1 + pad && ty >= g.y0 - pad - 4 && ty <= g.y1 + pad) return true; return false; };   // (in or right by a mini game: nothing lies there)
+  function spotThere(map, grid, W, H, games, den, tx, ty) {   // what the rules add at a block: 0 nothing, 1 a coin, 2 a five, 3 a diamond, 4 a power-up. The one answer for the server and every device
+    if (den.fc <= 100 && den.fg <= 100 && den.fp <= 100) return 0; const d = spotUp(grid, W, H, tx, ty); if (!d) return 0;
+    const I = spotInfo(map, grid, W, H), cx = Math.floor(tx / PW), cy = Math.floor(ty / PH), k = spotRaw(I, cx, cy, tx, d); if (!k || I.occ.has(ty * W + tx)) return 0; const T = spotT(I, den);
+    let out = 0; if (k === 4) out = ih(cx, cy, 51) < T[2] ? 4 : 0; else if (k === 3) out = ih(cx, cy, 53) < T[1] ? 3 : 0; else if (T[0] > 0 && spotRank(I, cx, cy) < (k === 1 ? T[0] : T[0] * B_LATE)) out = tx === cx * PW + Math.floor(ih(cx, cy, 55) * PW) && ih(cx, cy, 57) < 0.3 ? 2 : 1;
+    return out && !inGames(games, tx, ty, 2) ? out : 0;
+  }
+  const ownOn = (den, kind, x, y) => { const m = kind === 2 ? den.fg : den.fc; return m >= 100 || ih(Math.floor(x / TS / PW), Math.floor(y / TS / PH), kind === 2 ? 93 : 91) * 100 < m; };   // (a coin, five or diamond the map itself placed at x, y (kind 0, 1, 2): is it there. A whole patch of them stays or goes)
+  const ownPow = (den, x, y) => den.fp >= 100 || ih(Math.floor(x / TS / PW), Math.floor(y / TS / PH), 97) * 100 < den.fp;   // (and one of the map's own power-ups)
+  const backMs = (den, cls) => { const s = cls === 'j' ? den.rj : cls === 'p' ? den.rp : cls === 'g' ? den.rg : den.rc; return s > 0 ? s * 1000 : NEVER_MS; };   // (how long until a taken coin 'c', diamond 'g', power-up 'p' or jackpot 'j' is back)
   function digKind(den, base, seed, tx, ty) {   // what digging a block of the map's own dirt gives: 0 nothing, 1 a coin, 2 a five, 3 a diamond. base: what the map says (the usual odds: 6.4 %, 2 %, 0.6 %)
-    if (den.uc === 100 && den.ug === 100) return base; const u = (hash32('ug' + (seed >>> 0) + ':' + tx + ',' + ty) % 100000) / 100000, pg = 0.006 * den.ug / 100, pf = 0.02 * den.uc / 100, pc = 0.064 * den.uc / 100;
-    return u < pg ? 3 : u < pg + pf ? 2 : u < pg + pf + pc ? 1 : 0;
+    let k = base; const s = seed & 255;
+    if (k === 3) { if (den.dg < 100 && ih(tx, ty, 53 + s) * 100 >= den.dg) k = 0; } else if (k) { if (den.dc < 100 && ih(tx, ty, 71 + s) * 100 >= den.dc) k = 0; }   /* (fewer than usual: some blocks that had something are empty) */
+    if (!k) { if (den.dg > 100 && ih(tx, ty, 59 + s) < (den.dg - 100) / 100 * DIG_G) k = 3; else if (den.dc > 100 && ih(tx, ty, 73 + s) < (den.dc - 100) / 100 * DIG_C) k = ih(tx, ty, 83) < 0.24 ? 2 : 1; }   /* (more: empty blocks get some, as many again as usual for every 100 over) */
+    return k;
   }
-  const powOn = (den, i) => den.p >= 100 || dh('dp', i) < den.p / 100;   // (one of the map's own power-ups: is it there)
-  const jackHow = (den, n, max) => den.j <= 100 ? n : Math.min(max, Math.ceil(n * den.j / 100));   // (how many jackpots a map shows: n is its own number, max how many spots it has for them)
-  const jackOn = (den, i, seed) => den.j >= 100 || dh('dj' + (seed >>> 0) + ':', i) < den.j / 100;
+  const jackHow = (den, n, max) => Math.max(0, Math.min(max, den.fj === 100 ? n : Math.round(n * den.fj / 100)));   // (how many jackpots a map shows: n is its own number, max how many places it has for them)
   /* how common each power-up is around a map (cfg.pm: a share of 0 to 10 for each of POW_IDS; 0: never). Left as it comes (POW_MIX), a map's power-ups are
      the sushi and flowers the map made, with a parachute and a jetpack each at one spot in nine */
   const POW_MIX = [4, 4, 1, 1];
@@ -2677,14 +2739,24 @@
     if (h.nth) { const [m, wd, n] = h.nth; let dn; if (n > 0) { const first = dayNo(y, m, 1), w0 = new Date(first * 864e5).getUTCDay(); dn = first + ((wd - w0 + 7) % 7) + 7 * (n - 1); } else { const last = dayNo(y, m + 1, 0), w1 = new Date(last * 864e5).getUTCDay(); dn = last - ((w1 - wd + 7) % 7); } return dn + (h.plus || 0); }
     return null;
   }
-  const holSet = (cfg, h) => { const d = h.big ? HOL_DEF.big : HOL_DEF.small, o = (cfg && cfg.h && cfg.h[h.id]) || {}; return { on: o.on === undefined ? (h.def ? 1 : 0) : (o.on ? 1 : 0), c: o.c === undefined ? d.c : o.c, g: o.g === undefined ? d.g : o.g, ul: o.ul ? 1 : 0, uld: o.uld === undefined ? (h.uld ? 1 : 0) : (o.uld ? 1 : 0), len: o.len === undefined ? d.len : o.len }; };   /* (v279: on only if it is one of the big American ones, until turned on; uld: unlimited money on the day itself, the gift on the other days) */   // what a holiday gives: its own setting, or the usual
-  function holWindow(h, set, y) { const dn = holDay(h, y); if (dn === null) return null; const len = Math.max(1, Math.min(14, set.len | 0)); return [dn - Math.floor((len - 1) / 2), dn + Math.ceil((len - 1) / 2), dn]; }   // (a week: three days before to three after)
+  /* what a holiday gives: its own setting, or the usual. (v279) on only if it is one of the big American ones, until turned on. (v280) bf / af: how many days
+     before and after its own day it runs (0 to 14; older settings say len, days in all, shared out either side); c, g, ul: the gift or unlimited money on
+     those days; dm: what the day itself gives, 'g' its own gift (dc, dg) or 'u' unlimited money (older settings: uld, or ul for the whole time) */
+  const holSet = (cfg, h) => { const d = h.big ? HOL_DEF.big : HOL_DEF.small, o = (cfg && cfg.h && cfg.h[h.id]) || {}, n = (v, a) => Math.max(0, Math.min(14, v === undefined ? a : v | 0)), len = Math.max(1, Math.min(29, o.len === undefined ? d.len : o.len | 0)),
+    bf = n(o.bf, Math.floor((len - 1) / 2)), af = n(o.af, Math.ceil((len - 1) / 2)), c = o.c === undefined ? d.c : o.c, g = o.g === undefined ? d.g : o.g, ul = o.ul ? 1 : 0, uld = o.uld === undefined ? (h.uld ? 1 : 0) : (o.uld ? 1 : 0), dm = o.dm === 'g' || o.dm === 'u' ? o.dm : '';
+    return { on: o.on === undefined ? (h.def ? 1 : 0) : (o.on ? 1 : 0), c, g, ul, uld, len: bf + af + 1, bf, af, dm, dc: o.dc === undefined ? c : o.dc, dg: o.dg === undefined ? g : o.dg, du: dm ? (dm === 'u' ? 1 : 0) : (uld || ul ? 1 : 0) }; };   /* (du: unlimited money on the day itself) */
+  /* (v280) holidays the owner made: a name and a day of the year, kept with the holiday settings (cfg.my). They work like every other one: on, a gift or unlimited money, how many days */
+  const HOL_MY_MAX = 30, MDAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const holMyOf = L => { const r = [], seen = {}; if (Array.isArray(L)) for (const q of L) { if (r.length >= HOL_MY_MAX || !q || typeof q !== 'object') continue; const id = String(q.id || ''), m = Math.floor(+q.m), d = Math.floor(+q.d), nm = String(q.nm || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      if (!/^my[0-9]{1,4}$/.test(id) || seen[id] || !nm || !(m >= 1 && m <= 12) || !(d >= 1 && d <= MDAYS[m - 1])) continue; seen[id] = 1; r.push({ id, nm, m, d }); } return r; };
+  const holAll = cfg => { const my = cfg && Array.isArray(cfg.my) ? cfg.my : []; return my.length ? HOLS.concat(my.map(q => ({ id: q.id, nm: q.nm, m: q.m, d: q.d, def: 1, mine: 1 }))) : HOLS; };   // (every holiday: the game's own and the owner's)
+  function holWindow(h, set, y) { const dn = holDay(h, y); if (dn === null) return null; return [dn - set.bf, dn + set.af, dn]; }   // (a week: three days before to three after)
   function holNow(cfg, y, m, d) {   // the holiday event going on that day (cfg: the dev's holiday settings), or null. Two at once: the one whose own day is nearest
     if (!cfg || cfg.on === 0) return null; const today = dayNo(y, m, d); let best = null, bd = 99;
-    for (const h of HOLS) { const set = holSet(cfg, h); if (!set.on) continue; for (const yy of [y - 1, y, y + 1]) { const w = holWindow(h, set, yy); if (!w || today < w[0] || today > w[1]) continue; const dist = Math.abs(today - w[2]); if (dist < bd) { bd = dist; const day = !set.ul && set.uld && today === w[2]; best = { id: h.id, y: yy, nm: h.nm, c: set.c, g: set.g, ul: set.ul || day ? 1 : 0, ud: day ? 1 : 0, to: w[1] - today }; } } }
+    for (const h of holAll(cfg)) { const set = holSet(cfg, h); if (!set.on) continue; for (const yy of [y - 1, y, y + 1]) { const w = holWindow(h, set, yy); if (!w || today < w[0] || today > w[1]) continue; const dist = Math.abs(today - w[2]); if (dist < bd) { bd = dist; const day = today === w[2]; best = { id: h.id, y: yy, nm: h.nm, c: day && set.dm === 'g' ? set.dc : set.c, g: day && set.dm === 'g' ? set.dg : set.g, ul: (day ? set.du : set.ul) ? 1 : 0, ud: day && set.du && !set.ul ? 1 : 0, to: w[1] - today }; } } }
     return best;
   }
-  const api = { POW_IDS, DEN_DEF, DEN_LIM, denOf, denPlain, spotIs, spotTwin, TWIN_DX, digKind, powOn, jackOn, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 279, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 280, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
