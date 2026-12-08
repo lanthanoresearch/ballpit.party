@@ -194,6 +194,7 @@
   #touch #tb svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   #touch #tb.rdy{border-color:#fff;box-shadow:0 0 0 4px rgba(255,210,61,.55),0 0 22px rgba(255,210,61,.9);animation:rdy .55s ease-in-out infinite alternate}
   @keyframes rdy{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.09)}}
+  #touch #tj.jet{border-color:#fff;box-shadow:0 0 0 3px rgba(20,14,30,.5),0 0 18px rgba(255,150,70,.9);background:conic-gradient(rgba(255,150,70,.95) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
   #touch #tb.pw,#touch #tj.pw,#touch2 #ts.pw{border-color:#fff;box-shadow:0 0 0 3px rgba(20,14,30,.5),0 0 18px var(--pwc)}#touch #tb.pw{--pwc:rgba(127,240,255,.9);background:conic-gradient(rgba(127,240,255,.92) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}#touch #tj.pw,#touch2 #ts.pw{--pwc:rgba(255,122,184,.9);background:conic-gradient(rgba(255,122,184,.92) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
   #joy{position:fixed;z-index:3;width:0;height:0;pointer-events:none}
   #joy .jb{position:absolute;left:-54px;top:-54px;width:108px;height:108px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12)}
@@ -1179,6 +1180,7 @@ html.mfull #admModal .amcard{zoom:1;width:100%;max-width:100%;height:100%;max-he
 .amcard{width:min(480px,100%);max-height:min(720px,calc(100dvh - 24px))}
 .amview{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto}
 #amOneView{overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.amonecard #amOneView{overflow:visible;overscroll-behavior:auto;flex:none}   /* (v279: in its own window the window scrolls, not this. A box that may scroll but has nothing to scroll, inside one that has, swallows every swipe: the page could not be scrolled at all on a small phone) */
 .amtabs{display:flex;gap:6px}
 .amtabs button{flex:1 1 0;min-width:0;min-height:34px;box-sizing:border-box;font:inherit;font-size:14px;padding:6px 8px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .amtabs button.on{background:#3a2f63;border-color:#e8dcc0}
@@ -1478,7 +1480,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 .devmenu .devrow.danger{border-color:#ff5b4a}.devmenu .devrow.danger .msic,.devmenu .devrow.danger b{color:#ff8a7a}.devmenu .devrow:disabled{opacity:.5}
 #devWin,#holOne,#admOne{z-index:16;background:rgba(10,8,16,.72)}#holOne{z-index:17}#welMsg{z-index:19;background:rgba(10,8,16,.72)}
 .dwcard{display:flex;flex-direction:column;max-height:min(88vh,760px);width:min(520px,100%)}.dwbody{overflow-y:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px;overscroll-behavior:contain}
-.dwbody .devsec{display:flex;flex-direction:column;gap:8px}.dwbody h4{margin:6px 0 0}.amonecard #amOneSlot{overflow-y:auto;min-height:0;flex:1;overscroll-behavior:contain}.amonecard{display:flex;flex-direction:column;max-height:min(90vh,820px)}
+.dwbody .devsec{display:flex;flex-direction:column;gap:8px;flex:none}.dwbody .nflist{flex:none;overflow:visible;max-height:none}   /* (v279: a list inside a Dev tools window is part of the window's own scroll. As its own little scroll area it was squeezed to nothing by what stands above it, and the holidays could not be scrolled at all) */
+.dwbody h4{margin:6px 0 0}.amonecard #amOneSlot{overflow-y:auto;min-height:0;flex:1;overscroll-behavior:contain}.amonecard{display:flex;flex-direction:column;max-height:min(90vh,820px)}
 .rlfld{display:flex;flex-direction:column;gap:4px;font-size:13px}.rlfld>span{opacity:.8}.rlfld input,.rlfld textarea{font:inherit;font-size:16px;color:inherit;background:rgba(0,0,0,.3);border:2px solid var(--line);border-radius:12px;padding:8px 10px;resize:vertical;min-width:0}
 .rlbtns{display:flex;flex-wrap:wrap;gap:6px}.rlbtns .btn{flex:1 1 auto}
 .dnrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:14px}.dnrow>span{display:flex;align-items:center;gap:8px;min-width:0}
@@ -1494,7 +1497,18 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 .holall{display:flex;flex-wrap:wrap;gap:8px}.holall label{display:flex;align-items:center;gap:6px;flex:1 1 110px;min-width:0;font-size:13px}.holall input{flex:1;min-width:0;width:0;height:38px;padding:0 8px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:inherit;font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
 .hollist{display:flex;flex-direction:column;gap:6px}.hollist .holrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:2px solid rgba(232,220,192,.35);border-radius:14px;background:#2c2644;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
 .hollist .holrow b{display:block;font-weight:400;font-size:16px}.hollist .holrow small{display:block;font-size:12px;opacity:.8;font-family:system-ui,sans-serif}.hollist .holrow .hg{font-size:12px;font-family:system-ui,sans-serif;text-align:right;opacity:.9;white-space:nowrap}
+.hollist .holsub{font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.75;margin:8px 2px 0}.hollist .holsub:first-child{margin-top:0}
 .hollist .holrow.off{opacity:.55}.hollist .holrow.now{border-color:var(--accent,#ffd23d)}.hollist .holrow.own .hg{color:var(--accent,#ffd23d)}
+#holGift{z-index:19;background:rgba(10,8,16,.8)}
+.hgcard{width:min(540px,100%);text-align:center;border-color:#ffd23d!important;box-shadow:0 0 0 3px rgba(22,16,12,.7),0 14px 40px rgba(0,0,0,.6),0 0 70px rgba(255,210,61,.32)!important;padding:24px 20px 18px;animation:popin .38s cubic-bezier(.2,1.5,.4,1)}
+.hgtop{font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:#ffd23d;font-weight:700}
+.hgcard h3{font-size:clamp(28px,7.5vw,42px);margin:6px 0 14px;line-height:1.08;overflow-wrap:anywhere}
+.hggot{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.hgamt{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1 1 130px;max-width:220px;padding:14px 12px 10px;border-radius:18px;background:rgba(255,210,61,.1);border:2px solid rgba(255,210,61,.55)}
+.hgamt svg{width:36px;height:36px}.hgamt b{font-size:clamp(30px,9vw,42px);font-variant-numeric:tabular-nums;line-height:1}.hgamt small{opacity:.85;font-size:15px}
+.hgul{display:block;font-size:clamp(22px,6vw,30px);color:#ffd23d;padding:12px 14px;border-radius:18px;background:rgba(255,210,61,.1);border:2px solid rgba(255,210,61,.55)}
+.hgwhy{font-size:16.5px;line-height:1.38;margin-bottom:16px}.hgwhy small{display:block;opacity:.75;font-size:14px;margin-top:4px}
+.hgcard .btns .go{font-size:18px;min-height:48px}
 .welcard{width:min(440px,100%);text-align:center}.welcard h3{margin:0 0 8px}.weltx{font-size:17px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow-y:auto;margin-bottom:12px}
 .prrow{grid-template-columns:34px minmax(0,1fr) 92px 82px 30px 52px!important}.prrow .prsw{display:flex;align-items:center;justify-content:flex-end;padding:0;margin:0;border:0;background:none;min-height:0}.prrow.isoff .pn,.prrow.isoff .prc,.prrow.isoff .prg{opacity:.45}
 @media (max-width:520px){.prrow{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 26px 52px!important;grid-template-areas:"ic nm nm nm sw" "ic c g rb sw";row-gap:4px}.prrow .sico{grid-area:ic;align-self:start}.prrow .pn{grid-area:nm}.prrow .prc{grid-area:c}.prrow .prg{grid-area:g}.prrow .prb{grid-area:rb}.prrow .prsw{grid-area:sw}}
@@ -1521,7 +1535,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 278; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 279; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2145,7 +2159,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
         <button class="msrow devrow" id="admPlayers" type="button"><span class="msic" data-ic="users"></span><span class="mst"><b>Players</b><small id="admPlN">Everybody, who is on, your friends, who was here lately, who is banned</small></span><span class="mschev" data-ic="right"></span></button>
       <button class="msrow devrow kingonly" type="button" data-dev="team"><span class="msic" data-ic="crown"></span><span class="mst"><b>Dev team</b><small id="devSub_team">Who is a dev, and what each may do</small></span><span class="mschev" data-ic="right"></span></button>
         <div class="devgrp kingonly">The game</div>
-      <button class="msrow devrow kingonly" type="button" data-dev="pub"><span class="msic" data-ic="globe"></span><span class="mst"><b>The public game</b><small id="devSub_pub">Its shroud and money</small></span><span class="mschev" data-ic="right"></span></button>
+      <button class="msrow devrow kingonly" type="button" data-dev="pub"><span class="msic" data-ic="globe"></span><span class="mst"><b>The public game</b><small id="devSub_pub">Shroud, money, cheat codes, mini games, time of day</small></span><span class="mschev" data-ic="right"></span></button>
       <button class="msrow devrow kingonly" id="pgPrices" type="button"><span class="msic" data-ic="gcoin"></span><span class="mst"><b>Things and prices</b><small id="pgPriceN">Turn anything off, and set what it costs</small></span><span class="mschev" data-ic="right"></span></button>
       <button class="msrow devrow kingonly" type="button" data-dev="den"><span class="msic" data-ic="spark"></span><span class="mst"><b>Coins, diamonds and power-ups</b><small id="devSub_den">How many lie around the map, and what jackpots hold</small></span><span class="mschev" data-ic="right"></span></button>
       <button class="msrow devrow kingonly" type="button" data-dev="priv"><span class="msic" data-ic="lock"></span><span class="mst"><b>Private games and cheats</b><small id="devSub_priv">What players may switch on for themselves</small></span><span class="mschev" data-ic="right"></span></button>
@@ -2167,6 +2181,9 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
         <div class="small dim">For everybody in the public game, and kept until you change it back.</div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Shroud the map</b><small>On: each player uncovers the map as they go. Off: everybody sees the whole public map from the start</small></span></span><input type="checkbox" id="pgShroud"><i></i></label>
         <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Unlimited coins and diamonds</b><small>Nobody in the public game runs out of money, whatever they build</small></span></span><input type="checkbox" id="pgUnl"><i></i></label>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="key"></span><span><b>Cheat codes</b><small>Off: no code works in the public game, and ones typed earlier stop</small></span></span><input type="checkbox" id="pgCheat"><i></i></label>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Everybody can build mini games</b><small>And take them away, without the games code</small></span></span><input type="checkbox" id="pgMg"><i></i></label>
+        <label class="dnrow"><span><span data-ic="clock"></span>Time of day</span><select id="pgTod"><option value="live">Follows the clock</option><option value="morning">Always morning</option><option value="midday">Always midday</option><option value="night">Always night</option></select></label>
         
       </div></div>
         <div class="devsec" data-sec="priv" id="devPrivBox">
@@ -2201,10 +2218,11 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
         <div class="devsec" data-sec="hol" id="devHolBox">
           <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Holiday events</b><small>On a holiday everybody in the public game gets a gift at the start of each game there, or unlimited money</small></span></span><input type="checkbox" id="rlHolOn"><i></i></label>
           <div class="amnote" id="holNow"></div>
-          <div class="amsubh">Set every holiday to the same</div>
+          <div class="amsubh">Give the same on every holiday</div>
           <div class="holall"><label><span data-ic="gcoin"></span><input id="holAllC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="holAllG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label><label><span>Days</span><input id="holAllLen" type="number" min="1" max="14" step="1" inputmode="numeric" aria-label="How many days"></label></div>
           <div class="rlbtns"><button class="btn" id="holAllSet" type="button"><span data-ic="check"></span>Set them all to this</button><button class="btn" id="holAllBack" type="button"><span data-ic="back"></span>All back to the usual</button></div>
-          <div class="amsubh">Each holiday <span class="small dim">(tap one to change it)</span></div>
+          <div class="rlbtns"><button class="btn" id="holTry" type="button"><span data-ic="eye"></span>See the pop-up players get</button></div>
+          <div class="amsubh">Each holiday <span class="small dim">(tap one to change it, or turn it on)</span></div>
           <div id="holList" class="nflist hollist"></div>
         </div>
         <div class="devsec" data-sec="lock"><div id="devOnlineBox"><h4><span data-ic="lock"></span> Opening and closing</h4>
@@ -2413,7 +2431,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <div class="lvfil" id="lvFil" role="tablist" aria-label="Which maps"><button type="button" role="tab" data-f="new"><span data-ic="dice"></span>New</button><button type="button" role="tab" data-f="mine"><i class="k mine"></i>Saved</button><button type="button" role="tab" data-f="played"><span data-ic="clock"></span>Played</button><button type="button" role="tab" data-f="classic"><span data-ic="trophy"></span>Classic</button><button type="button" role="tab" data-f="beat"><span data-ic="crown"></span>Beaten</button><button type="button" role="tab" data-f="all" class="on">All</button></div>
       <div id="lvGrid" role="listbox" aria-label="Levels"></div>
       <div class="lvnew" id="lvSeedBar" role="group" aria-labelledby="lvNewH">
-        <div class="lvnewh"><b id="lvNewH">Play a new map</b><small>Roll the dice, or type a number.</small></div>
+        <div class="lvnewh"><b id="lvNewH">Or pick one yourself</b><small>Roll the dice, or type a number from 1 to 1,000,000.</small></div>
         <div class="lvnewrow"><button type="button" id="lvSeedRnd" class="btn lvdice"><svg class="ic"><use href="#i-dice"/></svg><span>Roll the dice</span></button>
           <div class="lvnum"><input id="lvSeedIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" enterkeyhint="go" placeholder="Number" aria-label="Pick a world by its number, 1 to 1,000,000"><button type="button" id="lvSeedGo" class="btn">Go</button></div></div>
       </div>
@@ -2462,9 +2480,17 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   <div class="chead"><h3 id="holOneT"></h3><button id="holOneX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div class="small dim" id="holOneWhen"></div>
   <label class="sw2 ic2"><span class="ti"><span data-ic="check"></span><span><b>On</b><small>Off: nothing happens on this holiday</small></span></span><input type="checkbox" id="holOneOn"><i></i></label>
-  <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Unlimited coins and diamonds</b><small>For everybody in the public game, instead of a gift</small></span></span><input type="checkbox" id="holOneUl"><i></i></label>
+  <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Unlimited money on the day itself</b><small>The gift on the other days</small></span></span><input type="checkbox" id="holOneUld"><i></i></label>
+  <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Unlimited money the whole time</b><small>Instead of a gift</small></span></span><input type="checkbox" id="holOneUl"><i></i></label>
   <div class="holall"><label><span data-ic="gcoin"></span><input id="holOneC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="holOneG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label><label><span>Days</span><input id="holOneLen" type="number" min="1" max="14" step="1" inputmode="numeric" aria-label="How many days"></label></div>
   <div class="btns"><button id="holOneBack" type="button">The usual</button><button id="holOneSave" type="button" class="go">Save</button></div>
+</div></div>
+<div id="holGift" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="holGiftT"><div class="card nmcard hgcard">
+  <div class="hgtop" id="holGiftK">Holiday gift</div>
+  <h3 id="holGiftT"></h3>
+  <div class="hggot" id="holGiftG"></div>
+  <div class="hgwhy" id="holGiftW"></div>
+  <div class="btns"><button id="holGiftOk" type="button" class="go">Thanks!</button></div>
 </div></div>
 <div id="welMsg" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="welMsgT"><div class="card nmcard welcard">
   <h3 id="welMsgT"></h3>
@@ -2633,8 +2659,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=278"></script>
-<script src="physics.js?v=278"></script>
+<script src="maps.js?v=279"></script>
+<script src="physics.js?v=279"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2965,11 +2991,19 @@ function burst(x, y, colors, n, speed, grav) {
 }
 function ring(x, y, color, r0, r1, life) { if (fxOn() && fx.length < 260) fx.push({ k: 1, x, y, r0, r1, life, max: life, c: color }); }
 function beam(x, y, color) { if (fxOn() && fx.length < 260) fx.push({ k: 2, x, y, life: 0.7, max: 0.7, c: color }); }
-function updateFx(dt) { for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.life -= dt; if (p.life <= 0) { fx.splice(i, 1); continue; } if (p.k === 0) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; } } }
+/* (v279) a jetpack's exhaust: quick bright flame out of each tank, and smoke that drifts down behind, swells and fades */
+function jetFume(x, y, bvx, bvy) {
+  if (!fxOn()) return;
+  for (const sx of [-1, 1]) if (fx.length < 250) { const l = rnd(0.16, 0.3); fx.push({ k: 4, x: x + sx * 6 + rnd(-2, 2), y, vx: rnd(-45, 45) + bvx * 0.25, vy: rnd(280, 460) + Math.max(0, bvy) * 0.3, life: l, max: l, s: rnd(5, 9), c: pick(['#ffe36a', '#ffb02e', '#ff8a3d', '#fff3c0']) }); }
+  if (fx.length < 240 && Math.random() < 0.6) { const l = rnd(0.8, 1.4); fx.push({ k: 3, x: x + rnd(-7, 7), y: y + rnd(8, 16), vx: rnd(-35, 35) + bvx * 0.12, vy: rnd(70, 150), life: l, max: l, r0: rnd(4, 7), r1: rnd(18, 30), c: pick(['#e3e6eb', '#c3c8d1', '#9aa1ad']) }); }
+}
+function updateFx(dt) { for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.life -= dt; if (p.life <= 0) { fx.splice(i, 1); continue; } if (p.k === 0) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; } else if (p.k >= 3) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 3) { const f = Math.max(0, 1 - 2.2 * dt); p.vx *= f; p.vy = p.vy * f - 14 * dt; } } } }
 function drawFx() {
   for (let i = 0; i < fx.length; i++) {
     const p = fx[i], t = 1 - p.life / p.max;
     if (p.k === 0) { ctx.globalAlpha = clamp(p.life * 2, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+    else if (p.k === 3) { ctx.globalAlpha = (1 - t) * 0.42; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * Math.sqrt(t), 0, TAU); ctx.fill(); }
+    else if (p.k === 4) { ctx.globalAlpha = clamp(1.3 - t, 0, 1); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.6, p.s * (1 - t * 0.8)), 0, TAU); ctx.fill(); }
     else if (p.k === 1) { ctx.globalAlpha = 1 - t; ctx.strokeStyle = p.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * Math.sqrt(t), 0, TAU); ctx.stroke(); }
     else { ctx.globalAlpha = (1 - t) * 0.55; ctx.fillStyle = p.c; const w = 22 * (1 - t); ctx.fillRect(p.x - w / 2, p.y - 150 * (0.4 + t), w, 150 * (0.4 + t)); }
   }
@@ -3650,18 +3684,19 @@ function initWarnings() {
 function startTransition(slot, next) {
   S.pending = slot; S.pendingNext = next || BallMaps.slotStart(slot + 1);
   if (S.mode === 'fade') return;
-  saveWorld(true); sfx('swoosh');
-  S.mode = 'fade'; S.fadeT0 = performance.now(); bots.length = 0;
+  let quiet = false; try { quiet = inHome || !!topWin(); } catch (e) {}   /* (v279: on the main menu or in a window (Settings, a list, the chat) the map changes behind it. The black "session over" screen used to come down over whatever you were doing there) */
+  saveWorld(true); if (!quiet) sfx('swoosh');
+  S.mode = 'fade'; S.fadeQuiet = quiet; S.fadeT0 = performance.now(); bots.length = 0;
   $('finishbanner').classList.add('hide');
   { const sd = seedOfSlot(slot), kd = sd < BallMaps.CLASSIC ? 'a classic map, one of the original 50' : (BallMaps.metaOf(sd).kind || 'a world'); $('fadeText').textContent = (slot >= SOLO_BASE ? '' : 'Next map: ') + BallMaps.nameOf(sd) + ' · ' + seedLabel(sd) + (slot >= SOLO_BASE ? '' : ' · ' + kd); $('fade').classList.toggle('classic', sd < BallMaps.CLASSIC); if (slot < SOLO_BASE) { try { addFeed('New map: ' + BallMaps.nameOf(sd) + ' (' + seedLabel(sd) + (sd < BallMaps.CLASSIC ? ', a classic' : '') + ')', 'map', true); } catch (e) {} } }   /* (v265: every new public map announced, a classic one clearly) */
-  $('fade').classList.add('on');
+  if (!quiet) $('fade').classList.add('on');
   others.forEach(o => { o.seen = 0; o.t0 = 0; o.crown = false; });
 }
 
 let placing = null;   // the item you are building right now (a ghost that follows you until you tap Place)
 let inHome = true, paused = false;   // the main screen is up: nothing in the game listens to the keyboard or the touch controls
 const typing = () => { const a = document.activeElement; return a && ((a.tagName === 'INPUT' && a.type === 'text') || a.tagName === 'TEXTAREA') && !a.readOnly; };
-const blocked = () => !$('netGate').classList.contains('hide') || !$('ageGate').classList.contains('hide') || !$('shIn').classList.contains('hide') || !$('intro').classList.contains('hide') || inHome || paused || !$('emoPop').classList.contains('hide') || !$('shopPop').classList.contains('hide') || !$('codeModal').classList.contains('hide') || !$('profModal').classList.contains('hide') || !$('lvlModal').classList.contains('hide') || !$('msModal').classList.contains('hide') || !$('invModal').classList.contains('hide') || !$('confirm').classList.contains('hide') || !$('admModal').classList.contains('hide') || !$('mmbig').classList.contains('hide') || typing() || editMode;
+const blocked = () => !$('netGate').classList.contains('hide') || !$('holGift').classList.contains('hide') || !$('ageGate').classList.contains('hide') || !$('shIn').classList.contains('hide') || !$('intro').classList.contains('hide') || inHome || paused || !$('emoPop').classList.contains('hide') || !$('shopPop').classList.contains('hide') || !$('codeModal').classList.contains('hide') || !$('profModal').classList.contains('hide') || !$('lvlModal').classList.contains('hide') || !$('msModal').classList.contains('hide') || !$('invModal').classList.contains('hide') || !$('confirm').classList.contains('hide') || !$('admModal').classList.contains('hide') || !$('mmbig').classList.contains('hide') || typing() || editMode;
 
 const pushC = { x: 0, y: 0, vx: 0, vy: 0, ground: false };
 let gateT = 0, gateOn = false;
@@ -3732,7 +3767,8 @@ function update(dt) {
   if (w.follow) syncDoors();
   if (w.ev.length) worldEvents();
   collectCoins(); collectPowers(); touchFlags(); musicFeel(dt, b, ev); try { achStep(b, ev); } catch (e) {}
-  if (b.jetOn) { if (!S.jetWas) { S.jetWas = true; sfx('jet'); } if (fxOn() && ((S.t * 60) | 0) % 2 === 0) burst(b.x + (Math.random() - 0.5) * 12, b.y + R, ['#ffd23d', '#ff8a3d', '#fff', '#ff4d2e'], 2, 150, 500); } else S.jetWas = false;   /* (v278: a jetpack's flame) */
+  if (b.jetOn) { if (!S.jetWas) { S.jetWas = true; sfx('jet'); } if (S.t - (S.jetFx || 0) > 0.02) { S.jetFx = S.t; jetFume(b.x, b.y + R * 0.75, b.vx, b.vy); } } else S.jetWas = false;   /* (v278: a jetpack's flame; v279: flame and smoke) */
+  { const js = b.jetOn ? 2 : b.pJet > 0 ? 1 : 0; if (js !== (S.jetTold | 0) && Date.now() - (S.jetToldAt || 0) > 250) { S.jetTold = js; S.jetToldAt = Date.now(); try { if (shared() || party) wsSend({ t: 'jet', on: js }); } catch (e) {} } }   /* (v279: others see the jetpack on your ball, and its flame while you fly) */
   if (((S.jetN = (S.jetN | 0) + 1) & 1) === 0) { try { jetSet(!!b.jetOn && !S.dead); } catch (e) {} }   /* (and its roar, while you fly) */
   { const ja = (S.pwJet || 0) > Date.now(); if (S.jetHad && !ja && !S.dead) { sfx('jetEnd'); notice('Your jetpack ran out', ''); } S.jetHad = ja; }
   if (ev.boosted) { sfx('boost'); S.bLatch = 0; ring(b.x, b.y, '#ffd23d', 8, 70, 0.4); burst(b.x - b.bdir * R, b.y, ['#ffd23d', '#fff', '#ff8a3d'], 14, 260, 0); S.shake = Math.max(S.shake || 0, 0.12); }
@@ -3773,15 +3809,15 @@ let walletFresh = true;
 const lvKey = () => (inHome || !S.map) ? soloLevel() : S.idx;   // which private map's purse
 const purseOf = i => purseV[i] || (purseV[i] = { c: 0, g: 0, u: 0 });
 const unlimitedSet = () => !!settings.unl && !pubSet.nu;   // (Unlimited coins and diamonds: a game setting, the same on every level of yours. v278: unless the game's rules say no private game may have it)
-const cheatsOff = () => !!pubSet.nc || (!(settings.mp && !party) && (!!pubSet.npc || (!offlineOn() && (party ? (party.role === 'host' ? !!settings.noCheats : !!party.nc) : !!settings.noCheats))));   /* (v278: the game's rules can switch cheat codes off everywhere (nc), or in every private game (npc)) */   // (a private game whose maker said "no cheats": no codes, no unlimited money)
+const cheatsOff = () => !!pubSet.nc || (settings.mp && !party && !!pubSet.ncp) /* (v279: or in the public game alone) */ || (!(settings.mp && !party) && (!!pubSet.npc || (!offlineOn() && (party ? (party.role === 'host' ? !!settings.noCheats : !!party.nc) : !!settings.noCheats))));   /* (v278: the game's rules can switch cheat codes off everywhere (nc), or in every private game (npc)) */   // (a private game whose maker said "no cheats": no codes, no unlimited money)
 /* (v274) the public game's settings, as the server last said (an owner sets them in Dev tools): ns no shroud, ul unlimited coins and diamonds for everybody, pr prices that differ from the game's own */
 /* (v278) and the rest of the game's rules, which only the key holder sets: off / on (things switched off, and the off-by-default ones switched on), nu (no unlimited coins in private games),
    nc / npc (no cheat codes anywhere / in private games), nmg (no building mini games in private games), wel (the welcome message), hol (the holiday settings), hn (the holiday event on today) */
 const pubSetOf = o => { o = o && typeof o === 'object' ? o : {}; const ids = q => { const r = {}; if (q && typeof q === 'object') for (const k in q) if (q[k]) r[k] = 1; return r; }, w = o.wel && typeof o.wel === 'object' ? o.wel : {}, hn = o.hn && typeof o.hn === 'object' && typeof o.hn.id === 'string' ? o.hn : null;
-  return { ns: o.ns ? 1 : 0, ul: o.ul ? 1 : 0, pr: o.pr && typeof o.pr === 'object' ? o.pr : {}, off: ids(o.off), on: ids(o.on), nu: o.nu ? 1 : 0, nc: o.nc ? 1 : 0, npc: o.npc ? 1 : 0, nmg: o.nmg ? 1 : 0,
+  return { ns: o.ns ? 1 : 0, ul: o.ul ? 1 : 0, pr: o.pr && typeof o.pr === 'object' ? o.pr : {}, off: ids(o.off), on: ids(o.on), nu: o.nu ? 1 : 0, nc: o.nc ? 1 : 0, npc: o.npc ? 1 : 0, nmg: o.nmg ? 1 : 0, ncp: o.ncp ? 1 : 0, pmg: o.pmg ? 1 : 0, tod: ['morning', 'midday', 'night'].indexOf(o.tod) >= 0 ? o.tod : 'live',   /* (v279: the public game's own options: cheat codes off there, everybody may build mini games, one time of day) */
     wel: { on: w.on ? 1 : 0, ti: String(w.ti || '').slice(0, 40), tx: String(w.tx || '').slice(0, 400), ev: w.ev ? 1 : 0, n: Math.floor(+w.n) || 0 }, hol: o.hol && typeof o.hol === 'object' ? { on: o.hol.on === 0 ? 0 : 1, h: o.hol.h && typeof o.hol.h === 'object' ? o.hol.h : {} } : { on: 1, h: {} },
     den: P.denOf(o), pm: P.pmObj(o), jk: P.jkOf(o),   /* (what lies around the public map) */
-    hn: hn ? { id: hn.id, y: hn.y | 0, nm: String(hn.nm || '').slice(0, 40), c: Math.max(0, Math.floor(+hn.c) || 0), g: Math.max(0, Math.floor(+hn.g) || 0), ul: hn.ul ? 1 : 0, to: hn.to | 0 } : null }; };
+    hn: hn ? { id: hn.id, y: hn.y | 0, nm: String(hn.nm || '').slice(0, 40), c: Math.max(0, Math.floor(+hn.c) || 0), g: Math.max(0, Math.floor(+hn.g) || 0), ul: hn.ul ? 1 : 0, ud: hn.ud ? 1 : 0, to: hn.to | 0 } : null }; };
 let pubSet = pubSetOf(null); try { pubSet = pubSetOf(JSON.parse(localStorage.getItem('ballrun4_pubset') || 'null')); } catch (e) {}
 const itemOff = id => P.itemOff(pubSet, id);   // (a thing nobody can buy or build right now)
 const inPub = () => !!settings.mp && !party;
@@ -3797,7 +3833,7 @@ function chAll() { try { const o = JSON.parse(localStorage.getItem(CHK) || 'null
 function chPut(o) { try { for (const k in o) if (!o[k] || (!o[k].i && !o[k].n)) delete o[k]; if (Object.keys(o).length) localStorage.setItem(CHK, JSON.stringify(o)); else localStorage.removeItem(CHK); } catch (e) {} }
 (() => { try { const i = localStorage.getItem('ballrun4_inf') === '1', n = localStorage.getItem('ballrun4_nocap') === '1';   // (from before v248: what was on then becomes the public world's)
   if (i || n) { const o = chAll(); o.pub = { i: i ? 1 : 0, n: n ? 1 : 0 }; chPut(o); } ['ballrun4_inf', 'ballrun4_nocap', 'ballrun4_pcheat'].forEach(k => localStorage.removeItem(k)); } catch (e) {} })();
-const chOn = k => { try { const q = chAll()[chScope()]; return !!(q && q[k]); } catch (e) { return false; } };
+const chOn = k => { try { if (pubSet.nc || (pubSet.ncp && settings.mp && !party)) return false;   /* (v279: while the game's rules switch cheat codes off here, a code typed earlier does nothing either) */ const q = chAll()[chScope()]; return !!(q && q[k]); } catch (e) { return false; } };
 function chSet(k, on) { const o = chAll(), s = chScope(), q = o[s] || (o[s] = {}); q[k] = on ? 1 : 0; chPut(o); }
 function chOffAll(k) { const o = chAll(); for (const s in o) if (o[s]) o[s][k] = 0; chPut(o); }
 const infOn = () => chOn('i');   // (the code "infinitycoins": coins and diamonds never run out, here)
@@ -3984,7 +4020,7 @@ function jackN() {
   return BallMaps.fixedOf(S.seed | 0).jk;   // (v263)
 }
 let jackC = { m: null, n: -1, sd: -1, L: [], at: new Set() };
-function jacksNow() { const m = S.map, n = jackN(), sd = jackSeed(), pb = inPub(), rs = pb ? pubSet.den.j + ':' + JSON.stringify(pubSet.jk) : ''; if (jackC.m !== m || jackC.n !== n || jackC.sd !== sd || jackC.rs !== rs) { let L = []; try { L = BallMaps.jackList(m, sd).slice(0, n); } catch (e) {} const at = new Set(L.map(o => o.i));
+function jacksNow() { const m = S.map, n = jackN(), sd = jackSeed(), pb = inPub(), rs = pb ? pubSet.den.j + ':' + JSON.stringify(pubSet.jk) : ''; if (jackC.m !== m || jackC.n !== n || jackC.sd !== sd || jackC.rs !== rs) { let L = []; try { const full = BallMaps.jackList(m, sd); L = full.slice(0, pb ? P.jackHow(pubSet.den, n, full.length) : n); } catch (e) {} const at = new Set(L.map(o => o.i));   /* (v279: the public game's rules can ask for more jackpots than the map shows by itself) */
   if (pb) L = L.map((o, ji) => { if (!P.jackOn(pubSet.den, ji, sd)) return null; const w = P.jackWorth(pubSet, ji, sd, o.c, o.d); return Object.assign({}, o, { c: w[0], d: w[1], big: w[1] > 0 ? o.big || w[1] >= 20 : false, ji }); });   /* (v278: the public game's rules say which jackpots are there and what each holds; a spot stays a jackpot's, so no coin shows there) */
   jackC = { m, n, sd, rs, L, at }; } return jackC.L; }
 const jackAt = i => { jacksNow(); return jackC.at.has(i); };
@@ -4732,7 +4768,7 @@ function kbNav(box, e, passGo) {
   if (best) { cur.classList.remove('kbf'); best.classList.add('kbf'); if (best.scrollIntoView) best.scrollIntoView({ block: 'nearest' }); }
   return true;
 }
-const KB_BOXES = ['ageGate', 'welMsg', 'wnModal', 'orgModal', 'holOne', 'devWin', 'admOne', 'histModal', 'achModal', 'codesModal', 'quickModal', 'giveModal', 'wiModal', 'pickPop', 'confirm', 'admModal', 'descModal', 'shIn', 'profModal', 'shModal', 'msModal', 'nfModal', 'nameModal', 'codeModal', 'shareModal', 'addModal', 'invModal', 'lvlModal', 'emoPop', 'intro', 'settings', 'pause', 'tpModal'];   // (the window on top first)
+const KB_BOXES = ['ageGate', 'holGift', 'welMsg', 'wnModal', 'orgModal', 'holOne', 'devWin', 'admOne', 'histModal', 'achModal', 'codesModal', 'quickModal', 'giveModal', 'wiModal', 'pickPop', 'confirm', 'admModal', 'descModal', 'shIn', 'profModal', 'shModal', 'msModal', 'nfModal', 'nameModal', 'codeModal', 'shareModal', 'addModal', 'invModal', 'lvlModal', 'emoPop', 'intro', 'settings', 'pause', 'tpModal'];   // (the window on top first)
 addEventListener('pointerdown', () => { if (kbBox) { document.querySelectorAll('.kbf').forEach(x => x.classList.remove('kbf')); kbBox = null; } }, true);
 addEventListener('keydown', e => {
   if (keyCapture || typing() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -6721,7 +6757,7 @@ const SHOP = [
 /* (v274) prices: each thing's own, unless the public game's owner set another one (in the public game only) */
 for (const it of SHOP) { const c0 = it.c | 0, g0 = it.g | 0; it.c0 = c0; it.g0 = g0;
   Object.defineProperty(it, 'c', { get: () => { const o = inPub() && pubSet.pr[it.id]; return o ? o[0] : c0; }, enumerable: true }); Object.defineProperty(it, 'g', { get: () => { const o = inPub() && pubSet.pr[it.id]; return o ? o[1] : g0; }, enumerable: true }); }
-const mgDevNow = () => (mgDevOn && !pubSet.nc) || perkG || privMgBuild();   /* (v278: the games code is a cheat code: off when the game's rules switch cheats off) */
+const mgDevNow = () => (mgDevOn && !pubSet.nc && !(pubSet.ncp && inPub())) || perkG || privMgBuild() || (inPub() && !!pubSet.pmg);   /* (v279: or the public game's rules let everybody build them) */   /* (v278: the games code is a cheat code: off when the game's rules switch cheats off) */
 const privMgBuild = () => !pubSet.nmg && !settings.mp && (party ? (party.role === 'host' ? !!settings.mgBuild : !!party.mb) : !!settings.mgBuild);   // (v246: your own game, or a private game whose maker turned on Build mini games)   // (v243: the games code on this device, or a game admin let this player build mini games)
 let mgDevOn = false; try { mgDevOn = localStorage.getItem('ballrun4_mgdev') === '1'; } catch (e) {}   // (v242: the games code was typed on this device: the Games tab shows, and mini games can be built and taken away)
 const SHOP_TABS = [['all', 'All'], ['blocks', 'Objects'], ['gadgets', 'Gadgets'], ['terrain', 'Terrain'], ['travel', 'Special'], ['power', 'Power-ups'], ['games', 'Games'], ['coins', 'More']];   /* (v240: the mini games have a tab of their own; v266: Objects, Power-ups, and All with everything in one list) */
@@ -6730,7 +6766,7 @@ for (const it of SHOP) if (it.pwr !== undefined || it.use !== undefined) { const
 function powSvg(k) { const c = document.createElement('canvas'); c.width = c.height = 80; const g = c.getContext('2d'); try { drawPowerIcon(g, 40, 44, k, 46, 0); } catch (e) {} return '<img alt="" src="' + c.toDataURL() + '" style="width:100%;height:100%">'; }
 const shopIcon = id => {
   if (id === 'pu0' || id === 'pu1') id = 'pw' + id[2]; if (id === 'pw2' || id === 'pu2') return powSvg(2);   /* (v274) */
-  if (id === 'pu3') return powSvg(3);
+  if (id === 'pu3' || id === 'pw3') return powSvg(3);   /* (v279: the one you set down too. It had no picture of its own and showed as a ball) */
   if (id === 'boxt') return '<svg viewBox="0 0 40 40"><rect x="13" y="19" width="14" height="14" rx="1.5" fill="#ffe2a0" stroke="#16100c" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.500 22.500L23.500 29.500M23.500 22.500L16.500 29.500" fill="none" stroke="#16100c" stroke-width="1.6" stroke-linecap="round"/></svg>';
   if (id === 'gems') return '<svg viewBox="0 0 40 40"><path d="M20 6L33 17L20 35L7 17Z" fill="#7fe7ff" stroke="#16100c" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 17H33M14 17L20 6L26 17L20 35Z" fill="none" stroke="#16100c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   if ((id === 'pw0' || id === 'pw1') && altPowOn()) return powSvg(id === 'pw1' ? 1 : 0);
@@ -8592,7 +8628,7 @@ const BACK = {   // what Back does to each window: the same as its back arrow, o
   codeBox: () => $('codeBox').classList.add('hide'), srvStat: () => $('srvStat').classList.add('hide'),
   admModal: () => admBackStep(), tpModal: () => tpClose(), codesModal: () => $('codesModal').classList.add('hide'), quickModal: () => $('quickModal').classList.add('hide'),
   giveModal: () => $('giveModal').classList.add('hide'), wiModal: () => $('wiModal').classList.add('hide'), descModal: () => dsClose(false),
-  orgModal: () => orgClose(), devWin: () => devWinClose(), holOne: () => holOneClose(), welMsg: () => welClose(), admOne: () => admBackStep(), histModal: () => histClose(), achModal: () => $('achModal').classList.add('hide'), wnModal: () => $('wnModal').classList.add('hide'), shIn: () => $('shInX').click(), profModal: () => closeProfile(), shModal: () => shClose(), msModal: () => msClose(), nfModal: () => nfClose(),
+  orgModal: () => orgClose(), devWin: () => devWinClose(), holOne: () => holOneClose(), welMsg: () => welClose(), holGift: () => holGiftClose(), admOne: () => admBackStep(), histModal: () => histClose(), achModal: () => $('achModal').classList.add('hide'), wnModal: () => $('wnModal').classList.add('hide'), shIn: () => $('shInX').click(), profModal: () => closeProfile(), shModal: () => shClose(), msModal: () => msClose(), nfModal: () => nfClose(),
   varAsk: () => varAskClose(), scAsk: () => scAskClose(), priceModal: () => priceClose(), rcModal: () => rcShowClose(), rcInModal: () => rcInClose(),   /* (v266: which kind? and which shortcut?; v274: the public game's prices) */
   pickPop: () => closePick(), mmbig: () => toggleMmBig(false), shopPop: () => toggleShop(false), intro: () => $('btnOk').click(),
   addModal: () => closeAdd(), invModal: () => closeInvites(), lvlModal: () => closeLevels(), codeModal: () => closeCode(), nameModal: () => closeNameModal(), shareModal: () => closeShareModal(),
@@ -8767,11 +8803,14 @@ $('admPlayers').onclick = () => { sfx('ui'); admOpen(); };
 let prDraft = null;
 function pubDevRender() {
   const box = $('devPubBox'); if (!box) return; const ok = king(); box.classList.toggle('hide', !ok); if (!ok) { $('priceModal').classList.add('hide'); return; }
-  $('pgShroud').checked = !pubSet.ns; $('pgUnl').checked = !!pubSet.ul; const n = Object.keys(pubSet.pr).length, off = SHOP.filter(it => itemOff(it.id)).length;
+  $('pgShroud').checked = !pubSet.ns; $('pgUnl').checked = !!pubSet.ul; $('pgCheat').checked = !pubSet.ncp && !pubSet.nc; $('pgCheat').disabled = !!pubSet.nc; $('pgMg').checked = !!pubSet.pmg; if (document.activeElement !== $('pgTod')) $('pgTod').value = pubSet.tod; const n = Object.keys(pubSet.pr).length, off = SHOP.filter(it => itemOff(it.id)).length;
   $('pgPriceN').textContent = [off ? off + ' off' : '', n ? n + ' price' + (n === 1 ? '' : 's') + ' changed' : ''].filter(Boolean).join(' · ') || 'Turn anything off, and set what it costs';
   try { rulesRender(); } catch (e) {}
 }
 $('pgShroud').onchange = () => { const on = $('pgShroud').checked; $('pgShroud').checked = !pubSet.ns; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', ns: on ? 0 : 1 }); };
+$('pgCheat').onchange = () => { const on = $('pgCheat').checked; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', ncp: on ? 0 : 1 }); };   /* (v279: the public game's own options, like a private game's) */
+$('pgMg').onchange = () => { const on = $('pgMg').checked; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', pmg: on ? 1 : 0 }); };
+$('pgTod').onchange = () => { if (!king()) return; sfx('ui'); wsSend({ t: 'admpub', tod: $('pgTod').value }); };
 $('pgUnl').onchange = () => { const on = $('pgUnl').checked; $('pgUnl').checked = !!pubSet.ul; if (!king()) return; sfx(on ? 'on' : 'off'); wsSend({ t: 'admpub', ul: on ? 1 : 0 }); };
 /* (v278) Things and prices: every thing in the build menu with a switch (off: nobody can buy or build it, anywhere) and its price in the public game */
 let prOff = null;
@@ -8807,17 +8846,18 @@ $('devWinX').onclick = () => { sfx('ui'); devWinClose(); }; $('devWin').addEvent
 let rlDirty = false, holOneId = '';
 const holWhen = h => { const now = new Date(), y = now.getFullYear(), today = P.dayNo(y, now.getMonth() + 1, now.getDate()); let dn = P.holDay(h, y); if (dn !== null && dn < today - 7) dn = P.holDay(h, y + 1); if (dn === null) dn = P.holDay(h, y + 1); return dn; };
 const holDate = dn => (dn === null ? 'no date known yet' : new Date(dn * 864e5).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }));
-const holGives = q => (q.ul ? 'Unlimited money' : [q.c ? fmtN(q.c) + ' coins' : '', q.g ? fmtN(q.g) + ' diamonds' : ''].filter(Boolean).join(', ') || 'Nothing') + ' · ' + q.len + (q.len === 1 ? ' day' : ' days');
+const holGives = q => (q.ul ? 'Unlimited money' : [q.c ? fmtN(q.c) + ' coins' : '', q.g ? fmtN(q.g) + ' diamonds' : ''].filter(Boolean).join(', ') || 'Nothing') + ' · ' + q.len + (q.len === 1 ? ' day' : ' days') + (!q.ul && q.uld ? ' · unlimited on the day' : '');
 function rulesRender() {
   if (!king()) return; const ps = pubSet; try { denRender(); } catch (e) {}
   $('rlUnl').checked = !ps.nu; $('rlMg').checked = !ps.nmg; $('rlCheat').checked = !ps.nc; $('rlCheatP').checked = !ps.nc && !ps.npc; $('rlCheatP').disabled = !!ps.nc;
   if (!rlDirty) { $('rlWelOn').checked = !!ps.wel.on; $('rlWelTi').value = ps.wel.ti || ''; $('rlWelTx').value = ps.wel.tx || ''; $('rlWelEv').checked = !!ps.wel.ev; }
   $('rlWelNote').textContent = !ps.wel.tx ? 'No message yet.' : ps.wel.on ? (ps.wel.ev ? 'On: everybody sees it every time they open the game.' : 'On: everybody sees it once.') : 'Off: nobody sees it.';
   $('rlHolOn').checked = ps.hol.on !== 0; const hn = ps.hn;
-  $('holNow').textContent = ps.hol.on === 0 ? 'Holiday events are off.' : hn ? 'On now: ' + hn.nm + ' (' + (hn.ul ? 'unlimited money' : [hn.c ? fmtN(hn.c) + ' coins' : '', hn.g ? fmtN(hn.g) + ' diamonds' : ''].filter(Boolean).join(' and ') || 'nothing') + '), ' + (hn.to > 0 ? hn.to + ' more day' + (hn.to === 1 ? '' : 's') : 'until tonight') + '.' : 'No holiday today.';
+  $('holNow').textContent = ps.hol.on === 0 ? 'Holiday events are off.' : hn ? 'On now: ' + hn.nm + ' (' + (hn.ud ? 'unlimited money today, the gift on the other days' : hn.ul ? 'unlimited money' : [hn.c ? fmtN(hn.c) + ' coins' : '', hn.g ? fmtN(hn.g) + ' diamonds' : ''].filter(Boolean).join(' and ') || 'nothing') + '), ' + (hn.to > 0 ? hn.to + ' more day' + (hn.to === 1 ? '' : 's') : 'until tonight') + '.' : 'No holiday today.';
   if (document.activeElement !== $('holAllC') && !$('holAllC').value) { $('holAllC').value = P.HOL_DEF.big.c; $('holAllG').value = P.HOL_DEF.big.g; $('holAllLen').value = P.HOL_DEF.big.len; }
-  const L = $('holList'); L.textContent = ''; const rows = P.HOLS.map(h => [h, holWhen(h)]).sort((a, b) => (a[1] === null ? 1e9 : a[1]) - (b[1] === null ? 1e9 : b[1]));
-  for (const [h, dn] of rows) { const set = P.holSet(ps.hol, h), own = !!(ps.hol.h && ps.hol.h[h.id]), r = el('button', 'holrow' + (set.on ? '' : ' off') + (hn && hn.id === h.id ? ' now' : '') + (own ? ' own' : '')); r.type = 'button'; r.setAttribute('data-h', h.id);
+  const L = $('holList'); L.textContent = ''; const rows = P.HOLS.map(h => [h, holWhen(h), P.holSet(ps.hol, h).on]).sort((a, b) => (b[2] - a[2]) || ((a[1] === null ? 1e9 : a[1]) - (b[1] === null ? 1e9 : b[1]))), nOn = rows.filter(q => q[2]).length;   /* (v279: the ones that are on first, each group by what comes next) */
+  let offHead = false; if (nOn) L.appendChild(el('div', 'holsub', 'On (' + nOn + ')'));
+  for (const [h, dn, isOn] of rows) { if (!isOn && !offHead) { offHead = true; L.appendChild(el('div', 'holsub', 'Off (' + (rows.length - nOn) + ')')); } const set = P.holSet(ps.hol, h), own = !!(ps.hol.h && ps.hol.h[h.id]), r = el('button', 'holrow' + (set.on ? '' : ' off') + (hn && hn.id === h.id ? ' now' : '') + (own ? ' own' : '')); r.type = 'button'; r.setAttribute('data-h', h.id);
     const a = el('span'); a.appendChild(el('b', '', h.nm)); a.appendChild(el('small', '', holDate(dn))); r.appendChild(a); r.appendChild(el('span', 'hg', set.on ? holGives(set) : 'Off')); r.onclick = () => { sfx('ui'); holOneOpen(h.id); }; L.appendChild(r); }
 }
 const rlSend = o => { if (!king()) return; wsSend(Object.assign({ t: 'admpub' }, o)); };
@@ -8825,7 +8865,7 @@ const rlSend = o => { if (!king()) return; wsSend(Object.assign({ t: 'admpub' },
    the map, both or neither) and what a jackpot holds. Every choice is sent at once; the jackpot amounts with Save. */
 const dnPct = v => v === 100 ? 'Normal' : v === 0 ? 'None' : v + '%', dnSec = v => v < 60 ? v + ' s' : Math.floor(v / 60) + ' min' + (v % 60 ? ' ' + v % 60 + ' s' : '');
 const DN_SL = [   // [heading] or [key, id, icon, name, min, max, step, how it reads]
-  ['On the map'], ['c', 'dnC', 'gcoin', 'Coins', 0, 200, 5, dnPct], ['g', 'dnG', 'gem', 'Diamonds', 0, 400, 10, dnPct], ['p', 'dnP', 'bolt', 'Power-ups', 0, 400, 10, dnPct], ['j', 'dnJ', 'trophy', 'Jackpots', 0, 100, 10, v => v === 100 ? 'All of them' : dnPct(v)],
+  ['On the map'], ['c', 'dnC', 'gcoin', 'Coins', 0, 200, 5, dnPct], ['g', 'dnG', 'gem', 'Diamonds', 0, 400, 10, dnPct], ['p', 'dnP', 'bolt', 'Power-ups', 0, 400, 10, dnPct], ['j', 'dnJ', 'trophy', 'Jackpots', 0, 300, 10, dnPct],
   ['In the ground, for digging up'], ['uc', 'dnUC', 'gcoin', 'Coins', 0, 1000, 25, dnPct], ['ug', 'dnUG', 'gem', 'Diamonds', 0, 1000, 25, dnPct],
   ['Worth and time'], ['w', 'dnW', 'coin', 'A coin is worth', 1, 100, 1, v => v === 1 ? '1 coin' : v + ' coins'], ['b', 'dnB', 'clock', 'Back after it is taken', 1, 30, 1, v => v + ' min'], ['t', 'dnT', 'bolt', 'A power-up lasts', 15, 600, 15, dnSec]];
 let dnDirty = false; const dnHold = {};   // (a slider just moved keeps its place until the server has answered)
@@ -8864,13 +8904,13 @@ $('rlWelTry').onclick = () => { sfx('ui'); welShow($('rlWelTi').value.trim(), $(
 $('rlHolOn').onchange = () => { const on = $('rlHolOn').checked; rulesRender(); if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ hol: { on: on ? 1 : 0, h: pubSet.hol.h || {} } }); };
 const holNum = (id, max, min) => clamp(Math.floor(+$(id).value) || 0, min || 0, max);
 $('holAllSet').onclick = () => { if (!king()) return; const c = holNum('holAllC', 1e7), g = holNum('holAllG', 1e6), len = holNum('holAllLen', 14, 1);
-  askConfirm('Set every holiday to this?', 'All ' + P.HOLS.length + ' holidays give ' + fmtN(c) + ' coins and ' + fmtN(g) + ' diamonds, for ' + len + (len === 1 ? ' day' : ' days') + ' each. Ones you turned off stay off.', 'Set them all', () => { const h = {}; for (const q of P.HOLS) { const was = (pubSet.hol.h || {})[q.id] || {}; h[q.id] = { c, g, len }; if (was.on === 0) h[q.id].on = 0; } rlSend({ hol: { on: pubSet.hol.on, h } }); }, { no: 'Cancel', yesClass: 'prim' }); };
-$('holAllBack').onclick = () => { if (!king()) return; askConfirm('Every holiday back to the usual?', 'Big holidays give ' + fmtN(P.HOL_DEF.big.c) + ' coins and ' + fmtN(P.HOL_DEF.big.g) + ' diamonds for a week, the others ' + fmtN(P.HOL_DEF.small.c) + ' and ' + fmtN(P.HOL_DEF.small.g) + ' on the day. All of them on.', 'Back to the usual', () => rlSend({ hol: { on: pubSet.hol.on, h: {} } }), { no: 'Cancel' }); };
-function holOneOpen(id) { const h = P.HOLS.find(q => q.id === id); if (!h || !king()) return; holOneId = id; const set = P.holSet(pubSet.hol, h); $('holOneT').textContent = h.nm; $('holOneWhen').textContent = holDate(holWhen(h)) + (h.big ? ' · a big one' : '');
-  $('holOneOn').checked = !!set.on; $('holOneUl').checked = !!set.ul; $('holOneC').value = set.c; $('holOneG').value = set.g; $('holOneLen').value = set.len; $('holOne').classList.remove('hide'); }
+  askConfirm('Give this on every holiday?', 'Every holiday gives ' + fmtN(c) + ' coins and ' + fmtN(g) + ' diamonds, for ' + len + (len === 1 ? ' day' : ' days') + '. Which ones are on stays as it is.', 'Set them all', () => { const h = {}; for (const q of P.HOLS) { const was = (pubSet.hol.h || {})[q.id] || {}; h[q.id] = { c, g, len }; if (was.on !== undefined) h[q.id].on = was.on ? 1 : 0; if (was.uld !== undefined) h[q.id].uld = was.uld ? 1 : 0; } rlSend({ hol: { on: pubSet.hol.on, h } }); }, { no: 'Cancel', yesClass: 'prim' }); };
+$('holAllBack').onclick = () => { if (!king()) return; askConfirm('Every holiday back to the usual?', 'Christmas: ' + fmtN(P.HOL_DEF.big.c) + ' coins and ' + fmtN(P.HOL_DEF.big.g) + ' diamonds for a week, and unlimited money on the day. The other big American holidays: ' + fmtN(P.HOL_DEF.small.c) + ' and ' + fmtN(P.HOL_DEF.small.g) + ' on the day. Every other one off.', 'Back to the usual', () => rlSend({ hol: { on: pubSet.hol.on, h: {} } }), { no: 'Cancel' }); };
+function holOneOpen(id) { const h = P.HOLS.find(q => q.id === id); if (!h || !king()) return; holOneId = id; const set = P.holSet(pubSet.hol, h); $('holOneT').textContent = h.nm; $('holOneWhen').textContent = holDate(holWhen(h)) + (h.big ? ' · the big one' : '');
+  $('holOneOn').checked = !!set.on; $('holOneUl').checked = !!set.ul; $('holOneUld').checked = !!set.uld; $('holOneC').value = set.c; $('holOneG').value = set.g; $('holOneLen').value = set.len; $('holOne').classList.remove('hide'); }
 function holOneClose() { $('holOne').classList.add('hide'); holOneId = ''; }
 $('holOneX').onclick = () => { sfx('ui'); holOneClose(); }; $('holOne').addEventListener('pointerdown', e => { if (e.target === $('holOne')) holOneClose(); });
-$('holOneSave').onclick = () => { if (!king() || !holOneId) return; sfx('on'); const h = Object.assign({}, pubSet.hol.h || {}); h[holOneId] = { on: $('holOneOn').checked ? 1 : 0, c: holNum('holOneC', 1e7), g: holNum('holOneG', 1e6), ul: $('holOneUl').checked ? 1 : 0, len: holNum('holOneLen', 14, 1) }; rlSend({ hol: { on: pubSet.hol.on, h } }); holOneClose(); };
+$('holOneSave').onclick = () => { if (!king() || !holOneId) return; sfx('on'); const h = Object.assign({}, pubSet.hol.h || {}); h[holOneId] = { on: $('holOneOn').checked ? 1 : 0, c: holNum('holOneC', 1e7), g: holNum('holOneG', 1e6), ul: $('holOneUl').checked ? 1 : 0, uld: $('holOneUld').checked ? 1 : 0, len: holNum('holOneLen', 14, 1) }; rlSend({ hol: { on: pubSet.hol.on, h } }); holOneClose(); };
 $('holOneBack').onclick = () => { if (!king() || !holOneId) return; sfx('ui'); const h = Object.assign({}, pubSet.hol.h || {}); delete h[holOneId]; rlSend({ hol: { on: pubSet.hol.on, h } }); holOneClose(); };
 $('rlReset').onclick = () => { if (!king()) return; sfx('warn');
   askConfirm('Reset the game\'s rules?', 'Everything under "The game" goes back as it came: the public game\'s shroud and money, every price, everything you turned off or on, what private games may do, cheat codes, the welcome message and the holidays. Players, bans and the dev team are not touched.', 'Reset', () => setTimeout(() =>
@@ -8883,9 +8923,25 @@ $('welMsgOk').onclick = () => { sfx('ui'); welClose(); }; $('welMsg').addEventLi
 setInterval(() => { try { const w = pubSet.wel; if (!w || !w.on || !w.tx || welLoad || !inHome || !online && !lobbyOn) return; if ($('home').classList.contains('hide') || document.body.classList.contains('booting') || shownEl('homeGate') || topWin()) return; if (!lsGet('ballrun4_age18')) return;
   if (!w.ev && lsGet('ballrun4_welseen') === String(w.n | 0)) { welLoad = true; return; } welShow(w.ti, w.tx); sfx('notice'); } catch (e) {} }, 1200);
 /* (v278) a holiday's gift: in the public game, once for each public game you play while the event is on (the public purse starts from nothing with every new public map) */
-setInterval(() => { try { const hn = pubSet.hn; if (!hn || inHome || !inPub() || !S.worldReady || S.mode !== 'play' || purseP.sl === undefined) return; const key = hn.id + ':' + hn.y + ':' + purseP.sl; if (purseP.hg === key) return; purseP.hg = key;
-  if (hn.ul) { saveWallet(); sfx('big'); notice(hn.nm + ': unlimited coins and diamonds for everybody', 'win'); return; } if (!(hn.c || hn.g)) { saveWallet(); return; }
-  purseP.c += hn.c; purseP.g += hn.g; saveWallet(); lastCoinShown = lastGemShown = -1; sfx('gem'); notice(hn.nm + ' gift: ' + [hn.c ? fmtN(hn.c) + ' coins' : '', hn.g ? fmtN(hn.g) + ' diamonds' : ''].filter(Boolean).join(' and '), 'win'); try { if (shopOpen) shopRender(); } catch (e) {} } catch (e) {} }, 2500);
+/* (v279) a holiday's gift or unlimited money comes with a big pop-up saying what it is and what for: the holiday's name, what you got, who gets it and for how
+   much longer. It waits until no other window is open, so it never lands on top of something you are doing. */
+let holGiftPrev = false;
+function holGiftShow(hn, prev) {
+  holGiftPrev = !!prev; $('holGiftK').textContent = hn.ul ? 'Holiday event' : 'Holiday gift'; $('holGiftT').textContent = hn.nm; const g = $('holGiftG'); g.textContent = '';
+  const amt = (icon, n, one, many) => { const q = el('span', 'hgamt'); q.innerHTML = ico(icon); q.appendChild(el('b', '', Number(n).toLocaleString('en-US'))); q.appendChild(el('small', '', n === 1 ? one : many)); g.appendChild(q); };
+  if (hn.ul) g.appendChild(el('b', 'hgul', 'Unlimited coins and diamonds')); else { if (hn.c) amt('gcoin', hn.c, 'coin', 'coins'); if (hn.g) amt('gem', hn.g, 'diamond', 'diamonds'); }
+  const w = $('holGiftW'), more = hn.to > 0 ? hn.to + ' more day' + (hn.to === 1 ? '' : 's') : ''; w.textContent = hn.ul ? 'It is ' + hn.nm + ': everybody in the public game has unlimited money' + (hn.ud ? ' today.' : '.') : 'It is ' + hn.nm + ': everybody gets this at the start of each public game.';
+  w.appendChild(el('small', '', hn.ud ? (more ? 'After today the holiday gift is back, for ' + more + '.' : 'Today only.') : more ? 'Today and ' + more + '.' : 'Today only.'));
+  $('holGift').classList.remove('hide'); try { $('holGiftOk').focus({ preventScroll: true }); } catch (e) {}
+}
+function holGiftClose() { $('holGift').classList.add('hide'); holGiftPrev = false; }
+$('holGiftOk').onclick = () => { sfx('ui'); holGiftClose(); }; $('holGift').addEventListener('pointerdown', e => { if (e.target === $('holGift')) holGiftClose(); });
+$('holTry').onclick = () => { sfx('ui'); const h = pubSet.hn || (() => { const q = P.HOLS.find(x => x.id === 'xmas'), set = P.holSet(pubSet.hol, q); return { nm: q.nm, c: set.c, g: set.g, ul: set.ul, to: 3 }; })(); holGiftShow(h, true); };
+$('holOneUl').addEventListener('change', () => { if ($('holOneUl').checked) $('holOneUld').checked = false; }); $('holOneUld').addEventListener('change', () => { if ($('holOneUld').checked) $('holOneUl').checked = false; });   /* (one or the other) */
+setInterval(() => { try { const hn = pubSet.hn; if (!hn || inHome || !inPub() || !S.worldReady || S.mode !== 'play' || purseP.sl === undefined) return; const key = hn.id + ':' + hn.y + ':' + purseP.sl; if (hn.ul ? purseP.hu === key : purseP.hg === key) return;   /* (the gift once a game, and being told of unlimited money once a game: each kept by itself, so switching one on and off never gives the gift twice) */
+  if (topWin() || paused || S.dead > 0) return;   /* (not while a window is open: it comes as soon as you are back in the game) */
+  if (hn.ul) { purseP.hu = key; saveWallet(); sfx('big'); holGiftShow(hn); return; } purseP.hg = key; if (!(hn.c || hn.g)) { saveWallet(); return; }
+  purseP.c += hn.c; purseP.g += hn.g; saveWallet(); lastCoinShown = lastGemShown = -1; sfx('gem'); setTimeout(() => { try { sfx('big'); } catch (e) {} }, 220); holGiftShow(hn); try { if (S.b) { burst(S.b.x, S.b.y - 30, ['#ffd23d', '#fff3a0', '#7af0ff', '#fff'], 40, 320, 200); ring(S.b.x, S.b.y, '#ffd23d', 6, 90, 0.6); } } catch (e) {} try { if (shopOpen) shopRender(); } catch (e) {} } catch (e) {} }, 2500);
 function admOpen() { if (!isAdmin()) return; if (shownEl('admModal')) return; admView = 'list'; admOne = null; $('admModal').classList.remove('hide'); admShow(); admListRender(); admAsk(); clearInterval(admTimer); admTimer = setInterval(() => { if (!shownEl('admModal') || !isAdmin()) { clearInterval(admTimer); admTimer = 0; return; } admAsk(); if (admView === 'one' && admOne) wsSend({ t: 'admp', pub: admOne.pub }); }, 3000); }
 function admClose() { clearInterval(admTimer); admTimer = 0; $('admModal').classList.add('hide'); $('admOne').classList.add('hide'); admOne = null; admView = 'list'; }
 function admBackStep() { sfx('ui'); if (admView === 'one') { admView = 'list'; admOne = null; admShow(); admListRender(); } else admClose(); }
@@ -9704,9 +9760,9 @@ function lvBuild() {
   const sv = savedOf().sort((a, b) => ((solo2[b] && solo2[b].t) || 0) - ((solo2[a] && solo2[a].t) || 0));
   // 1) a new map: the dice and the number box, nothing else
   if (Q) { lvFindBuild(g, Q, cur, head, add, F, keep); const barQ = $('lvSeedBar'); if (barQ && barQ.parentNode !== g) barQ.classList.add('lvcol'); lvFilter(); return; }   /* (v277: something typed in Find a map: only what matches) */
-  { const bar0 = $('lvSeedBar'); if (opts && bar0) { head('Play a new map', 'new', '1,000,000'); add(bar0); } }   /* (v277: every heading says how many maps it holds) */
+  { const bar0 = $('lvSeedBar'); if (opts && bar0) { head('Play a new map', 'new', '1,000,000'); if (!lvTry.length) lvTryRoll(); for (const sd of lvTry) add(lvRowSeed(sd, cur)).classList.add('lvtry');   /* (v279: the maps to try are inside this part, first: eight of the million to look at, each with its name, kind and places. The dice and the number box come after them) */
+    const mo = document.createElement('button'); mo.type = 'button'; mo.className = 'btn sm lvtrymore'; mo.id = 'lvTryMore'; mo.innerHTML = ico('dice') + '<span>Show eight others</span>'; mo.onclick = e => { e.stopPropagation(); sfx('ui'); lvTryRoll(); const y = g.scrollTop; lvBuild(); g.scrollTop = y; }; add(mo); add(bar0); } }   /* (v277: every heading says how many maps it holds) */
   /* (v276) eight worlds picked at random each time the picker opens, so you see names and kinds of map and not only a number; "Show others" picks eight more */
-  if (opts) { if (!lvTry.length) lvTryRoll(); head('Maps to try', 'try', lvTry.length); for (const sd of lvTry) add(lvRowSeed(sd, cur)).classList.add('lvtry'); const mo = document.createElement('button'); mo.type = 'button'; mo.className = 'btn sm lvtrymore'; mo.id = 'lvTryMore'; mo.innerHTML = ico('dice') + '<span>Show others</span>'; mo.onclick = e => { e.stopPropagation(); sfx('ui'); lvTryRoll(); const y = g.scrollTop; lvBuild(); g.scrollTop = y; }; add(mo); }
   /* (v278) each tab is one short list of its own, so nobody has to scroll through everything: New (the dice, maps to try, the unique kinds), Saved (your maps,
      in their folders), Played (the last 8 and the whole history), Classic (the 50), Beaten (whatever you have beaten, of every kind). Only All shows it all */
   const showP = F === 'all' || F === 'played' || F === 'beat', showM = F === 'all' || F === 'mine' || F === 'beat', showC = F === 'all' || F === 'classic' || F === 'beat', keepL = sd => F !== 'beat' || isBeaten(sd);
@@ -10126,7 +10182,7 @@ function codesRender() { const L = $('csList'); L.textContent = ''; for (const [
 function submitCode() {
   const v = $('cdIn').value.trim().toLowerCase();
   const achCheat = () => { try { achGet('cheater'); } catch (e) {} };
-  if ((pubSet.nc || (pubSet.npc && !inPub())) && ['infinitycoins', 'tenscoins', 'zeros', 'forevacheats'].concat(mgDevOn ? [] : ['devgames']).indexOf(v) >= 0) { $('cdNote').textContent = pubSet.nc ? 'Cheat codes are switched off in the game right now.' : 'Cheat codes are switched off in private games right now.'; sfx('warn'); return; }   /* (v278: the game's rules, set by the key holder. Turning a cheat off, and the dev tools key, still work) */
+  if ((pubSet.nc || (pubSet.npc && !inPub()) || (pubSet.ncp && inPub())) && ['infinitycoins', 'tenscoins', 'zeros', 'forevacheats'].concat(mgDevOn ? [] : ['devgames']).indexOf(v) >= 0) { $('cdNote').textContent = pubSet.nc ? 'Cheat codes are switched off in the game right now.' : inPub() ? 'Cheat codes are switched off in the public game right now.' : 'Cheat codes are switched off in private games right now.'; sfx('warn'); return; }   /* (v278: the game's rules, set by the key holder. Turning a cheat off, and the dev tools key, still work) */
   if (v === 'devgames') {   // (v242) the games code: the Games tab, for building and taking away mini games. Typed again, it locks them again. The server checks it too
     if (!mgDevOn) achCheat(); mgDevOn = !mgDevOn; try { if (mgDevOn) localStorage.setItem('ballrun4_mgdev', '1'); else localStorage.removeItem('ballrun4_mgdev'); } catch (e) {}
     if (mgDevOn && ws && ws.readyState === 1) wsSend({ t: 'mgdev', c: v });
@@ -10769,7 +10825,7 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v278: { coinIs: i => coinIs(i), twin: i => { const tw = denNow().tw; return !!(tw && tw[i]); }, around: () => { const cs = S.map.coins, n = [0, 0, 0, 0]; for (let i = 0; i < cs.length; i++) { if (jackAt(i)) continue; const is = coinIs(i); if (is === 3) n[3]++; else if (is) n[is === 2 || cs[i][2] === 2 ? 2 : 1]++; else n[0]++; } const ps = allPowers(), k = [0, 0, 0, 0]; for (const p of ps) k[p[2]]++; const tw = denNow().tw; let twins = 0; if (tw) for (let i = 0; i < tw.length; i++) twins += tw[i]; return { twins, gone: n[0], coins: n[1], gems: n[2], extra: n[3], pow: ps.length, kinds: k, jacks: jacksNow().map(q => q ? [q.c, q.d] : null), worth: coinWorth() }; }, rules: () => ({ den: pubSet.den, pm: pubSet.pm, jk: pubSet.jk, free: unlimitedNow(), nu: pubSet.nu, nc: pubSet.nc, npc: pubSet.npc, nmg: pubSet.nmg, unl: unlimitedSet(), cheatsOff: cheatsOff(), off: SHOP.filter(it => itemOff(it.id)).map(it => it.id), wel: pubSet.wel, hn: pubSet.hn, holOn: pubSet.hol.on, king: king(), role: devRole }), shop: tab => { shopTab = tab; shopRender(); return [...new Set(SHOP.filter(it => (tab === 'all' || it.cat === tab) && !itemOff(it.id) && !((it.give || it.giveG) && unlimitedNow())).map(it => it.id))]; }, jet: () => ({ on: powActive(3), jetOn: !!(S.b && S.b.jetOn), y: S.b ? S.b.y : 0, vy: S.b ? S.b.vy : 0, ground: !!(S.b && S.b.ground) }), folders: () => foldGet(), devOpen: sec => { devWinOpen(sec); return devWinSec; }, orgOpen: () => orgOpen(), purse: () => [purseP.c, purseP.g, purseP.hg || ''] }, v277: { hist: () => histAll().map(e => e.slice()), histNote: () => { histNote(); return histAll().length; }, histCur: () => histCur(), histSet: a => { histMem = a; histSave(); return histMem.length; }, histOpen: () => histOpen(), openLevels: () => openLevels(), find: v => { lvFindSet(v); return lvQ; }, scan: () => (lvScan ? { q: lvScan.q, n: lvScan.list.length, done: lvScan.done, next: lvScan.next } : null), wn: () => WHATS_NEW.slice(0, 4).map(v => [v[0], v[1], v[2].map(l => (Array.isArray(l) ? l : ['', l]))]), live: (k, on) => { lvSaveSet(k, !on); return lvSaveOn(k); }, curMk: () => curMk(), saved: () => savedOf().map(k => [k, savedName(k), lvSaveOn(k) ? 1 : 0, (solo2[k] && solo2[k].t) || 0]) }, v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v279: { goTo: name => { const o = [...others.values()].find(q => q.name === name); if (o && S.b) { S.b.x = o.cx + 110; S.b.y = o.cy; S.b.vx = S.b.vy = 0; } return !!o; }, fx: () => ({ flame: fx.filter(q => q.k === 4).length, smoke: fx.filter(q => q.k === 3).length }), phase: () => dayPhase(), jets: () => [...others.values()].map(o => [o.name, o.jet | 0]), canMg: () => mgDevNow(), cheats: () => ({ off: cheatsOff(), inf: infOn() }), icon: id => shopIcon(id), endSoon: ms => { S.nextAt = nowMs() + ms; }, fade: () => ({ mode: S.mode, on: $('fade').classList.contains('on'), quiet: !!S.fadeQuiet, slot: S.slot }) }, v278: { coinIs: i => coinIs(i), twin: i => { const tw = denNow().tw; return !!(tw && tw[i]); }, around: () => { const cs = S.map.coins, n = [0, 0, 0, 0]; for (let i = 0; i < cs.length; i++) { if (jackAt(i)) continue; const is = coinIs(i); if (is === 3) n[3]++; else if (is) n[is === 2 || cs[i][2] === 2 ? 2 : 1]++; else n[0]++; } const ps = allPowers(), k = [0, 0, 0, 0]; for (const p of ps) k[p[2]]++; const tw = denNow().tw; let twins = 0; if (tw) for (let i = 0; i < tw.length; i++) twins += tw[i]; return { twins, gone: n[0], coins: n[1], gems: n[2], extra: n[3], pow: ps.length, kinds: k, jacks: jacksNow().map(q => q ? [q.c, q.d] : null), worth: coinWorth() }; }, rules: () => ({ den: pubSet.den, pm: pubSet.pm, jk: pubSet.jk, free: unlimitedNow(), nu: pubSet.nu, nc: pubSet.nc, npc: pubSet.npc, nmg: pubSet.nmg, unl: unlimitedSet(), cheatsOff: cheatsOff(), off: SHOP.filter(it => itemOff(it.id)).map(it => it.id), wel: pubSet.wel, hn: pubSet.hn, holOn: pubSet.hol.on, king: king(), role: devRole }), shop: tab => { shopTab = tab; shopRender(); return [...new Set(SHOP.filter(it => (tab === 'all' || it.cat === tab) && !itemOff(it.id) && !((it.give || it.giveG) && unlimitedNow())).map(it => it.id))]; }, jet: () => ({ on: powActive(3), jetOn: !!(S.b && S.b.jetOn), y: S.b ? S.b.y : 0, vy: S.b ? S.b.vy : 0, ground: !!(S.b && S.b.ground) }), folders: () => foldGet(), devOpen: sec => { devWinOpen(sec); return devWinSec; }, orgOpen: () => orgOpen(), purse: () => [purseP.c, purseP.g, purseP.hg || ''] }, v277: { hist: () => histAll().map(e => e.slice()), histNote: () => { histNote(); return histAll().length; }, histCur: () => histCur(), histSet: a => { histMem = a; histSave(); return histMem.length; }, histOpen: () => histOpen(), openLevels: () => openLevels(), find: v => { lvFindSet(v); return lvQ; }, scan: () => (lvScan ? { q: lvScan.q, n: lvScan.list.length, done: lvScan.done, next: lvScan.next } : null), wn: () => WHATS_NEW.slice(0, 4).map(v => [v[0], v[1], v[2].map(l => (Array.isArray(l) ? l : ['', l]))]), live: (k, on) => { lvSaveSet(k, !on); return lvSaveOn(k); }, curMk: () => curMk(), saved: () => savedOf().map(k => [k, savedName(k), lvSaveOn(k) ? 1 : 0, (solo2[k] && solo2[k].t) || 0]) }, v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
   treeFind: (o) => { o = o || {}; const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 6; ty < w.H - 2 && out.length < (o.n || 60); ty++) for (let tx = 4; tx < W - 4 && out.length < (o.n || 60); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty); if (o.th && th.id !== o.th) continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt || (o.back && bt < 64) || (o.min && (bt & 63) < o.min)) continue; if (o.liana && !lianaOf({ gx: tx, gy: ty })) continue; out.push({ tx, ty, h: bt & 63, back: bt >= 64, th: th.id, wd: landSize(g, W, w.H, tx, ty) % 1000 }); tx += 6; } return out; },
   towns: () => { const w = S.world, out = { city: [], town: 0, village: 0 }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; if (c.hs.some(h => h.tower)) out.city.push({ x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length, hmax: Math.max(...c.hs.map(h => h.h)) }); else if (c.hs.some(h => h.up)) out.town++; else out.village++; } return out; },
   land: (tx, ty) => landSize(S.world.grid, S.world.W, S.world.H, tx, ty), isWorld: () => !!(S.map && S.map.world),
@@ -11215,6 +11271,7 @@ function onMsg(m) {
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
     case 'pubset': { try { pubSetTake(m); if (shopOpen) shopRender(); pubDevRender(); } catch (e) {} break; }   /* (v274: the public game's settings changed, or this device just arrived) */
+    case 'jet': { const o = others.get(m.id); if (o) { o.jet = m.on === 2 ? 2 : m.on ? 1 : 0; o.jetAt = performance.now(); } break; }   /* (v279: somebody's jetpack) */
     case 'chute': { const o = others.get(m.id); if (o) { o.chute = m.on ? 1 : 0; o.chuteAt = performance.now(); } break; }   /* (v274: somebody's parachute opened, or they are down) */
     case 'oc': { try { ocSet(m.o, m.c); } catch (e) {} break; }   /* (v273: a builder's colours, for what they build in this world) */
     case 'padd': { S.buildAt = performance.now(); if (!S.world || !shared() || !P.propDims(m.k | 0).half || mapBlock(m.x, m.y)) break;   /* (every one counts, even several put down on the very same spot) */ const d = P.addProp(S.world, m.k | 0, m.x, m.y); if (d) { d.sleep = false; d.bought = true; if (m.u !== undefined) { adoptUid(S.world, d, m.u); d.srvU = true; } } { const rec = [m.k | 0, m.x | 0, m.y | 0]; if (d) { d.brec = rec; if (Number.isFinite(m.o)) d.ownTag = m.o >>> 0; } S.bought.push(ownSet(rec, m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } if (!m.bulk) { burst(m.x, m.y, ['#fff', '#ffd23d'], 10, 140, 60); ring(m.x, m.y, '#fff', 4, 34, 0.4); } break; }
@@ -11414,6 +11471,7 @@ function skyAt(p) {
 const TOD_PH = { morning: 0.1, midday: 0.55, night: 0.985 };
 function dayPhase() {
   if (privWorld() && TOD_PH[settings.tod] !== undefined) return TOD_PH[settings.tod];   // your private world can stay at one time of day
+  if (!privWorld() && settings.mp && TOD_PH[pubSet.tod] !== undefined) return TOD_PH[pubSet.tod];   /* (v279: and the public game, when its rules say so) */
   const len = inSolo() ? settings.soloLen * 60000 : party ? 0 : SLOT_MS;
   if (len > 0) return clamp(1 - (S.nextAt - nowMs()) / len, 0, 1);
   const t = Date.now(); return clamp((t - BallMaps.slotStart(BallMaps.slotOf(t))) / SLOT_MS, 0, 1);
@@ -12183,13 +12241,17 @@ function drawRope(r, camL, camT, vw, vh, ghost) {   // a rope bridge: two posts,
   ctx.lineWidth = 2.2; ctx.strokeStyle = bad ? '#ff5a4a' : '#5a3a1a'; ctx.beginPath(); ctx.moveTo(deck[0][0], deck[0][1]); deck.forEach(p => ctx.lineTo(p[0], p[1])); ctx.stroke();
   ctx.restore();
 }
-function drawPowerIcon(g, x, y, k, h, t) {   // a power-up, h tall (half as tall as a ball): sushi, or a little bouquet of flowers (with Party power-ups on: a mushroom, or a little bag of white powder)
+function drawPowerIcon(g, x, y, k, h, t, noFlame) {   // a power-up, h tall (half as tall as a ball): sushi, or a little bouquet of flowers (with Party power-ups on: a mushroom, or a little bag of white powder)
   g.save(); g.translate(x, y); g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = Math.max(1.4, h * 0.09); g.strokeStyle = INK;
-  if (k === 3) {   /* (v278) a jetpack: two tanks side by side, a strap across them, and a flame under each */
-    const tw = h * 0.3, th = h * 0.78, top = -h * 0.62;
-    for (const sx of [-1, 1]) { const x0 = sx < 0 ? -tw - h * 0.05 : h * 0.05; g.beginPath(); g.moveTo(x0, top + tw * 0.5); g.quadraticCurveTo(x0, top, x0 + tw * 0.5, top); g.quadraticCurveTo(x0 + tw, top, x0 + tw, top + tw * 0.5); g.lineTo(x0 + tw, top + th); g.lineTo(x0, top + th); g.closePath(); g.fillStyle = '#9aa3b2'; g.fill(); g.stroke();
-      g.beginPath(); g.moveTo(x0 + tw * 0.12, top + th); g.quadraticCurveTo(x0 + tw * 0.5, top + th + h * (0.34 + 0.06 * Math.sin((t || 0) * 18 + sx)), x0 + tw * 0.88, top + th); g.closePath(); g.fillStyle = '#ff8a3d'; g.fill(); g.stroke(); }
-    g.fillStyle = '#ffd23d'; g.fillRect(-tw - h * 0.05, top + th * 0.42, 2 * tw + h * 0.1, h * 0.13); g.strokeRect(-tw - h * 0.05, top + th * 0.42, 2 * tw + h * 0.1, h * 0.13);
+  if (k === 3) {   /* (v278) a jetpack: two tanks side by side, a strap across them, and a flame under each. v279: bigger, red with a shine, a nozzle and a two-coloured flame, so it reads as a jetpack at the size of a shop card */
+    const tw = h * 0.44, th = h * 0.74, top = -h * 0.66, gap = h * 0.08, fl = 0.3 + 0.07 * Math.sin((t || 0) * 18), by = top + th;
+    for (const sx of [-1, 1]) { const x0 = sx < 0 ? -tw - gap / 2 : gap / 2, cx = x0 + tw / 2, f2 = fl + (sx > 0 ? 0.04 * Math.cos((t || 0) * 23) : 0);
+      if (!noFlame) { g.beginPath(); g.moveTo(cx - tw * 0.3, by + h * 0.08); g.quadraticCurveTo(cx, by + h * (f2 + 0.26), cx + tw * 0.3, by + h * 0.08); g.closePath(); g.fillStyle = '#ff8a3d'; g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx - tw * 0.14, by + h * 0.08); g.quadraticCurveTo(cx, by + h * (f2 * 0.6 + 0.12), cx + tw * 0.14, by + h * 0.08); g.closePath(); g.fillStyle = '#ffe36a'; g.fill(); }   /* (noFlame: worn on a ball and not flying) */
+      g.beginPath(); g.moveTo(cx - tw * 0.22, by); g.lineTo(cx + tw * 0.22, by); g.lineTo(cx + tw * 0.34, by + h * 0.1); g.lineTo(cx - tw * 0.34, by + h * 0.1); g.closePath(); g.fillStyle = '#5b6472'; g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x0, top + tw * 0.5); g.quadraticCurveTo(x0, top, cx, top); g.quadraticCurveTo(x0 + tw, top, x0 + tw, top + tw * 0.5); g.lineTo(x0 + tw, by); g.lineTo(x0, by); g.closePath(); g.fillStyle = '#e5483b'; g.fill(); g.stroke();
+      g.save(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = Math.max(1, h * 0.06); g.beginPath(); g.moveTo(x0 + tw * 0.27, top + tw * 0.48); g.lineTo(x0 + tw * 0.27, top + th * 0.36); g.stroke(); g.restore(); }
+    const bx = -tw - gap / 2 - h * 0.03, bw = 2 * tw + gap + h * 0.06; g.fillStyle = '#ffd23d'; g.fillRect(bx, top + th * 0.52, bw, h * 0.14); g.strokeRect(bx, top + th * 0.52, bw, h * 0.14);
     g.restore(); return;
   }
   if (k === 2) {   /* (v274) a parachute: a striped canopy, its lines, and a little pack */
@@ -12316,8 +12378,11 @@ function drawTrail(b) {
   ctx.restore();
 }
 function drawSuper(b) {   // the jump meter: a ring that fills with quick back-to-back jumps. Full = your next jump is extra tall.
+  if (b.pJet > 0) {   /* (v279) a jetpack: an orange ring a little further out, running down like the others */
+    const f = Math.min(1, b.pJet / (powLen() / 1000)), rr = R + (b.pJump > 0 ? 15 : 8); ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ff9646'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(b.x, b.y, rr, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.95; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.strokeStyle = '#ff9646'; ctx.lineWidth = 3.6 + Math.sin(S.t * 8) * 0.5; ctx.beginPath(); ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.restore(); if (!(b.pJump > 0)) return; }
   if (b.pJump > 0) {   // flowers: the ring turns pink and ticks down until the minute is up
-    const f = Math.min(1, b.pJump / 60), pul = Math.sin(S.t * 8);
+    const f = Math.min(1, b.pJump / (powLen() / 1000)), pul = Math.sin(S.t * 8);
     ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ff7ab8'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(b.x, b.y, R + 8, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 0.95; ctx.strokeStyle = 'rgba(20,14,30,.7)'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.arc(b.x, b.y, R + 8, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
     ctx.strokeStyle = '#ff7ab8'; ctx.lineWidth = 4 + pul * 0.6; ctx.beginPath(); ctx.arc(b.x, b.y, R + 8, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.restore(); return;
@@ -12336,7 +12401,7 @@ const meterUp = b => (b.pSpeed > 0 || (settings.boost && (b.bcharge || 0) >= 0.0
 function drawBoost(b) {   // the boost ring above your ball: fills while you roll one way, glows when it is ready, trails while you boost
   const q = b.bcharge, rdy = q >= 1, [x, y] = meterAt(b), r = 9, t = S.t;
   if (b.pSpeed > 0) {   // sushi: the meter turns cyan, full, and ticks down until the minute is up
-    const f = Math.min(1, b.pSpeed / 60); ctx.save();
+    const f = Math.min(1, b.pSpeed / (powLen() / 1000)); ctx.save();
     ctx.fillStyle = 'rgba(20,16,30,.75)'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, TAU); ctx.fill();
     ctx.fillStyle = '#7ff0ff'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, f)); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 10); ctx.beginPath(); ctx.arc(x, y, r + 3, 0, TAU); ctx.stroke(); ctx.restore(); return;
@@ -13189,6 +13254,7 @@ function frame(nowT) {
     acc += dt;
     let nSt = 0; AU.hush = !!inHome;   /* (v270: what the world does behind the main menu makes no sound) */ try { while (acc >= STEP && nSt < 8) { update(STEP); acc -= STEP; nSt++; } } finally { AU.hush = false; } if (acc >= STEP) acc = 0;   /* (v261: up to 8 steps a frame, was 4: a phone drawing fewer than 30 pictures a second played the whole game in slow motion, down to two thirds speed at 20) */   // (a device that falls behind never tries to catch up all at once, which would only make the next frame slower still)
     if (nowT - (S.preT || 0) > 5000) { S.preT = nowT; try { if (!inHome && settings.mp && !party && S.nextAt && S.nextAt - nowMs() < 90000) mapPre(BallMaps.pubSeed(BallMaps.slotOf(nowMs()) + 1)); } catch (e) {} }   /* (v265: the next public map made in the background before the round ends) */
+    if (S.mode === 'fade' && S.fadeQuiet && !inHome && !topWin()) { S.fadeQuiet = false; $('fade').classList.add('on'); }   /* (v279: you closed the window while the map was changing behind it: the change screen for the rest of it) */
     if (S.mode === 'fade' && nowT - S.fadeT0 > 2300 && mapPre(seedOfSlot(S.pending))) {   /* (v265: the next map made in the background first: the change screen stays up meanwhile) */ resetCheats(); loadMap(S.pending, S.pendingNext); }   // (a new map is a new game: cheats start over)
     if (settings.low && nowT - lastDraw < 30) return;       // low-power mode: ~30 fps
     if (edSess && edStill === 2) return;   // (editing the buttons or the screen: a still picture of the game behind them, nobody in it and nothing moving)
@@ -13234,10 +13300,11 @@ function renderInner(dt, nowT) {
   const sc = Math.max(sc0 * S.mgZ, sw / VIEW_MAX_W, sh / VIEW_MAX_H);
   const vw = sw / sc, vh = sh / sc;
   updateFx(dt);
-  { const sep = !!settings.superBtn, pj = b.pJump > 0, tg = pj ? Math.min(1, b.pJump / 60) : settings.powerJump ? clamp(b.jm || 0, 0, 1) : 0; S.jmv = (S.jmv || 0) + (tg - (S.jmv || 0)) * Math.min(1, dt * 14); if (Math.abs(tg - S.jmv) < 0.004) S.jmv = tg;   // the meter glides instead of jumping
+  { const pjet = b.pJet > 0, tjb = $('tj'); if (pjet !== !!S.tjjet) { S.tjjet = pjet; tjb.classList.toggle('jet', pjet); if (pjet) tjb.classList.remove('rdy', 'pw'); S.tjq = -1; } if (pjet) { const q = Math.round(Math.min(1, b.pJet / (powLen() / 1000)) * 100); if (q !== S.tjjq) { S.tjjq = q; tjb.style.setProperty('--p', q); } } }   /* (v279: with a jetpack the jump button is the fly button: it turns orange and its ring runs down with the time left) */
+  if (!(b.pJet > 0)) { const sep = !!settings.superBtn, pj = b.pJump > 0, tg = pj ? Math.min(1, b.pJump / (powLen() / 1000)) : settings.powerJump ? clamp(b.jm || 0, 0, 1) : 0; S.jmv = (S.jmv || 0) + (tg - (S.jmv || 0)) * Math.min(1, dt * 14); if (Math.abs(tg - S.jmv) < 0.004) S.jmv = tg;   // the meter glides instead of jumping
     const q = Math.round(S.jmv * 100);
     if (q !== S.tjq || sep !== S.tjsep || pj !== S.tjpw) { S.tjq = q; S.tjsep = sep; S.tjpw = pj; const el = sep ? $('ts') : $('tj'), other = sep ? $('tj') : $('ts'); el.style.setProperty('--p', q); el.classList.toggle('rdy', !pj && q >= 99 && !editMode); el.classList.toggle('pw', pj); other.style.setProperty('--p', 0); other.classList.remove('rdy', 'pw'); } }   // (with the separate power-jump button the ring lives on that button)
-  { const tb = $('tb'); if (!tb.classList.contains('hide') && !editMode) { const ps = b.pSpeed > 0, q = Math.round(clamp(ps ? b.pSpeed / 60 : b.bcharge || 0, 0, 1) * 100); if (q !== S.tbq || ps !== S.tbpw || !!b.boost !== S.tbb) { S.tbq = q; S.tbpw = ps; S.tbb = !!b.boost; tb.style.setProperty('--p', q); tb.classList.toggle('rdy', (ps || q >= 100) && !b.boost); tb.classList.toggle('pw', ps); } } }
+  { const tb = $('tb'); if (!tb.classList.contains('hide') && !editMode) { const ps = b.pSpeed > 0, q = Math.round(clamp(ps ? b.pSpeed / (powLen() / 1000) : b.bcharge || 0, 0, 1) * 100); if (q !== S.tbq || ps !== S.tbpw || !!b.boost !== S.tbb) { S.tbq = q; S.tbpw = ps; S.tbb = !!b.boost; tb.style.setProperty('--p', q); tb.classList.toggle('rdy', (ps || q >= 100) && !b.boost); tb.classList.toggle('pw', ps); } } }
   const k = 1 - Math.exp(-7 * dt);
   { let tx = b.x; if (gIn) { const L = gIn.x0 * TS - 20, Rr = gIn.x1 * TS + 20; tx = Rr - L <= vw ? (L + Rr) / 2 : clamp(b.x, L + vw / 2, Rr - vw / 2); } S.camx += (tx - S.camx) * k; }
   { let ty = b.y + clamp(b.vy * 0.12, -60, 90); if (gIn) { const top = P.mgBoardR(gIn).y0 * TS - 80, bot = (gIn.y1 + 1) * TS; ty = (top + bot) / 2; if (bot - top > vh) ty = clamp(b.y, top + vh / 2, bot - vh / 2); }   // (the whole game in view, the billboard included; if it cannot all fit, it follows you)
@@ -13302,6 +13369,7 @@ function renderInner(dt, nowT) {
       let sc2 = 1; if (o.morph > 0) { o.morph = Math.max(0, o.morph - dt * 1.6); sc2 = 1 + 0.35 * Math.sin(o.morph * 3.14); }
       if (o.chute) { if (o.chuteAt && nowT - o.chuteAt > 40000) o.chute = 0; else drawChute(nx, ny, o.color, o.color2, oid); }   /* (v274) */
       drawBall(nx, ny, o.rot, o.color, o.color2, o.pat, 0.88, false, sc2);
+      if (o.jet) { if (o.jetAt && nowT - o.jetAt > 660000) o.jet = 0; else drawPowerIcon(ctx, nx, ny + R * 0.12, 3, R * 1.05 * sc2, S.t, o.jet !== 2); }   /* (v279) */
       const pinned = pinShown(o.pub);
       const lt = pinned ? ny - R - 74 : drawLabel(o.name, false, o.crown, nx, ny, true, 0, o.dv); mgDots(oid, nx, lt);
       if (o.emo) drawEmoBubble(o.emo, nx, ny - R - (pinned ? 74 + (o.crown && settings.crowns ? 26 : 0) : (settings.tags && o.name) || o.dv ? 38 : 22) - (o.crown && settings.crowns ? crownH(o.crown) : 0));
@@ -13317,6 +13385,7 @@ function renderInner(dt, nowT) {
       let s = 1; if (S.spawnT > 0) { const p = 1 - S.spawnT / 0.6; s = 0.25 + 0.75 * Math.min(1, p * 1.25) + 0.12 * Math.sin(p * 3.14); }
       drawTrail(b); if (b.chuteOpen) drawChute(b.x, b.y, settings.color, settings.color2, 0);
       drawBall(b.x, b.y, b.rot, settings.color, settings.color2, settings.pat, 1, true, s);
+      if (b.pJet > 0) drawPowerIcon(ctx, b.x, b.y + R * 0.12, 3, R * 1.05 * s, S.t, !b.jetOn);   /* (v279: the jetpack you have, on your ball: the very picture from the shop and the map, its flame lit while you fly) */
       const lift = meterUp(b); S.lblTop = drawLabel(settings.myName ? censor(settings.name) : '', false, S.crown, b.x, b.y, false, 0, settings.myName && devShown());   // (name and crown stay put; the meters pop up above them)
       mgDots(myId, b.x, S.lblTop - lift);
       drawSuper(b);
@@ -13923,6 +13992,11 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [279, 'Holiday gifts, a better jetpack, and fixes', [['gem', 'Holidays come with a big pop-up saying what you got. Christmas is the big one.'],
+    ['up', 'The jetpack shows on your ball, smokes, and counts down on the jump button.'],
+    ['map', 'Play a new map opens on eight maps to look at.'],
+    ['check', 'Fixed: lists that would not scroll, and the black screen while you sat in Settings.'],
+    ['dev', 'More holidays to turn on, the public game\'s own options (cheat codes, mini games, time of day), and a jackpot slider that goes both ways.']]],
   [278, 'Real music, a jetpack, and folders for your maps', [['music', 'Real songs now. Pick the moods you like in Sound settings, or leave it on Random.'],
     ['up', 'A new power-up: the jetpack. Hold jump to fly for a minute. Find one on the map or in the shop.'],
     ['map', 'Pick a map is simpler: one short list per tab, and folders for your saved maps.'],
