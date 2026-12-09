@@ -41,7 +41,7 @@ const MAX_LINKS = 1000;                                   // friends one player 
 const LINKS_FILE = process.env.LINKS_FILE || path.join(__dirname, 'links.json');
 /* (v255) why connections ended since this start: the server dropped them (quiet: a game that said nothing for 10 s, or 2 min in the background; dead: no answer to the ping; flood) or they closed (by the code the browser gave). Shown in /status, to find what disconnects players */
 const DROPS = { quiet: 0, dead: 0, flood: 0, c1000: 0, c1001: 0, c1006: 0, other: 0 }, DROPS0 = Date.now();
-const ACH_MAX = 400, okAch = a => typeof a === 'string' && (/^[A-Za-z0-9_]{2,24}$/.test(a) || /^c:.{1,60}$/.test(a));   // (v249: achievements, see achAdd)
+const ACH_MAX = 600, okAch = a => typeof a === 'string' && (/^[A-Za-z0-9_]{2,24}$/.test(a) || /^c:.{1,60}$/.test(a));   // (v249: achievements, see achAdd)
 
 /* ---------- static files (loaded once, kept in memory) ---------- */
 const FILES = {};
@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 280;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 282;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -519,30 +519,45 @@ function achAdd(pub, ids, tell, conn) {   // (adds what is new; tell: let their 
   if (got.length) { k.ach = [...have]; knownDirty = true; linksDirty = true; if (tell) { const to = new Set(); if (conn) to.add(conn); const q = byPub.get(pub); if (q) to.add(q); for (const r of rooms.values()) for (const o of r.players.values()) if (o.pub === pub) to.add(o); for (const o of to) if (o && o.ws && o.ws.readyState === 1) send(o, { t: 'achgot', ids: got }); } }
   return got;
 }
-/* chat-achievements.js (next to this file): achievements for typing something in the public chat. Read again whenever the file changes; a mistake in it
-   is written to the log and the last good version is kept */
-const CHAT_ACH_FILE = path.join(__dirname, 'chat-achievements.js');
-let chatAch = [], chatAchAt = 0;
-function chatAchLoad() {
-  try {
-    const st = fs.statSync(CHAT_ACH_FILE); if (st.mtimeMs === chatAchAt) return; chatAchAt = st.mtimeMs;
-    delete require.cache[require.resolve(CHAT_ACH_FILE)]; const X = require(CHAT_ACH_FILE), out = [], seen = new Set();
-    const L = [];   // (v250: three lists, publicChat, privateChat and anyChat; a plain list, from v249, counts as publicChat)
-    if (Array.isArray(X)) for (const e of X) L.push([e, 'pub']);
-    else if (X && typeof X === 'object') for (const [key, wh] of [['publicChat', 'pub'], ['privateChat', 'priv'], ['anyChat', 'any']]) { if (X[key] !== undefined && !Array.isArray(X[key])) console.log('chat-achievements.js: ' + key + ' should be a list in [ ]'); for (const e of Array.isArray(X[key]) ? X[key] : []) L.push([e, wh]); }
-    for (const [e, wh] of L) {
-      if (!e || typeof e.name !== 'string' || !e.name.trim()) continue; const name = e.name.trim().slice(0, 60); if (seen.has(name.toLowerCase())) { console.log('chat-achievements.js: "' + name + '" is in it twice: only the first counts'); continue; } seen.add(name.toLowerCase());
-      const norm = chatNorm;
-      const ph = (Array.isArray(e.phrases) ? e.phrases : [e.phrases]).filter(x => typeof x === 'string' && x.trim()).map(norm);
-      if (!ph.length) continue;
-      out.push({ id: 'c:' + name, name, about: typeof e.about === 'string' ? e.about.slice(0, 120) : '', ph, whole: e.match === 'whole', fam: e.hideInFamily ? 1 : 0, wh });
-    }
-    chatAch = out; console.log('chat-achievements.js: ' + out.length + ' achievement' + (out.length === 1 ? '' : 's') + ' loaded');
-    try { const msg = { t: 'achc', chat: chatAchInfo() }; for (const q of allConns()) if (q.ws && q.ws.readyState === 1) send(q, msg); } catch (e) {}   // (everybody on gets the new list at once)
-  } catch (e) { if (e && e.code === 'ENOENT') { chatAch = []; chatAchAt = 0; return; } console.log('chat-achievements.js could not be read (the last good version is kept): ' + (e && e.message)); }
+/* (v281) Achievements the owner makes in Dev tools, kept with the game's other rules (mods.ach in mods.json: on the server's own disk, never in the
+   public repo). Three kinds: 'say' (typing one of its phrases in a chat: the server sees it and gives it), 'do' (one of the counts a device keeps reaches
+   a number: P.ACH_DO) and 'all' (earning some other achievements: all of a list, or so many of it). Devices are sent each one's name, what it is for and,
+   for the last two kinds, its rule (they work those out themselves, like the game's own); never the phrases. Every change keeps the list as it was
+   (mods.achU, the last 20), so it can be undone. A number is never used twice (mods.achN), so one made later is never found already earned.
+   chat-achievements.js, the file these used to be written in, is read once and taken over (mods.achFile), under the same names so nobody loses one. */
+const ACHX_MAX = 200, ACHX_UNDO = 20, CHAT_ACH_FILE = process.env.CHAT_ACH_FILE || path.join(__dirname, 'chat-achievements.js');
+function cleanAchOne(a) {
+  if (!a || typeof a !== 'object') return null; const id = String(a.id || ''); if (!/^x[0-9]{1,6}$/.test(id) && !/^c:.{1,60}$/.test(id)) return null;
+  const nm = cleanText(a.nm, 40); if (!nm) return null; const k = a.k === 'do' || a.k === 'all' ? a.k : 'say', r = { id, nm, ab: cleanText(a.ab, 120), fam: a.fam ? 1 : 0, on: a.on === 0 ? 0 : 1, k, at: Math.max(0, Math.floor(+a.at) || 0) }; { const ic = P.icName(a.ic); if (ic) r.ic = ic; }   /* (v282: its picture, when its maker chose one) */
+  if (k === 'say') { const ph = [...new Set((Array.isArray(a.ph) ? a.ph : []).map(x => cleanText(x, 80)).filter(Boolean))].slice(0, 30); if (!ph.length) return null; r.ph = ph; r.whole = a.whole ? 1 : 0; r.wh = a.wh === 'pub' || a.wh === 'priv' ? a.wh : 'any'; }
+  else if (k === 'do') { if (!P.ACH_DO.some(q => q[0] === a.c)) return null; r.c = a.c; r.n = Math.max(1, Math.min(1e9, Math.floor(+a.n) || 1)); r.fr = a.fr ? 1 : 0; }
+  else { const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter(x => okAch(x) && x !== id))].slice(0, 40); if (!ids.length) return null; r.ids = ids; r.need = Math.max(0, Math.min(ids.length, Math.floor(+a.need) || 0)); if (r.need === ids.length) r.need = 0; }
+  return r;
 }
-setImmediate(chatAchLoad); setInterval(chatAchLoad, 15000).unref();   // (first read once everything below is set up)
-const chatAchInfo = () => chatAch.map(a => [a.id, a.name, a.about, a.fam, a.wh]);   // (what devices show for them: never the phrases. wh: 'pub', 'priv' or 'any')
+function cleanAchList(L) { const out = [], seen = new Set(); for (const a of Array.isArray(L) ? L : []) { const q = cleanAchOne(a); if (q && !seen.has(q.id) && out.length < ACHX_MAX) { seen.add(q.id); out.push(q); } } return out; }
+let chatAch = [];   // (the 'say' ones that are on, with their phrases folded for matching)
+function achxIndex() { chatAch = (mods.ach || []).filter(a => a.on && a.k === 'say').map(a => ({ id: a.id, wh: a.wh, whole: !!a.whole, ph: a.ph.map(chatNorm).filter(Boolean) })); }
+const chatAchInfo = () => (mods.ach || []).filter(a => a.on).map(a => [a.id, a.nm, a.ab, a.fam, a.k === 'say' ? a.wh : '', a.k === 'say' ? 's' : a.k === 'do' ? 'd' : 'a', a.k === 'do' ? [a.c, a.n, a.fr] : a.k === 'all' ? [a.ids, a.need] : 0, a.ic || '']);   // (what devices are sent: never the phrases)
+let achxGot = null, achxGotAt = 0;   /* (how many players have earned each of the owner's own, for the owner's list: counted at most every 20 s) */
+function achxEarned() { const now = Date.now(); if (achxGot && now - achxGotAt < 20000) return achxGot; const mine = new Set((mods.ach || []).map(a => a.id)), o = {}; if (mine.size) for (const k of known.values()) { const L = k && k.ach; if (!L || !L.length) continue; for (const id of L) if (mine.has(id)) o[id] = (o[id] || 0) + 1; } achxGot = o; achxGotAt = now; return o; }
+function achxTell() { achxIndex(); try { const msg = { t: 'achc', chat: chatAchInfo() }; for (const q of allConns()) if (q.ws && q.ws.readyState === 1) send(q, msg); } catch (e) {} }   // (everybody on gets the new list at once)
+function achFromFile(strict) {   // what chat-achievements.js holds, as achievements of the new kind (strict: null when the file cannot be read)
+  const out = [], seen = new Set();
+  try { delete require.cache[require.resolve(CHAT_ACH_FILE)]; const X = require(CHAT_ACH_FILE), L = [];
+    if (Array.isArray(X)) for (const e of X) L.push([e, 'pub']); else if (X && typeof X === 'object') for (const [key, wh] of [['publicChat', 'pub'], ['privateChat', 'priv'], ['anyChat', 'any']]) for (const e of Array.isArray(X[key]) ? X[key] : []) L.push([e, wh]);
+    for (const [e, wh] of L) { if (!e || typeof e.name !== 'string' || !e.name.trim()) continue; const name = e.name.trim().slice(0, 60); if (seen.has(name.toLowerCase())) continue; seen.add(name.toLowerCase());
+      const q = cleanAchOne({ id: 'c:' + name, nm: name, ab: typeof e.about === 'string' ? e.about : '', fam: e.hideInFamily ? 1 : 0, k: 'say', ph: Array.isArray(e.phrases) ? e.phrases : [e.phrases], whole: e.match === 'whole' ? 1 : 0, wh, at: Date.now() }); if (q) out.push(q); }
+  } catch (e) { if (!(e && e.code === 'ENOENT') && !(e && e.code === 'MODULE_NOT_FOUND')) { console.log('chat-achievements.js could not be read: ' + (e && e.message)); if (strict) return null; } }
+  return out;
+}
+function achImport() {   // once: what was written in the file becomes achievements kept by the server
+  if (mods.achFile) return; const L = achFromFile(), have = new Set((mods.ach || []).map(a => a.id)); for (const a of L) if (!have.has(a.id) && mods.ach.length < ACHX_MAX) mods.ach.push(a);
+  mods.achFile = 1; if (modsFresh) mods.fresh = 1; modsDirty = true; if (L.length) console.log('chat-achievements.js: ' + L.length + ' achievement' + (L.length === 1 ? '' : 's') + ' taken over into Dev tools; the file is no longer read'); achxIndex();
+}
+setImmediate(() => { try { achImport(); achxIndex(); saveMods(false); } catch (e) {} });   // (once everything below is set up)
+/* tests only (ACH_FILE_WATCH=1, which tests/serve.sh sets): the file is still watched, as it was before v281, and what it holds takes the place of the
+   achievements that came from it; a file with a mistake in it changes nothing. The older tests of chat achievements write that file. Never set on a real server */
+if (process.env.ACH_FILE_WATCH === '1') { let at = 0; setInterval(() => { try { const st = fs.statSync(CHAT_ACH_FILE); if (st.mtimeMs === at) return; at = st.mtimeMs; const L = achFromFile(true); if (!L) return; mods.ach = mods.ach.filter(a => !a.id.startsWith('c:')).concat(L).slice(0, ACHX_MAX); modsDirty = true; achxTell(); } catch (e) {} }, process.env.ACH_FILE_MS ? +process.env.ACH_FILE_MS : 15000).unref(); }
 /* (v258) chat achievements never care about upper or lower case, in any language: both the phrase and the message are folded the same way (the same letters
    written another way, NFKC; upper then lower, so a capital and a small letter, and 'ß' and 'SS', count as the same), with every run of spaces as one */
 function chatNorm(t) { let s = String(t == null ? '' : t); try { s = s.normalize('NFKC'); } catch (e) {} return s.toUpperCase().toLowerCase().replace(/\s+/g, ' ').trim(); }
@@ -566,7 +581,7 @@ const peerInfo = (pub, viewer) => {   // what one player is told about another: 
   const k = known.get(pub) || {}, q = byPub.get(pub), sh = shareOf(pub), pr = viewer ? pairT.get(pairK(pub, viewer)) : null, on = live(q);
   return { pub, code: codeFor(pub), name: q ? q.name : (k.name || ''), color: q ? q.color : (k.color || '#cccccc'), color2: q ? q.color2 : (k.color2 || '#ffffff'), pat: q ? q.pat | 0 : (k.pat | 0),
     on: sh.on && on ? 1 : 0, hid: sh.on ? 0 : 1, w: sh.on && q && q.room ? (q.room.priv ? -1 : q.room.id) : 0, last: sh.last ? (on && sh.on ? Date.now() : (k.last || 0)) : 0, b: sh.beat ? k.beat | 0 : -1, bs: sh.beat && k.bs ? k.bs : undefined,
-    fr: sh.fr ? linkSet(pub).size : -1, first: sh.since ? k.first || 0 : 0, fe: k.firstEst ? 1 : 0, since: pr ? pr.s : 0, dm: pr ? pr.m : 0, dv: sh.on && on && dvOf(q) ? 1 : 0, pg: sh.on && on ? pgOf(pub) : 0, ach: k.ach || [], noch: noChatOf(pub) ? 1 : 0 };
+    fr: sh.fr ? linkSet(pub).size : -1, first: sh.since ? k.first || 0 : 0, fe: k.firstEst ? 1 : 0, since: pr ? pr.s : 0, dm: pr ? pr.m : 0, dv: sh.on && on ? dvOf(q) : 0, pg: sh.on && on ? pgOf(pub) : 0, ach: k.ach || [], noch: noChatOf(pub) ? 1 : 0 };
 };
 function pgOf(pub) {   // (v234) the private game this player made, if it is open: [still getting it ready (in the menus): 1 or 0, how many people are in it, which level]
   const hr = rooms.get(privKey(pub)); if (!hr || !hr.priv) return 0; let n = 0; for (const q of hr.players.values()) if (!q.bot) n++;
@@ -599,9 +614,14 @@ function setName(p, nm) {
 /* ---------- rooms ---------- */
 let nextId = 1, nextRoomId = 1, online = 0;
 const rooms = new Map();
-const slotNow = () => maps.slotOf(Date.now() - OFFSET_MS);
-const nextAt = s => maps.slotStart(s + 1) + OFFSET_MS;
-let curSlot = slotNow();
+/* (v282) a public map may be given more time by the owner (mods.pub.ext = [its number, the moment it ends]): until then the map stays, whatever the clock says;
+   the one after it ends at its own usual time, so maps still change on the hour they always did */
+const pubRule = () => { try { return (mods && mods.pub) || null; } catch (e) { return null; } };
+const pubExt = () => { const q = pubRule(), e = q && q.ext; return e && e[1] > 0 ? e : null; };
+const slotNow = () => { const s = maps.slotOf(Date.now() - OFFSET_MS), e = pubExt(); if (e && s > e[0] && Date.now() < e[1] && (typeof curSlot !== 'number' || curSlot === e[0])) return e[0]; return s; };
+const nextAt = s => { const u = maps.slotStart(s + 1) + OFFSET_MS, e = pubExt(); return e && e[0] === s && e[1] > u ? e[1] : u; };
+const slotAfter = s => Math.max(s + 1, maps.slotOf(nextAt(s) - OFFSET_MS + 5));   /* (the map that follows map s: the next one, or a later one when s was kept going past a whole map) */
+var curSlot = maps.slotOf(Date.now() - OFFSET_MS);
 const PRIV_BASE = 3000000, PRIV_MAX = Math.min(20, MAX_PLAYERS);   // a friend's own world (their solo level, with the things they built) is a private room; its slot is the same number the solo game uses
 /* the owner book (see physics.js): who built each thing in a world, by their own number. Kept with the world, sent with it, saved with it */
 const owBook = B => {
@@ -849,7 +869,10 @@ function srvGate(w, q) { P.addBuiltGate(w, q); }   // (a gate and its plate, or 
 // where the finish is this round: each public map has up to 4 spots and a new one is drawn every round; a private world uses the one its host chose
 const mapMemo = new Map();   // maps made here and kept: making one is the single most expensive thing the server does, so the public map (and a few private ones) are made once and kept
 const PUB_SEED = TEST_HOOKS && /^\d+$/.test(process.env.PUB_SEED || '') ? maps.seedClamp(+process.env.PUB_SEED) : -1;   // (tests only: every public round on this seed)
-const seedOfSlot = slot => slot >= PRIV_BASE ? maps.seedClamp(slot - PRIV_BASE) : PUB_SEED >= 0 ? PUB_SEED : maps.pubSeed(slot);   // (v263: a public round's map is one of the million seeds; a private world's slot is PRIV_BASE + its seed)
+/* (v282) which map a public round plays: the one the owner put next in line (mods.pub.q, taken when its round starts and kept as mods.pub.cs = [round, map]),
+   or one drawn by the owner's weights (mods.pub.mix; as the game came, exactly maps.pubSeed) */
+function pubSeedOf(slot) { const q = pubRule(); if (q) { if (q.cs && q.cs[0] === slot) return q.cs[1]; if (q.q && q.q.length && slot > curSlot && slot === slotAfter(curSlot)) return q.q[0]; if (PUB_SEED >= 0) return PUB_SEED; return maps.pubSeedMix(slot, q.mix); } return PUB_SEED >= 0 ? PUB_SEED : maps.pubSeed(slot); }   /* (PUB_SEED, tests only: the one map every round draws; a map put in line still comes first) */
+const seedOfSlot = slot => slot >= PRIV_BASE ? maps.seedClamp(slot - PRIV_BASE) : pubSeedOf(slot);   // (v263: a public round's map is one of the million seeds; a private world's slot is PRIV_BASE + its seed)
 const memoTrim = (...keep) => { const pub = seedOfSlot(curSlot); for (const k of mapMemo.keys()) { if (mapMemo.size <= 4) break; if (k !== pub && !keep.includes(k)) mapMemo.delete(k); } };   // (the oldest go first, never the public one)
 function genMap(i) {   // a seed's map (v263: any of the million)
   i = maps.seedClamp(i);
@@ -874,7 +897,7 @@ function genAhead(i) {
   wk.once('message', m => { if (!mapMemo.has(i) && m && m.W) { mapMemo.set(i, m); memoTrim(i); } });
   wk.once('error', () => {}); wk.once('exit', () => { genBusy.delete(i); });
 }
-setInterval(() => { if (nextAt(curSlot) - Date.now() < 3 * 60000) genAhead(seedOfSlot(curSlot + 1)); }, 30000).unref();
+setInterval(() => { if (nextAt(curSlot) - Date.now() < 3 * 60000) genAhead(seedOfSlot(slotAfter(curSlot))); }, 30000).unref();
 try { genMap(seedOfSlot(curSlot)); } catch (e) {}   // (v263: the public map is made before the server takes anybody in, so the first hello is answered at once)
 function finCount() { const m = genMap(seedOfSlot(curSlot)); return (m.fins || [1]).length; }
 function pickGk(id) {   // (v249) which mini games a public world plays this round: one of the map's four layouts, and how many of its games (MG_SET=0..3: that layout with all of them, none: no games, for tests)
@@ -1323,6 +1346,7 @@ function nearSafe(r, x, y) {
   for (const c of (m.checkpoints || [])) if (near(c[0] * T, c[1] * T)) return true;
   const B = bstate(r); for (const c of ((B && B.cps) || [])) if (near(c[0] * T, c[1] * T)) return true;
   for (const q of ((r.world && r.world.portals) || [])) if (!q.gone && (near(q.a.x, q.a.y) || near(q.b.x, q.b.y))) return true;
+  for (const b of ((r.world && r.world.bases) || [])) if (near(b.cx, b.cy)) return true;   /* (v282: a base is where its builder starts again) */
   return false;
 }
 function warpCheck(p, x, y, d) {
@@ -1443,27 +1467,41 @@ const CTRL_RE = new RegExp('[' + String.fromCharCode(0) + '-' + String.fromCharC
 const cleanText = (t, max) => String(t === undefined || t === null ? '' : t).replace(CTRL_RE, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const cleanHol = o => { const r = { on: !o || o.on === undefined || o.on ? 1 : 0, h: {}, my: P.holMyOf(o && o.my).map(q => Object.assign(q, { nm: cleanText(q.nm, 30) })).filter(q => q.nm) /* (v280: holidays the owner made) */ }, hs = o && o.h; if (hs && typeof hs === 'object') for (const h of P.holAll(r)) { const v = hs[h.id]; if (!v || typeof v !== 'object') continue; const q = {};
     if (v.on !== undefined) q.on = v.on ? 1 : 0; if (Number.isFinite(+v.c) && v.c !== undefined && v.c !== null) q.c = Math.max(0, Math.min(1e7, Math.floor(+v.c))); if (Number.isFinite(+v.g) && v.g !== undefined && v.g !== null) q.g = Math.max(0, Math.min(1e6, Math.floor(+v.g))); if (v.ul) q.ul = 1; if (v.uld !== undefined && v.uld !== null) q.uld = v.uld ? 1 : 0; if (Number.isFinite(+v.len) && v.len !== undefined && v.len !== null) q.len = Math.max(1, Math.min(29, Math.floor(+v.len)));
-    for (const k of ['bf', 'af']) if (Number.isFinite(+v[k]) && v[k] !== undefined && v[k] !== null) q[k] = Math.max(0, Math.min(14, Math.floor(+v[k]))); if (v.dm === 'g' || v.dm === 'u') q.dm = v.dm; if (Number.isFinite(+v.dc) && v.dc !== undefined && v.dc !== null) q.dc = Math.max(0, Math.min(1e7, Math.floor(+v.dc))); if (Number.isFinite(+v.dg) && v.dg !== undefined && v.dg !== null) q.dg = Math.max(0, Math.min(1e6, Math.floor(+v.dg)));   /* (v280: days before and after, and what the day itself gives) */
+    for (const k of ['bf', 'af']) if (Number.isFinite(+v[k]) && v[k] !== undefined && v[k] !== null) q[k] = Math.max(0, Math.min(14, Math.floor(+v[k]))); if (v.dm === 'g' || v.dm === 'u') q.dm = v.dm; if (Number.isFinite(+v.dc) && v.dc !== undefined && v.dc !== null) q.dc = Math.max(0, Math.min(1e7, Math.floor(+v.dc))); if (Number.isFinite(+v.dg) && v.dg !== undefined && v.dg !== null) q.dg = Math.max(0, Math.min(1e6, Math.floor(+v.dg)));   { const ic = P.icName(v.ic); if (ic) q.ic = ic; }   /* (v282: its picture, when the owner chose one) */ /* (v280: days before and after, and what the day itself gives) */
     if (Object.keys(q).length) r.h[h.id] = q; } return r; };
 const cleanPub = o => { o = o || {}; const r = { ns: o.ns ? 1 : 0, ul: o.ul ? 1 : 0, pr: {}, off: idMap(o.off, 150), on: idMap(o.on, 20), nu: o.nu ? 1 : 0, nc: o.nc ? 1 : 0, npc: o.npc ? 1 : 0, nmg: o.nmg ? 1 : 0, ncp: o.ncp ? 1 : 0, pmg: o.pmg ? 1 : 0, tod: ['morning', 'midday', 'night'].indexOf(o.tod) >= 0 ? o.tod : 'live' }; let n = 0; const pr = o.pr;
   if (pr && typeof pr === 'object' && !Array.isArray(pr)) for (const k in pr) { const v = pr[k]; if (n >= 150) break; if (!/^[a-z0-9]{1,12}$/i.test(k) || !Array.isArray(v)) continue; const c = Math.floor(+v[0]), g = Math.floor(+v[1]); if (!(c >= 0 && c <= 1e7) || !(g >= 0 && g <= 1e6)) continue; r.pr[k] = [c, g]; n++; }
   const w = o.wel || {}; r.wel = { on: w.on ? 1 : 0, ti: cleanText(w.ti, 40), tx: cleanText(w.tx, 400), ev: w.ev ? 1 : 0, n: Math.max(0, Math.floor(+w.n) || 0) };
   { const q = o.st && typeof o.st === 'object' ? o.st : {}, n = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.st = { pc: n(q.pc, 1e7), pg: n(q.pg, 1e6), vc: n(q.vc, 1e7), vg: n(q.vg, 1e6) }; }   /* (v280: what everybody starts a public game with, and a new private game) */
-  r.hol = cleanHol(o.hol); r.den = P.denOf(o); r.pm = P.pmObj(o); r.jk = P.jkOf(o);   /* (what lies around the public map) */ return r; };
+  r.hol = cleanHol(o.hol); r.den = P.denOf(o); r.pm = P.pmObj(o); r.jk = P.jkOf(o);   /* (what lies around the public map) */
+  r.day = P.dayOf(o.day, r.tod); r.mix = maps.mixOf(o.mix); r.lim = P.limOf(o.lim);   /* (v282: the public game's day, which maps it draws from, and how many of each thing a player may build) */
+  r.q = (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0 && x < maps.UEND).slice(0, 20);   /* (maps in line to be played next) */
+  const pair = v => Array.isArray(v) && Number.isFinite(+v[0]) && Number.isFinite(+v[1]) && +v[1] >= 0 ? [Math.floor(+v[0]), Math.floor(+v[1])] : null; r.ext = pair(o.ext); r.cs = pair(o.cs); return r; };
 const HOL_TZ = process.env.HOL_TZ || 'America/Chicago';   // (whose calendar the holidays go by)
 function holToday() {   // the holiday event that is on today, or null. TEST_DATE=2026-12-25 pretends it is that day (tests only)
   let y, m, d; const td = /^(\d{4})-(\d\d)-(\d\d)$/.exec(process.env.TEST_DATE || '');
   if (td) { y = +td[1]; m = +td[2]; d = +td[3]; } else { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: HOL_TZ, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()); y = +p.find(q => q.type === 'year').value; m = +p.find(q => q.type === 'month').value; d = +p.find(q => q.type === 'day').value; } catch (e) { const t = new Date(); y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); } }
   try { return P.holNow((mods.pub || cleanPub()).hol, y, m, d); } catch (e) { return null; }
 }
-const pubSetMsg = () => { const q = mods.pub || cleanPub(), hn = holToday(); pubSetMsg.hk = hn ? hn.id + ':' + hn.y + ':' + hn.c + ':' + hn.g + ':' + hn.ul : ''; return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr, off: q.off, on: q.on, nu: q.nu, nc: q.nc, npc: q.npc, nmg: q.nmg, ncp: q.ncp, pmg: q.pmg, tod: q.tod, wel: q.wel, hol: q.hol, hn, den: q.den, pm: q.pm, jk: q.jk, st: q.st }; };
+const pubSetMsg = () => { const q = mods.pub || cleanPub(), hn = holToday(); pubSetMsg.hk = hn ? hn.id + ':' + hn.y + ':' + hn.c + ':' + hn.g + ':' + hn.ul : ''; return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr, off: q.off, on: q.on, nu: q.nu, nc: q.nc, npc: q.npc, nmg: q.nmg, ncp: q.ncp, pmg: q.pmg, tod: q.tod, wel: q.wel, hol: q.hol, hn, den: q.den, pm: q.pm, jk: q.jk, st: q.st, day: q.day, mix: q.mix, lim: q.lim, q: q.q, ck: pubCk(), mt: maintMsg() }; };
+const pubCk = () => { try { const n = slotAfter(curSlot); return [curSlot, nextAt(curSlot), seedOfSlot(curSlot), n, seedOfSlot(n), maps.slotStart(curSlot) + OFFSET_MS]; } catch (e) { return null; } };   /* (v282: the public round as the server has it: its number, when it ends, its map, the round after it and that one's map, when it began) */
 setInterval(() => { try { const was = pubSetMsg.hk, ps = pubSetMsg(); if (was !== undefined && was !== pubSetMsg.hk) for (const q of allConns()) send(q, ps); } catch (e) {} }, 10 * 60000).unref();   /* (a holiday begins or ends: every device is told) */
-let mods = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: 0, lockAt: 0, pub: cleanPub() }, modsDirty = false, modsFresh = true;   // modsFresh: nothing was loaded and no owner has changed anything yet (an owner's device may then hand back what it remembers)
+let mods = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: 0, lockAt: 0, pub: cleanPub(), ach: [], achN: 0, achU: [], achFile: 0, maint: null }, modsDirty = false, modsFresh = true;   // modsFresh: nothing was loaded and no owner has changed anything yet (an owner's device may then hand back what it remembers)
 const banLive = b => !!b && (b.until === -1 || b.until > Date.now());
 const CHEATS = ['inf', 'nc', 'mon'];   // the codes a player can have on: inf unlimited coins and diamonds (themaker#1), nc no building limits (unlimitedpower), mon money set by a code (maker, zeros)
 const cleanPerms = o => { const r = {}; for (const k of PERMS) if (o && o[k]) r[k] = 1; return r; };
+/* (v282) closed for maintenance: from a moment (now, or a set time) for a length of time, a day at the most (mods.maint = { a: from, b: until }, in ms).
+   While it lasts the game is closed to everybody but owners and devs, exactly as the switch does it, and opens again by itself. Devices are told
+   ahead (mt in the rules) and say so ten, five and one minute before */
+const maintOf = o => { const a = Math.floor(+(o && o.a)), b = Math.floor(+(o && o.b)); return a > 0 && b > a && b - a <= 86400000 && b > Date.now() ? { a, b } : null; };
+const maintOn = () => { try { const q = mods.maint, t = Date.now(); return !!(q && t >= q.a && t < q.b); } catch (e) { return false; } };
+const maintMsg = () => { try { const q = mods.maint; return q && Date.now() < q.b ? [q.a, q.b] : null; } catch (e) { return null; } };
+let maintWas = false;
+setInterval(() => { try { const on = maintOn(); if (on && !maintWas) { maintWas = true; for (const q of allConns()) if (!q.admin && (live(q) || q.pub)) barOut(q, 'closed', mods.maint.b); staffTell({ t: 'admchg', lock: mods.lock }); noteEv('the game closed for maintenance'); }
+  else if (!on && maintWas) { maintWas = false; if (mods.maint && Date.now() >= mods.maint.b) { mods.maint = null; modsChanged(); saveMods(false); } const ps = pubSetMsg(); for (const q of allConns()) send(q, ps); staffTell({ t: 'admchg', lock: mods.lock }); noteEv('the game opened again after maintenance'); } } catch (e) {} }, 1000).unref();
 function cleanMods(o) {   // only well-formed records, whatever the file or an owner's device says
-  const r = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: o && o.lock ? 1 : 0, lockAt: Math.max(0, +(o && o.lockAt) || 0), pub: cleanPub(o && o.pub) };
+  const r = { bans: {}, nob: {}, noc: {}, pend: {}, devs: {}, perk: {}, unch: {}, lock: o && o.lock ? 1 : 0, lockAt: Math.max(0, +(o && o.lockAt) || 0), pub: cleanPub(o && o.pub),
+    ach: cleanAchList(o && o.ach), achN: Math.max(0, Math.min(999999, Math.floor(+(o && o.achN)) || 0)), achU: (Array.isArray(o && o.achU) ? o.achU : []).slice(-ACHX_UNDO).map(cleanAchList), achFile: o && o.achFile ? 1 : 0, fresh: o && o.fresh ? 1 : 0, maint: maintOf(o && o.maint) };   /* (v281: the achievements the owner made, the next number, and the list as it was before each of the last changes) */
   const ipOk = v => typeof v === 'string' && v.length <= 64 && /^[0-9a-f:.]+$/i.test(v);
   for (const k in (o && o.bans) || {}) { const b = o.bans[k]; if (!PUB.test(k) || !b) continue; const until = b.until === -1 ? -1 : Math.max(0, +b.until || 0); const v = { until, at: Math.max(0, +b.at || 0), name: cleanName(b.name) }; if (ipOk(b.ip)) v.ip = b.ip; if (banLive(v)) r.bans[k] = v; }
   for (const k of ['nob', 'noc']) for (const q in (o && o[k]) || {}) if (PUB.test(q) && o[k][q]) r[k][q] = 1;
@@ -1473,14 +1511,15 @@ function cleanMods(o) {   // only well-formed records, whatever the file or an o
   for (const q in (o && o.unch) || {}) { const v = o.unch[q]; if (!PUB.test(q) || !v) continue; const e = {}; for (const k of CHEATS) if (v[k]) e[k] = 1; if (Object.keys(e).length) r.unch[q] = e; }   // (codes an admin turned off while that player was away: off on their device the next time they play)
   return r;
 }
-try { mods = cleanMods(JSON.parse(fs.readFileSync(MODS_FILE, 'utf8'))); modsFresh = false; } catch (e) {}
+try { mods = cleanMods(JSON.parse(fs.readFileSync(MODS_FILE, 'utf8'))); modsFresh = !!mods.fresh; /* (v281: a file that only notes the old achievements file was read is still "nothing remembered") */ } catch (e) {}
+try { const e = pubExt(); if (e && Date.now() < e[1] && maps.slotOf(Date.now() - OFFSET_MS) > e[0]) curSlot = e[0]; } catch (e) {}   /* (v282: a map that was given more time is still on after a restart) */
 function saveMods(sync) {
   if (!modsDirty) return; modsDirty = false;
   const s = JSON.stringify(mods), tmp = MODS_FILE + '.tmp';   // (a side file first, then swapped in: a restart halfway can never leave a broken one)
   try { if (sync) { fs.writeFileSync(tmp, s); fs.renameSync(tmp, MODS_FILE); } else fs.writeFile(tmp, s, er => { if (!er) fs.rename(tmp, MODS_FILE, () => {}); }); } catch (e) {}
 }
 let modsTellT = 0;
-function modsChanged() { modsDirty = true; modsFresh = false; if (!modsTellT) modsTellT = setTimeout(() => { modsTellT = 0; for (const q of allConns()) if (q.role === 'owner') send(q, { t: 'admsnapv', snap: mods }); }, 300); }   // (every owner's device keeps a copy, to hand back after a restart that lost the file)
+function modsChanged() { modsDirty = true; modsFresh = false; mods.fresh = 0; if (!modsTellT) modsTellT = setTimeout(() => { modsTellT = 0; for (const q of allConns()) if (q.role === 'owner') send(q, { t: 'admsnapv', snap: mods }); }, 300); }   // (every owner's device keeps a copy, to hand back after a restart that lost the file)
 setInterval(() => { for (const k in mods.bans) if (!banLive(mods.bans[k])) { delete mods.bans[k]; modsDirty = true; } saveMods(false); }, 10000).unref();
 const privIp = ip => !ip || ip === '?' || /^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|::1$|::$|f[cd][0-9a-f]{2}:|fe80:|::ffff:(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\.)/i.test(ip);   // (an address inside a network, or the server's own: never banned, it could be everybody's)
 function banOf(pub, ip) {   // a live ban on this device, or on the network it comes from
@@ -1509,7 +1548,7 @@ function setRole(p) {   // owner (proved the key on this connection), dev (on th
   p.admin = !!p.role;   // (staff: let in when the game is closed, never banned, booted or changed)
   dvSync(p);
 }
-const dvOf = p => p.role && p.showDev ? 1 : 0;   // the Dev badge others see by a name: only an owner or a dev who chose to show it (off unless they turn it on; owners and devs get the same badge, so nobody can tell who has the key)
+const dvOf = p => !p.role || !p.showDev ? 0 : p.role === 'owner' && p.showDev === 2 ? 2 : 1;   /* (v282: 2 = 'Dev K', only ever for somebody who has the key and chose it) */   // the Dev badge others see by a name: only an owner or a dev who chose to show it (off unless they turn it on; owners and devs get the same badge, so nobody can tell who has the key)
 const infoOf = p => ({ t: 'info', id: p.id, name: p.name, color: p.color, color2: p.color2, pat: p.pat, dv: dvOf(p) });
 function dvSync(p) {   // the badge came or went: everyone in their world sees it at once, and so do their friends, in their friends lists
   const d = dvOf(p); if (d === (p.dvNow | 0)) return; p.dvNow = d;
@@ -1573,7 +1612,7 @@ function admMsg(p, m, ip) {
   if (m.t === 'admoff') { p.keyOk = false; setRole(p); send(p, roleMsg(p)); return; }   // (an owner forgot the key on that device: they are a dev if they are on the team, or nobody)
   if (m.t === 'admleave') { if (p.role === 'dev' && p.pub && mods.devs[p.pub]) { delete mods.devs[p.pub]; modsChanged(); saveMods(false); } setRole(p); send(p, roleMsg(p)); staffTell({ t: 'admchg' }); return; }   // (a dev leaves the team)
   if (m.t === 'admshow') {   // show the Dev badge to other players, or hide it (only ever shown while they really are an owner or a dev)
-    p.showDev = !!m.on; clearTimeout(p.dshT);
+    p.showDev = m.on === 2 ? 2 : m.on ? 1 : 0; clearTimeout(p.dshT);
     if (now - (p.dshAt || 0) < 400) { p.dshT = setTimeout(() => { dvSync(p); send(p, { t: 'admsh', on: dvOf(p) }); }, 450); return; }   // (flipped again and again: settled once, a moment later)
     p.dshAt = now; dvSync(p); send(p, { t: 'admsh', on: dvOf(p) }); return;
   }
@@ -1581,20 +1620,47 @@ function admMsg(p, m, ip) {
   const no = () => send(p, { t: 'admok', what: 'noperm' });
   if (m.t === 'admsnap') {   // after a restart with nothing remembered: an owner's device hands back the bans, the dev team and the switches it last saw
     if (p.role !== 'owner' || !modsFresh || !m.snap || typeof m.snap !== 'object') return;
-    mods = cleanMods(m.snap); modsChanged(); saveMods(false);
+    mods = cleanMods(m.snap); try { achImport(); achxTell(); } catch (e) {} modsChanged(); saveMods(false);
     for (const q of allConns()) { const was = q.role; if (!was) q.showDev = false; setRole(q); if (q.role !== was) send(q, roleMsg(q)); }   // (the Dev badge starts off for anyone who just became staff)
     staffTell({ t: 'admchg', lock: mods.lock }); return;
   }
   if (m.t === 'admls') { if (now - (p.admLs || 0) < 600) return; p.admLs = now; send(p, admList(p, typeof m.q === 'string' ? m.q : '')); return; }
+  if (m.t === 'admach') {   /* (v281) the owner's achievements: list (with the phrases, for the owner alone), put (a new one or a changed one), del, undo */
+    if (p.role !== 'owner') return no(); if (now - (p.achAt || 0) < 60) return; p.achAt = now;
+    const tell = what => send(p, { t: 'admach', list: mods.ach, undo: mods.achU.length, what: what || '', id: m._id || '', got: achxEarned() });
+    if (m.op === 'list') return tell();
+    const keep = () => { mods.achU.push(JSON.parse(JSON.stringify(mods.ach))); if (mods.achU.length > ACHX_UNDO) mods.achU.shift(); };
+    if (m.op === 'put') { const a = m.a && typeof m.a === 'object' ? Object.assign({}, m.a) : null; if (!a) return tell('bad'); const isNew = !a.id;
+      if (isNew) { if (mods.ach.length >= ACHX_MAX) return tell('full'); let n = Math.max(mods.achN | 0, 0) + 1; while (mods.ach.some(q => q.id === 'x' + n)) n++; a.id = 'x' + n; a.at = now; }
+      else { const was = mods.ach.find(q => q.id === a.id); if (!was) return tell('gone'); a.at = was.at || now; }
+      const q = cleanAchOne(a); if (!q) return tell('bad'); if (mods.ach.some(x => x.id !== q.id && x.nm.toLowerCase() === q.nm.toLowerCase())) return tell('name');
+      keep(); if (isNew) { mods.achN = +q.id.slice(1); mods.ach.push(q); } else mods.ach = mods.ach.map(x => x.id === q.id ? q : x); m._id = q.id;
+      noteEv(isNew ? 'an achievement was made in Dev tools' : 'an achievement was changed in Dev tools'); achxTell(); modsChanged(); saveMods(false); return tell('saved'); }
+    if (m.op === 'del') { if (!mods.ach.some(q => q.id === m.id)) return tell('gone'); keep(); mods.ach = mods.ach.filter(q => q.id !== m.id); noteEv('an achievement was deleted in Dev tools'); achxTell(); modsChanged(); saveMods(false); return tell('deleted'); }
+    if (m.op === 'undo') { if (!mods.achU.length) return tell('nothing'); mods.ach = cleanAchList(mods.achU.pop()); noteEv('a change to the achievements was undone'); achxTell(); modsChanged(); saveMods(false); return tell('undone'); }
+    return tell('bad');
+  }
   if (m.t === 'admpub') {   /* (v274) the public game's settings: the shroud, unlimited money, prices. (v278) and every other rule of the game. Whatever is not in the message stays as it is; reset: 1 puts every one of them back as the game came. Only an owner (the key holder) may */
     if (p.role !== 'owner') return no();
     if (now - (p.pubAt || 0) < 60) return; p.pubAt = now;   /* (v280: a device sends its changes together, 200 ms apart at most) */
-    const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'den', 'pm', 'jk', 'st']) if (m[k] !== undefined) nx[k] = m[k];
+    const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'den', 'pm', 'jk', 'st', 'day', 'mix', 'lim']) if (m[k] !== undefined) nx[k] = m[k];
+    if (m.reset) { nx.ext = cur.ext; nx.cs = cur.cs; }   /* (the map being played stays what it is) */
+    if (!m.reset && m.day !== undefined) nx.tod = 'live';
+    if (!m.reset && Number.isFinite(+m.extend)) { const x = Math.max(0, Math.min(1440, Math.floor(+m.extend))); if (!x) nx.ext = null; else { const base = nextAt(curSlot); nx.ext = [curSlot, Math.min(now + 86400000, base + x * 60000)]; } }   /* (more time for the map being played, at most a day from now; 0: back to its usual time) */
+    if (!m.reset && m.qadd !== undefined) { const sd = Math.floor(+m.qadd); if (sd >= 0 && sd < maps.UEND) nx.q = (cur.q || []).concat([sd]).slice(0, 20); }
+    if (!m.reset && Number.isInteger(m.qdel)) nx.q = (cur.q || []).filter((x, i) => i !== m.qdel);
+    if (!m.reset && m.qclr) nx.q = [];
     if (!m.reset && m.hol && typeof m.hol === 'object' && m.hol.my === undefined) nx.hol = Object.assign({}, m.hol, { my: (cur.hol && cur.hol.my) || [] });   /* (v280: the owner's own holidays stay unless the message says otherwise) */
     if (!m.reset && m.wel && typeof m.wel === 'object') { const w = Object.assign({}, cur.wel, m.wel), t0 = cleanText(cur.wel.ti, 40) + '|' + cleanText(cur.wel.tx, 400), t1 = cleanText(w.ti, 40) + '|' + cleanText(w.tx, 400); w.n = t0 !== t1 || m.wel.again ? (cur.wel.n | 0) + 1 : (cur.wel.n | 0); nx.wel = w; }   /* (new words, or "show it again": everybody sees it once more) */
     mods.pub = cleanPub(nx); modsChanged(); saveMods(false); noteEv(m.reset ? 'the game\'s rules were all put back' : 'the game\'s rules were changed');
     const ps = pubSetMsg(); for (const q of allConns()) send(q, ps);
     send(p, { t: 'admok', what: 'pub', n: Math.floor(+m.n) || 0 }); return;   /* (v280: which change this answers, so the device can say Saved) */
+  }
+  if (m.t === 'admmaint') {   /* (v282) close the game for maintenance: now or at a set time, for so many minutes (a day at most); off: 1 calls it off (or ends it early) */
+    if (!can(p, 'lock')) return no();
+    if (m.off) mods.maint = null; else { const mins = Math.max(1, Math.min(1440, Math.floor(+m.mins) || 0)), a = Math.max(now, Math.min(now + 30 * 86400000, Math.floor(+m.a) || now)); mods.maint = { a, b: a + mins * 60000 }; }
+    modsChanged(); saveMods(false); noteEv(m.off ? 'maintenance was called off' : 'maintenance was set'); const ps = pubSetMsg(); for (const q of allConns()) send(q, ps);
+    staffTell({ t: 'admchg', lock: mods.lock }); send(p, { t: 'admok', what: m.off ? 'maintoff' : 'maint' }); return;
   }
   if (m.t === 'admlock') {   // close the game to everyone but owners and devs, or open it again
     if (!can(p, 'lock')) return no();
@@ -1758,11 +1824,11 @@ wss.on('connection', (ws, req) => {
          connection and came back is the same thing: its old, dead connection goes.) */
       if (p.pub && !(TEST_HOOKS && m.side)) {   /* (m.side: tests only, a helper connection speaking for a page that is open) */ const old = byPub.get(p.pub); if (old && old !== p && !old.twin) { old.twin = true; try { send(old, { t: 'twin' }); } catch (x) {} try { leave(old); } catch (x) { errLog('twin', x); } if (byPub.get(p.pub) === old) byPub.delete(p.pub); setTimeout(() => { try { old.ws.close(4004, 'twin'); } catch (e) {} }, 250); } }   // (otag: whose base is whose, the same number the player's device works out)
       if (!p.keyOk && !p.akDone && typeof m.ak === 'string' && m.ak) { p.akDone = true; p.admSt = admCheck(m.ak, ip); p.keyOk = p.admSt === 'ok'; }   // (an owner's device sends its key with hello: it is let in even when the game is closed)
-      p.showDev = !!m.dsh; setRole(p); if (p.role || m.dv) p.admTell = true;   // (an owner or a dev; m.dv: this device thinks it is one, and must hear if that changed)
+      p.showDev = m.dsh === 2 ? 2 : m.dsh ? 1 : 0; setRole(p); if (p.role || m.dv) p.admTell = true;   // (an owner or a dev; m.dv: this device thinks it is one, and must hear if that changed)
       if (p.pub) { lastIp.delete(p.pub); lastIp.set(p.pub, ip); if (lastIp.size > 20000) lastIp.delete(lastIp.keys().next().value); }
       if (!p.admin) {
         const ban = banOf(p.pub, ip); if (ban) { barOut(p, 'ban', ban.until); return; }   // banned: told until when, and not let in
-        if (mods.lock) { barOut(p, 'closed'); return; }   // the game is closed to everyone for now
+        if (mods.lock || maintOn()) { barOut(p, 'closed', !mods.lock && maintOn() ? mods.maint.b : 0); return; }   // the game is closed to everyone for now
       }
       let fr = null, room = null, priv = null;
       if (!lobby && m.host && typeof m.host === 'object') {   // open a world of your own for friends: your solo level and what you built on it
@@ -2094,7 +2160,7 @@ wss.on('connection', (ws, req) => {
         if (d.ownT > 0 && d.ownBy !== p.id && d.ownTouch) continue;   // (somebody else is pushing it right now; once they only set it going, anyone may take it over)
         if (!(d.ownT > 0) && !again && Math.abs(q[1] - d.x) + Math.abs(q[2] - d.y) > 150 + Math.max(Math.abs(d.vx) + Math.abs(d.vy), Math.abs(q[3]) + Math.abs(q[4])) * 0.45) continue;   // (taking something over starts from where it really is: a device whose picture of it is far off is not believed, and gives in to the server's)
         if (w.see.length && P.plankCross(w, d.x, d.y, q[1], q[2], d.r || Math.max(d.hw, d.hh))) continue;   // (never taken through a teeter-totter: the two devices must have seen the plank differently, and the server's side of it stands)
-        d.x = q[1]; d.y = q[2]; d.vx = Math.max(-1400, Math.min(1400, q[3])); d.vy = Math.max(-1400, Math.min(1400, q[4])); d.rot = q[5]; d.av = Math.max(-28, Math.min(28, q[6])); d.ownBy = p.id; d.ownT = 1.2; d.ownLeft = Date.now(); d.ownTouch = q.length === 8 ? (q[7] ? 1 : 0) : 1; d.nap = false; d.st = 0;   // (held for a moment longer than the gap between two reports, so a short stall on a bad connection never hands it back half-way)
+        d.x = q[1]; d.y = q[2]; d.vx = Math.max(-1400, Math.min(1400, q[3])); d.vy = Math.max(-1400, Math.min(1400, q[4])); { const per = Math.PI * 2, r0 = Number.isFinite(d.rot) ? d.rot : 0; d.rot = q[5] + Math.round((r0 - q[5]) / per) * per; }   /* (v282: the device's angle, counted in whole turns from where the server had it: a device counts turns its own way, and taking its number as it stood made a spring jump a whole turn, which every other screen drew as a full spin) */ d.av = Math.max(-28, Math.min(28, q[6])); d.ownBy = p.id; d.ownT = 1.2; d.ownLeft = Date.now(); d.ownTouch = q.length === 8 ? (q[7] ? 1 : 0) : 1; d.nap = false; d.st = 0;   // (held for a moment longer than the gap between two reports, so a short stall on a bad connection never hands it back half-way)
       }
     } else if (m.t === 'kick') {   // a spring threw this player, so it was pushed back the other way: the same here (their own screen already shows it). Only springs right by them, the push worked out here, never taken from the message
       const r = p.room; if (!r || !r.world || m.s !== rslot(r) || !Array.isArray(m.k)) return;
@@ -2572,6 +2638,7 @@ setInterval(() => {
   const s = slotNow();
   if (s === curSlot) return;
   keepWorlds(false);   // (the map that is ending is kept just as it is, for when it comes round again)
+  try { const q = mods.pub || (mods.pub = cleanPub()); let ch = false; const nx = q.q && q.q.length ? q.q[0] : null; if (q.ext) { q.ext = null; ch = true; } if (nx !== null) { q.cs = [s, nx]; q.q = q.q.slice(1); ch = true; } else if (q.cs) { q.cs = null; ch = true; } if (ch) { modsChanged(); saveMods(false); } } catch (e) {}   /* (v282: the extra time is used up; the map first in line is this round's) */
   curSlot = s;
   console.log('New session / map:', maps.nameOf(seedOfSlot(curSlot)), '(seed ' + seedOfSlot(curSlot) + ')');
   worldsDirty = true;
@@ -2585,6 +2652,7 @@ setInterval(() => {
     broadcast(room, { t: 'newmap', slot: curSlot, sd: seedOfSlot(curSlot), fk: room.fk | 0, gk: room.gk | 0, next: nextAt(curSlot), now: Date.now(), build: bstate(room) });   // (with what was built on this map the last time it was played)
   }
   keepWorlds(false);
+  try { const ps = pubSetMsg(); for (const q of allConns()) send(q, ps); } catch (e) {}   /* (v282: every device hears which round is on, when it ends and what comes next) */
   pushSubs.forEach((v, pub) => { if (v.m) pushTo(pub, 'm', ['A new map has started', maps.nameOf(seedOfSlot(curSlot))], 'map-' + curSlot); });   // (only devices that are not in the game right now)
 }, 1000);
 

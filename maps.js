@@ -2135,6 +2135,17 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   const WORLD_NAMES = { continents: 'Continents', oceanic: 'Oceans', caverns: 'Caverns', skyward: 'Skyward', archipelago: 'Islands', wild: 'Wild', crowded: 'Crowded', frontier: 'Frontier' };
   const WKEYS = Object.keys(WORLDS), WLS = 25, WTW = 2700, WTH = 1800;   // (WLS: the height of one level of a world, in blocks)
   function worldKind(s) { return WKEYS[sHash(baseOf(s), 61) % WKEYS.length]; }
+  /* (v282) which maps the public game draws from, as its owner sets it. c, w, b, d, a: how heavily classic maps, worlds, blank maps, all dirt and all water
+     weigh (0 to 100; 0 = never); eq: instead, every single map has the same chance (a kind still at 0 is left out; blank, all dirt and all water count as one
+     map each); off: kinds of world that never come up. As the game came (5 classic, 90 worlds, 5 blank) it is exactly pubSeed, as it always was */
+  const MIX_DEF = { eq: 0, c: 5, w: 90, b: 5, d: 0, a: 0 };
+  function mixOf(o) { o = o && typeof o === 'object' ? o : {}; const n = (v, d) => { v = Math.floor(+v); return v >= 0 && v <= 100 ? v : d; }, r = { eq: o.eq ? 1 : 0, c: n(o.c, 5), w: n(o.w, 90), b: n(o.b, 5), d: n(o.d, 0), a: n(o.a, 0), off: {} };
+    if (o.off && typeof o.off === 'object') for (const k of WKEYS) if (o.off[k]) r.off[k] = 1; if (Object.keys(r.off).length >= WKEYS.length) r.off = {}; if (!(r.c + r.w + r.b + r.d + r.a)) { r.c = 5; r.w = 90; r.b = 5; } return r; }
+  const mixPlain = m => !m.eq && m.c === 5 && m.w === 90 && m.b === 5 && !m.d && !m.a && !Object.keys(m.off).length;
+  function pubSeedMix(slot, mix) { const m = mixOf(mix); if (mixPlain(m)) return pubSeed(slot); const h = sHash(Math.floor(slot) >>> 0, 41), NW = WEND - CLASSIC;
+    const W = m.eq ? [m.c ? CLASSIC : 0, m.w ? NW : 0, m.b ? 1 : 0, m.d ? 1 : 0, m.a ? 1 : 0] : [m.c, m.w, m.b, m.d, m.a], tot = W[0] + W[1] + W[2] + W[3] + W[4]; let u = (sHash(h, 49) / 4294967296) * tot, k = 0; while (k < 4 && u >= W[k]) { u -= W[k]; k++; }
+    if (k === 0) return sHash(h, 43) % CLASSIC; if (k !== 1) return (k === 2 ? BLANK0 : k === 3 ? DIRT0 : WATER0) + sHash(h, 45) % BLANKS;
+    let sd = CLASSIC + sHash(h, 47) % NW; for (let i = 0; i < 200 && m.off[worldKind(sd)]; i++) sd = CLASSIC + (sd - CLASSIC + 7919) % NW; return sd; }
   /* (v264) a world (every seed past the classic 50): one level about 2,700 blocks wide and 1,800 tall (3 to 2), the start in the middle. No rows of levels:
      ground of every size scattered all over (single blocks, little steps, long slabs, pillars, floating islands), grown outward from the start so every piece
      can be reached by a jump from one already there (never more than 4 up and 4 across), thicker in some places and thinner in others (a smooth noise, so it
@@ -2530,7 +2541,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     s = seedClamp(s); if (s < CLASSIC) return 0; const m = generate(s), n = (m.fins || [1]).length; return Math.min(n - 1, Math.floor(fixedOf(s).u * n));
   }
   const worldKey = sd => (sd = seedClamp(sd), sd < CLASSIC ? sd : sd + 9000000);   /* (v270: laid out anew again) */   /* (v269: the worlds are laid out anew, so what was built on the public ones before is left behind) */   // (v264: what a public world is remembered under: the seeds' maps changed in v264, so what was built on them in v263 is left behind)
-  const api = { findNames, findMaps, kindWords, WORLD_KINDS: Object.keys(WORLD_NAMES), has, put, worldKey, TS, R, count: DEFS.length, CLASSIC, SEEDS, WEND, BLANK0, BLANKS, DIRT0, WATER0, UEND, UNIQ0, UNAMES, OLD0, OLD1, gen, isOld, isBlank, isUniq, uniqOf, baseOf, oldOf, ofGen, digLoot, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
+  const api = { findNames, findMaps, kindWords, WORLD_NAMES, WORLD_KINDS: Object.keys(WORLD_NAMES), has, put, worldKey, TS, R, count: DEFS.length, CLASSIC, SEEDS, WEND, BLANK0, BLANKS, DIRT0, WATER0, UEND, UNIQ0, UNAMES, OLD0, OLD1, gen, isOld, isBlank, isUniq, uniqOf, baseOf, oldOf, ofGen, digLoot, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, pubSeedMix, mixOf, mixPlain, MIX_DEF, centralOff, worldKind, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallMaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);
