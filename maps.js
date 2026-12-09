@@ -2139,7 +2139,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
      weigh (0 to 100; 0 = never); eq: instead, every single map has the same chance (a kind still at 0 is left out; blank, all dirt and all water count as one
      map each); off: kinds of world that never come up. As the game came (5 classic, 90 worlds, 5 blank) it is exactly pubSeed, as it always was */
   const MIX_DEF = { eq: 0, c: 5, w: 90, b: 5, d: 0, a: 0 };
-  function mixOf(o) { o = o && typeof o === 'object' ? o : {}; const n = (v, d) => { v = Math.floor(+v); return v >= 0 && v <= 100 ? v : d; }, r = { eq: o.eq ? 1 : 0, c: n(o.c, 5), w: n(o.w, 90), b: n(o.b, 5), d: n(o.d, 0), a: n(o.a, 0), off: {} };
+  function mixOf(o) { o = o && typeof o === 'object' ? o : {}; const n = (v, d) => { v = Math.floor(+v); return v >= 0 && v <= 100 ? v : d; }, r = { eq: o.eq ? 1 : 0, c: n(o.c, 5), w: n(o.w, 90), b: n(o.b, 5), d: n(o.d, 0), a: 0 /* (v283: all water is not a map anybody can play any more: never drawn, whatever is asked) */, off: {} };
     if (o.off && typeof o.off === 'object') for (const k of WKEYS) if (o.off[k]) r.off[k] = 1; if (Object.keys(r.off).length >= WKEYS.length) r.off = {}; if (!(r.c + r.w + r.b + r.d + r.a)) { r.c = 5; r.w = 90; r.b = 5; } return r; }
   const mixPlain = m => !m.eq && m.c === 5 && m.w === 90 && m.b === 5 && !m.d && !m.a && !Object.keys(m.off).length;
   function pubSeedMix(slot, mix) { const m = mixOf(mix); if (mixPlain(m)) return pubSeed(slot); const h = sHash(Math.floor(slot) >>> 0, 41), NW = WEND - CLASSIC;

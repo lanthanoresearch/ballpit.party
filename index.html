@@ -897,7 +897,7 @@
   #touch #tj.edit{background:rgba(255,204,61,.25)}
   #nameModal,#shareModal,#codeModal,#profModal,#lvlModal,#invModal,#addModal{z-index:12;background:rgba(10,8,16,.55)}#shText{font-size:17px}#confirm{z-index:30}#descModal{z-index:20;background:rgba(10,8,16,.72)}
   #descModal .nmcard{width:min(440px,100%);gap:12px}.dsnote{font-size:14px;line-height:1.4;opacity:.8}.dshad{font-size:14px;line-height:1.4;padding:8px 10px;border-radius:8px;background:rgba(255,120,70,.12);border:1.5px solid rgba(255,150,80,.55)}.dslab{font-size:14px;margin:0 0 -6px}#descModal .btns{display:flex;gap:10px}#descModal .btns button{flex:1}
-  #ageGate{z-index:60;background:rgba(10,8,16,.94)}.agcard .agsub{opacity:.85;font-size:15px}.agrow{display:flex;align-items:center;justify-content:space-between;gap:10px}#btnChat.off{opacity:.38;filter:grayscale(1)}#confirm.cftop{z-index:70}.agcard{width:min(560px,100%);display:flex;flex-direction:column;gap:10px;text-align:left}.agcard h2{display:flex;align-items:center;gap:10px;margin:0;font-weight:400}.agcard p{margin:0;line-height:1.45;font-size:16px}.agcard .btns{display:flex;gap:10px;margin-top:6px}.agcard .btns button{flex:1}.agno{padding:10px 12px;border-radius:10px;background:rgba(255,90,74,.15);border:2px solid rgba(255,120,100,.6);text-align:center}
+  #ageGate{z-index:60;background:rgba(10,8,16,.94)}.agstep{display:flex;flex-direction:column;gap:10px}.agcard input[type=password]{background:#120f1c;border:2px solid var(--line);color:var(--ink);border-radius:var(--wob);padding:6px 10px;font:inherit;font-size:17px;-webkit-user-select:text;user-select:text}.agdate{display:grid;grid-template-columns:1.5fr 1fr 1.1fr;gap:8px}.agdate .csel,.agdate .csel-btn{width:100%;min-width:0}.agkid{margin:0}.agkidbox{display:grid;grid-template-columns:1fr 1fr;gap:8px}.agkidbox p{grid-column:1/-1}.agkidbox input,#agPw0{width:100%;min-width:0;box-sizing:border-box}.agerr{color:#ff8a8a;font-size:15px;min-height:0}.agerr:empty{display:none}@media (max-width:420px){.agkidbox{grid-template-columns:1fr}.agdate{grid-template-columns:1.4fr .9fr 1.1fr;gap:6px}}.agcard .agsub{opacity:.85;font-size:15px}.agrow{display:flex;align-items:center;justify-content:space-between;gap:10px}#btnChat.off{opacity:.38;filter:grayscale(1)}#confirm.cftop{z-index:70}.agcard{width:min(560px,100%);display:flex;flex-direction:column;gap:10px;text-align:left}.agcard h2{display:flex;align-items:center;gap:10px;margin:0;font-weight:400}.agcard p{margin:0;line-height:1.45;font-size:16px}.agcard .btns{display:flex;gap:10px;margin-top:6px}.agcard .btns button{flex:1}.agno{padding:10px 12px;border-radius:10px;background:rgba(255,90,74,.15);border:2px solid rgba(255,120,100,.6);text-align:center}
   #btnChat.unread{position:relative}#btnChat.unread::after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#ff5a4a;border:2px solid #fff}
   .chatcard{width:min(560px,100%);height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;gap:8px;text-align:left;padding:12px 14px}.chatcard .chead{display:flex;align-items:center;gap:8px}.chatcard .chead h3{flex:1;margin:0}
   .chatlog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:12px;background:rgba(0,0,0,.25);-webkit-user-select:text;user-select:text}
@@ -1429,8 +1429,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   .lookbuilt>div{flex:1 1 64px;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;border:2px solid rgba(232,220,192,.3);border-radius:var(--wob);background:#3b4a63}
   .lookbuilt canvas{width:56px;height:56px}
   .lookbuilt span{font-size:12px;opacity:.85}
-  .pbeat .pbmore{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;opacity:.92}
-  .pbeat .pbmore .pbm{display:inline-flex;align-items:center;gap:6px}
+  .pbeat .pbmore{display:grid;gap:5px;margin-top:8px;font-size:14px;opacity:.95}
+  .pbeat .pbmore .pbm{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.pbeat .pbmore .pbm small{opacity:.6;font-size:13px}.pbeat .pbmore .pbm.zero{opacity:.6}
   .pbeat .pbmore .pbm .ic{width:15px;height:15px;color:var(--accent,#ffd23d)}
   .pbeat .pbmore .pbm.zero{opacity:.55}
   #lvlModal .lvfoot #lvRestart{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;padding:12px}
@@ -1556,7 +1556,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 282; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 283; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2043,9 +2043,9 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <h4><span data-ic="clock"></span> Time left on a power-up</h4>
       <div class="small dim">Where it shows. Any of these, all of them, or none.</div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="clock"></span><span><b>Over your ball</b><small>A small round meter over your name for each power-up you have going, running down like the boost meter</small></span></span><input type="checkbox" id="setBallTimers"><i></i></label>
+      <div class="dep sub" data-dep="ballTimers"><div><label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>The parachute too</b><small>A red round meter up there while you carry one. It flashes while the parachute is open</small></span></span><input type="checkbox" id="setChuteShow"><i></i></label></div></div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="pad"></span><span><b>On the buttons</b><small>The touch buttons for jump and boost show it</small></span></span><input type="checkbox" id="setBtnTimers"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>In the side bar</b><small>The bar of the power-ups you have, each with its time</small></span></span><input type="checkbox" id="setBarTimers"><i></i></label>
-      <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Parachute over your ball</b><small>A red round meter up there while you carry one. It flashes while the parachute is open</small></span></span><input type="checkbox" id="setChuteShow"><i></i></label>
       <h4><span data-ic="bell"></span> Pop-ups</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bell"></span><span><b>Pop-up messages</b><small>The messages that pop up over the game (where they go: Screen layout). Off: none at all</small></span></span><input type="checkbox" id="setPopMsgs"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="chat"></span><span><b>Chat and joins on screen</b><small>What people say, and who came and went, in the list on the screen. The chat still has it all</small></span></span><input type="checkbox" id="setFeedOn"><i></i></label>
@@ -2233,7 +2233,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
           <div class="rlbtns"><button class="btn prim" id="pmExtGo" type="button"><span data-ic="plus"></span>Add the time</button><button class="btn" id="pmExtOff" type="button"><span data-ic="back"></span>Back to its usual time</button></div>
           <div class="amsubh">Next in line</div>
           <div class="small dim">A map you put in line is played when the map before it ends. With nothing in line, the game draws one.</div>
-          <label class="dnrow"><span>A map</span><select id="pmKind"><option value="w">A world, by its number</option><option value="c">A classic map, 1 to 50</option><option value="b">A blank map</option><option value="d">All dirt</option><option value="a">All water</option></select></label>
+          <label class="dnrow"><span>A map</span><select id="pmKind"><option value="w">A world, by its number</option><option value="c">A classic map, 1 to 50</option><option value="b">The blank map</option><option value="d">All dirt</option></select></label>
           <label class="dnrow" id="pmNumRow"><span id="pmNumL">Its number</span><input id="pmNum" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="1 to 1,000,000" aria-label="The map's number"></label>
           <div class="small dim" id="pmNumNote"></div>
           <div class="rlbtns"><button class="btn prim" id="pmAdd" type="button"><span data-ic="plus"></span>Put it in line</button><button class="btn" id="pmClr" type="button">Empty the line</button></div>
@@ -2245,10 +2245,14 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
           <div class="small dim">A kind switched off never comes up.</div>
           <div id="pmKinds" class="pmkinds"></div>
           <div class="rlbtns"><button class="btn" id="pmMixBack" type="button"><span data-ic="back"></span>As the game came</button></div>
+          <div class="amsubh">How long a map lasts</div>
+          <label class="dnrow"><span><span data-ic="clock"></span>Each map</span><select id="pmMapLen"><option value="0">3 hours, by the clock (as the game came)</option><option value="-1">One real day, midnight to midnight in Kansas</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option><option value="360">6 hours</option><option value="480">8 hours</option><option value="720">12 hours</option><option value="1440">24 hours, from when it starts</option></select></label>
+          <div class="small dim" id="pmMapLenNote"></div>
           <div class="amsubh">The time of day</div>
-          <label class="dnrow"><span><span data-ic="clock"></span>The day</span><select id="pmDay"><option value="map">Morning to night over each map</option><option value="fix">Always one time of day</option><option value="cyc">A day and night, again and again</option><option value="clk">The real time of day (Central time)</option></select></label>
+          <label class="dnrow"><span><span data-ic="clock"></span>The day</span><select id="pmDay"><option value="map">Mostly day, a little night at the end</option><option value="real">One real day, squeezed into each map</option><option value="many">Several days and nights in each map</option><option value="cyc">A day and night every so many minutes</option><option value="fix">Always one time of day</option><option value="clk">The real time of day (Kansas)</option></select></label>
           <div class="dep sub" id="pmDayDep"><div>
             <label class="dnrow" id="pmHourRow"><span id="pmHourL">What time</span><select id="pmHour"><option value="0">12 AM</option><option value="1">1 AM</option><option value="2">2 AM</option><option value="3">3 AM</option><option value="4">4 AM</option><option value="5">5 AM</option><option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option><option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option><option value="12">12 PM</option><option value="13">1 PM</option><option value="14">2 PM</option><option value="15">3 PM</option><option value="16">4 PM</option><option value="17">5 PM</option><option value="18">6 PM</option><option value="19">7 PM</option><option value="20">8 PM</option><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option></select></label>
+            <label class="dnrow" id="pmCycRow"><span>Days and nights in a map</span><select id="pmCyc"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="12">12</option><option value="24">24</option></select></label>
             <label class="dnrow" id="pmLenRow"><span>A whole day and night lasts</span><select id="pmLen"><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">An hour and a half</option><option value="120">2 hours</option><option value="180">3 hours (one map)</option><option value="360">6 hours</option><option value="720">12 hours</option><option value="1440">24 hours</option></select></label>
           </div></div>
           <div class="small dim" id="pmDayNote"></div>
@@ -2309,6 +2313,11 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
         </div>
         <div class="devsec" data-sec="hol" id="devHolBox">
           <div class="devscope g-pub"><span data-ic="gem"></span><span><b>The public game only.</b> What everybody playing there gets on a holiday.</span></div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="gcoin"></span><span><b>Birthday gift</b><small>On their own birthday a player gets this at the start of every public game, once a game, on top of any holiday gift</small></span></span><input type="checkbox" id="bdOn"><i></i></label>
+          <div class="dep sub stay" data-dvdep="bdOn"><div>
+          <div class="holall"><label><span data-ic="gcoin"></span><input id="bdC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="bdG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label></div>
+          <div class="rlbtns"><button class="btn" id="bdSet" type="button"><span data-ic="check"></span>Set the gift</button><button class="btn" id="bdTry" type="button"><span data-ic="eye"></span>See the pop-up</button></div>
+          </div></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="gem"></span><span><b>Holiday events</b><small>On a holiday everybody in the public game gets a gift at the start of each game there, or unlimited money</small></span></span><input type="checkbox" id="rlHolOn"><i></i></label>
           <div class="dep sub stay" data-dvdep="rlHolOn"><div>
           <div class="amnote" id="holNow"></div>
@@ -2366,6 +2375,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <button class="btn full hide" id="btnInstall"><span data-ic="install"></span>Install the app</button>
       <h4><span data-ic="chat"></span> Age, chat and family mode</h4>
       <div class="row agrow"><span class="lbl"><span data-ic="users"></span>&nbsp;Age: <b id="ageNow"></b></span><button class="btn" id="btnAge" type="button">Change</button></div>
+      <div class="small dim" id="ageNote"></div>
       <label class="sw2 ic2" id="chatRow"><span class="ti"><span data-ic="chat"></span><span><b>Player chat</b><small>World chat, emojis and messages with friends. Off: no chat at all, and the chat button only gives coins</small></span></span><input type="checkbox" id="setChat"><i></i></label>
       <div class="small dim hide" id="chatTeen">Chat is off for players under 18: no world chat, no emojis and no messages with friends, either way. The chat button gives coins instead. Everything else works, friends included.</div>
       <label class="sw2 ic2" id="familyRow"><span class="ti"><span data-ic="eye"></span><span><b>Family friendly</b><small>Rude words in player names are starred out on your screen. Anyone can still type any name</small></span></span><input type="checkbox" id="setFamily"><i></i></label>
@@ -2681,12 +2691,18 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 </div></div>
 
 <div id="ageGate" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="agTitle"><div class="card agcard">
-  <h2 id="agTitle"><span data-ic="users"></span>Welcome to BALLPIT.PARTY</h2>
-  <p><b>Are you 18 or older?</b></p>
-  <p class="agsub">It only decides chat. Everyone gets the whole game; under 18 plays with chat turned off.</p>
-  <div class="btns"><button type="button" id="agNo">I'm under 18</button><button type="button" id="agYes" class="go">I'm 18 or older</button></div>
-  <p class="small dim">You can change this any time in Settings, More.</p>
-  <button type="button" id="agKeep" class="btn full hide">Keep my answer</button>
+  <h2 id="agTitle"><span data-ic="users"></span><span id="agTitleT">Welcome to BALLPIT.PARTY</span></h2>
+  <div id="agForm" class="agstep">
+    <p><b>When is your birthday?</b></p>
+    <p class="agsub">It decides chat: everyone gets the whole game, and under 18 plays with chat turned off. On your birthday there is a gift in every public game. Nobody else sees it.</p>
+    <div class="agdate"><select id="agM" aria-label="Month"><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><select id="agD" aria-label="Day"><option value="">Day</option></select><select id="agY" aria-label="Year"><option value="">Year</option></select></div>
+    <label class="sw2 agkid"><span class="ti"><span><b>I'm a parent setting this up for my child</b><small>Lock it with a password of your own</small></span></span><input type="checkbox" id="agKid"><i></i></label>
+    <div id="agKidBox" class="agkidbox hide"><input id="agPw1" type="password" maxlength="40" placeholder="A password, 4 or more" autocomplete="new-password" aria-label="A password"><input id="agPw2" type="password" maxlength="40" placeholder="The same again" autocomplete="new-password" aria-label="The same password again"><p class="small dim" id="agPwNote">Only this password can change the birthday later. Without it, the only way is a new account.</p></div>
+    <p id="agErr" class="agerr" role="alert"></p>
+    <div class="btns"><button type="button" id="agKeep" class="hide">Keep as it is</button><button type="button" id="agGo" class="go">Continue</button></div>
+  </div>
+  <div id="agSure" class="agstep hide"><p><b id="agSureT"></b></p><p class="agsub" id="agSureS"></p><div class="btns"><button type="button" id="agBack">Go back</button><button type="button" id="agYes" class="go">Yes, that's right</button></div></div>
+  <div id="agPwAsk" class="agstep hide"><p><b>A parent set this up</b></p><p class="agsub">Type the parent's password to change it.</p><input id="agPw0" type="password" maxlength="40" placeholder="Password" autocomplete="off" aria-label="The parent's password"><p id="agPwErr" class="agerr" role="alert"></p><div class="btns"><button type="button" id="agPwNo">Cancel</button><button type="button" id="agPwOk" class="go">OK</button></div></div>
 </div></div>
 <div id="wiModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="wiTitle"><div class="card lvcard wicard">
   <div class="chead"><h3 id="wiTitle">The public world right now</h3><button id="wiX" class="xbtn" type="button" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
@@ -2802,8 +2818,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=282"></script>
-<script src="physics.js?v=282"></script>
+<script src="maps.js?v=283"></script>
+<script src="physics.js?v=283"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3886,7 +3902,7 @@ function startTransition(slot, next) {
 
 let placing = null;   // the item you are building right now (a ghost that follows you until you tap Place)
 let inHome = true, paused = false;   // the main screen is up: nothing in the game listens to the keyboard or the touch controls
-const typing = () => { const a = document.activeElement; return a && ((a.tagName === 'INPUT' && a.type === 'text') || a.tagName === 'TEXTAREA') && !a.readOnly; };
+const typing = () => { const a = document.activeElement; return a && ((a.tagName === 'INPUT' && (a.type === 'text' || a.type === 'password')) || a.tagName === 'TEXTAREA') && !a.readOnly; };   /* (v283: and the parent's password boxes) */
 const blocked = () => gateHeld() || holDueNow() || !$('netGate').classList.contains('hide') || !$('holGift').classList.contains('hide') || !$('ageGate').classList.contains('hide') || !$('shIn').classList.contains('hide') || !$('intro').classList.contains('hide') || inHome || paused || !$('emoPop').classList.contains('hide') || !$('shopPop').classList.contains('hide') || !$('codeModal').classList.contains('hide') || !$('profModal').classList.contains('hide') || !$('lvlModal').classList.contains('hide') || !$('msModal').classList.contains('hide') || !$('invModal').classList.contains('hide') || !$('confirm').classList.contains('hide') || !$('admModal').classList.contains('hide') || !$('mmbig').classList.contains('hide') || typing() || editMode;
 
 const gateHeld = () => { try { return gateOn; } catch (e) { return false; } };
@@ -4014,7 +4030,7 @@ const pubSetOf = o => { o = o && typeof o === 'object' ? o : {}; const ids = q =
     hn: hn ? { id: hn.id, y: hn.y | 0, nm: String(hn.nm || '').slice(0, 40), c: Math.max(0, Math.floor(+hn.c) || 0), g: Math.max(0, Math.floor(+hn.g) || 0), ul: hn.ul ? 1 : 0, ud: hn.ud ? 1 : 0, to: hn.to | 0, ic: P.icName(hn.ic) } : null,
     /* (v282) day: the public game's day; mix: which maps it draws from; lim: how many of each thing a player may build; q: maps in line; ck: the round as the server has it
        [its number, when it ends, its map, the round after it, that one's map, when it began]; mt: closed for maintenance [from, until], when one is set */
-    day: P.dayOf(o.day, o.tod), mix: BallMaps.mixOf(o.mix), lim: P.limOf(o.lim), q: (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0).slice(0, 20),
+    day: P.dayOf(o.day, o.tod), mix: BallMaps.mixOf(o.mix), lim: P.limOf(o.lim), len: P.mapLenOf(o.len), xm: o.xm ? 1 : 0, bday: (() => { const b = o.bday && typeof o.bday === 'object' ? o.bday : {}, n = (v, df) => v === undefined ? df : Math.max(0, Math.floor(+v) || 0); return { on: b.on === undefined ? 1 : b.on ? 1 : 0, c: n(b.c, 2000), g: n(b.g, 100) }; })(),   /* (v283: the birthday gift) */ q: (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0).slice(0, 20),
     ck: Array.isArray(o.ck) && o.ck.length >= 5 && o.ck.every(Number.isFinite) ? o.ck.slice(0, 6).map(Math.floor) : null, mt: Array.isArray(o.mt) && o.mt[1] > o.mt[0] ? [Math.floor(+o.mt[0]), Math.floor(+o.mt[1])] : null }; };
 let pubSet = pubSetOf(null); try { pubSet = pubSetOf(JSON.parse(localStorage.getItem('ballrun4_pubset') || 'null')); } catch (e) {}
 const itemOff = id => P.itemOff(pubSet, id);   // (a thing nobody can buy or build right now)
@@ -4044,7 +4060,7 @@ const wallet = {
 };
 const fmtW = v => v >= 1e9 ? '\u221e' : fmtN(v);   // (unlimited shows as the infinity sign)
 function loadPurses() {
-  try { const o = JSON.parse(localStorage.getItem(WALKEY) || 'null'); if (o) { purseP.c = Math.max(0, o.c | 0); purseP.g = Math.max(0, o.g | 0); if (Number.isFinite(o.sl)) purseP.sl = o.sl; if (o.pre) purseP.pre = { c: Math.max(0, o.pre.c | 0), g: Math.max(0, o.pre.g | 0) }; walletFresh = false; } } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem(WALKEY) || 'null'); if (o) { purseP.c = Math.max(0, o.c | 0); purseP.g = Math.max(0, o.g | 0); if (Number.isFinite(o.sl)) purseP.sl = o.sl; if (o.pre) purseP.pre = { c: Math.max(0, o.pre.c | 0), g: Math.max(0, o.pre.g | 0) }; for (const k of ['hg', 'hu', 'bg']) if (typeof o[k] === 'string' && o[k].length < 90) purseP[k] = o[k];   /* (v283: which gift this public game already gave you (a holiday's, unlimited money's, your birthday's). They were saved but never read back, so every time the game was opened again the holiday gift came again) */ walletFresh = false; } } catch (e) {}
   for (const k in purseV) delete purseV[k];
   try { const o = JSON.parse(localStorage.getItem(walPrivKey()) || 'null'); if (o && typeof o === 'object') for (const k in o) { const q = o[k]; if (q && /^\d+$/.test(k) && +k < BallMaps.SEEDS) { purseV[k] = { c: Math.max(0, q.c | 0), g: Math.max(0, q.g | 0), u: q.u ? 1 : 0 }; if (q.pre) purseV[k].pre = { c: Math.max(0, q.pre.c | 0), g: Math.max(0, q.pre.g | 0) }; } } } catch (e) {}
 }
@@ -4092,7 +4108,7 @@ function pubPurse(slot) { if (!Number.isFinite(slot) || purseP.sl === slot) retu
 const isBeaten = idx => { try { return !!JSON.parse(localStorage.getItem(BEATKEY) || '{}')[idx]; } catch (e) { return false; } };
 const beatCount = () => { try { return Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}')).length; } catch (e) { return 0; } };
 /* (v273) what you have beaten, by kind: [classic maps (of 50), unique maps, worlds]. A world beaten on an older layout and on today's counts once */
-const beatSplit = () => { try { const c = new Set(), u = new Set(), w = new Set(); for (const k of Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}'))) { const s = +k; if (!Number.isInteger(s) || s < 0 || !BallMaps.seedOk(s)) continue; const b = BallMaps.baseOf(s); (b < BallMaps.CLASSIC ? c : BallMaps.isUniq(b) ? u : w).add(b); } return [c.size, u.size, w.size]; } catch (e) { return [0, 0, 0]; } };
+const beatSplit = () => { try { const c = new Set(), u = new Set(), w = new Set(); for (const k of Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}'))) { const s = +k; if (!Number.isInteger(s) || s < 0 || !BallMaps.seedOk(s)) continue; const b = BallMaps.baseOf(s); (b < BallMaps.CLASSIC ? c : BallMaps.isUniq(b) ? u : w).add(b); } let um = 0; for (const b of u) um |= 1 << (BallMaps.uniqOf(b) - 1); return [c.size, u.size, w.size, um]; } catch (e) { return [0, 0, 0, 0]; } };   /* (v283: and which kinds of unique map: 1 blank, 2 all dirt, 4 all water) */
 const infoMsg = () => JSON.stringify({ t: 'info', name: settings.name, color: settings.color, color2: settings.color2, pat: settings.pat, beat: beatCount(), bs: beatSplit() });
 setInterval(() => { const fb = $('finishbanner'); if (fb && !fb.classList.contains('hide') && performance.now() > (S.finHide || 0)) fb.classList.add('hide'); }, 300);   // ("You finished" always goes after 5 seconds, whatever happens meanwhile: falling, starting again, a new map)
 function setBeaten(idx) { try { const o = JSON.parse(localStorage.getItem(BEATKEY) || '{}'); if (!o[idx]) { o[idx] = 1; localStorage.setItem(BEATKEY, JSON.stringify(o)); } } catch (e) {} }
@@ -5859,7 +5875,7 @@ bindToggle('setMinimap', 'minimap', () => { applyMmVisibility(); });
 bindToggle('setBotsOff', 'botsOff', () => applyDeps()); bindToggle('setFamily', 'family', () => { if (settings.teen && !settings.family) { settings.family = true; $('setFamily').checked = true; save(); } try { shopRender(); } catch (e) {} }); bindToggle('setMyName', 'myName'); bindToggle('setBaseArrow', 'baseArrow'); bindToggle('setBaseBig', 'baseBig'); bindToggle('setBaseShow', 'baseShow', () => applyDeps()); bindToggle('setBaseOthers', 'baseOthers', () => applyDeps()); function scNShow() { const n = Math.max(2, Math.min(5, settings.scN | 0 || 3)); if (scNSel) scNSel.set(n); }
 var scNSel = makeSelect($('scNSel'), [2, 3, 4, 5].map(n => ({ v: n, label: n + ' shortcuts' })), v => { settings.scN = v; save(); sfx('ui'); scNShow(); buildKeys(); });   // (v234: the game's own drop-down)
 scNShow();
-bindToggle('setScOn', 'scOn', () => { applyDeps(); buildKeys(); if (!settings.scOn && typeof scRingClose === 'function') scRingClose(); if (typeof shopOpen !== 'undefined' && shopOpen) shopRender(); }); bindToggle('setBaseBigAll', 'baseBigAll'); bindToggle('setMapNames', 'mapNames'); bindToggle('setBallTimers', 'ballTimers'); bindToggle('setBtnTimers', 'btnTimers', () => { S.tjq = S.tjjq = S.tbq = -1; }); bindToggle('setBarTimers', 'barTimers', () => { try { actSig = ''; actBar(); } catch (e) {} }); bindToggle('setChuteShow', 'chuteShow'); bindToggle('setLeavePriv', 'leaveAskPriv'); bindToggle('setLeavePub', 'leaveAskPub'); document.body.classList.toggle('nofeed', settings.feedOn === false); bindToggle('setPopMsgs', 'popMsgs', () => { if (!settings.popMsgs) { $('notice').className = ''; $('worldpop').classList.add('hide'); $('dmToast').classList.add('hide'); } }); bindToggle('setFeedOn', 'feedOn', () => document.body.classList.toggle('nofeed', settings.feedOn === false)); bindToggle('setMusicOn', 'musicOn', () => { applyDeps(); if (!AU.ctx) auInit(); musicStart(); auVol(); }); bindToggle('setBotChat', 'botChat'); bindToggle('setBotAnn', 'botAnnounce'); bindToggle('setBotCrown', 'botCrowns'); bindToggle('setMmBigP', 'mmBigP'); bindToggle('setMmBigB', 'mmBigB'); bindToggle('setBots', 'botsPriv', () => { applyDeps(); if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'bots', on: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0 })); } catch (e) {} } });
+bindToggle('setScOn', 'scOn', () => { applyDeps(); buildKeys(); if (!settings.scOn && typeof scRingClose === 'function') scRingClose(); if (typeof shopOpen !== 'undefined' && shopOpen) shopRender(); }); bindToggle('setBaseBigAll', 'baseBigAll'); bindToggle('setMapNames', 'mapNames'); bindToggle('setBallTimers', 'ballTimers', () => applyDeps()); bindToggle('setBtnTimers', 'btnTimers', () => { S.tjq = S.tjjq = S.tbq = -1; }); bindToggle('setBarTimers', 'barTimers', () => { try { actSig = ''; actBar(); } catch (e) {} }); bindToggle('setChuteShow', 'chuteShow'); bindToggle('setLeavePriv', 'leaveAskPriv'); bindToggle('setLeavePub', 'leaveAskPub'); document.body.classList.toggle('nofeed', settings.feedOn === false); bindToggle('setPopMsgs', 'popMsgs', () => { if (!settings.popMsgs) { $('notice').className = ''; $('worldpop').classList.add('hide'); $('dmToast').classList.add('hide'); } }); bindToggle('setFeedOn', 'feedOn', () => document.body.classList.toggle('nofeed', settings.feedOn === false)); bindToggle('setMusicOn', 'musicOn', () => { applyDeps(); if (!AU.ctx) auInit(); musicStart(); auVol(); }); bindToggle('setBotChat', 'botChat'); bindToggle('setBotAnn', 'botAnnounce'); bindToggle('setBotCrown', 'botCrowns'); bindToggle('setMmBigP', 'mmBigP'); bindToggle('setMmBigB', 'mmBigB'); bindToggle('setBots', 'botsPriv', () => { applyDeps(); if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'bots', on: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0 })); } catch (e) {} } });
 bindToggle('setBoost', 'boost', () => { applyTouchUI(); }); bindToggle('setBoostAuto', 'boostAuto', () => { applyTouchUI(); applyDeps(); }); bindToggle('setBoostBtn', 'boostBtn', () => { settings.boostPull = !settings.boostBtn; $('setBoostPull').checked = settings.boostPull; save(); applyTouchUI(); });   /* (a button, or pull farther: one or the other) */ bindToggle('setShopBtn', 'shopBtn', () => { applyTouchUI(); applyDeps(); }); bindToggle('setShopBoth', 'shopBoth', () => applyTouchUI()); bindToggle('setBoostPull', 'boostPull', () => { settings.boostBtn = !settings.boostPull; $('setBoostBtn').checked = settings.boostBtn; save(); applyTouchUI(); }); bindToggle('setSuperBtn', 'superBtn', () => { applyTouchUI(); }); bindToggle('setJoy', 'joy', () => joyUpdate());
 bindToggle('setSfx', 'sfx', () => { auVol(); if (settings.sfx) sfx('on'); }); bindToggle('setAmb', 'amb', () => { applyDeps(); auVol(); }); $('setAmbVol').oninput = () => { settings.ambVol = +$('setAmbVol').value; save(); auVol(); }; $('setSfxVol').oninput = () => { settings.sfxVol = +$('setSfxVol').value; save(); auVol(); }; $('setSfxVol').onchange = () => sfx('coin');
 $('setMusicVol').oninput = () => { settings.musicVol = +$('setMusicVol').value; save(); auVol(); };
@@ -5996,6 +6012,7 @@ $('btnReset').onclick = () => askConfirm('Reset all settings?', 'This puts every
 const showKb = () => settings.inputMode === 'keyboard' || (settings.inputMode === 'auto' && !touchActive());
 const showTouch = () => settings.inputMode === 'touch' || (settings.inputMode === 'auto' && touchActive());
 const DEPS = {
+  ballTimers: () => settings.ballTimers !== false,   /* (v283: the parachute's meter is one of the meters over your ball: with those off it is off too) */
   kb: showKb, desk: () => showKb() && !(matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches), touch: showTouch, touchbtn: () => showTouch() && (settings.scheme === 'buttons' || settings.scheme === 'swipebtn'),
   boostbtn: () => showTouch() && (settings.scheme === 'buttons' || settings.scheme === 'swipebtn') && !settings.boostAuto,
   tags: () => !!settings.tags, ownGlow: () => settings.ownGlow !== false,
@@ -6756,6 +6773,13 @@ function openDm(pub) {   // a chat with one friend: in the game it opens over th
   if (!chatOpen) chatFrom = 'out'; chatView = pub; if (chatOpen) chatShow(); else toggleChat(true, pub);
 }
 const openChatTo = openDm;
+/* (v283) one short reminder the first time you open a public chat, and one the first time you open a private one (a friend's messages, or a private game's chat).
+   Each once per device (ballrun4_chattip holds 'p' and 'v'); tests see them only with ?tips=1 */
+function chatTip() { try { if (!chatOpen || !chatOk() || (params && params.get('test') && !params.get('tips'))) return; const priv = chatView !== 'w' ? !!dmFriend(chatView) : !!party, pub = chatView === 'w' && !party && !inHome; if (!priv && !pub) return;
+  const k = priv ? 'v' : 'p', had = lsGet('ballrun4_chattip') || ''; if (had.includes(k) || !$('confirm').classList.contains('hide')) return; lsSet('ballrun4_chattip', had + k);
+  if (priv) askConfirm('This is a private chat', 'Only chat privately with people you trust, and never share private information.', 'OK', null, { single: true, yesClass: 'go', top: true, k: 'chattip' });
+  else askConfirm('This is a public chat', 'Be nice. Everything you say here is public: never share anything personal.', 'OK', null, { single: true, yesClass: 'go', top: true, k: 'chattip' }); } catch (e) {} }
+{ const f0 = chatShow; chatShow = function () { const r = f0.apply(this, arguments); chatTip(); return r; }; }
 function onText(m) {
   if (!chatOk()) return;   // (v249: no player chat on this device)
   const o = others.get(m.id), e = lkOf(m.pub || (o && o.pub)); if (chatMuted || (o && muteOf(o.pub) >= 2) || (m.pub && muteOf(m.pub) >= 2)) return;
@@ -8061,7 +8085,11 @@ function profRender() {
   { const n = Math.max(0, q.b | 0), has = q.b !== undefined && (q.b | 0) >= 0; $('profBeat').parentNode.parentNode.classList.toggle('hide', !has); const bs = Array.isArray(q.bs) && q.bs.length >= 3 ? q.bs.map(v => Math.max(0, v | 0)) : null, nc = bs ? Math.min(LEVELS, bs[0]) : Math.min(LEVELS, n);   /* (v273: by kind. The bar is the 50 classic maps; under it, the worlds and the unique maps beaten. A player on an older version only says one number) */
     $('profBeat').textContent = nc; $('profBeatOf').textContent = 'of ' + LEVELS + ' classic maps beaten'; $('profBar').style.width = Math.min(100, nc / LEVELS * 100) + '%';
     let more = $('profBeatMore'); if (!more) { more = el('div', 'pbmore'); more.id = 'profBeatMore'; $('profBar').parentNode.parentNode.appendChild(more); } more.textContent = '';
-    if (bs) { const add = (ic, num, txt) => { const d = el('span', 'pbm' + (num ? '' : ' zero')); d.innerHTML = ico(ic); d.appendChild(el('b', '', worldCount(num))); d.appendChild(document.createTextNode(' ' + txt)); more.appendChild(d); }; add('globe', bs[2], bs[2] === 1 ? 'world beaten' : 'worlds beaten'); add('edit', bs[1], bs[1] === 1 ? 'unique map beaten' : 'unique maps beaten'); } more.classList.toggle('hide', !bs); }   // (the levels as a bar)
+    /* (v283) three pieces, each on its own line: the 50 classic maps (the bar), the unique maps (which of the three kinds, when their device says), and how many worlds */
+    if (bs) { const add = (ic, num, txt, sub) => { const d = el('div', 'pbm' + (num ? '' : ' zero')); d.innerHTML = ico(ic); const t = el('span'); t.appendChild(el('b', '', worldCount(num))); t.appendChild(document.createTextNode(' ' + txt)); d.appendChild(t); if (sub) { d.appendChild(document.createTextNode(' ')); d.appendChild(el('small', '', '(' + sub + ')')); } more.appendChild(d); };
+      const um = bs.length >= 4 ? bs[3] & 3 : -1, un = um >= 0 ? [1, 2].filter(x => um & x).length : 0, names = um > 0 ? [[1, 'Blank map'], [2, 'All dirt']].filter(q => um & q[0]).map(q => q[1]).join(', ') : '';   /* (the two unique maps there are to play: the blank map and all dirt) */
+      if (um >= 0) add('edit', un, 'of 2 unique maps beaten', names); else add('edit', bs[1], bs[1] === 1 ? 'unique map beaten' : 'unique maps beaten');
+      add('globe', bs[2], bs[2] === 1 ? 'world beaten' : 'worlds beaten', 'of 1,000,000'); } more.classList.toggle('hide', !bs); }   // (the levels as a bar)
   profTiles($('profTiles'), q, me);
   { const pa = $('profAch'); pa.textContent = ''; if (!blk) { try { pa.appendChild(achBox(me ? achMine() : (Array.isArray(p.ach) ? p.ach : []), me)); } catch (e) {} } pa.classList.toggle('hide', !pa.childNodes.length); }   // (v249)
   const act = $('profActs'), main = $('profMain'); act.textContent = ''; main.textContent = '';
@@ -8070,7 +8098,7 @@ function profRender() {
   const row = (label, note) => { const r = el('div', 'prow'); const t = el('div', 'ptxt'); t.appendChild(el('b', '', label)); if (note) t.appendChild(el('small', '', note)); r.appendChild(t); ps.appendChild(r); return r; };
   if (me) {}
   else if (linked) {   // everything about this one friend
-    { const n = dmUnread(p.pub), off = !chatOk() || !!(lk.noch || p.noch), b = add('btn prim', off ? 'Chat is off' : 'Chat', () => openDm(p.pub), off || (!canMessage(lk) && !dms[p.pub]), 'chat'); b.title = off ? (!chatOk() ? 'Chat is off on this device' : nm + ' has chat off') : 'Chat with ' + nm; if (n && !off) gBadge(b, n); }
+    { const n = dmUnread(p.pub), off = !chatOk() || !!(lk.noch || p.noch), b = add('btn prim', off ? (!chatOk() ? 'Chat is off' : 'They turned chat off') : 'Chat', () => openDm(p.pub), off || (!canMessage(lk) && !dms[p.pub]), 'chat'); b.title = off ? (!chatOk() ? 'Chat is off on this device' : nm + ' has chat turned off') : 'Chat with ' + nm;   /* (v283: their chat off (their choice, or under 18): the button says so and does nothing) */ if (n && !off) gBadge(b, n); }
     { const s = invState(Object.assign({}, p, lk)); if (s) { const b = add('btn', s.t, s.fn, !!s.dis, 'users', true); b.title = s.tip; } }   /* (v269: invite from the profile too, the same as on their row) */
     { const f = Object.assign({}, p, lk);   // a quick way to get together: what it does depends on where they are
       if (f.ok && f.on && !f.hid && f.w > 0) { const here = !inHome && online && !party && settings.mp && room.id === f.w; add('btn', here ? (wNum(f.w) ? 'In World ' + f.w + ' with you' : 'Playing with you') : wNum(f.w) ? 'Join World ' + f.w : 'Join them', () => joinFriendPublic(f), here, 'play', true); }
@@ -8849,7 +8877,7 @@ for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend']) addEventLi
 const isUp = id => { const e = $(id); if (!e || e.classList.contains('hide')) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
 const BACK = {   // what Back does to each window: the same as its back arrow, or its X when it has no back arrow
   confirm: () => { if (exitShown()) exitGo(); else $('cfNo').click(); },   // (a question: Back says no. "Leave BALLPIT.PARTY?": Back again leaves)
-  ageGate: () => askExit(),
+  ageGate: () => { if (agFrom === 'first') askExit(); else ageHide(); },   /* (v283: asked from Settings, Back just closes it) */
   codeBox: () => $('codeBox').classList.add('hide'), srvStat: () => $('srvStat').classList.add('hide'),
   admModal: () => admBackStep(), tpModal: () => tpClose(), codesModal: () => $('codesModal').classList.add('hide'), quickModal: () => $('quickModal').classList.add('hide'),
   giveModal: () => $('giveModal').classList.add('hide'), wiModal: () => $('wiModal').classList.add('hide'), descModal: () => dsClose(false),
@@ -9085,31 +9113,33 @@ const holGift = (c, g) => [c ? fmtN(c) + ' coins' : '', g ? fmtN(g) + ' diamonds
 const holGives = q => { const one = q.bf + q.af === 0, ar = q.ul ? 'Unlimited money' : holGift(q.c, q.g), day = q.du ? 'unlimited on the day' : holGift(q.dc, q.dg).toLowerCase() + ' on the day'; if (one) return (q.du ? 'Unlimited money' : holGift(q.dc, q.dg)) + ' · 1 day'; return ar + ' · ' + q.len + ' days' + ((q.du ? 1 : 0) !== q.ul || (!q.du && q.dm === 'g' && (q.dc !== q.c || q.dg !== q.g)) ? ' · ' + day : ''); };   /* (v280: the days around it, then the day itself where it differs) */
 /* (v282) Dev tools, Public maps and the day: the map being played (more time for it), the maps in line to be played next, which maps the game draws from
    (how heavily each kind weighs, or every map the same chance; kinds of world left out), and the public game's time of day */
-const PM_KINDS = [['c', 'Classic maps', 'flag'], ['w', 'Worlds', 'map'], ['b', 'Blank maps', 'eye'], ['d', 'All dirt', 'plus'], ['a', 'All water', 'spark']];
+const PM_KINDS = [['c', 'Classic maps', 'flag'], ['w', 'Worlds', 'map'], ['b', 'Blank map', 'eye'], ['d', 'All dirt', 'plus']];   /* (v283: the maps there are to play: the 50 classic ones, the million worlds, and the two unique ones, the blank map and all dirt: 1,000,052. All water went in v271 and is not offered here either) */
 const pmDur = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h && m % 60 ? h + ' h ' + (m % 60) + ' min' : h ? h + (h === 1 ? ' hour' : ' hours') : m + (m === 1 ? ' minute' : ' minutes'); };
 const pmTime = t => new Date(t - (clockOff || 0)).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const pmHourTx = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return (hh % 12 === 0 ? 12 : hh % 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (hh % 24 < 12 ? ' AM' : ' PM'); };
 let pmMade = false; const pmSl = {};
-let pmDayMine = null, pmDayT = 0;
+let pmDayMine = null, pmDayT = 0, pmLenMine = null, pmLenT = 0;
 function pmMixSend(patch) { const mx = BallMaps.mixOf(Object.assign({}, pubSet.mix, patch)); pubSet.mix = mx; rlSend({ mix: mx }); }   /* (each change builds on the last one at once, also while that one is still on its way to the server: two sliders moved one after the other both count) */
-function pmSeedTyped() { const k = $('pmKind').value, n = Math.floor(+$('pmNum').value); if (k === 'w') return n >= 1 && n <= 1000000 ? worldSeed(n) : -1; if (k === 'c') return n >= 1 && n <= BallMaps.CLASSIC ? n - 1 : -1; const base = k === 'b' ? BallMaps.BLANK0 : k === 'd' ? BallMaps.DIRT0 : BallMaps.WATER0; return base + Math.floor(Math.random() * BallMaps.BLANKS); }
+function pmSeedTyped() { const k = $('pmKind').value, n = Math.floor(+$('pmNum').value); if (k === 'w') return n >= 1 && n <= 1000000 ? worldSeed(n) : -1; if (k === 'c') return n >= 1 && n <= BallMaps.CLASSIC ? n - 1 : -1; const base = k === 'd' ? BallMaps.DIRT0 : BallMaps.BLANK0; return base + Math.floor(Math.random() * BallMaps.BLANKS); }
 function pmRender() {
   if (!king() || !$('devMapsBox')) return; const ps = pubSet, c = ps.ck, now = nowMs(), mix = ps.mix, day = pmDayMine && Date.now() - pmDayT < 3000 ? P.dayOf(pmDayMine) : ps.day;   /* (what you have just chosen stays in the boxes while the server's answers to it are still coming: two boxes changed one after the other both count) */
   if (!pmMade) { pmMade = true; const B = $('pmMix'); for (const [k, nm, icn] of PM_KINDS) pmSl[k] = dnSlider(B, 'pmW_' + k, icn, nm, 0, 100, 1, v => v ? String(v) : 'Never', NaN, v => pmMixSend({ [k]: v }));
     const K = $('pmKinds'); for (const kk of BallMaps.WORLD_KINDS) { const l = el('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.setAttribute('data-wk', kk); l.appendChild(cb); l.appendChild(document.createTextNode((BallMaps.WORLD_NAMES && BallMaps.WORLD_NAMES[kk]) || kk)); K.appendChild(l);
       cb.onchange = () => { if (!king()) return; sfx(cb.checked ? 'on' : 'off'); const off = Object.assign({}, pubSet.mix.off); if (cb.checked) delete off[kk]; else off[kk] = 1; if (Object.keys(off).length >= BallMaps.WORLD_KINDS.length) { cb.checked = true; sfx('warn'); notice('At least one kind of world has to stay', 'urgent'); return; } pmMixSend({ off }); }; } }
-  const ext = c && c[1] > BallMaps.slotStart(c[0] + 1) + 1500;
+  const ext = !!ps.xm;   /* (v283: time added by hand, as the server says: a map's length may be the rule's now) */
   $('pmNow').textContent = c && now < c[1] ? 'On now: ' + BallMaps.nameOf(c[2]) + ' (' + seedLabel(c[2]) + '). It ends ' + pmTime(c[1]) + ', in ' + pmDur(c[1] - now) + (ext ? ', with the time you added' : '') + '. Next: ' + BallMaps.nameOf(c[4]) + ' (' + seedLabel(c[4]) + ')' + (ps.q.length ? ', which you put in line.' : '.') : 'Waiting for the server to say which map is on.';
   $('pmExtOff').classList.toggle('hide', !ext);
   const Q = $('pmQ'); Q.textContent = ''; ps.q.forEach((sd, i) => { const r = el('div', 'holrow'), a = el('span'); a.appendChild(el('b', '', (i + 1) + '. ' + BallMaps.nameOf(sd))); a.appendChild(el('small', '', seedLabel(sd) + (i === 0 ? ' · plays next' : ''))); r.appendChild(a); const x = el('button', 'btn sm', 'Take out'); x.type = 'button'; x.onclick = () => { if (!king()) return; sfx('ui'); rlSend({ qdel: i }); }; r.appendChild(x); Q.appendChild(r); });
   $('pmClr').classList.toggle('hide', !ps.q.length);
-  { const k = $('pmKind').value, num = k === 'w' || k === 'c'; $('pmNumRow').classList.toggle('hide', !num); $('pmNum').max = k === 'c' ? BallMaps.CLASSIC : 1000000; $('pmNum').placeholder = k === 'c' ? '1 to ' + BallMaps.CLASSIC : '1 to 1,000,000'; const sd = num && $('pmNum').value ? pmSeedTyped() : -2; $('pmNumNote').textContent = !num ? 'One of them is picked for you.' : sd === -2 ? '' : sd < 0 ? 'There is no map with that number.' : BallMaps.nameOf(sd) + ' · ' + seedLabel(sd); }
-  $('pmEq').checked = !!mix.eq; { const on = PM_KINDS.filter(q => mix[q[0]] > 0), tot = mix.eq ? 0 : PM_KINDS.reduce((a, q) => a + mix[q[0]], 0); $('pmEqNote').textContent = mix.eq ? 'On: every single map of the kinds that are not at Never is as likely as any other, so nearly always a world' : 'Off: each kind comes up as often as you set below';
+  { const k = $('pmKind').value, num = k === 'w' || k === 'c'; $('pmNumRow').classList.toggle('hide', !num); $('pmNum').max = k === 'c' ? BallMaps.CLASSIC : 1000000; $('pmNum').placeholder = k === 'c' ? '1 to ' + BallMaps.CLASSIC : '1 to 1,000,000'; const sd = num && $('pmNum').value ? pmSeedTyped() : -2; $('pmNumNote').textContent = !num ? (k === 'd' ? 'All dirt: dirt everywhere, dig your way.' : 'The blank map: a start, a finish, nothing else.') : sd === -2 ? '' : sd < 0 ? 'There is no map with that number.' : BallMaps.nameOf(sd) + ' · ' + seedLabel(sd); }
+  $('pmEq').checked = !!mix.eq; { const on = PM_KINDS.filter(q => mix[q[0]] > 0), tot = mix.eq ? 0 : PM_KINDS.reduce((a, q) => a + mix[q[0]], 0); $('pmEqNote').textContent = mix.eq ? 'On: every one of the 1,000,052 maps (of the kinds not at Never) is as likely as any other, so nearly always a world' : 'Off: each kind comes up as often as you set below';
     for (const [k] of PM_KINDS) { const q = pmSl[k]; if (!q) continue; if (document.activeElement !== q.sl && Date.now() - (dnHold['pmW_' + k] || 0) > 1200) { q.sl.value = mix[k]; } const v = +q.sl.value; q.val.textContent = !v ? 'Never' : mix.eq ? 'In' : Math.round(v / Math.max(1, tot) * 100) + ' in 100'; q.row.classList.toggle('chg', v !== BallMaps.MIX_DEF[k]); } }
   for (const cb of document.querySelectorAll('#pmKinds input')) { const kk = cb.getAttribute('data-wk'); cb.checked = !mix.off[kk]; cb.parentNode.classList.toggle('off', !!mix.off[kk]); }
-  if (document.activeElement !== $('pmDayBtn')) { $('pmDay').value = day.m; $('pmHour').value = String(Math.floor(day.h) % 24); $('pmLen').value = String([2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 360, 720, 1440].reduce((a, b) => Math.abs(b - day.len) < Math.abs(a - day.len) ? b : a, 60)); }
-  $('pmDayDep').classList.toggle('off', day.m === 'map' || day.m === 'clk'); $('pmLenRow').classList.toggle('hide', day.m !== 'cyc'); $('pmHourL').textContent = day.m === 'cyc' ? 'When a map starts it is' : 'What time';
-  $('pmDayNote').textContent = day.m === 'map' ? 'As the game came: a golden morning when a map starts, daylight for most of it, night as it ends.' : day.m === 'fix' ? 'Always ' + pmHourTx(day.h) + ' in the public game.' : day.m === 'cyc' ? 'A whole day and night every ' + pmDur(day.len * 60000) + ', starting at ' + pmHourTx(day.h) + ' with each map.' : 'The time of day in Kansas, on every device wherever it is: there it is ' + pmHourTx(Math.floor(P.dayHour(day, nowMs(), 0, BallMaps.centralOff(nowMs())) * 4) / 4) + ' now. A new map starts at midnight there, and every three hours after.';
+  const dk = day.m === 'cyc' ? (day.n === 1 ? 'real' : day.n > 1 ? 'many' : 'cyc') : day.m;   /* (v283: what the list calls it) */
+  { const L = pmLenMine !== null && Date.now() - pmLenT < 3000 ? pmLenMine : ps.len | 0; if (document.activeElement !== $('pmMapLenBtn')) $('pmMapLen').value = String([0, -1, 10, 15, 30, 60, 120, 240, 360, 480, 720, 1440].includes(L) ? L : 0); $('pmMapLenNote').textContent = (L === 0 ? 'A new map every three hours, on the hour, Kansas time.' : L === -1 ? 'A new map at midnight, Kansas time: one map a day.' : 'A new map ' + pmDur(L * 60000) + ' after the last one began.') + (c && now < c[1] ? ' The one that is on ends ' + pmTime(c[1]) + '.' : ''); }
+  if (document.activeElement !== $('pmDayBtn')) { if (day.n > 1) $('pmCyc').value = String([2, 3, 4, 6, 8, 12, 24].reduce((a, q) => Math.abs(q - day.n) < Math.abs(a - day.n) ? q : a, 2)); $('pmDay').value = dk; $('pmHour').value = String(Math.floor(day.h) % 24); $('pmLen').value = String([2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 360, 720, 1440].reduce((a, b) => Math.abs(b - day.len) < Math.abs(a - day.len) ? b : a, 60)); }
+  $('pmDayDep').classList.toggle('off', day.m === 'map' || day.m === 'clk'); $('pmLenRow').classList.toggle('hide', dk !== 'cyc'); $('pmCycRow').classList.toggle('hide', dk !== 'many'); $('pmHourL').textContent = day.m === 'cyc' ? 'When a map starts it is' : 'What time';
+  $('pmDayNote').textContent = day.m === 'map' ? 'As the game came: a golden morning when a map starts, daylight for most of it, night as it ends.' : day.m === 'fix' ? 'Always ' + pmHourTx(day.h) + ' in the public game.' : dk === 'real' ? 'One whole day and night over each map, however long the map is: as a real day goes, squeezed into it. It is ' + pmHourTx(day.h) + ' when a map starts.' : dk === 'many' ? day.n + ' whole days and nights in each map, however long the map is, starting at ' + pmHourTx(day.h) + '.' : day.m === 'cyc' ? 'A whole day and night every ' + pmDur(day.len * 60000) + ', starting at ' + pmHourTx(day.h) + ' with each map.' : 'The time of day in Kansas, on every device wherever it is: there it is ' + pmHourTx(Math.floor(P.dayHour(day, nowMs(), 0, BallMaps.centralOff(nowMs())) * 4) / 4) + ' now. With one real day a map, each map is a whole real day there.';
   $('devSub_maps').textContent = (ps.q.length ? ps.q.length + ' in line · ' : '') + (BallMaps.mixPlain(mix) ? 'Maps as the game came' : mix.eq ? 'Every map the same chance' : 'Your own mix of maps') + ' · ' + (day.m === 'map' ? 'morning to night' : day.m === 'fix' ? 'always ' + pmHourTx(day.h) : day.m === 'cyc' ? 'a day every ' + pmDur(day.len * 60000) : 'the real time of day');
 }
 $('pmExtGo').onclick = () => { if (!king()) return; sfx('on'); rlSend({ extend: +$('pmExt').value || 30 }); };
@@ -9119,7 +9149,8 @@ $('pmAdd').onclick = () => { if (!king()) return; const sd = pmSeedTyped(); if (
 $('pmClr').onclick = () => { if (!king()) return; sfx('ui'); rlSend({ qclr: 1 }); };
 $('pmEq').onchange = () => { const on = $('pmEq').checked; if (!king()) return; sfx(on ? 'on' : 'off'); pmMixSend({ eq: on ? 1 : 0 }); };
 $('pmMixBack').onclick = () => { if (!king()) return; sfx('ui'); for (const k in pmSl) dnHold['pmW_' + k] = 0; pmMixSend(Object.assign({}, BallMaps.MIX_DEF, { off: {} })); };
-{ const send = () => { if (!king()) return; sfx('ui'); pmDayMine = { m: $('pmDay').value, h: +$('pmHour').value || 0, len: +$('pmLen').value || 60 }; pmDayT = Date.now(); try { pubSet.day = P.dayOf(pmDayMine); } catch (e) {} rlSend({ day: pmDayMine }); try { pmRender(); } catch (e) {} }; for (const id of ['pmDay', 'pmHour', 'pmLen']) $(id).addEventListener('change', send); }
+{ const send = () => { if (!king()) return; sfx('ui'); { const k = $('pmDay').value; pmDayMine = { m: k === 'real' || k === 'many' ? 'cyc' : k, h: +$('pmHour').value || 0, len: +$('pmLen').value || 60, n: k === 'real' ? 1 : k === 'many' ? (+$('pmCyc').value || 2) : 0 }; } pmDayT = Date.now(); try { pubSet.day = P.dayOf(pmDayMine); } catch (e) {} rlSend({ day: pmDayMine }); try { pmRender(); } catch (e) {} }; for (const id of ['pmDay', 'pmHour', 'pmLen', 'pmCyc']) $(id).addEventListener('change', send);
+  $('pmMapLen').addEventListener('change', () => { if (!king()) return; sfx('ui'); pmLenMine = +$('pmMapLen').value || 0; pmLenT = Date.now(); rlSend({ len: pmLenMine }); try { pmRender(); } catch (e) {} }); }   /* (v283: how long a map lasts) */
 setInterval(() => { try { if (devWinSec === 'maps') pmRender(); else if (devWinSec === 'lock') mtRender(); } catch (e) {} }, 5000);
 /* (v282) Opening and closing: closed for maintenance, now or at a set time, for a length of time (the server opens it again by itself) */
 function mtRender() { const q = pubSet.mt, now = nowMs(); $('mtNow').textContent = !q || q[1] <= now ? 'No maintenance is set.' : q[0] <= now ? 'Closed for maintenance now, until ' + pmTime(q[1]) + ' (' + pmDur(q[1] - now) + ' to go).' : 'Set: it closes ' + pmTime(q[0]) + ', in ' + pmDur(q[0] - now) + ', for ' + pmDur(q[1] - q[0]) + '.';
@@ -9142,6 +9173,7 @@ function rulesRender() {
   for (const [id, k] of [['stPC', 'pc'], ['stPG', 'pg'], ['stVC', 'vc'], ['stVG', 'vg']]) if (document.activeElement !== $(id) && !stDirty[id]) $(id).value = ps.st[k];
   if (!rlDirty) { $('rlWelOn').checked = !!ps.wel.on; $('rlWelTi').value = ps.wel.ti || ''; $('rlWelTx').value = ps.wel.tx || ''; $('rlWelEv').checked = !!ps.wel.ev; }
   $('rlWelNote').textContent = !ps.wel.tx ? 'No message yet.' : ps.wel.on ? (ps.wel.ev ? 'On: everybody sees it every time they open the game.' : 'On: everybody sees it once.') : 'Off: nobody sees it.';
+  { const q = ps.bday || { on: 1, c: 2000, g: 100 }; $('bdOn').checked = !!q.on; if (document.activeElement !== $('bdC')) $('bdC').value = q.c; if (document.activeElement !== $('bdG')) $('bdG').value = q.g; }   /* (v283: the birthday gift) */
   $('rlHolOn').checked = ps.hol.on !== 0; const hn = ps.hn;
   $('holNow').textContent = ps.hol.on === 0 ? 'Holiday events are off.' : hn ? 'On now: ' + hn.nm + ' (' + (hn.ud ? 'unlimited money today, the gift on the other days' : hn.ul ? 'unlimited money' : [hn.c ? fmtN(hn.c) + ' coins' : '', hn.g ? fmtN(hn.g) + ' diamonds' : ''].filter(Boolean).join(' and ') || 'nothing') + '), ' + (hn.to > 0 ? hn.to + ' more day' + (hn.to === 1 ? '' : 's') : 'until tonight') + '.' : 'No holiday today.';
   if (document.activeElement !== $('holAllC') && !$('holAllC').value) { $('holAllC').value = P.HOL_DEF.big.c; $('holAllG').value = P.HOL_DEF.big.g; $('holAllLen').value = P.HOL_DEF.big.len; }
@@ -9241,6 +9273,9 @@ const holNum = (id, max, min) => clamp(Math.floor(+$(id).value) || 0, min || 0, 
 const stDirty = {}; for (const id of ['stPC', 'stPG', 'stVC', 'stVG']) $(id).addEventListener('input', () => { stDirty[id] = 1; });
 $('stPSave').onclick = () => { if (!king()) return; sfx('on'); const pc = holNum('stPC', 1e7), pg = holNum('stPG', 1e6); delete stDirty.stPC; delete stDirty.stPG; rlSend({ st: Object.assign({}, pubSet.st, rlQ && rlQ.st, { pc, pg }) }); rlN = 0; okPop('Saved', pc || pg ? 'Every public game starts with ' + fmtN(pc) + ' coins and ' + fmtN(pg) + ' diamonds' : 'Every public game starts with nothing'); };
 $('stVSave').onclick = () => { if (!king()) return; sfx('on'); const vc = holNum('stVC', 1e7), vg = holNum('stVG', 1e6); delete stDirty.stVC; delete stDirty.stVG; rlSend({ st: Object.assign({}, pubSet.st, rlQ && rlQ.st, { vc, vg }) }); rlN = 0; okPop('Saved', vc || vg ? 'A new private game starts with ' + fmtN(vc) + ' coins and ' + fmtN(vg) + ' diamonds' : 'A new private game starts with nothing'); };
+{ const send = say => { if (!king()) return; const q = { on: $('bdOn').checked ? 1 : 0, c: holNum('bdC', 1e7), g: holNum('bdG', 1e6) }; pubSet.bday = q; rlSend({ bday: q }); if (say) okPop('Birthday gift set'); };   /* (v283) */
+  $('bdOn').onchange = () => { sfx($('bdOn').checked ? 'on' : 'off'); try { dvDepSync(); } catch (e) {} send(false); }; $('bdSet').onclick = () => { sfx('ui'); send(true); };
+  $('bdTry').onclick = () => { sfx('ui'); holGiftShow({ bd: 1, id: 'bday', ic: 'cake', nm: 'Happy birthday' + (settings.name ? ', ' + settings.name : '') + '!', c: holNum('bdC', 1e7), g: holNum('bdG', 1e6) }, true); }; }
 $('holAllSet').onclick = () => { if (!king()) return; const c = holNum('holAllC', 1e7), g = holNum('holAllG', 1e6), len = holNum('holAllLen', 14, 1);
   askConfirm('Give this on every holiday?', 'Every holiday gives ' + fmtN(c) + ' coins and ' + fmtN(g) + ' diamonds, for ' + len + (len === 1 ? ' day' : ' days') + '. Which ones are on stays as it is.', 'Set them all', () => { const h = {}; for (const q of P.holAll(pubSet.hol)) { const was = (pubSet.hol.h || {})[q.id] || {}; h[q.id] = { c, g, len }; if (was.on !== undefined) h[q.id].on = was.on ? 1 : 0; if (was.uld !== undefined) h[q.id].uld = was.uld ? 1 : 0; if (was.ic) h[q.id].ic = was.ic;   /* (v282: its picture stays) */ } rlSend({ hol: { on: pubSet.hol.on, h } }); }, { no: 'Cancel', yesClass: 'prim' }); };
 $('holAllBack').onclick = () => { if (!king()) return; askConfirm('Every holiday back to the usual?', 'Christmas: ' + fmtN(P.HOL_DEF.big.c) + ' coins and ' + fmtN(P.HOL_DEF.big.g) + ' diamonds for a week, and unlimited money on the day. The other big American holidays: ' + fmtN(P.HOL_DEF.small.c) + ' and ' + fmtN(P.HOL_DEF.small.g) + ' on the day. Every other one off. Holidays you made stay, and give the usual.', 'Back to the usual', () => rlSend({ hol: { on: pubSet.hol.on, h: {} } }), { no: 'Cancel' }); };
@@ -9361,11 +9396,11 @@ setInterval(() => { try { const w = pubSet.wel; if (!w || !w.on || !w.tx || welL
    much longer. It waits until no other window is open, so it never lands on top of something you are doing. */
 let holGiftPrev = false;
 function holGiftShow(hn, prev) {
-  holGiftPrev = !!prev; $('holGiftK').textContent = hn.ul ? 'Holiday event' : 'Holiday gift'; $('holGiftT').textContent = hn.nm; $('holGiftP').innerHTML = picSvg(holPic(hn.id || '', hn.ic || ''));   /* (v282: every holiday has its picture) */ const g = $('holGiftG'); g.textContent = '';
+  holGiftPrev = !!prev; $('holGiftK').textContent = hn.bd ? 'Birthday gift' : hn.ul ? 'Holiday event' : 'Holiday gift'; $('holGiftT').textContent = hn.nm; $('holGiftP').innerHTML = picSvg(holPic(hn.id || '', hn.ic || ''));   /* (v282: every holiday has its picture) */ const g = $('holGiftG'); g.textContent = '';
   const amt = (icon, n, one, many) => { const q = el('span', 'hgamt'); q.innerHTML = ico(icon); q.appendChild(el('b', '', Number(n).toLocaleString('en-US'))); q.appendChild(el('small', '', n === 1 ? one : many)); g.appendChild(q); };
   if (hn.ul) g.appendChild(el('b', 'hgul', 'Unlimited coins and diamonds')); else { if (hn.c) amt('gcoin', hn.c, 'coin', 'coins'); if (hn.g) amt('gem', hn.g, 'diamond', 'diamonds'); }
   const w = $('holGiftW'), more = hn.to > 0 ? hn.to + ' more day' + (hn.to === 1 ? '' : 's') : ''; w.textContent = hn.ul ? 'It is ' + hn.nm + ': everybody in the public game has unlimited money' + (hn.ud ? ' today.' : '.') : 'It is ' + hn.nm + ': everybody gets this at the start of each public game.';
-  w.appendChild(el('small', '', hn.ud ? (more ? 'After today the holiday gift is back, for ' + more + '.' : 'Today only.') : more ? 'Today and ' + more + '.' : 'Today only.'));
+  if (hn.bd) { w.textContent = 'It is your birthday: you get this at the start of every public game today.'; w.appendChild(el('small', '', 'Today only.')); } else w.appendChild(el('small', '', hn.ud ? (more ? 'After today the holiday gift is back, for ' + more + '.' : 'Today only.') : more ? 'Today and ' + more + '.' : 'Today only.'));
   $('holGift').classList.remove('hide'); try { $('holGiftOk').focus({ preventScroll: true }); } catch (e) {}
 }
 function holGiftClose() { $('holGift').classList.add('hide'); holGiftPrev = false; }
@@ -9373,11 +9408,27 @@ $('holGiftOk').onclick = () => { sfx('ui'); holGiftClose(); }; $('holGift').addE
 $('holTry').onclick = () => { sfx('ui'); const h = pubSet.hn || (() => { const q = P.HOLS.find(x => x.id === 'xmas'), set = P.holSet(pubSet.hol, q); return { id: q.id, ic: set.ic, nm: q.nm, c: set.c, g: set.g, ul: set.ul, to: 3 }; })(); holGiftShow(h, true); };
 /* (v282) the pop-up comes the moment you are in a public game, before you can play: while one is due nothing you press does anything (holDue, asked by blocked()),
    and it is looked for five times a second, so there is never a stretch of playing first. It was looked for every two and a half seconds */
-function holDue() { try { const hn = pubSet.hn; if (!hn || inHome || !inPub() || !S.worldReady || S.mode !== 'play' || purseP.sl === undefined) return false; const key = hn.id + ':' + hn.y + ':' + purseP.sl; if (hn.ul ? purseP.hu === key : purseP.hg === key) return false; return !!(hn.ul || hn.c || hn.g); } catch (e) { return false; } }
-setInterval(() => { try { const hn = pubSet.hn; if (!hn || inHome || !inPub() || !S.worldReady || S.mode !== 'play' || purseP.sl === undefined) return; const key = hn.id + ':' + hn.y + ':' + purseP.sl; if (hn.ul ? purseP.hu === key : purseP.hg === key) return;   /* (the gift once a game, and being told of unlimited money once a game: each kept by itself, so switching one on and off never gives the gift twice) */
+/* (v283) once a public game, and only once: the markers (purseP.hg the holiday's gift, hu being told of unlimited money, bg the birthday gift) are read back when the game
+   is opened again (they were saved but never loaded, so the gift came again every time), the server is told of each gift (gifted) and says in the welcome which ones this
+   account has had in this game (gfGot), on any device and after a restart. The birthday gift works the same way and comes after the holiday's when both are due */
+let gfGot = new Set();
+const gfTake = a => { gfGot = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 8) : []); };
+const giftTell = k => { try { gfGot.add(k); wsSend({ t: 'gifted', k }); } catch (e) {} };
+const bdGift = () => { const q = pubSet.bday; return myBirth && myBirth.bn && q && q.on && (q.c || q.g) ? q : null; };
+function giftsDue() {   /* what is due right now: [the holiday (or null), the birthday gift (or null), the holiday's key, the birthday's key] */
+  const hn = pubSet.hn, bq = bdGift(), sl = purseP.sl; let hk = '', bk = '', h = null, bd = null;
+  if (hn && (hn.ul || hn.c || hn.g)) { hk = hn.id + ':' + hn.y + ':' + sl; const f = hn.ul ? 'hu' : 'hg', t = (hn.ul ? 'u:' : 'g:') + hk; if (purseP[f] !== hk) { if (gfGot.has(t)) { purseP[f] = hk; saveWallet(); } else h = hn; } }
+  if (bq) { bk = 'bd:' + (myBirth.ty || 0) + ':' + sl; if (purseP.bg !== bk) { if (gfGot.has('b:' + bk)) { purseP.bg = bk; saveWallet(); } else bd = bq; } }
+  return [h, bd, hk, bk];
+}
+function holDue() { try { if (inHome || !inPub() || !S.worldReady || S.mode !== 'play' || purseP.sl === undefined) return false; const d = giftsDue(); return !!(d[0] || d[1]); } catch (e) { return false; } }
+setInterval(() => { try { if (inHome || !inPub() || !S.worldReady || S.mode !== 'play' || purseP.sl === undefined) return; const d = giftsDue(); if (!d[0] && !d[1]) return;
   if (topWin() || paused || S.dead > 0) return;   /* (not while a window is open: it comes as soon as you are back in the game) */
-  if (hn.ul) { purseP.hu = key; saveWallet(); sfx('big'); holGiftShow(hn); return; } purseP.hg = key; if (!(hn.c || hn.g)) { saveWallet(); return; }
-  purseP.c += hn.c; purseP.g += hn.g; saveWallet(); lastCoinShown = lastGemShown = -1; sfx('gem'); setTimeout(() => { try { sfx('big'); } catch (e) {} }, 220); holGiftShow(hn); try { if (S.b) { burst(S.b.x, S.b.y - 30, ['#ffd23d', '#fff3a0', '#7af0ff', '#fff'], 40, 320, 200); ring(S.b.x, S.b.y, '#ffd23d', 6, 90, 0.6); } } catch (e) {} try { if (shopOpen) shopRender(); } catch (e) {} } catch (e) {} }, 200);
+  const cheer = () => { lastCoinShown = lastGemShown = -1; sfx('gem'); setTimeout(() => { try { sfx('big'); } catch (e) {} }, 220); try { if (S.b) { burst(S.b.x, S.b.y - 30, ['#ffd23d', '#fff3a0', '#7af0ff', '#fff'], 40, 320, 200); ring(S.b.x, S.b.y, '#ffd23d', 6, 90, 0.6); } } catch (e) {} try { if (shopOpen) shopRender(); } catch (e) {} };
+  if (d[0]) { const hn = d[0]; if (hn.ul) { purseP.hu = d[2]; saveWallet(); giftTell('u:' + d[2]); sfx('big'); holGiftShow(hn); return; }
+    purseP.hg = d[2]; purseP.c += hn.c; purseP.g += hn.g; saveWallet(); giftTell('g:' + d[2]); cheer(); holGiftShow(hn); return; }
+  { const q = d[1]; purseP.bg = d[3]; purseP.c += q.c; purseP.g += q.g; saveWallet(); giftTell('b:' + d[3]); cheer(); holGiftShow({ bd: 1, id: 'bday', ic: 'cake', nm: 'Happy birthday' + (settings.name ? ', ' + settings.name : '') + '!', c: q.c, g: q.g }); }
+} catch (e) {} }, 200);
 function admOpen() { if (!isAdmin()) return; if (shownEl('admModal')) return; admView = 'list'; admOne = null; $('admModal').classList.remove('hide'); admShow(); admListRender(); admAsk(); clearInterval(admTimer); admTimer = setInterval(() => { if (!shownEl('admModal') || !isAdmin()) { clearInterval(admTimer); admTimer = 0; return; } admAsk(); if (admView === 'one' && admOne) wsSend({ t: 'admp', pub: admOne.pub }); }, 3000); }
 function admClose() { clearInterval(admTimer); admTimer = 0; $('admModal').classList.add('hide'); $('admOne').classList.add('hide'); admOne = null; admView = 'list'; }
 function admBackStep() { sfx('ui'); if (admView === 'one') { admView = 'list'; admOne = null; admShow(); admListRender(); } else admClose(); }
@@ -11379,7 +11430,8 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v282: { pubSet: () => JSON.parse(JSON.stringify(pubSet)), treeBad: (n) => { const w = S.world, g = w.grid, W = w.W, out = [], air = (x, y) => x >= 0 && x < W && (y < 0 || g[y * W + x] === 0); let all = 0, back = 0; if (!(S.map && S.map.world)) return { all, back, bad: out }; for (let ty = 6; ty < w.H - 2 && all < (n || 400); ty++) for (let tx = 4; tx < W - 4 && all < (n || 400); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty), bt = treeAt(g, W, w.H, tx, ty, th); if (!bt) continue; all++; if (bt >= 64) back++; const h = bt & 63, hw = Math.max(1, Math.round(h * (TREE_WIDE[BIG_DECO[th.deco]] || 0.14))), y1 = ty - Math.max(1, Math.round(h * 0.4)); let bad = 0; for (let yy = ty - h; yy <= ty - 1; yy++) { const q = yy <= y1 ? hw : 0; for (let xx = tx - q; xx <= tx + q; xx++) if (!air(xx, yy)) bad++; } if (bad) out.push([tx, ty, h, bad]); } return { all, back, bad: out }; },
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v283: { birth: () => myBirth ? JSON.parse(JSON.stringify(myBirth)) : null, purse: () => ({ c: purseP.c, g: purseP.g, hg: purseP.hg || '', hu: purseP.hu || '', bg: purseP.bg || '', sl: purseP.sl }), gf: () => [...gfGot], due: () => holDue(), teen: () => !!settings.teen, chatOk: () => chatOk(), send: o => { try { ws.send(JSON.stringify(o)); return true; } catch (e) { return false; } }, hash: (pw, s) => pwHash(pw, s), tip: () => lsGet('ballrun4_chattip') || '', bs: () => beatSplit(), dm: pub => openDm(pub), prof: pub => openProfile({ pub }), rich: (tx, ty) => scenRich(tx, ty), decoScan: () => { const n = [0, 0, 0, 0, 0]; let pairs = 0, sizes = new Set(); for (let ty = 100; ty < 140; ty++) for (let tx = 100; tx < 900; tx++) { const k = decoKind(tx, ty); n[k]++; if (k === 0 && decoKind(tx + 1, ty) === 0) pairs++; sizes.add(Math.round(hsh(tx, ty, 142) * 10)); } return { n, pairs, sizes: sizes.size }; }, richScan: () => { const w = S.world, out = { lo: 9, hi: 0, bare: 0, thick: 0, n: 0, loAt: null, hiAt: null }; for (let ty = 20; ty < w.H - 20; ty += 15) for (let tx = 20; tx < w.W - 20; tx += 15) { const r = scenRich(tx, ty); out.n++; if (r < out.lo) { out.lo = r; out.loAt = [tx, ty]; } if (r > out.hi) { out.hi = r; out.hiAt = [tx, ty]; } if (r <= 0.3) out.bare++; if (r >= 1.6) out.thick++; } return out; } } });
+Object.assign(window.__d, { v282: { pubSet: () => JSON.parse(JSON.stringify(pubSet)), treeBad: (n) => { const w = S.world, g = w.grid, W = w.W, out = [], air = (x, y) => x >= 0 && x < W && (y < 0 || g[y * W + x] === 0); let all = 0, back = 0; if (!(S.map && S.map.world)) return { all, back, bad: out }; for (let ty = 6; ty < w.H - 2 && all < (n || 400); ty++) for (let tx = 4; tx < W - 4 && all < (n || 400); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty), bt = treeAt(g, W, w.H, tx, ty, th); if (!bt) continue; all++; if (bt >= 64) back++; const h = bt & 63, hw = Math.max(1, Math.round(h * (TREE_WIDE[BIG_DECO[th.deco]] || 0.14))), y1 = ty - Math.max(1, Math.round(h * 0.4)); let bad = 0; for (let yy = ty - h; yy <= ty - 1; yy++) { const q = yy <= y1 ? hw : 0; for (let xx = tx - q; xx <= tx + q; xx++) if (!air(xx, yy)) bad++; } if (bad) out.push([tx, ty, h, bad]); } return { all, back, bad: out }; },
   front: (n, x0, x1) => { const w = S.world, out = []; for (let ty = 3; ty < w.H - 1 && out.length < (n || 50); ty++) for (let tx = Math.max(2, x0 || 0); tx < Math.min(w.W - 2, x1 || w.W) && out.length < (n || 50); tx++) { const k = frontPlantAt(w, tx, ty); if (k) out.push([tx, ty, k, (THEMES[S.tg[ty * w.W + tx]] || THEMES[0]).id]); } return out; }, frontSafe: fn => { try { drawFrontPlants(0, 0, 10, 10); return true; } catch (e) { return String(e); } }, act: () => [...document.querySelectorAll('#actBar .achip')].map(c => c.textContent), same: (id, n) => { const t = document.createElement('div'); t.innerHTML = picSvg(n); return $(id).innerHTML === t.innerHTML; }, meters: () => (S.b ? powMeters(S.b).map(q => q[0] + (q[0] === 'c' ? (q[1] ? '!' : '') : (q[2] || ''))) : []), lbl: () => [S.lblTop, S.b ? S.b.y : 0, meterAt(S.b)[1], meterUp(S.b)], chuteSet: v => chuteSet(v), give: ty => powGive(ty), phase: () => dayPhase(), ck: () => pubSet.ck, nextAt: () => S.nextAt, slot: () => S.slot, blocked: () => blocked(), held: () => gateHeld(), unsure: () => netUnsure(), pend: () => pickPend.size,
   away: ms => { goAway(); S.awayAt = Date.now() - ms; comeBack(); }, respawn: () => respawn(true, false), base: (tx, ty) => { const w = S.world; if (!w.bases) w.bases = []; w.bases.push({ tx, ty, o: myTag(), cx: (tx + 0.5) * TS, cy: (ty + 0.5) * TS }); return myBase(); }, noBase: () => { S.world.bases = (S.world.bases || []).filter(b => (b.o >>> 0) !== myTag()); }, maxOf: id => maxOf(SHOP.find(q => q.id === id)), price: id => { const it = SHOP.find(q => q.id === id); return [it.c, it.g]; },
   pic: n => picSvg(n), pics: () => PIC_LIST.length, holPic: (id, ic) => holPic(id, ic), achRec: id => achX(id), dv: () => [...others.values()].map(o => [o.name, o.dv | 0]), devShown: () => devShown(), sfxMenu: n => SFX_MENU.has(n), home: () => inHome, paused: () => paused, seedOf: s => seedOfSlot(s), after: s => pubSlotAfter(s), leaveAsk: () => leavePubAsk() }, v279: { goTo: name => { const o = [...others.values()].find(q => q.name === name); if (o && S.b) { S.b.x = o.cx + 110; S.b.y = o.cy; S.b.vx = S.b.vy = 0; } return !!o; }, fx: () => ({ flame: fx.filter(q => q.k === 4).length, smoke: fx.filter(q => q.k === 3).length }), phase: () => dayPhase(), jets: () => [...others.values()].map(o => [o.name, o.jet | 0]), canMg: () => mgDevNow(), cheats: () => ({ off: cheatsOff(), inf: infOn() }), icon: id => shopIcon(id), endSoon: ms => { S.nextAt = nowMs() + ms; }, fade: () => ({ mode: S.mode, on: $('fade').classList.contains('on'), quiet: !!S.fadeQuiet, slot: S.slot }) }, v280: { spots: (x0, y0, x1, y1) => { const L = []; spotsIn(x0, y0, x1, y1, q => { if (q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1) L.push([q[0], q[1], q[2], q[3], q[4], pkGone(q[3]) ? 1 : 0]); }); return L; }, free: (tx, ty) => P.spotUp(S.orig, S.world.W, S.world.H, tx, ty), powLen: ty => powLen(ty), saved: () => ({ q: !!rlQ, seq: rlSeq, ack: rlAck, n: rlN, txt: $('devSaved').textContent, cls: $('devSaved').className }), close: () => devWinClose(), dig: (tx, ty) => { const sd0 = ((S.seed >>> 0) ^ 0x51ED) >>> 0; return P.digKind(pubSet.den, BallMaps.digLoot(sd0, tx, ty), sd0, tx, ty); }, hols: () => P.holAll(pubSet.hol).filter(h => h.mine).map(h => [h.id, h.nm, h.m, h.d, P.holSet(pubSet.hol, h)]), holOpen: id => holOneOpen(id), groups: () => [...document.querySelectorAll('#devMenu > *')].filter(e => !e.classList.contains('hide')).map(e => e.classList.contains('devgrp') ? '# ' + e.querySelector('b').textContent : (e.querySelector('b') || e).textContent) }, v278: { coinIs: i => coinIs(i), around: () => { const cs = S.map.coins, n = [0, 0, 0]; for (let i = 0; i < cs.length; i++) { if (jackAt(i)) continue; if (!coinIs(i)) n[0]++; else n[(cs[i][2] | 0) === 2 ? 2 : 1]++; } const ps = allPowers(), k = [0, 0, 0, 0]; for (const p of ps) k[p[2]]++; return { gone: n[0], coins: n[1], gems: n[2], pow: ps.length, kinds: k, jacks: jacksNow().map(q => [q.c, q.d]), worth: coinWorth(), gem: gemWorth() }; }, rules: () => ({ den: pubSet.den, pm: pubSet.pm, jk: pubSet.jk, free: unlimitedNow(), nu: pubSet.nu, nc: pubSet.nc, npc: pubSet.npc, nmg: pubSet.nmg, unl: unlimitedSet(), cheatsOff: cheatsOff(), off: SHOP.filter(it => itemOff(it.id)).map(it => it.id), wel: pubSet.wel, hn: pubSet.hn, holOn: pubSet.hol.on, king: king(), role: devRole }), shop: tab => { shopTab = tab; shopRender(); return [...new Set(SHOP.filter(it => (tab === 'all' || it.cat === tab) && !itemOff(it.id) && !((it.give || it.giveG) && unlimitedNow())).map(it => it.id))]; }, jet: () => ({ on: powActive(3), jetOn: !!(S.b && S.b.jetOn), y: S.b ? S.b.y : 0, vy: S.b ? S.b.vy : 0, ground: !!(S.b && S.b.ground) }), folders: () => foldGet(), devOpen: sec => { devWinOpen(sec); return devWinSec; }, orgOpen: () => orgOpen(), purse: () => [purseP.c, purseP.g, purseP.hg || ''] }, v277: { hist: () => histAll().map(e => e.slice()), histNote: () => { histNote(); return histAll().length; }, histCur: () => histCur(), histSet: a => { histMem = a; histSave(); return histMem.length; }, histOpen: () => histOpen(), openLevels: () => openLevels(), find: v => { lvFindSet(v); return lvQ; }, scan: () => (lvScan ? { q: lvScan.q, n: lvScan.list.length, done: lvScan.done, next: lvScan.next } : null), wn: () => WHATS_NEW.slice(0, 4).map(v => [v[0], v[1], v[2].map(l => (Array.isArray(l) ? l : ['', l]))]), live: (k, on) => { lvSaveSet(k, !on); return lvSaveOn(k); }, curMk: () => curMk(), saved: () => savedOf().map(k => [k, savedName(k), lvSaveOn(k) ? 1 : 0, (solo2[k] && solo2[k].t) || 0]) }, v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
@@ -11473,7 +11525,7 @@ function connect() {
   { const os = sock.send.bind(sock); sock.send = d => { NET.outB += (typeof d === 'string' ? d.length : d.byteLength || 0) + 6; return os(d); }; }   // (counted for the live stats)
   setTimeout(() => { if (sock === ws && sock.readyState === 0) { try { sock.close(); } catch (e) {} } }, 6000);   // a connection that is stuck gets dropped and tried again
   if (!lobby && netState !== 'online') setNet('connecting');
-  sock.onopen = () => { if (sock === ws) sock.send(helloMsg(wantLobby())); };
+  sock.onopen = () => { if (sock === ws) { try { birthSent = false; } catch (e) {} sock.send(helloMsg(wantLobby())); } };
   sock.onmessage = e => { if (sock !== ws) return; sock.heard = 1; NET.heardAt = performance.now(); srvMissAt = 0; srvMissN = 0; NET.inB += (typeof e.data === 'string' ? e.data.length : e.data.byteLength) + 4; NET.inPk++; if (typeof e.data !== 'string') { onBin(e.data); return; } let m; try { m = JSON.parse(e.data); } catch (x) { return; } { const rawN = m && m.name; censorIn(m); if (typeof rawN === 'string' && rawN === settings.name) m.name = rawN; } onMsg(m); };
   sock.onclose = () => {
     if (sock !== ws) return;
@@ -11720,6 +11772,7 @@ function onMsg(m) {
     case 'achall': try { achFromServer(m.ids, m.chat); const mine = Object.keys(achS.got).filter(id => !(m.ids || []).includes(id) && !id.startsWith('c:')); if (mine.length) wsSend({ t: 'ach', ids: mine.slice(0, 50) }); } catch (e) {} break;
     case 'welcome': try { rcEnsure(); } catch (e) {}   /* (v274: the server hears this account's recovery code once, so the code can bring it back) */
       if (!party && !m.priv && Number.isFinite(m.slot)) { try { pubPurse(m.slot); } catch (e) {} }   /* (v269: a new public world, a new purse) */
+      if (Array.isArray(m.gf)) { try { gfTake(m.gf); } catch (e) {} }   /* (v283: the once-a-game gifts this account has already had in this public game) */
       setTimeout(() => { fogAskAt = 0; fogAsk(); }, 2500);   /* (v266: the friends already here: what they uncovered) */
       srvOk();
       if (mgDevOn && !m.lobby) setTimeout(() => wsSend({ t: 'mgdev', c: 'devgames', q: 1 }), 300);   // (v242: the games code, again for this server)
@@ -11836,6 +11889,10 @@ function onMsg(m) {
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
     case 'pubset': { try { pubSetTake(m); if (shopOpen) shopRender(); pubDevRender(); } catch (e) {} break; }   /* (v274: the public game's settings changed, or this device just arrived) */
+    case 'age': ageFromServer(m); break;   /* (v283) */
+    case 'ageno': ageNo(m); break;
+    case 'kidok': kidAnswer(true); break;
+    case 'kidno': kidAnswer(false, m.wait); break;
     case 'jet': { const o = others.get(m.id); if (o) { o.jet = m.on === 2 ? 2 : m.on ? 1 : 0; o.jetAt = performance.now(); } break; }   /* (v279: somebody's jetpack) */
     case 'chute': { const o = others.get(m.id); if (o) { o.chute = m.on ? 1 : 0; o.chuteAt = performance.now(); } break; }   /* (v274: somebody's parachute opened, or they are down) */
     case 'oc': { try { ocSet(m.o, m.c); } catch (e) {} break; }   /* (v273: a builder's colours, for what they build in this world) */
@@ -12007,6 +12064,52 @@ function decoUp(th, px, py, r) {
     case 'star': ctx.beginPath(); ctx.moveTo(x, py - 16); ctx.lineTo(x, py - 6); ctx.moveTo(x - 5, py - 11); ctx.lineTo(x + 5, py - 11); ctx.stroke(); break;
   }
 }
+/* (v283) the ground's scenery never looks copied and pasted. Every piece stands a little off its block's middle, at its own size (0.7 to 1.45), facing left or right;
+   about half are the place's own thing (a little tree, a cactus, a crystal) and the rest are the small things that grow or lie around it (a bush, a tuft of grass,
+   flowers, a stump, a rock, a mound of snow, pebbles), by the kind of place; and two of the place's own never stand side by side: the second becomes something else.
+   All from the block alone, so it is the same every time and on every device */
+const DECO_GRP = { tree: 'g', maple: 'g', jungle: 'g', pine: 'g', reed: 'g', palm: 'd', snowpine: 's', icicle: 's', cactus: 'd', dead: 'd', rock: 'r', crystal: 'r', mushroom: 'r', spike: 'r', ember: 'r', column: 'r' };
+function decoKind(tx, ty) {   /* 0 the place's own thing, 1 to 4 one of the small things around it */
+  const k = hsh(tx, ty, 141); if (k >= 0.5) return 1 + Math.min(3, Math.floor((k - 0.5) * 8));
+  if (hsh(tx - 1, ty, 141) < 0.5 && !(tx & 1)) return 1 + Math.floor(hsh(tx, ty, 13) * 4) % 4;   /* (the block to its left would be the place's own too: of the two, the one on the even block is something else, so no two stand side by side) */
+  if (hsh(tx + 1, ty, 141) < 0.5 && !(tx & 1)) return 1 + Math.floor(hsh(tx, ty, 13) * 4) % 4;
+  return 0;
+}
+function decoMix(th, tx, ty) {
+  const grp = DECO_GRP[th.deco], px = tx * TS, py = ty * TS, r = hsh(tx, ty, 13); if (!grp) { decoUp(th, px, py, r); return; }
+  const kind = decoKind(tx, ty);
+  const sc = kind === 0 ? 0.7 + hsh(tx, ty, 142) * 0.75 : 0.8 + hsh(tx, ty, 142) * 0.5, flip = hsh(tx, ty, 143) < 0.5 ? -1 : 1, x = px + 20 + (hsh(tx, ty, 144) - 0.5) * 20, lw = ctx.lineWidth;
+  ctx.save(); ctx.translate(x, py); ctx.scale(sc * flip, sc); ctx.translate(-(px + 20), -py); ctx.lineWidth = lw / sc; ctx.lineJoin = 'round';
+  if (kind === 0) decoUp(th, px, py, r); else decoAlt(th, grp, kind, px + 20, py, r);
+  ctx.restore();
+}
+function decoAlt(th, grp, kind, x, y, r) {
+  const g1 = th.deco === 'maple' ? '#e5701f' : th.top || '#3a9a3a', g2 = mixHex(g1, '#14100c', 0.2), g3 = mixHex(g1, '#fff6c0', 0.18);
+  const tuft = (c, n, l) => { const lw = ctx.lineWidth; ctx.beginPath(); for (let j = 0; j < n; j++) { const a = -Math.PI * 0.8 + j * Math.PI * 0.6 / (n - 1), q = l * (0.7 + hsh(j, (x | 0) + 3, 145) * 0.5); ctx.moveTo(x + (j - (n - 1) / 2) * 2.4, y); ctx.quadraticCurveTo(x + Math.cos(a) * q * 0.4, y - q * 0.7, x + Math.cos(a) * q * 0.9, y + Math.sin(a) * q); } ctx.lineWidth = lw * 2; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = lw * 1.1; ctx.strokeStyle = c; ctx.stroke(); ctx.lineWidth = lw; ctx.strokeStyle = INK; };
+  const rock = (c, cap) => { ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.lineTo(x - 7, y - 7 - r * 4); ctx.lineTo(x - 1, y - 11 - r * 5); ctx.lineTo(x + 6, y - 8); ctx.lineTo(x + 10, y); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.stroke(); if (cap) { ctx.beginPath(); ctx.moveTo(x - 7, y - 7 - r * 4); ctx.lineTo(x - 1, y - 11 - r * 5); ctx.lineTo(x + 6, y - 8); ctx.lineTo(x + 1, y - 6); ctx.lineTo(x - 3, y - 7); ctx.closePath(); ctx.fillStyle = cap; ctx.fill(); ctx.stroke(); } };
+  const pebbles = c => { circ(x - 6, y - 3, 3.4, c); circ(x + 2, y - 2.5, 2.6, mixHex(c, '#000000', 0.15)); circ(x + 8, y - 3, 3, c); };
+  if (grp === 'g') {
+    if (kind === 1) { circ(x - 7, y - 6, 7, g2); circ(x + 7, y - 6, 7, g2); circ(x, y - 10 - r * 3, 8.5, g1); if (r > 0.6) { const lw = ctx.lineWidth; ctx.lineWidth = lw * 0.6; circ(x - 4, y - 11, 2, r > 0.8 ? '#ff7ab8' : '#ffd23d'); circ(x + 5, y - 7, 2, r > 0.8 ? '#ff7ab8' : '#ffd23d'); ctx.lineWidth = lw; } }
+    else if (kind === 2) tuft(r > 0.5 ? g1 : g3, 5, 13 + r * 8);
+    else if (kind === 3) { const lw = ctx.lineWidth; ctx.lineWidth = lw * 0.9; ctx.strokeStyle = '#2f7a35'; ctx.beginPath(); for (const dx of [-6, 0, 7]) { ctx.moveTo(x + dx, y); ctx.lineTo(x + dx + (dx ? dx / 6 : 1), y - 10 - (dx === 0 ? 5 : 0)); } ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.7; const c = ['#ff7ab8', '#ffd23d', '#fff', '#9a8bff'][Math.floor(r * 4) % 4]; circ(x - 7, y - 11, 3, c); circ(x + 1, y - 16, 3.2, c); circ(x + 8, y - 11, 3, c); ctx.lineWidth = lw; }
+    else { if (r < 0.5) { rct(x - 6, y - 8, 12, 8, '#7b5a3a'); ctx.beginPath(); ctx.ellipse(x, y - 8, 6, 2.4, 0, 0, TAU); ctx.fillStyle = '#c9a678'; ctx.fill(); ctx.stroke(); } else rock('#8f8c98'); }
+  } else if (grp === 's') {
+    if (kind === 1) { ctx.beginPath(); ctx.ellipse(x, y, 13, 7 + r * 3, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#f2f8fc'; ctx.fill(); ctx.stroke(); }
+    else if (kind === 2) rock('#8d93a3', '#f2f8fc');
+    else if (kind === 3) { const lw = ctx.lineWidth; ctx.lineWidth = lw * 1.3; ctx.strokeStyle = '#5a4636'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 1, y - 16); ctx.moveTo(x + 1, y - 9); ctx.lineTo(x - 7, y - 16 - r * 4); ctx.moveTo(x + 1, y - 12); ctx.lineTo(x + 8, y - 19); ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = lw; }
+    else tuft('#cfe6f2', 4, 10 + r * 6);
+  } else if (grp === 'd') {
+    if (kind === 1) tuft(th.deco === 'palm' ? '#7aa34a' : '#c9a55a', 5, 12 + r * 8);
+    else if (kind === 2) rock(th.deco === 'dead' ? '#6a6058' : '#c2a878');
+    else if (kind === 3) { if (th.deco === 'cactus') { circ(x, y - 7, 7.5, '#3f9a45'); const lw = ctx.lineWidth; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(x, y - 14); ctx.lineTo(x, y - 1); ctx.moveTo(x - 4, y - 13); ctx.lineTo(x - 4, y - 1); ctx.moveTo(x + 4, y - 13); ctx.lineTo(x + 4, y - 1); ctx.stroke(); ctx.lineWidth = lw; if (r > 0.5) circ(x + 1, y - 15, 2.4, '#ff7ab8'); } else pebbles(th.deco === 'dead' ? '#7a7068' : '#d6c08f'); }
+    else pebbles(th.deco === 'dead' ? '#5c544e' : '#b89c6a');
+  } else {
+    if (kind === 1) rock(th.deco === 'ember' || th.deco === 'spike' ? '#2c2422' : '#77728c');
+    else if (kind === 2) pebbles(th.deco === 'ember' || th.deco === 'spike' ? '#3a2e2c' : '#8a869c');
+    else if (kind === 3) { ctx.save(); ctx.translate(x, y); ctx.scale(0.55, 0.55); ctx.translate(-x, -y); ctx.lineWidth = ctx.lineWidth / 0.55; decoUp(th, x - 20 - 10, y, 1 - r); decoUp(th, x - 20 + 12, y, r * 0.5); ctx.restore(); }
+    else { rock(th.deco === 'ember' || th.deco === 'spike' ? '#241c1a' : '#6a6580'); pebbles(th.deco === 'ember' || th.deco === 'spike' ? '#3a2e2c' : '#8a869c'); }
+  }
+}
 function decoDown(th, px, py, r) {   // hanging things under ceilings
   const x = px + 20, y = py + TS;
   if (th.deco === 'cloud') { circ(x - 6, y + 3, 6, '#fff'); circ(x + 4, y + 5, 7, '#fff'); }
@@ -12038,7 +12141,7 @@ function dayPhase() {
   if (privWorld() && TOD_PH[settings.tod] !== undefined) return TOD_PH[settings.tod];   // your private world can stay at one time of day
   if (!privWorld() && settings.mp) {   /* (v282) the public game's day is its owner's to set: always one hour of the day, a whole day and night every so many minutes, or the real time of day in Kansas (Central time) on every device, wherever it is. As the game came: morning when a map starts, night as it ends */
     const d = pubSet.day, c = pubCkRaw(), on = c && c[5] && S.slot === c[0], start = on ? c[5] : (S.nextAt || nowMs()) - SLOT_MS;
-    if (d && d.m !== 'map') return P.hourPhase(P.dayHour(d, nowMs(), start, BallMaps.centralOff(nowMs())));
+    if (d && d.m !== 'map') return P.hourPhase(P.dayHour(d, nowMs(), start, BallMaps.centralOff(nowMs()), on && c[1] > c[5] ? c[1] : start + SLOT_MS));   /* (v283: and when the map ends, for so many days and nights in a map) */
     if (on && c[1] > c[5]) return clamp((nowMs() - c[5]) / (c[1] - c[5]), 0, 1);   /* (a map given more time: its day stretches over all of it) */
   }
   const len = inSolo() ? settings.soloLen * 60000 : party ? 0 : SLOT_MS;
@@ -12331,10 +12434,11 @@ function drawTiles(camL, camT, vw, vh) {
     for (let tx = x0; tx <= x1; tx++) {
       const i = ty * W + tx; if (g[i] !== 1 || (S.bare && tx >= S.bare[0] && tx <= S.bare[1]) || (mf && mf.has(i))) continue;   // (S.bare: a stretch with no scenery, only for the pictures in the guide)
       const th = THEMES[tg[i]] || THEMES[0], up = ty > 0 ? g[i - W] : 0, dn = g[i + W];
+      const rich = up === 0 ? scenRich(tx, ty) : 1;   /* (v283: how thick the scenery is here) */
       const tth = up === 0 && big ? treeTh(tg, W, tx, ty) : th, bt = up === 0 && big ? treeAt(g, W, w.H, tx, ty, tth) : 0;   /* (v274: on a big piece of land, now and then a big tree instead of a small one; the giants are drawn behind the ground, by drawBackTrees) */
-      if (bt && bt < 64) bigTree(tth, tx, ty, bt);
-      else if (up === 0 && !bt && hsh(tx, ty, 11) < 0.26) decoUp(th, tx * TS, ty * TS, hsh(tx, ty, 13));   /* (v265: more trees and plants) */
-      if (up === 0 && big && !bt && UNDER_TH[th.id] && hsh(tx, ty, 71) < 0.34 && landSize(g, W, w.H, tx, ty) % 1000 >= 40) underGrowth(th, tx, ty);   /* (a jungle floor: ferns and bushes between the trees) */
+      if (bt && bt < 64) { const lw = ctx.lineWidth, sc = 0.88 + hsh(tx, ty, 146) * 0.27, bx = tx * TS + 20, by = ty * TS; ctx.save(); ctx.translate(bx + (hsh(tx, ty, 147) - 0.5) * 16, by); ctx.scale(hsh(tx, ty, 148) < 0.5 ? -sc : sc, sc); ctx.translate(-bx, -by); bigTree(tth, tx, ty, bt); ctx.restore(); ctx.lineWidth = lw; }   /* (v283: each a little off its block's middle, at its own size, facing either way) */
+      else if (up === 0 && !bt && hsh(tx, ty, 11) < 0.26 * Math.max(0.3, Math.min(1.35, rich))) decoMix(th, tx, ty);   /* (v265: more trees and plants. v283: by how rich the place is, and no two alike in a row) */
+      if (up === 0 && big && !bt && UNDER_TH[th.id] && (UNDER_TH[th.id].length < 3 || rich > 1.25) && hsh(tx, ty, 71) < 0.34 * Math.max(0.4, Math.min(1.6, rich)) && landSize(g, W, w.H, tx, ty) % 1000 >= 40) underGrowth(th, tx, ty);   /* (a jungle floor: ferns and bushes between the trees) */
       if (up === 0 && hsh(tx, ty, 41) < 0.06) LIFE.perch.push(tx * TS + 20, ty * TS, th.id);   /* (places a butterfly or a hopping bird can be) */
       if (up === 0) decoExtra(tx, ty, th, g, i);
       if (dn === 0 && hsh(tx, ty, 12) < 0.2) decoDown(th, tx * TS, ty * TS, hsh(tx, ty, 14));
@@ -12356,7 +12460,7 @@ function drawTiles(camL, camT, vw, vh) {
 const LAND = { w: null, at: 0, m: new Map(), t: new Map(), r: new Map(), s: new Map() };
 const BIG_DECO = { tree: 'leaf', maple: 'leaf', jungle: 'leaf', pine: 'pine', snowpine: 'pine', palm: 'palm', cactus: 'cactus', mushroom: 'shroom', crystal: 'crystal', icicle: 'crystal', dead: 'dead', reed: 'willow', spike: 'obsidian', ember: 'obsidian', column: 'column', rock: 'stalag' };
 const TREE_P = { jungle: [0.2, 0.06], swamp: [0.1, 0.03], meadow: [0.07, 0.022], forest: [0.1, 0.03], autumn: [0.08, 0.025], snow: [0.07, 0.022], dunes: [0.03, 0.008], desert: [0.018, 0.006], mushroom: [0.07, 0.02], crystal: [0.05, 0.015], wasteland: [0.03, 0.008], volcano: [0.04, 0.014], ashland: [0.03, 0.012], ruins: [0.04, 0.014], icecave: [0.05, 0.015], cave: [0.04, 0.012] };   /* (a desert is nearly bare: a few cacti and, far apart, a spire of rock) */   /* (how often: with the scenery, and as a giant behind it) */
-const UNDER_TH = { jungle: ['#1f9a3f', '#2fc156'], swamp: ['#557d33', '#76933c'] };
+const UNDER_TH = { jungle: ['#1f9a3f', '#2fc156'], swamp: ['#557d33', '#76933c'], forest: ['#2e7d32', '#43a047', 1], meadow: ['#4caf50', '#7cc96a', 1], autumn: ['#b5651d', '#d98e32', 1] };   /* (v283: a forest, a meadow and an autumn wood have undergrowth too, only where the place is thick, marked by a third entry) */
 const mixC = new Map();
 function mixHex(a, b, f) { if (!(f > 0)) return a; const k = a + b + f.toFixed(2); let v = mixC.get(k); if (v) return v; const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = sh => Math.round(((x >> sh) & 255) * (1 - f) + ((y >> sh) & 255) * f); v = '#' + ((1 << 24) | (m(16) << 16) | (m(8) << 8) | m(0)).toString(16).slice(1); if (mixC.size > 4000) mixC.clear(); mixC.set(k, v); return v; }
 function landSize(g, W, H, tx, ty) {   // how much land a surface block stands on: its width (how far the ground runs, a few blocks down, up to 220 each way) + 1000 x its depth (up to 40)
@@ -12372,14 +12476,22 @@ const TREE_WIDE = { leaf: 0.34, palm: 0.34, willow: 0.36, shroom: 0.44, pine: 0.
 /* (v275) which kind of place a tree belongs to: the one it stands in; but within seven blocks of where two kinds of place meet, about one tree in three is the neighbour's.
    So places stay distinct, and blend a little at their edges instead of stopping on a line */
 function treeTh(tg, W, tx, ty) { const i = ty * W + tx, a = tg[i], h = hsh(tx, ty, 95); if (h < 0.3 && tx > 8 && tx < W - 9) { const o = tg[i + (h < 0.15 ? -7 : 7)]; if (o !== a && THEMES[o] && TREE_P[THEMES[o].id]) return THEMES[o]; } return THEMES[a] || THEMES[0]; }
+/* (v283) how rich the scenery is, place by place: smooth patches about 110 blocks across, from the world's seed (the same on every device), from nearly bare (0.12)
+   through the usual (1) to thick (2.6). It scales how many trees and giants stand there and how tall they get, the small plants on the ground and in front, and the
+   undergrowth: so one stretch of desert is empty sand and the next has an oasis, and a jungle has clearings and deep, towering parts. Classic maps: always 1 */
+function scenRich(tx, ty) {
+  if (!(S.map && S.map.world)) return 1; const s = (S.seed | 0) + 7717, gx = tx / 110, gy = ty / 110, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, sm = t => t * t * (3 - 2 * t);
+  const v = (a, b) => lifeHash(a + s, b, 29), a = v(ix, iy) + (v(ix + 1, iy) - v(ix, iy)) * sm(fx), b = v(ix, iy + 1) + (v(ix + 1, iy + 1) - v(ix, iy + 1)) * sm(fx), n = a + (b - a) * sm(fy);
+  return n < 0.22 ? 0.12 : n < 0.5 ? 0.12 + (n - 0.22) / 0.28 * 0.88 : 1 + (n - 0.5) / 0.5 * 1.6 * (0.4 + 1.2 * (n - 0.5) * 2 > 1 ? 1 : 0.4 + 1.2 * (n - 0.5) * 2);
+}
 function treeAt(g, W, H, tx, ty, th) {   // 0, or how tall in blocks (2 to 46), + 64 for one drawn behind the ground (6 blocks and up)
   const kind = BIG_DECO[th.deco], P0 = TREE_P[th.id]; if (!kind || !P0) return 0;
   const i = ty * W + tx; let v = LAND.t.get(i); if (v !== undefined) return v;
   v = 0; const ls = landSize(g, W, H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000;
-  if (wd >= 20 && tx > 2 && tx < W - 3) { const r = hsh(tx, ty, 61), r2 = hsh(tx, ty, 62), top = Math.min(TREE_TOP[th.id] || 6, Math.round(wd / 5), dp >= 14 ? 46 : dp >= 10 ? 30 : dp >= 7 ? 18 : dp >= 5 ? 9 : 5), lush = wd >= 56 ? 1 : 0.45;   /* (as tall as the place, the width of the land and its depth allow) */
+  if (wd >= 10 && tx > 2 && tx < W - 3) { const rich = scenRich(tx, ty), r = hsh(tx, ty, 61), r2 = rich > 1.5 ? Math.pow(hsh(tx, ty, 62), 0.6) : hsh(tx, ty, 62), top = Math.min(TREE_TOP[th.id] || 6, Math.round(wd / 5), dp >= 14 ? 46 : dp >= 10 ? 30 : dp >= 7 ? 18 : dp >= 5 ? 9 : 5), lush = (wd >= 56 ? 1 : wd >= 20 ? 0.45 : 0.35) * rich;   /* (v283: small pieces of land, 10 blocks and up, get a little tree now and then too; and everything by how rich the place is, taller where it is thick) */   /* (as tall as the place, the width of the land and its depth allow) */
     const air = (x, y) => x >= 0 && x < W && (y < 0 || g[y * W + x] === 0), col = (x, n) => { let k = 0; while (k < n && air(x, ty - 1 - k)) k++; return k; };
     let small = false;
-    if (top >= 6 && r < P0[1] * lush * 1.6) {   /* a giant: only where it wholly fits. Level open ground under it to both sides (never half off a ledge), clear air the whole way up, and room for its top */
+    if (top >= 6 && r < Math.min(0.3, P0[1] * lush * 1.6)) {   /* a giant: only where it wholly fits. Level open ground under it to both sides (never half off a ledge), clear air the whole way up, and room for its top */
       let h = top <= 18 ? Math.max(6, Math.round(top * (0.6 + 0.4 * r2))) : Math.round(6 + (top - 6) * (0.18 + 0.82 * r2 * r2)), flat = false;   /* (where they can be huge, most are still middling and only now and then is one enormous: not everything is huge) */
       /* (v275) open ground under it that it fits on: level right under its trunk; further out the ground may step one block up or down, as real ground does, but never drop away: nothing stands half off a ledge.
          The taller it is, the more ground it wants; where there is not enough for the size it would have been, it is a smaller one that does fit */
@@ -12395,12 +12507,14 @@ function treeAt(g, W, H, tx, ty, th) {   // 0, or how tall in blocks (2 to 46), 
           for (let yy = y1 + 1; yy <= ty - 1 && !bad; yy++) for (let xx = tx - tw; xx <= tx + tw; xx++) if (!air(xx, yy)) { bad = true; break; }
           if (!bad) break; h--; }
         if (h >= 6) v = h + 64; else small = true; } else small = true; }
-    if (!v && (small || (r > 0.5 && r < 0.5 + P0[0] * lush))) { let h = Math.min(5, Math.max(2, Math.round(Math.min(top, 5) * (0.5 + 0.5 * r2)))); const hwf = TREE_WIDE[kind] || 0.14;
+    if (!v && (small || (r > 0.5 && r < 0.5 + Math.min(0.42, P0[0] * lush)))) { let h = Math.min(5, Math.max(2, Math.round(Math.min(top, 5) * (0.5 + 0.5 * r2)))); const hwf = TREE_WIDE[kind] || 0.14;
       /* (v282) the same for an ordinary tree: its whole top in open air, or it is a shorter one */
       while (h >= 2) { const hw = Math.max(1, Math.round(h * hwf)), y1 = ty - Math.max(1, Math.round(h * 0.4)); let bad = false;
         for (let yy = ty - h; yy <= ty - 1 && !bad; yy++) { const q = yy <= y1 ? hw : 1; for (let xx = tx - q; xx <= tx + q; xx++) if (!air(xx, yy)) { bad = true; break; } }
         if (!bad) break; h--; }
-      if (h >= 2 && g[ty * W + tx - 1] === 1 && g[ty * W + tx + 1] === 1) v = h; } }
+      /* (v283) and never two ordinary trees on blocks side by side: of two that would be, the one on the odd block is left out, so they stand apart as trees do */
+      const pp = Math.min(0.42, P0[0] * lush), rl = hsh(tx - 1, ty, 61), rr = hsh(tx + 1, ty, 61), nb = (tx & 1) && ((rl > 0.5 && rl < 0.5 + pp) || (rr > 0.5 && rr < 0.5 + pp));
+      if (h >= 2 && !nb && g[ty * W + tx - 1] === 1 && g[ty * W + tx + 1] === 1) v = h; } }
   LAND.t.set(i, v); return v;
 }
 function bigTree(th, tx, ty, bt, kf) {   /* (kf: this kind whatever the place grows, for what stands on the sea floor) */
@@ -12481,7 +12595,7 @@ function bigTree(th, tx, ty, bt, kf) {   /* (kf: this kind whatever the place gr
 const FRONT_TH = { jungle: [0.05, 'g'], swamp: [0.04, 'g'], meadow: [0.035, 'g'], forest: [0.035, 'g'], autumn: [0.03, 'g'], snow: [0.018, 's'], dunes: [0.014, 'd'], desert: [0.01, 'd'], mushroom: [0.03, 'm'], crystal: [0.02, 'c'], icecave: [0.016, 'c'], ruins: [0.02, 'g'] };
 function frontPlantAt(w, tx, ty) {   // 0, or 1 + which shape (0 bush, 1 blades, 2 the place's own tall one)
   const W = w.W, g = w.grid, i = ty * W + tx; if (ty < 3 || tx < 2 || tx > W - 3 || g[i] !== 1 || g[i - W] !== 0 || g[i - 2 * W] !== 0) return 0;
-  const th = THEMES[S.tg[i]] || THEMES[0], F = FRONT_TH[th.id]; if (!F || hsh(tx, ty, 131) >= F[0]) return 0;
+  const th = THEMES[S.tg[i]] || THEMES[0], F = FRONT_TH[th.id]; if (!F || hsh(tx, ty, 131) >= F[0] * Math.max(0.3, Math.min(1.8, scenRich(tx, ty)))) return 0;
   if (w.mgFlr && w.mgFlr.has(i)) return 0;
   const st = S.map && S.map.start; if (st && Math.abs(tx * TS - st[0]) < 8 * TS && Math.abs(ty * TS - st[1]) < 8 * TS) return 0;
   return 1 + ((hsh(tx, ty, 132) * 3) | 0);
@@ -12999,7 +13113,7 @@ function drawTrail(b) {
    Display, "Over your ball" off: no power-up meters. "Parachute over your ball" off: no parachute there. */
 function powMeters(b) { const L = []; if (settings.boost && !(b.pSpeed > 0) && (b.bcharge || 0) >= 0.04 && !b.boost) L.push(['b']);
   if (settings.ballTimers !== false) { if (b.pSpeed > 0) L.push(['p', Math.min(1, b.pSpeed / (powLen(0) / 1000)), '#7ff0ff']); if (b.pJump > 0) L.push(['p', Math.min(1, b.pJump / (powLen(1) / 1000)), '#ff7ab8']); if (b.pJet > 0) L.push(['p', Math.min(1, b.pJet / (powLen(3) / 1000)), '#ff9646']); }
-  if (chuteHave && settings.chuteShow !== false) L.push(['c', b.chuteOpen ? 1 : 0]); return L; }   /* (the parachute: a plain full disc while you carry it, flashing while it is open, gone once it is used) */
+  if (chuteHave && settings.ballTimers !== false && settings.chuteShow !== false) L.push(['c', b.chuteOpen ? 1 : 0]); return L; }   /* (the parachute: a plain full disc while you carry it, flashing while it is open, gone once it is used) */
 const METER_GAP = 27;
 function drawSuper(b) {   // the jump meter: a ring round your ball that fills with quick back-to-back jumps. Full = your next jump is extra tall. (With flowers every jump is: no ring)
   if (b.pJump > 0) return; const q = S.jmv || 0; if (q < 0.03) return;
@@ -13993,7 +14107,7 @@ function renderInner(dt, nowT) {
       let sc2 = 1; if (o.morph > 0) { o.morph = Math.max(0, o.morph - dt * 1.6); sc2 = 1 + 0.35 * Math.sin(o.morph * 3.14); }
       if (o.chute) { if (o.chuteAt && nowT - o.chuteAt > 40000) o.chute = 0; else drawChute(nx, ny, o.color, o.color2, oid); }   /* (v274) */
       drawBall(nx, ny, o.rot, o.color, o.color2, o.pat, 0.88, false, sc2);
-      if (o.jet) { if (o.jetAt && nowT - o.jetAt > 660000) o.jet = 0; else drawPowerIcon(ctx, nx, ny + R * 0.12, 3, R * 1.05 * sc2, S.t, o.jet !== 2); }   /* (v279) */
+      if (o.jet && o.jetAt && nowT - o.jetAt > 660000) o.jet = 0;   /* (v279: somebody's jetpack is forgotten after eleven minutes with no word. v283: no picture of it on the ball any more; its flames and smoke while flying stay) */
       const pinned = pinShown(o.pub);
       const lt = pinned ? ny - R - 74 : drawLabel(o.name, false, o.crown, nx, ny, true, 0, o.dv); mgDots(oid, nx, lt);
       if (o.emo) drawEmoBubble(o.emo, nx, ny - R - (pinned ? 74 + (o.crown && settings.crowns ? 26 : 0) : (settings.tags && o.name) || o.dv ? 38 : 22) - (o.crown && settings.crowns ? crownH(o.crown) : 0));
@@ -14009,7 +14123,7 @@ function renderInner(dt, nowT) {
       let s = 1; if (S.spawnT > 0) { const p = 1 - S.spawnT / 0.6; s = 0.25 + 0.75 * Math.min(1, p * 1.25) + 0.12 * Math.sin(p * 3.14); }
       drawTrail(b); if (b.chuteOpen) drawChute(b.x, b.y, settings.color, settings.color2, 0);
       drawBall(b.x, b.y, b.rot, settings.color, settings.color2, settings.pat, 1, true, s);
-      if (b.pJet > 0) drawPowerIcon(ctx, b.x, b.y + R * 0.12, 3, R * 1.05 * s, S.t, !b.jetOn);   /* (v279: the jetpack you have, on your ball: the very picture from the shop and the map, its flame lit while you fly) */
+      /* (v283: the jetpack is no longer drawn on your ball: its time is the orange meter over it, and it flames and smokes while you fly) */
       const lift = meterUp(b); S.lblTop = drawLabel(settings.myName ? censor(settings.name) : '', false, S.crown, b.x, b.y, false, 0, settings.myName && devShown());   // (name and crown stay put; the meters pop up above them)
       mgDots(myId, b.x, S.lblTop - lift);
       drawSuper(b);
@@ -14581,10 +14695,18 @@ try {
     for (const m of list) { const t = m.target; if (!t || t.nodeType !== 1) continue; const was = (m.oldValue || '').split(/\s+/).includes('hide'); if (was && !t.classList.contains('hide')) scrollTopIn(t); }
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
 } catch (e) {}
-/* the age check (v249): once per device, before anything else. Both answers play the whole game; under 18 plays with Friendly family mode locked on
-   and no player chat at all (the server keeps it from them too). Settings, More: Age asks again, and anyone 18 or older can turn chat off */
-const AGEKEY = 'ballrun4_age18';
-function ageOk() { try { const v = localStorage.getItem(AGEKEY); return v === '1' || v === 'u'; } catch (e) { return false; } }
+/* the age check (v249): once per device, before anything else. Under 18 plays the whole game with Friendly family mode locked on and no player chat at all
+   (the server keeps it from them too); anyone 18 or older can turn chat off.
+   (v283) It asks for a birthday now: month, day and year, each picked from a list that starts empty, so nothing is ever sent by a stray Enter.
+   Everybody without one is asked before they can play (players from before v283 too). The server keeps it with the account and is the one that decides:
+   its word (the 'age' message, after every hello and whenever it changes) is what this device goes by, so clearing a setting here changes nothing.
+   Under 18 cannot be changed by the player; it ends by itself on the 18th birthday. A parent setting it up can add a password: then only that password changes it
+   (the password never leaves the device: a slow hash of it does, and the server hashes that again). The way round either is a new account.
+   myBirth: { y, m, d, lock (0 no, 1 under 18, 2 a parent's password), ks (the password's salt), bn (today is the birthday and it counts), ty (the server's year), wait (days until a changed birthday counts), pend (not yet with the server) } */
+const AGEKEY = 'ballrun4_age18', BIRTHKEY = 'ballrun4_birth';
+let myBirth = (() => { try { const o = JSON.parse(localStorage.getItem(BIRTHKEY) || 'null'); if (o && o.y >= 1900 && o.m >= 1 && o.m <= 12 && o.d >= 1 && o.d <= 31) return o; } catch (e) {} return null; })();
+const birthSave = () => { try { if (myBirth) localStorage.setItem(BIRTHKEY, JSON.stringify(myBirth)); else localStorage.removeItem(BIRTHKEY); } catch (e) {} };
+function ageOk() { return !!myBirth; }
 /* (v254) what this device does not show: the whole chat muted, and the players muted to silent. The server needs it only for chat achievements, which count
    only when somebody else really sees the message. Sent with every hello and here, and again whenever it changes (looked at every 2 s, so every way of muting is covered) */
 function chatSee() { const mu = []; try { for (const k in mutes) if (/^[0-9a-f]{16}$/.test(k)) mu.push(k); for (const l of lks) if (l && l.mute >= 2 && !mu.includes(l.pub)) mu.push(l.pub); } catch (e) {} return { cm: chatMuted ? 1 : 0, mu: mu.slice(0, 500) }; }
@@ -14594,24 +14716,78 @@ setInterval(() => { try { if (!ws || ws.readyState !== 1) return; if (JSON.strin
 function chatGone() {   // (no chat now: whatever is open of it closes)
   try { if (chatOpen) toggleChat(false); } catch (e) {}
 }
-function ageSet(teen) {
+const MON = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dateOk = (y, m, d) => Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d) && y >= 1900 && m >= 1 && m <= 12 && d >= 1 && d <= [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] && new Date(y, m - 1, d).getTime() <= Date.now();
+const ageYears = (y, m, d) => { const t = new Date(); let a = t.getFullYear() - y; if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) a--; return a; };
+function ageSet(teen) {   /* (what follows from the age: chat, family mode, the settings that show it) */
   try { localStorage.setItem(AGEKEY, teen ? 'u' : '1'); } catch (e) {}
-  settings.teen = !!teen; if (teen) settings.family = true; save(); try { syncUI(); } catch (e) {} chatModeSend(); if (!chatOk()) chatGone();
-  $('ageGate').classList.add('hide'); $('agKeep').classList.add('hide'); sfx('ui');
+  const was = settings.teen; settings.teen = !!teen; if (teen) settings.family = true; save(); try { syncUI(); } catch (e) {} if (was !== settings.teen) chatModeSend(); if (!chatOk()) chatGone();
 }
-function ageAsk() { $('agKeep').classList.remove('hide'); $('ageGate').classList.remove('hide'); }   // (asked again from Settings: the answer can change, or stay as it was)
+/* (the password: PBKDF2 of it with a salt made here. Without that in the browser (a page not on https), a plain mixed hash: weaker, never the password itself) */
+async function pwHash(pw, salt) {
+  try { const te = new TextEncoder(), key = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']), bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('ballpit-kid:' + salt), iterations: 60000 }, key, 256); return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { let out = ''; for (let r = 0; r < 8; r++) { let h = 2166136261 ^ r; const t = salt + ':' + r + ':' + pw; for (let n = 0; n < 400; n++) for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); h ^= h >>> 13; } out += (h >>> 0).toString(16).padStart(8, '0'); } return out; }
+}
+const randHex = n => { const a = new Uint8Array(n); try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < n; i++) a[i] = Math.random() * 256 | 0; } return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); };
+let birthSent = false, agFrom = 'first', agTmp = null, agPwT = 0;
+function birthSend() { try { if (!myBirth || !myBirth.pend || !ws || ws.readyState !== 1) return; birthSent = true; ws.send(JSON.stringify({ t: 'birth', y: myBirth.y, m: myBirth.m, d: myBirth.d, kid: myBirth.lock === 2 ? 1 : 0, kh: myBirth.kh || undefined, ks: myBirth.kh ? myBirth.ks : undefined })); } catch (e) {} }
+function ageFromServer(m) {   /* the server's word on this account's birthday */
+  if (m.none) { if (myBirth) { myBirth.pend = 1; birthSave(); if (!birthSent) birthSend(); } return; }
+  if (myBirth && myBirth.pend && !birthSent) { birthSend(); return; }   /* (an answer given here that the server has not had yet: it goes first, and the server answers again) */
+  const had = !!myBirth; myBirth = { y: m.y | 0, m: m.m | 0, d: m.d | 0, lock: m.lock | 0, ks: m.ks || undefined, bn: m.bn ? 1 : 0, ty: m.ty | 0, wait: m.wait | 0 }; birthSave(); ageSet(!!m.teen);
+  if (!m.m) { myBirth = null; birthSave(); ageShow('first'); return; }   /* (only a year on record: the day is asked for) */
+  if (!had && agFrom === 'first' && !$('ageGate').classList.contains('hide')) ageHide();   /* (an account the server already knows, on a device that was just asking) */
+  try { ageUI(); } catch (e) {}
+}
+function ageNo(m) { if (m.why === 'lock' || m.why === 'teen') notice('That cannot be changed', m.why === 'lock' ? 'A parent locked it with a password.' : 'Under 18 stays until your 18th birthday.'); else if (m.why === 'pw') notice('The password did not arrive', 'Try again.'); else notice('That date does not work', ''); sfx('warn'); }
+function ageHide() { $('ageGate').classList.add('hide'); for (const id of ['agPw0', 'agPw1', 'agPw2']) $(id).value = ''; agTmp = null; }
+function agStep(id) { for (const k of ['agForm', 'agSure', 'agPwAsk']) $(k).classList.toggle('hide', k !== id); }
+function agDays() { const y = +$('agY').value || 2000, m = +$('agM').value || 1, n = [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1], sel = $('agD'), cur = +sel.value || 0; if (sel.options.length === n + 1) return; sel.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Day'; sel.appendChild(o0); for (let d = 1; d <= n; d++) { const o = document.createElement('option'); o.value = String(d); o.textContent = String(d); sel.appendChild(o); } sel.value = cur && cur <= n ? String(cur) : ''; }
+{ const sy = $('agY'), now = new Date().getFullYear(); for (let y = now; y >= now - 110; y--) { const o = document.createElement('option'); o.value = String(y); o.textContent = String(y); sy.appendChild(o); } agDays(); $('agM').addEventListener('change', agDays); sy.addEventListener('change', agDays); }
+/* how: 'first' (nothing on record: it must be answered, the boxes start empty), 'change' (from Settings, your own to change: the boxes show what is there), 'parent' (after the password) */
+function ageShow(how) {
+  agFrom = how; $('agTitleT').textContent = how === 'first' ? (lsGet(AGEKEY) ? 'One thing before you play' : 'Welcome to BALLPIT.PARTY') : 'Your birthday'; $('agErr').textContent = ''; $('agKeep').classList.toggle('hide', how === 'first');
+  const b = how === 'first' ? null : myBirth; $('agY').value = b ? String(b.y) : ''; $('agM').value = b ? String(b.m) : ''; agDays(); $('agD').value = b ? String(b.d) : '';
+  $('agKid').checked = how === 'parent'; $('agKidBox').classList.toggle('hide', how !== 'parent'); $('agPw1').value = $('agPw2').value = ''; $('agPw1').placeholder = how === 'parent' ? 'A new password (or leave empty)' : 'A password, 4 or more';
+  agStep('agForm'); $('ageGate').classList.remove('hide');
+}
+$('agKid').addEventListener('change', () => { $('agKidBox').classList.toggle('hide', !$('agKid').checked); $('agErr').textContent = ''; });
+$('agGo').onclick = () => {
+  const y = +$('agY').value || 0, m = +$('agM').value || 0, d = +$('agD').value || 0, kid = $('agKid').checked, p1 = $('agPw1').value, p2 = $('agPw2').value, err = t => { $('agErr').textContent = t; sfx('warn'); };
+  if (!y || !m || !d) return err('Pick the ' + [!m ? 'month' : '', !d ? 'day' : '', !y ? 'year' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.');
+  if (!dateOk(y, m, d)) return err('That day has not been yet.');
+  const teen = ageYears(y, m, d) < 18, keepPw = agFrom === 'parent' && !p1 && !p2;
+  if (kid && !teen) return err('That birthday is 18 or older: there is nothing to lock. Untick the parent box.');
+  if (kid && !keepPw) { if (p1.length < 4) return err('The password needs 4 or more letters or numbers.'); if (p1 !== p2) return err('The two passwords are not the same.'); }
+  agTmp = { y, m, d, kid, pw: kid && !keepPw ? p1 : '', teen }; sfx('ui');
+  $('agSureT').textContent = 'Born ' + MON[m] + ' ' + d + ', ' + y + ': ' + (teen ? 'under 18.' : '18 or older.');
+  $('agSureS').textContent = (teen ? 'Chat stays off until the 18th birthday. ' + (kid ? 'Only your password can change this.' : 'You cannot change this later: only a new account can.') : 'Chat is on; you can turn it off in Settings, More.') + (agFrom !== 'first' && myBirth && (myBirth.m !== m || myBirth.d !== d) ? ' A changed birthday brings its gift only after it has stood for 30 days.' : '');
+  agStep('agSure');
+};
+$('agBack').onclick = () => { sfx('ui'); agStep('agForm'); };
+$('agYes').onclick = async () => {
+  const t = agTmp; if (!t) return; const b = $('agYes'); if (b.disabled) return; b.disabled = true;
+  try { const nb = { y: t.y, m: t.m, d: t.d, lock: t.teen ? (t.kid ? 2 : 1) : 0, pend: 1 }; if (t.kid && t.pw) { nb.ks = randHex(16); nb.kh = await pwHash(t.pw, nb.ks); } else if (t.kid && myBirth && myBirth.ks) nb.ks = myBirth.ks;
+    myBirth = nb; birthSave(); ageSet(t.teen); birthSent = false; birthSend(); ageHide(); sfx('ui'); try { ageUI(); } catch (e) {} } finally { b.disabled = false; }
+};
+$('agKeep').onclick = () => { ageHide(); sfx('ui'); };
+/* (from Settings) your own to change when you are 18 or older; behind the parent's password when there is one; not at all when you said you are under 18 */
+function ageAsk() { if (!myBirth) return ageShow('first'); if (myBirth.lock === 2) { $('agPw0').value = ''; $('agPwErr').textContent = ''; $('agTitleT').textContent = 'Your birthday'; agFrom = 'pw'; agStep('agPwAsk'); $('ageGate').classList.remove('hide'); try { $('agPw0').focus({ preventScroll: true }); } catch (e) {} return; } if (myBirth.lock === 1) { notice('That cannot be changed', 'Under 18 stays until your 18th birthday.'); return; } ageShow('change'); }
+$('agPwNo').onclick = () => { ageHide(); sfx('ui'); };
+$('agPwOk').onclick = async () => { const pw = $('agPw0').value; if (!pw) return; if (!ws || ws.readyState !== 1 || !myBirth || !myBirth.ks) { $('agPwErr').textContent = 'The game is not connected. Try again in a moment.'; return; } $('agPwErr').textContent = 'Checking…'; const kh = await pwHash(pw, myBirth.ks); try { ws.send(JSON.stringify({ t: 'kidpw', kh })); } catch (e) {} clearTimeout(agPwT); agPwT = setTimeout(() => { if (agFrom === 'pw') $('agPwErr').textContent = 'No answer from the game. Try again.'; }, 6000); };
+$('agPw0').addEventListener('keydown', e => { if (e.key === 'Enter') $('agPwOk').click(); });
+function kidAnswer(ok, wait) { clearTimeout(agPwT); if (agFrom !== 'pw' || $('ageGate').classList.contains('hide')) return; if (ok) { sfx('ui'); ageShow('parent'); } else { $('agPwErr').textContent = wait ? 'Too many tries. Wait 15 minutes.' : 'That is not the password.'; $('agPw0').value = ''; sfx('warn'); } }
 function ageUI() {   // the parts of Settings that follow it
-  const t = !!settings.teen; $('ageNow').textContent = t ? 'Under 18' : '18 or older';
+  const t = !!settings.teen, b = myBirth; $('ageNow').textContent = (t ? 'Under 18' : '18 or older') + (b ? ' · ' + MON[b.m] + ' ' + b.d : '');
+  $('btnAge').classList.toggle('hide', !!(b && b.lock === 1)); $('btnAge').textContent = b && b.lock === 2 ? 'Change (parent)' : b ? 'Change' : 'Set my birthday';
+  $('ageNote').textContent = !b ? '' : b.lock === 2 ? 'Set up by a parent: only their password changes it.' : b.lock === 1 ? 'This changes by itself on your 18th birthday.' : b.wait > 0 ? 'Your changed birthday brings its gift in ' + b.wait + ' day' + (b.wait === 1 ? '' : 's') + '.' : 'On your birthday there is a gift in every public game.';
   $('chatRow').classList.toggle('hide', t); $('chatTeen').classList.toggle('hide', !t); $('setChat').checked = !settings.chatOff;
   $('setFamily').disabled = t; $('familyRow').classList.toggle('locked', t); $('familyRow').title = t ? 'Always on for players under 18' : '';
   $('altPowRow').classList.toggle('hide', settings.family !== false);   // (Party power-ups only exist with Friendly family mode off)
   $('btnChat').classList.remove('off'); $('btnChat').title = chatOk() ? 'Chat' : 'Give coins';   // (v250: with chat off the button gives coins, and shows a coin)
   { const want = chatOk() ? 'chat' : 'gcoin', b = $('btnChat'); if (b.dataset.icn !== want) { b.dataset.icn = want; const g = b.querySelector('.gb'); b.innerHTML = ic(want); if (g) b.appendChild(g); } }
 }
-if (!ageOk() && !(params && params.get('test') && !params.get('age'))) { $('ageGate').classList.remove('hide'); }
-$('agYes').onclick = () => ageSet(false);
-$('agNo').onclick = () => ageSet(true);
-$('agKeep').onclick = () => { $('ageGate').classList.add('hide'); $('agKeep').classList.add('hide'); sfx('ui'); };
+if (!ageOk() && !(params && params.get('test') && !params.get('age'))) ageShow('first');
 $('btnAge').onclick = () => ageAsk();
 $('setChat').onchange = () => { settings.chatOff = !$('setChat').checked; save(); sfx(settings.chatOff ? 'off' : 'on'); chatModeSend(); if (!chatOk()) chatGone(); };
 try { ageUI(); } catch (e) {}
@@ -14620,6 +14796,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [283, 'Birthdays, safer chat, and richer scenery', [['gem', 'A holiday gift comes once a public game. Leaving and coming back no longer gives it again.'], ['chat', 'The game asks your birthday. Chat is for 18 and over; a parent can lock that with a password.'], ['gcoin', 'On your birthday there is a gift in every public game. Profiles show three kinds of maps beaten.'], ['leaf', 'More scenery where the land is rich, bare where it is not. No jetpack picture on your ball.'], ['dev', 'Dev tools: how long a map lasts, more day and night choices, the birthday gift. No all water in public maps.']]],
   [282, 'Tidier timers, your base, and no playing while cut off', [['clock', 'Power-up time shows as small round meters over your name. Display says where: ball, buttons, side bar.'], ['flag', 'Built a base? That is where you start again after a fall or a restart, until you delete it.'], ['bolt', 'Not connected, nothing moves until you are back. And an open menu no longer stops the game.'], ['leaf', 'Giant trees fit the open space, never behind the ground. A few small plants stand in front of you.'], ['dev', 'Maintenance closing, map line-up and mix, the day, five-coins, build limits, pictures, Dev K.']]],
   [281, 'More achievements on the way', [['trophy', 'New achievements can turn up at any time now, in with the others.'],
     ['dev', 'Make achievements in Dev tools: for saying or doing something, or earning others. Undo any change.']]],
