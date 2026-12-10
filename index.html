@@ -1583,6 +1583,27 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 body.padmode #shopKeys{display:none}
 #padHint .ph{display:inline-flex;align-items:center;gap:5px}
 #padHint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#f3ead6;color:#1c1830;font:bold 12px/1 inherit;font-family:inherit;border:0;box-shadow:none}
+/* v287: what you play with. The red line when it is not there, the three-way choice of settings, the keyboard on the screen */
+.inwarn{margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:rgba(255,80,80,.16);border-left:4px solid #ff5b5b;color:#ffd0d0;font-size:14px;font-weight:bold}
+.inwarn.hide{display:none}
+.padstate.bad{border-left-color:#ff5b5b;background:rgba(255,80,80,.14);color:#ffd0d0}
+.wayseg.three{grid-template-columns:1fr 1fr 1fr}.wayseg.three button{font-size:14px;padding:8px 4px;min-width:0}
+#osk{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:960;width:min(640px,96vw);padding:10px 10px 8px;border-radius:16px;background:#1c1830;border:2px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.6);color:#f3ead6}
+#osk.hide{display:none}
+.oskhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#oskLabel{flex:none;max-width:38%;font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#oskText{flex:1 1 auto;min-width:0;min-height:34px;padding:6px 10px;border-radius:10px;background:#120f1c;border:2px solid var(--line);font-size:17px;white-space:pre;overflow:hidden;text-overflow:clip;direction:ltr}
+#oskText i{display:inline-block;width:2px;height:1.1em;margin:0 -1px;vertical-align:text-bottom;background:var(--accent);animation:oskblink 1s steps(2,start) infinite}
+@keyframes oskblink{50%{opacity:0}}
+#oskCount{flex:none;font-size:12px;opacity:.65}
+.orow{display:flex;gap:5px;margin-top:5px;justify-content:center}
+.okey{flex:1 1 0;min-width:0;height:40px;border-radius:9px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:17px;cursor:pointer;padding:0}
+.okey.wide{flex:1.7 1 0;font-size:14px}.okey.space{flex:4 1 0;font-size:14px}.okey.go{background:#2fa463;border-color:#fff}.okey.on{background:var(--accent);color:#1c1830}
+.okey.kbf{outline:3px solid var(--accent);outline-offset:1px;background:rgba(255,210,61,.25)}
+#oskHint{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px;font-size:12px;opacity:.9}
+#oskHint .ph{display:inline-flex;align-items:center;gap:4px}
+#oskHint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#f3ead6;color:#1c1830;font:bold 11px/1 inherit;font-family:inherit;border:0;box-shadow:none}
+@media (max-height:520px){.okey{height:30px;font-size:15px}#oskText{min-height:28px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -1596,7 +1617,7 @@ body.padmode #shopKeys{display:none}
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 286; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 287; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1953,6 +1974,7 @@ body.padmode #shopKeys{display:none}
   <div class="small dim shophint">What you buy appears as a ghost beside you: slide it where you want it and tap Place.</div>
 </div></div>
 <div id="padHint" class="hide" aria-hidden="true"></div>
+<div id="osk" class="hide" role="group" aria-label="Keyboard on the screen"><div class="oskhead"><span id="oskLabel"></span><div id="oskText"></div><span id="oskCount"></span></div><div id="oskKeys"></div><div id="oskHint"></div></div>
 <div id="mmbig" class="overlay hide"><div class="card mmcard"><div class="mmtitle"><span data-ic="map"></span><b id="mmbigName"></b><span class="mmtools"><button class="btn" id="mmZin" title="Zoom in"><span data-ic="plus"></span></button><button class="btn" id="mmZout" title="Zoom out"><span data-ic="minus"></span></button><button class="btn" id="mmFind" title="Back to me"><span data-ic="pin"></span></button><button class="xbtn" id="mmClose" title="Close" data-ic="close"></button></span></div><canvas id="mmbigc" width="900" height="520"></canvas><div class="small dim" id="mmbigNote"></div></div></div>
 
 <div id="touch" class="hide"><button id="tl" data-ic="left"></button><button id="tr" data-ic="right"></button><button id="tj" data-ic="up"></button><button id="tb" data-ic="bolt" class="hide"></button></div>
@@ -1996,6 +2018,10 @@ body.padmode #shopKeys{display:none}
     <section class="pane on" data-pane="controls">
       <h4><span data-ic="pad"></span> Input</h4>
       <div class="row"><span class="lbl"><span data-ic="pad"></span> Play with</span><div id="selInput"></div><div class="small dim" id="inputDesc" style="margin-top:4px"></div></div>
+      <div id="inputWarn" class="inwarn hide" role="status"></div>
+      <div class="row"><span class="lbl"><span data-ic="gear"></span> Show the settings for</span>
+        <div class="wayseg three" id="ctlView" aria-label="Which settings to show"><button type="button" data-v="kb"><span data-ic="key"></span>Keyboard</button><button type="button" data-v="touch"><span data-ic="pad"></span>Touch screen</button><button type="button" data-v="pad"><span data-ic="pad"></span>Controller</button></div>
+        <div class="small dim" id="ctlViewNote" style="margin-top:4px"></div></div>
 
       <div class="dep" data-dep="touch"><div>
         <h4><span data-ic="pad"></span> Touch screen</h4>
@@ -2009,6 +2035,47 @@ body.padmode #shopKeys{display:none}
           <div class="btnrow"><button class="btn" id="btnEditLayout" type="button"><span data-ic="pad"></span>Move and resize buttons</button><button class="btn" id="btnResetLayout" type="button" title="Put the buttons back"><span data-ic="reset"></span>Reset</button></div>
           <div class="small dim hide" id="editHint">Start playing first, then come back here to move your buttons.</div>
         </div></div>
+      </div></div>
+
+      <div class="dep" data-dep="pad"><div>
+        <h4><span data-ic="pad"></span> Controller</h4>
+        <div id="padState" class="padstate"></div>
+        <div class="padtest" id="padTest"><div class="pstk"><span><i id="padLs"></i></span><small>Left stick</small></div><div class="pstk"><span><i id="padRs"></i></span><small>Right stick</small></div><div id="padPressed" class="small dim">Press buttons and move the sticks to try them.</div></div>
+        <div class="row"><span class="lbl"><span data-ic="pad"></span> Sticks</span><div id="selPadRoll"></div><div class="small dim" style="margin-top:4px">One stick rolls your ball (the D-pad does too). The other aims what you build: left or right for the side, up or down to build above or below you. In menus the first moves the light and the other scrolls; on the big map the first looks around and the other zooms.</div></div>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="up"></span><span><b>Push the stick up to jump</b><small>As well as the jump button</small></span></span><input type="checkbox" id="padUpJump"><i></i></label>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>The aiming stick zooms</b><small>Up and down, while you are not building anything</small></span></span><input type="checkbox" id="padZoom"><i></i></label>
+        <div class="row"><span class="lbl"><span data-ic="pad"></span> Middle of a stick that does nothing <span id="padDeadVal" class="dim"></span></span><input type="range" id="padDead" min="0.1" max="0.5" step="0.05"><div class="small dim" style="margin-top:4px">Bigger if your ball creeps along by itself, smaller if the stick feels slow to answer.</div></div>
+        <div class="padgrp">Buttons while playing</div><div id="padRowsPlay"></div>
+        <div class="padgrp">Buttons while building</div><div id="padRowsBuild"></div>
+        <div class="padgrp">Buttons in menus</div><div id="padRowsMenu"></div>
+        <div id="padMsg" class="kmsg" role="status"></div>
+        <div class="btnrow"><button class="btn" id="padReset" type="button"><span data-ic="reset"></span>Reset buttons</button><button class="btn" id="padSticks" type="button"><span data-ic="pad"></span>Set up the sticks</button></div>
+        <p class="small dim">A button does one thing while you play, and can do another while you build or in a menu. Set up the sticks if a stick moves the wrong thing or goes the wrong way: the game asks you to push each one in turn.</p>
+        <div class="row"><span class="lbl"><span data-ic="pad"></span> Names of the buttons</span><div id="selPadNames"></div></div>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="info"></span><span><b>Show the buttons on screen</b><small>A small line at the foot of the screen says what the buttons do right now</small></span></span><input type="checkbox" id="padHints"><i></i></label>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="bolt"></span><span><b>Shake</b><small>The controller shakes when you bounce, fall or finish, if it can</small></span></span><input type="checkbox" id="padRumble"><i></i></label>
+      </div></div>
+      <div class="dep" data-dep="kb"><div>
+        <h4><span data-ic="key"></span> Keyboard</h4>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="pad"></span><span><b>Use the mouse too</b><small id="kbMouseNote">Off: the game is played, and every menu worked, with the keys alone</small></span></span><input type="checkbox" id="setKbMouse"><i></i></label>
+        <div class="dep sub" data-dep="kbMouse"><div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="right"></span><span><b>Aim with the pointer</b><small>While you build: the side of your ball the pointer is on, above it or below it</small></span></span><input type="checkbox" id="setMsAim"><i></i></label>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="check"></span><span><b>Click to place</b><small>A click places what you are building (hold it to keep going), a right click puts it away</small></span></span><input type="checkbox" id="setMsPlace"><i></i></label>
+          <div class="row"><span class="lbl"><span data-ic="pad"></span> Roll with the mouse</span><div id="selMouse"></div><div class="small dim" id="mouseDesc" style="margin-top:4px"></div></div>
+          <p class="small dim">The wheel zooms in and out, in the game and on the big map.</p>
+        </div></div>
+        <label class="sw2 ic2"><span class="ti"><span data-ic="info"></span><span><b>Show the keys on screen</b><small>With the mouse off: a small line at the foot of the screen says which keys do what right now</small></span></span><input type="checkbox" id="setKbHints"><i></i></label>
+        <div class="padgrp">Keys while playing</div>
+        <div id="keyrows"></div><div id="keymsg"></div>
+        <button class="btn" id="keyReset"><span data-ic="reset"></span>Reset keys</button>
+        <p class="small dim">A key can only do one thing. Esc, <kbd>-</kbd> and <kbd>+</kbd> are always settings and zoom.</p>
+        <h4><span data-ic="key"></span> Keys in menus and the build menu</h4>
+        <p class="small dim">Used in every menu, pop-up and the build menu. They can be the same keys you roll and jump with. <kbd>1</kbd>–<kbd>9</kbd> buy straight away in the build menu, and <kbd>Esc</kbd> always closes.</p>
+        <div id="mkeyrows"></div><div id="mkeymsg" class="kmsg"></div>
+        <button class="btn" id="mkeyReset"><span data-ic="reset"></span>Reset menu keys</button>
+        <p class="small dim"><b>Building with the keyboard:</b> open the build menu with its key, change the tab with the tab keys (or left and right), pick with up and down (or <kbd>1</kbd>–<kbd>9</kbd>) and buy with Select. Then roll to where it should go and use "Place it", or "Cancel placing".</p>
+
+        <p class="small dim"><b>Menus with the keyboard:</b> every menu and pop-up works with the arrows (or the keys you move with), <kbd>Enter</kbd> or <kbd>Space</kbd> picks what is lit, <kbd>Esc</kbd> goes back. The keys above open the chat, the big map, how to play and the pause menu.</p>
       </div></div>
 
       <h4><span data-ic="up"></span> Jumping</h4>
@@ -2040,39 +2107,6 @@ body.padmode #shopKeys{display:none}
         <div class="dep sub" data-dep="shopbtn"><div><label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Keep the + at the top too</b><small>Off: the + at the top hides while the one with your controls is there. On: you get both</small></span></span><input type="checkbox" id="setShopBoth"><i></i></label></div></div>
       </div></div>
 
-      <div class="dep" data-dep="pad"><div>
-        <h4><span data-ic="pad"></span> Controller</h4>
-        <div id="padState" class="padstate"></div>
-        <div class="padtest" id="padTest"><div class="pstk"><span><i id="padLs"></i></span><small>Left stick</small></div><div class="pstk"><span><i id="padRs"></i></span><small>Right stick</small></div><div id="padPressed" class="small dim">Press buttons and move the sticks to try them.</div></div>
-        <div class="row"><span class="lbl"><span data-ic="pad"></span> Sticks</span><div id="selPadRoll"></div><div class="small dim" style="margin-top:4px">One stick rolls your ball (the D-pad does too). The other aims what you build: left or right for the side, up or down to build above or below you. In menus the first moves the light and the other scrolls; on the big map the first looks around and the other zooms.</div></div>
-        <label class="sw2 ic2"><span class="ti"><span data-ic="up"></span><span><b>Push the stick up to jump</b><small>As well as the jump button</small></span></span><input type="checkbox" id="padUpJump"><i></i></label>
-        <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>The aiming stick zooms</b><small>Up and down, while you are not building anything</small></span></span><input type="checkbox" id="padZoom"><i></i></label>
-        <div class="row"><span class="lbl"><span data-ic="pad"></span> Middle of a stick that does nothing <span id="padDeadVal" class="dim"></span></span><input type="range" id="padDead" min="0.1" max="0.5" step="0.05"><div class="small dim" style="margin-top:4px">Bigger if your ball creeps along by itself, smaller if the stick feels slow to answer.</div></div>
-        <div class="padgrp">Buttons while playing</div><div id="padRowsPlay"></div>
-        <div class="padgrp">Buttons while building</div><div id="padRowsBuild"></div>
-        <div class="padgrp">Buttons in menus</div><div id="padRowsMenu"></div>
-        <div id="padMsg" class="kmsg" role="status"></div>
-        <div class="btnrow"><button class="btn" id="padReset" type="button"><span data-ic="reset"></span>Reset buttons</button><button class="btn" id="padSticks" type="button"><span data-ic="pad"></span>Set up the sticks</button></div>
-        <p class="small dim">A button does one thing while you play, and can do another while you build or in a menu. Set up the sticks if a stick moves the wrong thing or goes the wrong way: the game asks you to push each one in turn.</p>
-        <div class="row"><span class="lbl"><span data-ic="pad"></span> Names of the buttons</span><div id="selPadNames"></div></div>
-        <label class="sw2 ic2"><span class="ti"><span data-ic="info"></span><span><b>Show the buttons on screen</b><small>A small line at the foot of the screen says what the buttons do right now</small></span></span><input type="checkbox" id="padHints"><i></i></label>
-        <label class="sw2 ic2"><span class="ti"><span data-ic="bolt"></span><span><b>Shake</b><small>The controller shakes when you bounce, fall or finish, if it can</small></span></span><input type="checkbox" id="padRumble"><i></i></label>
-      </div></div>
-      <div class="dep" data-dep="kb"><div>
-        <h4><span data-ic="key"></span> Keyboard</h4>
-        <div id="keyrows"></div><div id="keymsg"></div>
-        <button class="btn" id="keyReset"><span data-ic="reset"></span>Reset keys</button>
-        <p class="small dim">A key can only do one thing. Esc, <kbd>-</kbd> and <kbd>+</kbd> are always settings and zoom.</p>
-        <h4><span data-ic="key"></span> Keys in menus and the build menu</h4>
-        <p class="small dim">Used in every menu, pop-up and the build menu. They can be the same keys you roll and jump with. <kbd>1</kbd>–<kbd>9</kbd> buy straight away in the build menu, and <kbd>Esc</kbd> always closes.</p>
-        <div id="mkeyrows"></div><div id="mkeymsg" class="kmsg"></div>
-        <button class="btn" id="mkeyReset"><span data-ic="reset"></span>Reset menu keys</button>
-        <p class="small dim"><b>Building with the keyboard:</b> open the build menu with its key, change the tab with the tab keys (or left and right), pick with up and down (or <kbd>1</kbd>–<kbd>9</kbd>) and buy with Select. Then roll to where it should go and use "Place it", or "Cancel placing".</p>
-
-        <p class="small dim"><b>Menus with the keyboard:</b> every menu and pop-up works with the arrows (or the keys you move with), <kbd>Enter</kbd> or <kbd>Space</kbd> picks what is lit, <kbd>Esc</kbd> goes back. The keys above open the chat, the big map, how to play and the pause menu.</p>
-        <h4><span data-ic="pad"></span> Mouse</h4>
-        <div class="row"><span class="lbl">Move with the mouse</span><div id="selMouse"></div><div class="small dim" id="mouseDesc" style="margin-top:4px"></div></div>
-      </div></div>
     </section>
     <section class="pane" data-pane="display">
       <h4><span data-ic="eye"></span> Look</h4>
@@ -2434,6 +2468,7 @@ body.padmode #shopKeys{display:none}
       <h4><span data-ic="help"></span> Help</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="help"></span><span><b>Show the welcome popup at start</b><small>The how-to-play card</small></span></span><input type="checkbox" id="setIntro"><i></i></label>
       <button class="btn full" id="btnWelcome"><span data-ic="help"></span>How to play</button>
+      <button class="btn full" id="btnCodeBox"><span data-ic="key"></span>Type a code</button>
       <button class="btn full hide" id="btnInstall"><span data-ic="install"></span>Install the app</button>
       <h4><span data-ic="chat"></span> Age, chat and family mode</h4>
       <div class="row agrow"><span class="lbl"><span data-ic="users"></span>&nbsp;Age: <b id="ageNow"></b></span><button class="btn" id="btnAge" type="button">Change</button></div>
@@ -2891,8 +2926,8 @@ body.padmode #shopKeys{display:none}
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=286"></script>
-<script src="physics.js?v=286"></script>
+<script src="maps.js?v=287"></script>
+<script src="physics.js?v=287"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2936,12 +2971,12 @@ function defMKeys() { return { mup: ['ArrowUp', 'KeyW'], mdown: ['ArrowDown', 'K
 /* (v286) a controller: which button does what. The numbers are the buttons of the standard layout: 0 the bottom one of the four, 1 the right one, 2 the left one, 3 the top one, 4 and 5 the shoulders,
    6 and 7 the triggers, 8 and 9 the two small ones in the middle, 10 and 11 pressing the sticks, 12 to 15 the D-pad up, down, left, right. 100 to 103 are a D-pad that an unusual controller
    reports some other way, 110 and up its other axes. `ax` is where the sticks are ([axis, 1 or -1] for left stick across, left stick down, right stick across, right stick down), or null for the usual */
-function defPadB(raw) { const U = raw ? 100 : 12, D = raw ? 101 : 13, L = raw ? 102 : 14, Rt = raw ? 103 : 15; return { left: [L], right: [Rt], jump: [0], boost: [2, 7], power: [6], build: [3], scprev: [4], scnext: [5], chat: [11], down: [D], map: [8], pause: [9], back: [10], place: [7], pcancel: [1], mup: [U], mdown: [D], mleft: [L], mright: [Rt], mok: [0], mback: [1], tprev: [4], tnext: [5], msc: [2] }; }
+function defPadB(raw) { const U = raw ? 100 : 12, D = raw ? 101 : 13, L = raw ? 102 : 14, Rt = raw ? 103 : 15; return { left: [L], right: [Rt], jump: [0], boost: [2, 7], power: [6], build: [3], scprev: [4], scnext: [5], chat: [11], info: [U], down: [D], map: [8], pause: [9], back: [10], place: [7], pcancel: [1], mup: [U], mdown: [D], mleft: [L], mright: [Rt], mok: [0], mback: [1], tprev: [4], tnext: [5], msc: [2] }; }
 function defPad() { return { dead: 0.25, rumble: true, hints: true, zoom: true, swap: false, upJump: false, names: 'auto', std: { b: defPadB(false), ax: null }, raw: { b: defPadB(true), ax: null } }; }
-function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['ShiftLeft', 'ShiftRight'], power: ['KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'] }; }
+function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['ShiftLeft', 'ShiftRight'], power: ['KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], info: ['KeyI'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'] }; }
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
-    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
+    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
     minimap: true, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
@@ -3004,6 +3039,9 @@ function normalize() {
   settings.boost = true; settings.powerJump = true;   // (boost and the power jump are part of the game: always on. How you trigger them is still up to you)
   if (settings.boostBtn && settings.boostPull) settings.boostPull = false;   // (one way to boost by hand, not both)
   if (['off', 'hold', 'holdr', 'follow'].indexOf(settings.mouseMove) < 0) settings.mouseMove = 'off';
+  /* (v287) the mouse beside the keyboard: null = never chosen (it counts as off, and "Auto-detect" asks once), true, false. Anybody who had picked a way to move with the mouse was using it */
+  if (settings.kbMouse !== true && settings.kbMouse !== false) settings.kbMouse = settings.mouseMove !== 'off' ? true : null;
+  settings.msAim = settings.msAim !== false; settings.msPlace = settings.msPlace !== false; settings.kbHints = settings.kbHints !== false;
   delete settings.uiScale;
   delete settings.cornerLayout; delete settings.cornerBig; delete settings.cornerMed; delete settings.cornerSide;   // (the corner layouts became Edit UI)
   settings.chatQuick = Array.isArray(settings.chatQuick) ? settings.chatQuick.filter(t => typeof t === 'string').map(t => t.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).slice(0, 10) : null;   // (your quick chat messages: null means the starting set)
@@ -3253,6 +3291,9 @@ function cpDrag(canvas, fn) {
 cpDrag($('cpSV'), (x, y) => { CP.hsv[1] = x; CP.hsv[2] = 1 - y; });
 cpDrag($('cpHue'), x => { CP.hsv[0] = x * 359.9; });
 $('cpHex').addEventListener('input', () => { let v = $('cpHex').value.trim(); if (v[0] !== '#') v = '#' + v; if (HEX.test(v)) { const c = hexToRgb(v); CP.hsv = rgb2hsv(c[0], c[1], c[2]); cpApply(true); } });
+function cpNudge(ds, dv, dh, commit) {   /* (v287: the picker from the keyboard or a controller: paler or stronger, lighter or darker, round the colours) */
+  CP.hsv[1] = clamp(CP.hsv[1] + ds, 0, 1); CP.hsv[2] = clamp(CP.hsv[2] + dv, 0, 1); CP.hsv[0] = ((CP.hsv[0] + dh) % 360 + 360) % 360; if (CP.hsv[0] > 359.9) CP.hsv[0] = 359.9; cpApply(!!commit);
+}
 function closePicker() { $('cpop').classList.add('hide'); CP.open = false; document.removeEventListener('pointerdown', cpAway, true); }
 function cpAway(e) { if (!$('cpop').contains(e.target) && !(CP.anchor && CP.anchor.contains(e.target))) closePicker(); }
 $('cpDone').onclick = closePicker;
@@ -5041,7 +5082,16 @@ let editMode = false, edSess = false, uiEdit = false, edFrom = 'btn', edKind = '
 let detected = 'keyboard';
 try { if (('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.matchMedia && matchMedia('(pointer: coarse)').matches) detected = 'touch'; } catch (e) {}
 let padHere = false;   /* (v286: a controller is connected and has been used: src/p4b.js keeps it) */
-const touchActive = () => settings.inputMode === 'touch' || ((settings.inputMode === 'auto' || (settings.inputMode === 'pad' && !padHere)) && detected === 'touch');   /* ("Controller" chosen with no controller there yet: the screen's own buttons stay until it is) */
+/* (v287) What you play with. "Play with" set to one thing stays that thing, whether it is there or not (Settings says in red when it is not). "Auto-detect" goes by what was used last:
+   a key = the keyboard, a finger = the screen, a button or a stick = the controller (`detected`). The mouse never changes it by moving: a click with it means a computer, so the keyboard.
+   The mouse is an extra beside the keyboard (`settings.kbMouse`): off, the game is made to be played and every menu worked with keys alone; on, the pointer also aims what you build, a click places it, and it can roll the ball. */
+const touchActive = () => settings.inputMode === 'touch' || (settings.inputMode === 'auto' && detected === 'touch');
+const kbIn = () => settings.inputMode === 'keyboard' || (settings.inputMode === 'auto' && detected === 'keyboard');   /* (the keyboard is what you are playing with) */
+const mouseOn = () => kbIn() && settings.kbMouse === true;   /* (and the mouse with it) */
+let ctlView = null;   /* (which settings Controls is showing, when it is not what you are playing with: src/p5.js) */
+let kbLast = false, kbSeen = false;   /* (the last thing used was a key, not the mouse; a real key has been pressed at all) */
+const keysNow = () => kbIn() && !mouseOn() && (settings.inputMode === 'keyboard' || settings.kbMouse === false || kbLast);   /* (chosen: Keyboard, or "Keys only". Not chosen yet: while a key was the last thing used) */   /* (keys alone right now: something is always lit in a menu, and the foot of the screen says which keys do what) */
+function inputSeen(k) { if (settings.inputMode === 'auto' && detected !== k) { detected = k; try { applyTouchUI(); applyDeps(); } catch (e) {} } }
 const SCHEMES = {   // how you move. Jumping, boosting, building and the rest are always buttons
   swipebtn: { name: 'Swipe', desc: 'Drag left or right anywhere to move (a small drag is slow, farther is faster). Jump and everything else are buttons.' },
   buttons: { name: 'Buttons', desc: 'Left and right buttons to move. Jump and everything else are buttons too. You can move them all anywhere.' }
@@ -5058,14 +5108,37 @@ function resetPress() {   // the reset button / key: with a live checkpoint it c
 }
 
 /* ----- moving with the mouse (a setting, off unless you choose it): hold and roll toward the pointer, or simply follow it ----- */
-const mouse = { x: 0, y: 0, l: false, r: false, seen: false, jump: false, out: { ax: 0, jump: false } };
-cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true; } });
-cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true; if (e.button === 0) mouse.l = true; else if (e.button === 2) mouse.r = true; });
-addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') return; if (e.button === 0) mouse.l = false; else if (e.button === 2) mouse.r = false; });
+const mouse = { x: 0, y: 0, l: false, r: false, seen: false, jump: false, mvT: 0, out: { ax: 0, jump: false } };
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const far = Math.abs(e.clientX - mouse.x) + Math.abs(e.clientY - mouse.y) > 3; mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true; if (far) { mouse.mvT = performance.now(); kbLast = false; } }, true);
+cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true; mouse.mvT = performance.now();
+  const pl = typeof placing !== 'undefined' && placing && S.mode === 'play' && !blocked();
+  if (pl && mouseOn() && settings.msPlace !== false) {   /* (v287: with the mouse in use, a click places what you are building and a right click puts it away) */
+    if (e.button === 0) { e.preventDefault(); holdStart('MS'); finishPlacing(); } else if (e.button === 2) { e.preventDefault(); cancelPlacing(); } return; }
+  if (e.button === 0) mouse.l = true; else if (e.button === 2) mouse.r = true;
+  if (settings.inputMode === 'auto' && settings.kbMouse == null && S.mode === 'play' && typeof inHome !== 'undefined' && !inHome && !blocked()) mouseAsk(); });
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') return; if (e.button === 0) { mouse.l = false; if (typeof HOLD !== 'undefined' && HOLD.key === 'MS') holdStop(); } else if (e.button === 2) mouse.r = false; });
+let mouseAsked = false;
+function mouseAsk() {   /* (v287: "Auto-detect", the first click in the game itself: is the mouse to be used? Asked once, and Settings, Controls has the switch) */
+  if (mouseAsked) return; mouseAsked = true; mouse.l = mouse.r = false;
+  askConfirm('Use the mouse too?', 'With the mouse the pointer aims what you build, a click places it, and it can roll your ball. Without it the game is played with the keys alone. You can change this in Settings, Controls.', 'Use the mouse',
+    () => { settings.kbMouse = true; save(); try { applyDeps(); syncUI(); } catch (e) {} notice('The mouse is on. Settings, Controls has its options', ''); }, { no: 'Keys only', yesClass: 'go', k: 'mouse', onNo: () => { settings.kbMouse = false; save(); try { applyDeps(); syncUI(); } catch (e) {} } });
+}
+const mAim = { x: 0, up: false, down: false };   /* (where the pointer says to build: the side of your ball it is on, above it, below it) */
+function mouseAim(g) {
+  mAim.x = 0; mAim.up = mAim.down = false; if (!g) return mAim;
+  if (g.msSeen === undefined) g.msSeen = mouse.mvT;   /* (the pointer aims once it has moved since you took the thing in hand) */
+  if (!mouseOn() || settings.msAim === false || !mouse.seen || !S.b || !S.view) { g.msAim = false; return mAim; }
+  if ((inp.left ? 1 : 0) !== (inp.right ? 1 : 0)) { g.msAim = false; g.msSeen = mouse.mvT; }   /* (a key to roll takes the aiming back, until the mouse moves again) */
+  else if (mouse.mvT > g.msSeen) { g.msSeen = mouse.mvT; g.msAim = true; }
+  if (!g.msAim) return mAim;
+  const r = cv.getBoundingClientRect(), v = S.view, wx = v.l + (mouse.x - r.left) / Math.max(1, r.width) * v.w, wy = v.t + (mouse.y - r.top) / Math.max(1, r.height) * v.h, dx = wx - S.b.x, dy = wy - S.b.y;
+  mAim.x = Math.abs(dx) > TS * 0.4 ? Math.sign(dx) : 0; mAim.up = dy < -TS * 1.3; mAim.down = dy > TS * 1.3; return mAim;
+}
 addEventListener('blur', () => { mouse.l = mouse.r = false; });
 function mouseTick() {
   const o = mouse.out, md = settings.mouseMove; o.ax = 0; o.jump = false;
-  if (md === 'off' || !mouse.seen || touchActive() || !S.b || !S.view || S.mode !== 'play' || (typeof placing !== 'undefined' && placing) || (typeof mmBigOn !== 'undefined' && mmBigOn)) { mouse.jump = false; return o; }
+  if (typeof placing === 'undefined' || !placing) { mAim.x = 0; mAim.up = mAim.down = false; }
+  if (md === 'off' || !mouseOn() || !mouse.seen || touchActive() || !S.b || !S.view || S.mode !== 'play' || (typeof placing !== 'undefined' && placing) || (typeof mmBigOn !== 'undefined' && mmBigOn)) { mouse.jump = false; return o; }
   const r = cv.getBoundingClientRect(), v = S.view, sx = r.left + (S.b.x - v.l) / v.w * r.width, sy = r.top + (S.b.y - v.t) / v.h * r.height, dx = mouse.x - sx, up = sy - mouse.y;
   const roll = Math.abs(dx) < 16 ? 0 : Math.sign(dx) * Math.min(1, 0.35 + Math.abs(dx) / 160);
   let j = false;
@@ -5089,12 +5162,13 @@ function kbNav(box, e, passGo) {
   const bs = [...box.querySelectorAll(KB_SEL)].filter(b => !b.disabled && b.getClientRects().length && (b.offsetParent !== null || getComputedStyle(b).position === 'fixed') && kbCan(b));   /* (a button fixed to a corner of the screen has no offsetParent, and is there all the same) */
   if (!bs.length) return true;
   let cur = bs.find(b => b.classList.contains('kbf'));
-  const first = () => { const d = box.querySelector('button.go, button.hplay, .varrow.on, .scslot.on, #tabs button.on'); if (d && bs.indexOf(d) >= 0) return d;   /* (where the light starts: the main button if the window has one, else the first thing that is not its X or its back arrow) */
+  const first = () => { for (const d of box.querySelectorAll('button.go, button.hplay, .varrow.on, .scslot.on, #tabs button.on')) if (bs.indexOf(d) >= 0) return d;   /* (where the light starts: the main button if the window has one, else the first thing that is not its X or its back arrow) */
     return bs.find(b => !b.matches('.dmback, .wback, .scx, [aria-label="Close"], [aria-label="Back"], [title="Close"], [title="Back"]') && !/Close|Back$/.test(b.id)) || bs[0]; };
-  if (lite) { if (!cur) first().classList.add('kbf'); return true; }
+  if (lite) { if (!cur && !(box.id === 'home' && bs.indexOf($('homePlay')) < 0)) first().classList.add('kbf'); return true; }   /* (the main menu: not before Play is there to be lit) */
+  if (cur && dir && dir[0] && cur.classList.contains('dsh')) { const b0 = kbBox; try { cur.focus(); cur.dispatchEvent(new KeyboardEvent('keydown', { key: dir[0] < 0 ? 'ArrowLeft' : 'ArrowRight', bubbles: false, cancelable: true })); cur.blur(); } catch (er) {} kbBox = b0; return true; }   /* (v287: a handle of the day's bar that is lit: left and right slide it) */
   if (go) {
     if (!cur) { if (passGo) return false; first().classList.add('kbf'); return true; }
-    if (cur.tagName === 'LABEL') { const i = cur.querySelector('input[type=checkbox], input[type=radio]') || cur.querySelector('input'); if (i && !i.disabled) i.click(); } else if (cur.tagName === 'INPUT' && cur.type === 'range') { /* (left and right move it) */ } else if (cur.tagName === 'INPUT' && (cur.type === 'checkbox' || cur.type === 'radio')) cur.click(); else if (cur.tagName === 'INPUT' || cur.tagName === 'TEXTAREA' || cur.tagName === 'SELECT' || cur.classList.contains('dsh')) { try { cur.focus(); } catch (er) {} } else cur.click();
+    if (cur.tagName === 'LABEL') { const i = cur.querySelector('input[type=checkbox], input[type=radio]') || cur.querySelector('input'); if (i && !i.disabled) i.click(); } else if (cur.tagName === 'INPUT' && cur.type === 'range') { /* (left and right move it) */ } else if (cur.tagName === 'INPUT' && (cur.type === 'checkbox' || cur.type === 'radio')) cur.click(); else if (cur.tagName === 'INPUT' || cur.tagName === 'TEXTAREA' || cur.tagName === 'SELECT' || cur.classList.contains('dsh')) { try { if (c.slice(0, 3) === 'GP_') oskHush(cur); cur.focus(); } catch (er) {} } else cur.click();   /* (v287: picked with a controller: the game's own keyboard comes up, so a phone's is asked to stay away) */
     return true;
   }
   if (!cur) { first().classList.add('kbf'); return true; }
@@ -5135,6 +5209,13 @@ const KB_BOXES = ['ageGate', 'holGift', 'welMsg', 'wnModal', 'orgModal', 'picPic
 addEventListener('pointerdown', () => { if (kbBox) { document.querySelectorAll('.kbf').forEach(x => x.classList.remove('kbf')); kbBox = null; } }, true);
 addEventListener('keydown', e => {
   if (keyCapture || typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code && e.code.slice(0, 3) !== 'GP_' && !/^(Shift|Control|Alt|Meta|OS)/.test(e.code)) { kbLast = true; kbSeen = true; inputSeen('keyboard'); }   /* (v287: any key: the keyboard is what is being used) */
+  if (CP.open) { const c = e.code, st = e.repeat ? 0.04 : 0.02; let used = true;   /* (v287: the colour picker: the arrows make it paler, stronger, lighter, darker; the tab keys go round the colours; Select is Done) */
+    if (mk('mleft', c)) cpNudge(-st, 0, 0, true); else if (mk('mright', c)) cpNudge(st, 0, 0, true); else if (mk('mup', c)) cpNudge(0, st, 0, true); else if (mk('mdown', c)) cpNudge(0, -st, 0, true);
+    else if (mk('tprev', c)) cpNudge(0, 0, -6, true); else if (mk('tnext', c) && c !== 'Tab') cpNudge(0, 0, 6, true);
+    else if (mk('mok', c) || c === 'NumpadEnter' || mk('mback', c) || c === 'Escape') { if (!e.repeat) closePicker(); }
+    else used = false;
+    if (used) { e.preventDefault(); e.stopPropagation(); return; } }
   if (/^Arrow/.test(e.key) && document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('dsh')) return;   /* (v284: a handle of the day's bar has the focus: the arrow keys move it) */
   const has = (a) => e.code === 'GP_' + a || (settings.keys[a] || []).indexOf(e.code) >= 0, eat = () => { e.preventDefault(); e.stopPropagation(); };
   { const L = document.querySelector('body > .csel-list');   // an open drop-down: up and down walk its lines, Enter picks
@@ -5174,13 +5255,15 @@ addEventListener('keydown', e => {
       if (e.code === 'PageDown' || e.code === 'PageUp') { const sc = menuScroller(box.querySelector('.kbf')); if (sc) sc.scrollTop += (e.code === 'PageDown' ? 0.85 : -0.85) * sc.clientHeight; eat(); return; }   /* (v286: a page at a time) */
       if (e.code !== 'Tab' && !e.repeat && (mk('tprev', e.code) || mk('tnext', e.code)) && menuTab(box, mk('tprev', e.code) ? -1 : 1)) { eat(); return; }   /* (v286: the tab keys, in every window with tabs) */
       if (kbNav(box, e)) eat(); return; }
-    if (typeof inHome !== 'undefined' && inHome && !(typeof mmBigOn !== 'undefined' && mmBigOn)) { if (kbNav($('home'), e, true)) eat(); return; }
+    if (typeof inHome !== 'undefined' && inHome && !(typeof mmBigOn !== 'undefined' && mmBigOn)) { if (e.code !== 'Tab' && !e.repeat && (mk('tprev', e.code) || mk('tnext', e.code)) && menuTab($('home'), mk('tprev', e.code) ? -1 : 1)) { eat(); return; }   /* (v287: Public and Private are tabs too) */
+      if (kbNav($('home'), e, true)) eat(); return; }
   }
   if (!e.repeat && S.mode === 'play' && !(typeof placing !== 'undefined' && placing)) {
     if (has('map') && typeof toggleMmBig === 'function' && (mmBigOn || !blocked())) { toggleMmBig(!mmBigOn); eat(); return; }
     if (!blocked()) {
       if (has('chat') && typeof toggleChat === 'function') { toggleChat(true); eat(); return; }
       if (has('help')) { const hb = $('btnWelcome'); if (hb) hb.click(); eat(); return; }
+      if (has('info') && typeof infoPop === 'function') { infoPop(); eat(); return; }   /* (v287: the round's panel, which was only a tap on the coins) */
       if (has('pause')) { escMenu(); eat(); return; }
     }
   }
@@ -5229,11 +5312,10 @@ addEventListener('keydown', e => {
   if (!a || ['left', 'right', 'jump', 'boost', 'power', 'back', 'down'].indexOf(a) < 0) return;   // (the shortcut keys have their own handler)
   if (!$('settings').classList.contains('hide')) closeSettingsNow();
   e.preventDefault();
-  if (detected !== 'keyboard') { detected = 'keyboard'; applyTouchUI(); applyDeps(); }   // (any game key: this is a keyboard, the touch buttons and their settings go away)
+  kbLast = true; kbSeen = true; inputSeen('keyboard');   // (any game key: this is a keyboard, the touch buttons and their settings go away)
   if (a === 'back') { if (!e.repeat && !blocked()) resetPress(); return; }
   if (a === 'boost') { if (!e.repeat) pressBoost(); return; }
   if (a === 'power') { if (!e.repeat) pressSuper(); return; }
-  if (detected !== 'keyboard') { detected = 'keyboard'; applyTouchUI(); applyDeps(); }
   keysDown.add(e.code); syncKeys();
 });
 addEventListener('keyup', e => { if (e.code && keysDown.delete(e.code)) syncKeys(); });
@@ -5255,8 +5337,8 @@ let touchUi = false;   // (decided when the finger goes down: a list being rebui
 document.addEventListener('touchstart', e => { const t = e.target; touchUi = !!(t && t.closest && t.closest('#settings, .card, .csel-list, #editbar')); }, { passive: true, capture: true });
 document.addEventListener('touchmove', e => { const t = e.target; if (touchUi || (t && t.isConnected === false)) return; if (!t.closest || !t.closest('#settings, .card, .csel-list, #editbar')) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (!typing()) e.preventDefault(); });
-document.addEventListener(window.PointerEvent ? 'pointerdown' : 'touchstart', e => { if (!window.PointerEvent || e.pointerType === 'touch') { if (detected !== 'touch') { detected = 'touch'; applyTouchUI(); applyDeps(); } } }, true);
-if (window.PointerEvent) { const mouse = e => { if (e.pointerType === 'mouse' && detected !== 'keyboard') { detected = 'keyboard'; applyTouchUI(); applyDeps(); } }; document.addEventListener('pointerdown', mouse, true); document.addEventListener('pointermove', mouse, true); }   // (a mouse means a computer: keyboard controls, no touch buttons)
+document.addEventListener(window.PointerEvent ? 'pointerdown' : 'touchstart', e => { if (!window.PointerEvent || e.pointerType === 'touch') { kbLast = false; inputSeen('touch'); } }, true);
+if (window.PointerEvent) document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { kbLast = false; inputSeen('keyboard'); } }, true);   /* (v287: a click with a mouse means a computer: the keyboard. Only moving it changes nothing, so a nudge of the desk never takes the game away from a controller) */
 
 /* ----- on-screen buttons ----- */
 /* Positions are stored as "this many pixels from the left / right edge (or the middle), this many up from the bottom".
@@ -5768,7 +5850,7 @@ setTimeout(applyUiL, 0);
    one it does not is read as it is (kind `raw`): its sticks are guessed, its D-pad is found whether it is buttons, a hat or two axes, every other axis counts as two
    buttons, and Settings, Controls can set every button and both sticks. Nothing here is sent anywhere: it only presses what a key or a finger would. */
 const GP = { i: -1, id: '', std: true, n: 0, prev: [], stale: [], rest: null, hat: -1, ctx: '', ctxT: 0, rd: '', rt: 0, backT: 0, zoomT: 0, aimFree: true, lightT: 0, scrEl: null, scrT: 0,
-  playT: 0, oth: {}, wasHome: false, uj: false, blur: false, cap: null, wiz: null, raf: 0, told: {}, rumT: 0, lastT: 0, hint: '', scK: 0, stk: false, tellT: 0, seen: null, ui: '' };
+  playT: 0, delT: 0, cpMv: false, oth: {}, wasHome: false, uj: false, blur: false, cap: null, wiz: null, raf: 0, told: {}, rumT: 0, lastT: 0, hint: '', scK: 0, stk: false, tellT: 0, seen: null, ui: '' };
 const PADN = {
   xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick press', 'Right stick press', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Home'],
   ps: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'PS'],
@@ -5779,7 +5861,7 @@ const PADS = {   /* (the short names, for the line of buttons at the foot of the
   nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'LS', 'RS', '↑', '↓', '←', '→', 'Home'] };
 const PAD_GROUPS = [
   { box: 'padRowsPlay', acts: [['jump', 'up', 'Jump'], ['boost', 'bolt', 'Boost'], ['power', 'spark', 'Power jump (its own button)'], ['build', 'plus', 'Build menu'], ['scnext', 'right', 'Next build shortcut'], ['scprev', 'left', 'Previous build shortcut'],
-    ['chat', 'chat', 'Chat'], ['map', 'map', 'Big map'], ['pause', 'pause', 'Pause menu'], ['back', 'flag', 'Back to start (hold it)'], ['left', 'left', 'Move left (and the stick)'], ['right', 'right', 'Move right (and the stick)'], ['down', 'down', 'Build below you (hold it)']] },
+    ['chat', 'chat', 'Chat'], ['info', 'info', 'This round (time, map)'], ['map', 'map', 'Big map'], ['pause', 'pause', 'Pause menu'], ['back', 'flag', 'Back to start (hold it)'], ['left', 'left', 'Move left (and the stick)'], ['right', 'right', 'Move right (and the stick)'], ['down', 'down', 'Build below you (hold it)']] },
   { box: 'padRowsBuild', acts: [['place', 'check', 'Place it'], ['pcancel', 'close', 'Cancel placing']] },
   { box: 'padRowsMenu', acts: [['mok', 'check', 'Select / buy'], ['mback', 'back', 'Back / close'], ['tprev', 'left', 'Previous tab'], ['tnext', 'right', 'Next tab'], ['msc', 'bolt', 'Shortcut for it (build menu)'], ['mup', 'up', 'Up (and the stick)'], ['mdown', 'down', 'Down (and the stick)'], ['mleft', 'left', 'Left (and the stick)'], ['mright', 'right', 'Right (and the stick)']] }];
 const padUse = () => settings.inputMode === 'pad' || settings.inputMode === 'auto';   /* (is a controller listened to at all) */
@@ -5865,7 +5947,6 @@ function padMenuUp() {
 function padMenuKey(a) {   /* (what a menu key would do: up, down, left, right, select, back, the tabs; 'mlight' only lights something when nothing is lit. It goes to the keyboard's own handler in src/p4.js) */
   if (typing()) { try { document.activeElement.blur(); } catch (e) {} if (a === 'mback' || a === 'mlight') return; }
   const code = 'GP_' + a;
-  if (CP.open) { if (a === 'mback') closePicker(); return; }
   let e = null; try { e = new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }); document.body.dispatchEvent(e); } catch (er) {}
   if (e && !e.defaultPrevented && a === 'mback' && !inHome && topWin()) backStep();
 }
@@ -5886,17 +5967,104 @@ function padSc(d) {   /* (the build shortcuts, one after another: the same as th
   k = (k % have.length + have.length) % have.length; GP.scK = k; scUse(have[k]);
 }
 /* ----- the line of buttons at the foot of the screen ----- */
-function padHintSet(key) {
+function padHintSet(key) {   /* (a controller's buttons, or with keys alone the keys: `key` ends in '@k' for those) */
   if (key === GP.hint) return; GP.hint = key; const box = $('padHint'); if (!box) return;
   box.textContent = ''; box.classList.toggle('hide', !key); if (!key) return;
-  const B = padCfg().b, nm = a => (B[a] && B[a].length ? padBtnName(B[a][0], true) : ''), add = (names, text) => { names = names.filter(Boolean); if (!names.length) return; const s = document.createElement('span'); s.className = 'ph';
+  const kb = key.slice(-2) === '@k', B = padCfg().b, K1 = a => { const l = (settings.keys && settings.keys[a]) || (settings.mkeys && settings.mkeys[a]) || []; return l.length ? keyLabel(l[0]) : ''; }, M1 = a => { const l = (settings.mkeys && settings.mkeys[a]) || []; return l.length ? keyLabel(l[0]) : ''; };
+  const nm = a => kb ? (a[0] === 'm' || a === 'tprev' || a === 'tnext' ? M1(a) : K1(a)) : (B[a] && B[a].length ? padBtnName(B[a][0], true) : '');
+  const add = (names, text) => { names = names.filter(Boolean); if (!names.length) return; const s = document.createElement('span'); s.className = 'ph';
     names.forEach(n => { const k = document.createElement('kbd'); k.textContent = n; s.appendChild(k); }); s.appendChild(document.createTextNode(text)); box.appendChild(s); };
-  const what = key.split(':')[0], MV = settings.pad.swap ? 'RS' : 'LS', AM = settings.pad.swap ? 'LS' : 'RS';
-  if (what === 'play') { add([MV], 'Roll'); add([nm('jump')], 'Jump'); if (settings.boost) add([nm('boost')], 'Boost'); add([nm('build')], 'Build'); add([nm('pause')], 'Pause'); }
-  else if (what === 'build') { add([AM], 'Aim'); add([nm('place')], 'Place'); add([nm('pcancel')], 'Cancel'); if (settings.scOn) add([nm('scprev'), nm('scnext')], 'Shortcuts'); }
+  const what = key.split(/[:@]/)[0], MV = kb ? '' : settings.pad.swap ? 'RS' : 'LS', AM = kb ? '' : settings.pad.swap ? 'LS' : 'RS';
+  if (what === 'play') { add(kb ? [K1('left'), K1('right')] : [MV], 'Roll'); add([nm('jump')], 'Jump'); if (settings.boost && !settings.boostAuto) add([nm('boost')], 'Boost'); add([nm('build')], 'Build'); add([nm('pause')], 'Pause'); }
+  else if (what === 'build') { if (kb) { add([K1('left'), K1('right')], 'Side'); add([K1('jump')], 'Above'); add([K1('down')], 'Below'); } else add([AM], 'Aim'); add([nm('place')], 'Place'); add([nm('pcancel')], 'Cancel'); if (settings.scOn) add(kb ? [K1('sc1'), K1('sc2')] : [nm('scprev'), nm('scnext')], 'Shortcuts'); }
   else if (what === 'shop') { add([nm('mok')], 'Buy'); add([nm('tprev'), nm('tnext')], 'Tab'); if (settings.scOn) add([nm('msc')], 'Shortcut'); add([nm('mback')], 'Close'); }
-  else if (what === 'menu') { add([nm('mok')], 'Select'); add([nm('mback')], 'Back'); }
-  else if (what === 'map') { add([MV], 'Look'); add([AM], 'Zoom'); add([nm('mok')], 'Waypoint'); add([nm('mback')], 'Close'); }
+  else if (what === 'menu') { if (kb) add([M1('mup'), M1('mdown'), M1('mleft'), M1('mright')], 'Move'); add([nm('mok')], 'Select'); add([nm('mback')], 'Back'); }
+  else if (what === 'tabs') { if (kb) add([M1('mup'), M1('mdown'), M1('mleft'), M1('mright')], 'Move'); add([nm('mok')], 'Select'); add([nm('tprev'), nm('tnext')], 'Tab'); add([nm('mback')], 'Back'); }
+  else if (what === 'map') { add(kb ? [M1('mup'), M1('mdown'), M1('mleft'), M1('mright')] : [MV], 'Look'); add(kb ? [M1('tprev'), M1('tnext')] : [AM], 'Zoom'); add([nm('mok')], 'Waypoint'); add([nm('mback')], 'Close'); }
+  else if (what === 'cp') { add(kb ? [M1('mup'), M1('mdown'), M1('mleft'), M1('mright')] : [MV], 'Shade'); add(kb ? [M1('tprev'), M1('tnext')] : [AM], 'Colour'); add([nm('mok')], 'Done'); }
+}
+function menuHintKey() {   /* (which line fits the window on top) */
+  if (CP.open) return 'cp';
+  if (shopOpen && !document.getElementById('varAsk') && !document.getElementById('scAsk')) return 'shop:' + (settings.scOn ? 1 : 0);
+  const box = menuBox(); let tabs = false; if (box) for (const bar of box.querySelectorAll('[role=tablist], .tabs, .ctabs, .bgtabs, .amtabs')) if (bar.getClientRects().length && bar.querySelectorAll('button').length > 1) { tabs = true; break; }
+  return tabs ? 'tabs' : 'menu';
+}
+/* ----- keys alone (v287): with no mouse and no controller, something is always lit in a menu and the same small line says which keys do what ----- */
+const KN = { wasHome: false, playT: 0, ctx: '', warned: false };
+function keysTick() {
+  try { const w = inputWarnText(); if (!w) KN.warned = false; else if (!KN.warned && S.mode === 'play' && !inHome && S.worldReady && !blocked()) { KN.warned = true; notice(w + ' (Settings, Controls)', 'urgent'); } } catch (e) {}   /* (what you chose to play with is not there: said once when a game starts) */
+  if (GP.i >= 0 && padShow()) return;   /* (a controller is in use: its own loop does all this) */
+  if (!keysNow() || document.hidden) { if (GP.i < 0 || !padShow()) padHintSet(''); return; }
+  const now = performance.now(), ctx = edSess ? 'edit' : mmBigOn ? 'map' : padMenuUp() ? 'menu' : S.mode === 'play' && S.b ? 'play' : 'none';
+  if (ctx !== KN.ctx) { if (ctx === 'play' && KN.wasHome) { KN.wasHome = false; KN.playT = now; } KN.ctx = ctx; }
+  const show = settings.kbHints !== false; let h = '';
+  if (ctx === 'menu') { if (inHome) KN.wasHome = true;
+    if (!typing() && !keyCapture && !CP.open && !document.querySelector('body > .csel-list')) {
+      if (shopOpen && !document.getElementById('varAsk') && !document.getElementById('scAsk')) { if (shopSel < 0 && !document.querySelector('#shopPop .shopsw .kbf')) { shopSel = 0; shopKb(); } }
+      else if (![...document.querySelectorAll('.kbf')].some(x => x.getClientRects().length)) { try { document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'GP_mlight', key: 'GP_mlight', bubbles: true, cancelable: true })); } catch (e) {} } }
+    h = menuHintKey(); if (h.slice(0, 4) === 'shop') h = ''; }   /* (the build menu has its own line of keys) */
+  else if (ctx === 'map') h = 'map';
+  else if (ctx === 'play') h = placing ? 'build:' + (settings.scOn ? 1 : 0) : now - KN.playT < 12000 ? 'play:' + (settings.boost ? 1 : 0) + (settings.boostAuto ? 1 : 0) : '';
+  padHintSet(show && h ? h + '@k' : '');
+}
+setInterval(keysTick, 200);
+/* ----- a keyboard on the screen for a controller (v287): any box you type in, worked with the stick and the buttons ----- */
+const OSK = { on: false, el: null, shift: false, sym: false, num: false, skip: null, buf: '', delT: 0 };
+const OSK_ROWS = { abc: ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm,.?'], sym: ['1234567890', '!@#$%&*()-', '_+=/\\:;"~^', '<>[]{}|`-.'], num: ['123', '456', '789', '-0.'] };
+const oskFor = a => !!a && !a.readOnly && !a.disabled && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && ['text', 'password', 'number', 'search', 'tel', 'email', 'url'].indexOf(a.type) >= 0));
+function oskHush(el) { if (!oskFor(el) || el.dataset.oim !== undefined) return; const v = el.getAttribute('inputmode'); el.dataset.oim = v === null ? '-' : v; el.setAttribute('inputmode', 'none'); }   /* (a phone's or a tablet's own keyboard is asked to stay away while the game's is up) */
+function oskUnhush(el) { if (!el || !el.dataset || el.dataset.oim === undefined) return; if (el.dataset.oim === '-') el.removeAttribute('inputmode'); else el.setAttribute('inputmode', el.dataset.oim); delete el.dataset.oim; }
+function oskLabel(el) {
+  let t = el.getAttribute('aria-label') || el.placeholder || ''; if (!t && el.id) { const l = document.querySelector('label[for="' + el.id + '"]'); if (l) t = l.textContent; }
+  if (!t) { const l = el.closest('label, .row'); if (l) { const q = l.querySelector('.lbl, b, span'); if (q) t = q.textContent; } }
+  return String(t || '').trim().replace(/\s+/g, ' ').slice(0, 48);
+}
+function oskRender() {
+  const box = $('oskKeys'), lit = box.querySelector('.kbf'), litK = lit ? lit.dataset.k : ''; box.textContent = '';
+  const rows = OSK.num ? OSK_ROWS.num : OSK.sym ? OSK_ROWS.sym : OSK_ROWS.abc, mkb = (txt, k, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = 'okey' + (cls ? ' ' + cls : ''); b.textContent = txt; b.dataset.k = k;
+    b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = e => { e.preventDefault(); fn(); try { if (OSK.el) OSK.el.focus(); } catch (x) {} }; return b; };
+  rows.forEach(r => { const d = document.createElement('div'); d.className = 'orow'; for (const ch0 of r) { const ch = OSK.shift && !OSK.sym && !OSK.num ? ch0.toUpperCase() : ch0; d.appendChild(mkb(ch, 'c' + ch0, '', () => { oskIns(ch); if (OSK.shift) { OSK.shift = false; oskRender(); } })); } box.appendChild(d); });
+  const d = document.createElement('div'); d.className = 'orow obot';
+  if (!OSK.num) { d.appendChild(mkb(OSK.shift ? 'SHIFT' : 'Shift', 'shift', 'wide' + (OSK.shift ? ' on' : ''), () => { OSK.shift = !OSK.shift; oskRender(); })); d.appendChild(mkb(OSK.sym ? 'abc' : '#+=', 'sym', 'wide', () => { OSK.sym = !OSK.sym; oskRender(); })); d.appendChild(mkb('Space', 'space', 'space', () => oskIns(' '))); }
+  d.appendChild(mkb('←', 'left', '', () => oskMove(-1))); d.appendChild(mkb('→', 'right', '', () => oskMove(1))); d.appendChild(mkb('Delete', 'del', 'wide', () => oskDel())); d.appendChild(mkb('Done', 'done', 'wide go', () => oskDone()));
+  box.appendChild(d);
+  const again = litK ? [...box.querySelectorAll('.okey')].find(b => b.dataset.k === litK) : null; if (again) again.classList.add('kbf');
+}
+function oskShow() {   /* (what is in the box so far, with a line where the next letter goes) */
+  const el = OSK.el, t = $('oskText'); if (!el || !t) return; const num = el.type === 'number', v = num ? OSK.buf : el.value; let c = v.length; try { if (!num && el.selectionStart != null) c = el.selectionStart; } catch (x) {}
+  const sh = el.type === 'password' ? v.replace(/./g, '•') : v; t.textContent = ''; t.appendChild(document.createTextNode(sh.slice(0, c))); const i = document.createElement('i'); t.appendChild(i); t.appendChild(document.createTextNode(sh.slice(c)));
+  const max = el.maxLength > 0 ? el.maxLength : 0; $('oskCount').textContent = max ? v.length + ' / ' + max : '';
+}
+function oskPut(nv, caret) { const el = OSK.el; if (!el) return; if (el.type === 'number') { OSK.buf = nv; el.value = nv; } else { el.value = nv; try { el.setSelectionRange(caret, caret); } catch (x) {} }
+  try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} oskShow(); }
+function oskSel() { const el = OSK.el, v = el.type === 'number' ? OSK.buf : el.value; let s = v.length, e = v.length; try { if (el.type !== 'number' && el.selectionStart != null) { s = el.selectionStart; e = el.selectionEnd; } } catch (x) {} return [v, s, e]; }
+function oskIns(t) { const el = OSK.el; if (!el) return; const q = oskSel(), max = el.maxLength > 0 ? el.maxLength : 100000; if (q[0].length - (q[2] - q[1]) + t.length > max) { sfx('warn'); return; } sfx('ui'); oskPut(q[0].slice(0, q[1]) + t + q[0].slice(q[2]), q[1] + t.length); }
+function oskDel() { const el = OSK.el; if (!el) return; const q = oskSel(); if (q[2] > q[1]) oskPut(q[0].slice(0, q[1]) + q[0].slice(q[2]), q[1]); else if (q[1] > 0) oskPut(q[0].slice(0, q[1] - 1) + q[0].slice(q[1]), q[1] - 1); }
+function oskMove(d) { const el = OSK.el; if (!el || el.type === 'number') return; const q = oskSel(), c = Math.max(0, Math.min(q[0].length, (d < 0 ? q[1] : q[2]) + d)); try { el.setSelectionRange(c, c); } catch (x) {} oskShow(); }
+function oskOpen(el) {
+  OSK.on = true; OSK.el = el; OSK.shift = false; OSK.sym = false; oskHush(el); OSK.num = el.type === 'number' || el.type === 'tel' || el.dataset.oim === 'numeric' || el.dataset.oim === 'decimal'; OSK.buf = el.type === 'number' ? String(el.value || '') : '';
+  $('oskLabel').textContent = oskLabel(el); $('oskKeys').textContent = ''; oskRender(); oskShow(); $('osk').classList.remove('hide'); document.body.classList.add('oskon');
+  const B = padCfg().b, nm = a => (B[a] && B[a].length ? padBtnName(B[a][0], true) : ''), h = $('oskHint'); h.textContent = '';
+  [['mok', 'Type'], ['msc', 'Delete'], ['build', 'Space'], ['power', 'Shift'], ['tprev', '←'], ['tnext', '→'], ['pause', 'Done'], ['mback', 'Close']].forEach(q => { const n = nm(q[0]); if (!n || (OSK.num && (q[0] === 'build' || q[0] === 'power'))) return; const s = document.createElement('span'); s.className = 'ph'; const k = document.createElement('kbd'); k.textContent = n; s.appendChild(k); s.appendChild(document.createTextNode(q[1])); h.appendChild(s); });
+  document.querySelectorAll('.kbf').forEach(x => x.classList.remove('kbf')); const f = $('oskKeys').querySelector(OSK.num ? '[data-k="c5"]' : '[data-k="cg"]') || $('oskKeys').querySelector('.okey'); if (f) f.classList.add('kbf'); kbBox = $('osk');
+  try { el.scrollIntoView({ block: 'nearest' }); } catch (x) {}
+}
+function oskClose(blur) {
+  const el = OSK.el; OSK.on = false; OSK.el = null; oskUnhush(el); $('osk').classList.add('hide'); document.body.classList.remove('oskon'); $('oskKeys').textContent = '';
+  if (blur && el) { OSK.skip = el; try { el.blur(); } catch (x) {} }
+  try { const box = menuBox(); document.querySelectorAll('.kbf').forEach(x => x.classList.remove('kbf')); if (el && el.isConnected && el.getClientRects().length && box && box.contains(el)) { el.classList.add('kbf'); kbBox = box; } } catch (x) {}   /* (the light goes back to the box you were typing in) */
+}
+function oskDone() {   /* (Done is the Enter key for that box: a chat line is sent, a name is taken; in a box of several lines it only puts the keyboard away) */
+  const el = OSK.el; if (!el) return; const before = el.value;
+  try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {}
+  if (el.tagName !== 'TEXTAREA') { try { const ev = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }); el.dispatchEvent(ev); el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));
+    if (!ev.defaultPrevented && el.form && el.isConnected) { if (el.form.requestSubmit) el.form.requestSubmit(); else el.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); } } catch (x) {} }   /* (a box in a form, like the chat's: Enter there sends the form) */
+  if (OSK.on && OSK.el === el) { if (before && el.value === '' && el.isConnected && el.getClientRects().length) { try { el.focus(); } catch (x) {} oskShow(); } else oskClose(true); }   /* (a line that was sent leaves an empty box: the keyboard stays for the next one) */
+}
+function oskWatch() {   /* (with a controller in use: a box that takes the focus brings the keyboard up, and it goes when the box does) */
+  const a = document.activeElement;
+  if (!OSK.on) { if (oskFor(a) && a !== OSK.skip && a.getClientRects().length) oskOpen(a); else if (!oskFor(a)) OSK.skip = null; }
+  else if (a !== OSK.el || !OSK.el.isConnected || !OSK.el.getClientRects().length) oskClose(false);
 }
 /* ----- once a frame ----- */
 function padTick() {
@@ -5918,7 +6086,8 @@ function padTick() {
   if (GP.wiz) { padWizTick(gp, now); padZero(); return; }
   if (keyCapture) { padZero(); return; }
   if (woke) padMode(true);
-  const ctx = edSess ? 'edit' : mmBigOn ? 'map' : padMenuUp() ? 'menu' : S.mode === 'play' && S.b ? 'play' : 'none';
+  if (padShow()) oskWatch(); else if (OSK.on) oskClose(false);
+  const ctx = edSess ? 'edit' : OSK.on ? 'osk' : mmBigOn ? 'map' : padMenuUp() ? 'menu' : S.mode === 'play' && S.b ? 'play' : 'none';
   const sw = !!settings.pad.swap, mvx = sw ? st.rx : st.lx, mvy = sw ? st.ry : st.ly, amx = sw ? st.lx : st.rx, amy = sw ? st.ly : st.ry;   /* (which stick moves and which aims: yours to choose) */
   const sd = Math.abs(mvy) > 0.6 && Math.abs(mvy) >= Math.abs(mvx) ? (mvy < 0 ? 'mup' : 'mdown') : Math.abs(mvx) > 0.6 ? (mvx < 0 ? 'mleft' : 'mright') : '';
   if (ctx !== GP.ctx) {   /* (a window opened or closed under your thumbs: what is held right now belongs to where you were, and does nothing here until it is let go) */
@@ -5944,6 +6113,7 @@ function padTick() {
     if (ed2('build')) padBuild();
     if (ed2('scnext')) padSc(1); else if (ed2('scprev')) padSc(-1);
     if (ed2('chat') && !blocked() && !placing) toggleChat(true);
+    if (ed2('info') && !blocked() && !placing) infoPop();
     if (ed2('map') && !blocked()) toggleMmBig(true);
     if (ed2('pause') && !blocked()) escMenu();
     if (hd2('back')) { if (!GP.backT) GP.backT = now; else if (GP.backT > 0 && now - GP.backT > 550) { GP.backT = -1; if (!blocked()) { resetPress(); padBuzz(120, 0.4, 0.6); } } }
@@ -5951,7 +6121,10 @@ function padTick() {
     padHintSet(!show ? '' : placing ? 'build:' + (settings.scOn ? 1 : 0) + sw : now - GP.playT < 12000 ? 'play:' + (settings.boost ? 1 : 0) + sw : '');
   } else if (ctx === 'menu') {
     padZero(); if (inHome) GP.wasHome = true;
-    const d = hd('mup') ? 'mup' : hd('mdown') ? 'mdown' : hd('mleft') ? 'mleft' : hd('mright') ? 'mright' : sd;
+    const d = hd('mup') ? 'mup' : hd('mdown') ? 'mdown' : hd('mleft') ? 'mleft' : hd('mright') ? 'mright' : CP.open ? '' : sd;
+    if (CP.open) {   /* (v287: the colour picker: one stick slides the shade about, the other goes round the colours) */
+      const mx = Math.abs(mvx) > 0.25 ? mvx : 0, my = Math.abs(mvy) > 0.25 ? mvy : 0, hx = Math.abs(amx) > 0.25 ? amx : 0;
+      if (mx || my || hx) { cpNudge(mx * dt * 0.8, -my * dt * 0.8, hx * dt * 140, false); GP.cpMv = true; } else if (GP.cpMv) { GP.cpMv = false; cpNudge(0, 0, 0, true); } }
     if (GP.rd === 'held') { if (!d) GP.rd = ''; }
     else if (d !== GP.rd) { GP.rd = d; GP.rt = now + 360; if (d) padMenuKey(d); }
     else if (d && now >= GP.rt) { GP.rt = now + 105; padMenuKey(d); }
@@ -5960,10 +6133,25 @@ function padTick() {
     if (ed('msc') && shopOpen) padMenuKey('msc');
     if (ed('pause')) { if (shopOpen) toggleShop(false); else if (chatOpen) toggleChat(false); else if (!inHome && paused && topWin() === 'pause') resumeGame(); }
     if (ed('build') && shopOpen && B.build.every(i => B.mok.indexOf(i) < 0 && B.mback.indexOf(i) < 0)) toggleShop(false);
-    if (Math.abs(amy) > 0.25) padScroll(amy * 900 * dt);
+    if (Math.abs(amy) > 0.25 && !CP.open) padScroll(amy * 900 * dt);
     if (padShow() && now > GP.lightT) { GP.lightT = now + 300; if (shopOpen && shopSel < 0 && !document.getElementById('varAsk') && !document.getElementById('scAsk') && !document.querySelector('#shopPop .shopsw .kbf')) { shopSel = 0; shopKb(); }   /* (the build menu opened some other way: its first thing is lit) */
       if ((!shopOpen || document.getElementById('varAsk') || document.getElementById('scAsk')) && !document.querySelector('body > .csel-list')) padMenuKey('mlight'); }   /* (something is always lit, so you can see where you are) */
-    padHintSet(!show ? '' : shopOpen && !document.getElementById('varAsk') && !document.getElementById('scAsk') ? 'shop:' + (settings.scOn ? 1 : 0) : 'menu');
+    padHintSet(!show ? '' : menuHintKey());
+  } else if (ctx === 'osk') {
+    padZero(); const box = $('osk'), d = hd('mup') ? 'mup' : hd('mdown') ? 'mdown' : hd('mleft') ? 'mleft' : hd('mright') ? 'mright' : sd;
+    if (GP.rd === 'held') { if (!d) GP.rd = ''; }
+    else if (d !== GP.rd) { GP.rd = d; GP.rt = now + 340; if (d) kbNav(box, { code: 'GP_' + d }); }
+    else if (d && now >= GP.rt) { GP.rt = now + 95; kbNav(box, { code: 'GP_' + d }); }
+    if (ed('mok')) { const k = box.querySelector('.okey.kbf'); if (k) k.click(); }
+    else if (ed('mback')) oskClose(true);
+    else if (ed('pause')) oskDone();
+    if (OSK.on) {
+      if (hd('msc')) { if (now > GP.delT) { GP.delT = now + (GP.delT ? 95 : 360); oskDel(); } } else GP.delT = 0;   /* (held, it keeps deleting) */
+      if (ed('build') && !OSK.num) oskIns(' ');
+      if (ed('power') && !OSK.num) { OSK.shift = !OSK.shift; oskRender(); }
+      if (ed('tprev')) oskMove(-1); else if (ed('tnext')) oskMove(1);
+    }
+    padHintSet('');
   } else if (ctx === 'map') {
     padZero();
     try { const c = mbCanvas(), lx = Math.abs(mvx) > 0.2 ? mvx : 0, ly = Math.abs(mvy) > 0.2 ? mvy : 0, zy = Math.abs(amy) > 0.25 ? amy : 0; let ch = !mb.keys; mb.keys = true;
@@ -5989,7 +6177,7 @@ addEventListener('focus', () => { GP.blur = false; });
 /* ----- Settings, Controls: what it is, trying it out, which button does what, the sticks ----- */
 function padStateText() {
   if (GP.i >= 0) return 'Connected: ' + padNice(GP.id) + (GP.std ? '' : ' (an unusual kind: check its buttons and sticks below)');
-  return GP.n ? 'A controller is plugged in. Press any button on it.' : 'No controller found yet. Plug it in or switch it on, then press any button on it.';
+  return GP.n ? 'A controller is plugged in. Press any button on it.' : 'No controller detected. Plug it in or switch it on, then press any button on it.';
 }
 function padUI() {
   if (!$('padState')) return;
@@ -6129,7 +6317,22 @@ function guideRender() {
     row(K('down'), 'Down, while building or deleting'); row(K('back'), 'Back to the start (or your checkpoint)');
     row(K('build'), 'Build menu'); row(K('chat'), 'Chat'); row(K('map'), 'Big map'); row(K('pause'), 'Pause'); row(K('help'), 'This guide');
     row('<kbd>-</kbd> <kbd>+</kbd>', 'Zoom (or the mouse wheel)'); row('<kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd>', 'Move around and pick in any menu');
-    if (settings.mouseMove && settings.mouseMove !== 'off') row('<kbd>Mouse</kbd>', settings.mouseMove === 'follow' ? 'Your ball rolls toward the pointer' : 'Hold a mouse button to roll toward the pointer');
+    if (mouseOn()) {   /* (v287: the mouse beside the keyboard) */
+      if (settings.msAim !== false) row('<kbd>Mouse</kbd>', 'While building, the pointer aims: beside your ball, above it or below it');
+      if (settings.msPlace !== false) row('<kbd>Click</kbd>', 'Places what you are building. A right click puts it away');
+      if (settings.mouseMove && settings.mouseMove !== 'off') row('<kbd>Mouse</kbd>', settings.mouseMove === 'follow' ? 'Your ball rolls toward the pointer' : 'Hold a mouse button to roll toward the pointer');
+    }
+  }
+  if (padShow()) {   /* (v287: a controller: its buttons as you have set them) */
+    const B = padCfg().b, G = a => (B[a] || []).slice(0, 2).map(n => '<kbd>' + padBtnName(n, true).replace(/[<>&]/g, '') + '</kbd>').join(' '), mv = settings.pad.swap ? 'Right stick' : 'Left stick', am = settings.pad.swap ? 'Left stick' : 'Right stick';
+    row('<kbd>' + mv + '</kbd>', 'Roll left and right (the D-pad too)');
+    row(G('jump'), 'Jump: tap for a hop, hold to go higher');
+    if (settings.boost) row(settings.boostAuto ? '<kbd>auto</kbd>' : G('boost'), 'Boost: ' + (boostTxt || 'roll one way until the ring above you fills, then press'));
+    if (settings.powerJump) row(settings.superBtn ? G('power') : G('jump'), 'Power jump, when its ring is full');
+    row(G('build'), 'Build menu'); row('<kbd>' + am + '</kbd>', 'While building: aim to a side, above or below you'); row(G('place') + ' ' + G('pcancel'), 'Place what you are building, or put it away');
+    if (settings.scOn) row(G('scprev') + ' ' + G('scnext'), 'Your build shortcuts, one after another');
+    row(G('back'), 'Hold it: back to the start (or your checkpoint)'); row(G('chat'), 'Chat'); row(G('map'), 'Big map'); row(G('pause'), 'Pause');
+    row('<kbd>' + mv + '</kbd> ' + G('mok') + ' ' + G('mback'), 'Move around, pick and go back in any menu. Boxes you type in bring up a keyboard');
   }
   if (tch) {
     const sc = settings.scheme;
@@ -6168,6 +6371,7 @@ function guideRender() {
 $('gMore').onclick = () => { const g = $('gGrid'), on = g.classList.toggle('all'); $('gMore').lastChild.textContent = on ? 'Show less' : 'Show everything'; sfx('ui'); };
 function showIntro() { try { if (!inHome || settings.intro === false) achGet('manual'); } catch (e) {} guideRender(); $('dontShow').checked = !settings.intro; $('intro').classList.remove('hide'); const b = $('intro').querySelector('.ibody'); if (b) b.scrollTop = 0; }
 function closeSettingsNow() {
+  ctlView = null;
   $('settings').classList.add('hide'); if ($('settings').classList.contains('only') && typeof curTab !== 'undefined') showTab(firstTab());   /* (Friends, Customize and Mode are their own pages: after one, Settings opens on its first tab) */ $('settings').classList.remove('only'); /* (your look is only changed from the main menu: Settings itself never opens on it) */ $('shTitle').textContent = 'Settings'; $('pause').classList.remove('sopen'); if (closeSelectFn) closeSelectFn(); closePicker();
   try { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); } catch (e) {}
   if (typeof lpAfterTab === 'function') lpAfterTab();
@@ -6222,7 +6426,21 @@ for (let i = 0; i < tabBtns.length; i++) tabBtns[i].onclick = (function (b) { re
 
 // custom drop-downs
 const selInput = makeSelect($('selInput'), [{ v: 'auto', label: 'Auto-detect' }, { v: 'keyboard', label: 'Keyboard' }, { v: 'touch', label: 'Touch screen' }, { v: 'pad', label: 'Controller' }],
-  v => { settings.inputMode = v; save(); applyTouchUI(); try { padUI(); } catch (e) {} });
+  v => { settings.inputMode = v; ctlView = null; save(); applyTouchUI(); try { padUI(); } catch (e) {} applyDeps(); const w = inputWarnText(); if (w) notice(w, 'urgent'); });
+/* (v287) Controls shows the settings of one thing at a time: what you are playing with, or whichever you pick ("Show the settings for"), so each can be set up whether or not it is there */
+const ctlNow = () => settings.inputMode === 'auto' ? (detected === 'pad' ? 'pad' : detected === 'touch' ? 'touch' : 'kb') : settings.inputMode === 'keyboard' ? 'kb' : settings.inputMode;
+const ctlWhat = () => ctlView || ctlNow();
+const CTL_NAME = { kb: 'the keyboard', touch: 'the touch screen', pad: 'a controller' };
+function inputWarnText() {   /* (what you chose to play with is not there: said in red, and the choice stays yours) */
+  const m = settings.inputMode, mq = q => { try { return !!(window.matchMedia && matchMedia(q).matches); } catch (e) { return false; } };
+  if (m === 'pad') return padHave() ? '' : 'No controller detected. Plug it in or switch it on, then press any button on it.';
+  if (m === 'touch') return ('ontouchstart' in window) || navigator.maxTouchPoints > 0 ? '' : 'No touch screen detected. The buttons on the screen can still be clicked.';
+  if (m === 'keyboard') { if (!kbSeen && mq('(pointer: coarse)') && !mq('(any-pointer: fine)')) return 'No keyboard detected.'; if (settings.kbMouse === true && !mouse.seen && !mq('(any-pointer: fine)')) return 'No mouse detected.'; }
+  return '';
+}
+$('ctlView').querySelectorAll('button').forEach(b => { b.onclick = () => { ctlView = b.dataset.v; sfx('ui'); applyDeps(); }; });
+$('setKbMouse').onchange = () => { settings.kbMouse = $('setKbMouse').checked; save(); sfx(settings.kbMouse ? 'on' : 'off'); applyDeps(); };
+$('btnCodeBox').onclick = () => { closeSettingsNow(); try { if (paused) resumeGame(); } catch (e) {} openCode(); };   /* (codes are typed in the middle of a game: the game carries on behind the box) */
 const selScheme = makeSelect($('selScheme'), Object.keys(SCHEMES).map(k => ({ v: k, label: SCHEMES[k].name })),
   v => { settings.scheme = v; save(); $('schemeDesc').textContent = SCHEMES[v].desc; boostWayRender(); applyTouchUI(); });
 const selPreset = makeSelect($('selPreset'), Object.keys(PRESETS).map(k => ({ v: k, label: PRESETS[k].name })),
@@ -6319,7 +6537,7 @@ function buildLook() {
 }
 function syncUI() {
   nameUI();
-  [['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setOffOffer', 'offOffer'], ['setOffNote', 'offNote'], ['setOffHome', 'offHome'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
+  [['setMsAim', 'msAim'], ['setMsPlace', 'msPlace'], ['setKbHints', 'kbHints'], ['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setOffOffer', 'offOffer'], ['setOffNote', 'offNote'], ['setOffHome', 'offHome'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
     ['setMinimap', 'minimap'], ['setMmPlayers', 'mmPlayers'], ['setMmBots', 'mmBots'], ['setDeathMark', 'deathMark'], ['setFs', 'fs'], ['setAnnounce', 'announce'], ['setJoinMsg', 'joinMsg'], ['setNotify', 'notify'], ['setNFriends', 'nFriends'], ['setNMsgs', 'nMsgs'], ['setNRequests', 'nRequests'], ['setNInvites', 'nInvites'], ['setNMaps', 'nMaps'], ['setNShares', 'nShares'], ['setNJoins', 'nJoins'], ['setNGifts', 'nGifts'], ['setNBugFix', 'nBugFix'], ['setNBugNew', 'nBugNew'],
     ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
     .forEach(p => { $(p[0]).checked = settings[p[1]]; });
@@ -6348,6 +6566,7 @@ function ownGlowSet(v) { settings.ownGlowK = Math.round(clamp(v, 0, 1) * 20) / 2
 function ownGlowShow() { const k = ownK(); $('setOwnGlowK').value = k; $('ownGlowVal').textContent = k >= 1 ? 'full: the things glow too' : k > 0.9 ? 'very bright' : k > 0.6 ? 'bright' : k >= 0.4 ? 'normal' : k > 0.1 ? 'faint' : 'very faint'; }
 $('setOwnGlowK').oninput = () => ownGlowSet(+$('setOwnGlowK').value); $('ownGlowOut').onclick = () => { ownGlowSet(ownK() - 0.05); sfx('ui'); }; $('ownGlowIn').onclick = () => { ownGlowSet(ownK() + 0.05); sfx('ui'); };
  bindToggle('setCrowns', 'crowns'); bindToggle('setMgCam', 'mgCam'); bindToggle('setAltPow', 'altPow', () => { try { shopRender(); } catch (e) {} }); bindToggle('setFinArrow', 'finArrow'); bindToggle('setLow', 'low'); bindToggle('setFx', 'fx', () => { if (!settings.fx) fx.length = 0; }); bindToggle('setIntro', 'intro');
+bindToggle('setMsAim', 'msAim'); bindToggle('setMsPlace', 'msPlace'); bindToggle('setKbHints', 'kbHints', () => { GP.hint = '?'; });
 bindToggle('setHold', 'holdBuild', () => { try { $('setHold2').checked = !!settings.holdBuild; } catch (e) {} }); bindToggle('setBotMark', 'botMark'); bindToggle('setPeopleMark', 'peopleMark'); bindToggle('setBotMsg', 'botMsg'); bindToggle('setPeopleMsg', 'peopleMsg'); bindToggle('setPower', 'powerJump', () => { if (S.b && !settings.powerJump) { S.b.jm = 0; S.b.jfill = false; } applyTouchUI(); applyDeps(); }); bindToggle('setMmPlayers', 'mmPlayers', applyDeps); bindToggle('setMmBots', 'mmBots', applyDeps);
 bindToggle('setStats', 'stats', () => { applyDeps(); statsKick(); }); ['Fps', 'Ping', 'Buf', 'Data', 'Srv', 'Conf'].forEach(k => bindToggle('setSt' + k, 'st' + k, statsKick));
 bindToggle('setDeathMark', 'deathMark', () => { if (!settings.deathMark) { S.deathPos = null; try { localStorage.removeItem('ballrun4_death'); } catch (e) {} } });
@@ -6386,7 +6605,7 @@ $('setFallWarn').onchange = () => {
   askConfirm('Turn off the warning sign?', 'The sign tells you when you are near lava, near the edge of the world, or falling so fast that the landing could be your last.', 'Turn it off', () => { settings.fallWarn = settings.edge = false; S.edgeWarn = S.fallWarn = S.lavaWarn = false; $('setFallWarn').checked = false; save(); sfx('off'); });
 };
 /* ----- keyboard: pick your own keys (a key can do only one thing) ----- */
-const KEYACT = [['build', 'plus', 'Build menu'], ['chat', 'chat', 'Chat'], ['help', 'help', 'How to play'], ['map', 'map', 'Big map'], ['pause', 'pause', 'Pause menu'], ['down', 'down', 'Down (while building or deleting)'], ['place', 'check', 'Place it (while building)'], ['pcancel', 'close', 'Cancel placing'], ['left', 'left', 'Move left'], ['right', 'right', 'Move right'], ['jump', 'up', 'Jump'], ['boost', 'bolt', 'Boost'], ['power', 'spark', 'Power jump (with its own button)'], ['back', 'flag', 'Back to start']];
+const KEYACT = [['build', 'plus', 'Build menu'], ['chat', 'chat', 'Chat'], ['help', 'help', 'How to play'], ['info', 'info', 'This round (time, map, coins)'], ['map', 'map', 'Big map'], ['pause', 'pause', 'Pause menu'], ['down', 'down', 'Down (while building or deleting)'], ['place', 'check', 'Place it (while building)'], ['pcancel', 'close', 'Cancel placing'], ['left', 'left', 'Move left'], ['right', 'right', 'Move right'], ['jump', 'up', 'Jump'], ['boost', 'bolt', 'Boost'], ['power', 'spark', 'Power jump (with its own button)'], ['back', 'flag', 'Back to start']];
 const MKEYACT = [['mup', 'up', 'Up'], ['mdown', 'down', 'Down'], ['mleft', 'left', 'Left'], ['mright', 'right', 'Right'], ['mok', 'check', 'Select / buy'], ['mback', 'back', 'Back / close'], ['tprev', 'left', 'Previous tab'], ['tnext', 'right', 'Next tab'], ['msc', 'bolt', 'Put on a shortcut (build menu)']];
 const KEYNAMES = { Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Enter: 'Enter', ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', Tab: 'Tab', Backspace: 'Backspace', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Backquote: '`', CapsLock: 'Caps' };
 const keyLabel = c => KEYNAMES[c] || (c.indexOf('Key') === 0 ? c.slice(3) : c.indexOf('Digit') === 0 ? c.slice(5) : c.indexOf('Numpad') === 0 ? 'Num ' + c.slice(6) : c);
@@ -6491,15 +6710,16 @@ $('btnReset').onclick = () => askConfirm('Reset all settings?', 'This puts every
 });
 
 /* ----- settings that only matter when something else is on (they slide away when they would do nothing) ----- */
-const showKb = () => settings.inputMode === 'keyboard' || (settings.inputMode === 'auto' && !touchActive() && detected !== 'pad') || (settings.inputMode === 'pad' && !padHere && !touchActive());   /* (v286: a controller in your hands is not a keyboard) */
-const showTouch = () => settings.inputMode === 'touch' || (settings.inputMode !== 'keyboard' && touchActive());
+const showKb = () => kbIn();   /* (v287: the keyboard is what is being played with. What Controls shows goes by `ctlWhat()`) */
+const showTouch = () => touchActive();
+const vTouch = () => showTouch() || (ctlView === 'touch' && !$('settings').classList.contains('hide'));   /* (the touch screen's own settings can be set while looking at them from something else) */
 const DEPS = {
   ballTimers: () => settings.ballTimers !== false,   /* (v283: the parachute's meter is one of the meters over your ball: with those off it is off too) */
-  kb: showKb, pad: () => padShow(), desk: () => showKb() && !(matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches), touch: showTouch, touchbtn: () => showTouch() && (settings.scheme === 'buttons' || settings.scheme === 'swipebtn'),
-  boostbtn: () => showTouch() && (settings.scheme === 'buttons' || settings.scheme === 'swipebtn') && !settings.boostAuto,
+  kb: () => ctlWhat() === 'kb', pad: () => ctlWhat() === 'pad', kbMouse: () => settings.kbMouse === true, desk: () => showKb() && !(matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches), touch: () => ctlWhat() === 'touch', touchbtn: () => vTouch() && (settings.scheme === 'buttons' || settings.scheme === 'swipebtn'),
+  boostbtn: () => vTouch() && (settings.scheme === 'buttons' || settings.scheme === 'swipebtn') && !settings.boostAuto,
   tags: () => !!settings.tags, ownGlow: () => settings.ownGlow !== false,
-  boostman: () => showTouch() && !settings.boostAuto, shopbtn: () => !!settings.shopBtn,
-  boost: () => settings.boost, power: () => settings.powerJump, touchgest: () => showTouch() && settings.scheme !== 'buttons',
+  boostman: () => vTouch() && !settings.boostAuto, shopbtn: () => !!settings.shopBtn,
+  boost: () => settings.boost, power: () => settings.powerJump, touchgest: () => vTouch() && settings.scheme !== 'buttons',
   mp: () => settings.mp, '!mp': () => !settings.mp, bots: () => false, '!bots': () => true, botsPriv: () => false, botsOff: () => false, botsOffOn: () => !!settings.botsOff, botsPrivOn: () => !!settings.botsPriv, scOn: () => !!settings.scOn, baseShow: () => settings.baseShow !== false, baseOthers: () => settings.baseOthers !== false,
   minimap: () => settings.minimap, mmPlayers: () => !!settings.mmPlayers, mmBots: () => !!settings.mmBots, stats: () => settings.stats, sfx: () => settings.sfx, amb: () => settings.amb !== false, music: () => !!settings.musicOn
 };
@@ -6510,8 +6730,15 @@ function applyDeps() {
   document.body.classList.toggle('kbmode', !!showKb()); document.body.classList.toggle('padmode', padShow() && padHave());
   const list = document.querySelectorAll('.dep');
   for (let i = 0; i < list.length; i++) { const f = DEPS[list[i].getAttribute('data-dep')]; if (f) list[i].classList.toggle('off', !f()); }
-  const d = $('inputDesc'); if (d) d.textContent = settings.inputMode === 'auto' ? (detected === 'pad' ? 'Using the controller right now. Press a key or touch the screen and it switches.' : showTouch() ? 'Using touch right now. Press a key and it switches to the keyboard, a button on a controller and it switches to that.' : 'Using the keyboard right now. Touch the screen and it switches, or press a button on a controller.') : settings.inputMode === 'touch' ? 'Touch controls only.' : settings.inputMode === 'pad' ? (padHere ? 'A controller (the keyboard still works too).' : 'A controller, once one is found. Until then you play as before.') : 'Keyboard only.';
-  try { const ps = $('padState'); if (ps) { ps.textContent = padStateText(); ps.classList.toggle('on', padHave()); } } catch (e) {}
+  const d = $('inputDesc'); if (d) d.textContent = settings.inputMode === 'auto' ? (detected === 'pad' ? 'Using the controller right now.' : detected === 'touch' ? 'Using the touch screen right now.' : 'Using the keyboard' + (settings.kbMouse === true ? ' and the mouse' : '') + ' right now.') + ' Whatever you use next takes over: a key, a finger on the screen, or a button on a controller.'
+    : (settings.inputMode === 'touch' ? 'The buttons and swipes on the screen.' : settings.inputMode === 'pad' ? 'A controller.' : 'The keyboard' + (settings.kbMouse === true ? ' and the mouse.' : ' alone: no mouse is needed for anything.')) + ' It stays this until you change it here.';
+  try { $('btnCodeBox').classList.toggle('hide', typeof inHome === 'undefined' || inHome || S.mode !== 'play'); } catch (e) {}   /* (only in a game) */
+  try { const w = inputWarnText(), box = $('inputWarn'); box.textContent = w; box.classList.toggle('hide', !w);
+    const what = ctlWhat(), now = ctlNow(); $('ctlView').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === what); b.setAttribute('aria-pressed', b.dataset.v === what ? 'true' : 'false'); });
+    $('ctlViewNote').textContent = what === now ? 'These are what you are playing with right now.' : 'You are playing with ' + CTL_NAME[now] + ' right now. These are kept for when you use ' + CTL_NAME[what] + '.';
+    $('setKbMouse').checked = settings.kbMouse === true;
+    $('kbMouseNote').textContent = settings.kbMouse === true ? 'On: the pointer aims what you build, a click places it, and it can roll your ball' : settings.inputMode === 'auto' && settings.kbMouse == null ? 'Off. The game asks once, the first time you click in the game itself' : 'Off: the game is played, and every menu worked, with the keys alone';
+    const ps = $('padState'); if (ps) { ps.textContent = padStateText(); ps.classList.toggle('on', padHave()); ps.classList.toggle('bad', !padHave()); } } catch (e) {}
   const m = $('mpDesc'); if (m) m.textContent = (settings.mp ? 'You are in a public world with everyone online.' : settings.offline ? 'You are playing offline: just you and bots, on this device.' : party && party.role === 'guest' ? 'You are in ' + who(party.name) + '\'s private game. Only they can change the level, the finish, the time of day and the bots.' : 'You are in your private world. Friends you invite can join you.') + ' Private, Public or Offline is picked on the main menu.';
 }
 const _syncUI = syncUI;
@@ -7760,7 +7987,7 @@ const maxOf = it => { const v = pubSet.lim ? pubSet.lim[it.id] : undefined; retu
 const limitNote = it => it.base ? 'You already have a base. Delete its glowing centre to put it somewhere else' : it.mgk ? 'Mini games can only be built with the games code' : it.ter === 'dig' ? 'You have deleted the most you can on this map (' + maxOf(it) + ')' : it.portal ? 'You have both portal pairs. Delete one to move it' : it.id === 'flag' ? 'You already have a checkpoint flag. Delete it to put one somewhere else' : 'You have built the most ' + it.name + ' you can on this map (' + maxOf(it) + ')';   // every item has its own limit: using up one never uses up another
 /* ----- building: a bought item becomes a see-through "ghost" next to you. It follows you (right of you when you move right, left when you move left) until you tap Place. ----- */
 // 'placing' (declared early) = { it, side, tx, ty (where it would go), dx, dy (where the ghost is drawn), ok }
-const pullNow = () => ({ down: !!(tin.down || gin.down || gin.aimDown || (settings.keys.down || []).some(c => keysDown.has(c))), up: !!(inp.jump || tin.jump || tin.up || gin.aimUp || keysDown.has('ArrowUp') || keysDown.has('KeyW')), upx: !!(tin.up || gin.aimUp || keysDown.has('ArrowUp') || keysDown.has('KeyW')) });   /* (v286: and a controller's aiming stick) */   /* (upx: held up on purpose, not a jump button) */   // what you are pulling on the controls
+const pullNow = () => ({ down: !!(tin.down || gin.down || gin.aimDown || mAim.down || (settings.keys.down || []).some(c => keysDown.has(c))), up: !!(inp.jump || tin.jump || tin.up || gin.aimUp || mAim.up || keysDown.has('ArrowUp') || keysDown.has('KeyW')), upx: !!(tin.up || gin.aimUp || mAim.up || keysDown.has('ArrowUp') || keysDown.has('KeyW')) });   /* (v286: and a controller's aiming stick) */   /* (upx: held up on purpose, not a jump button) */   // what you are pulling on the controls
 function ghostSpot(kind, side, pull) {   // a set distance beside you, on the side you point to, at your feet. Nothing is swapped for you: if it does not fit it goes red. Pull up and it climbs a wall (up to 5 blocks); pull down and it goes down as far as there is room (up to 5 blocks)
   pull = pull || {};
   const w = S.world, b = S.b, q = P.propDims(kind), half = q.half, hw = q.hw || q.r, MAXUP = 5 * TS, s = side < 0 ? -1 : 1;
@@ -8050,7 +8277,8 @@ const offMapNow = () => !!(S.b && S.world && (placing && placing.it.ter === 'dig
 function computeGhost() {
   const g = placing, b = S.b; if (!g || !b) return;
   if (gin.aimX) g.padAim = true;   /* (v286: a controller's aiming stick picks the side, and from then on rolling about does not turn it: the two sticks do one thing each) */
-  const ax = gin.aimX || (inp.right ? 1 : 0) - (inp.left ? 1 : 0) || (Math.abs(tin.ax) > 0.15 ? Math.sign(tin.ax) : 0) || (g.padAim && detected === 'pad' ? 0 : Math.abs(b.vx) > 25 ? Math.sign(b.vx) : 0);
+  const ma = mouseAim(g);   /* (v287: with the mouse in use, the pointer aims: the side of your ball it is on, well above it, well below it) */
+  const ax = gin.aimX || (g.msAim ? ma.x : 0) || (inp.right ? 1 : 0) - (inp.left ? 1 : 0) || (Math.abs(tin.ax) > 0.15 ? Math.sign(tin.ax) : 0) || ((g.padAim && detected === 'pad') || g.msAim ? 0 : Math.abs(b.vx) > 25 ? Math.sign(b.vx) : 0);
   if (ax) g.side = ax;
   g.off = offMapNow(); if (g.off) { g.ok = false; g.bz = true; g.bwhy = 'You can only build on the map, not out past its edges'; g.tx = b.x + (g.side || 1) * TS * 1.5; g.ty = b.y; if (g.dx === undefined) { g.dx = g.tx; g.dy = g.ty; } return; }   // (out past the map there is only air: nothing to build on)
   if (g.it.pwr !== undefined) {   // a power-up: floating right in front of you, at the height of your ball
@@ -9397,6 +9625,7 @@ function bpTop(e) {   // (only from a real tap or key press that just happened: 
 for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend']) addEventListener(ev, bpTop, true);   // (the events that count as you doing something)
 const isUp = id => { const e = $(id); if (!e || e.classList.contains('hide')) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
 const BACK = {   // what Back does to each window: the same as its back arrow, or its X when it has no back arrow
+  tpopBack: () => $('tpop').classList.add('hide'),   /* (v287: the round's panel is a window like any other: Back, the keys and a controller close it) */
   confirm: () => { if (exitShown()) exitGo(); else $('cfNo').click(); },   // (a question: Back says no. "Leave BALLPIT.PARTY?": Back again leaves)
   ageGate: () => { if (agFrom === 'first') askExit(); else ageHide(); },   /* (v283: asked from Settings, Back just closes it) */
   codeBox: () => $('codeBox').classList.add('hide'), srvStat: () => $('srvStat').classList.add('hide'),
@@ -15261,7 +15490,7 @@ applyZoomRange(); syncUI(); applyTouchUI();
   }
 }
 if (params && params.get('test')) window.__d = { mgC, mgInp: inp, mgP: P, lists: () => ownLists(), myId: () => myId, NET, addGate, pk: { buriedAt, pkGone, allPowers, pickShared, pend: () => pickPend.size, wal: () => wallet.c, purse: () => [purseP.c, purseP.g, purseP.pre ? [purseP.pre.c, purseP.pre.g] : null, infOn() ? 1 : 0, ncOn() ? 1 : 0] }, ui: { start: () => startEdit(true), end: () => endEdit(), sel: (k, c) => uiSelect(k, c), size: v => uiResize(v), move: (k, x, y) => uiMoveBy(k, x, y), push: on => { settings.uiPush = on; relayUi(); }, rects: () => { const o = {}; for (const k in UIP) { const r = pieceRects(k)[0]; o[k] = r ? r.map(Math.round) : null; } o.feedTop = Math.round($("feed").getBoundingClientRect().top); o.lay = JSON.stringify(settings.uiL); return o; } }, mus: () => ({ moods: MUS.moods.map(m => [m.id, m.name, m.songs.length]), all: MUS.all.length, cur: MUS.cur && MUS.cur.f, name: MUS.cur && MUS.cur.n, src: MUS.el ? MUS.el.getAttribute('src') : '', paused: !MUS.el || MUS.el.paused, t: MUS.el ? MUS.el.currentTime : 0, pool: musPool().map(q => q.f), np: $('nowPlaying').textContent, sb: $('sbName').textContent, fails: MUS.fails, wired: !!MUS.node }), musSkip: d => musicSkip(d), musLoad: () => new Promise(r => { MUS.asking = 0; musicLoad(r); }), maps: { soloMk: () => soloMk(), curMk: () => curMk(), keys: () => Object.keys(solo2) }, bugLog: () => bugLog, bugWs: o => bugWs(o), netFlags: (l, o) => { lobbyOn = l; online = o; return [lobbyOn, online]; }, tBuy: id => buyItem(SHOP.find(i => i.id === id)), copySnap: () => copySnap(), sharesIn: l => sharesIn(l), notice: t => notice(t, ''), dmToast: (p, n, t) => dmToast(p, n, t), chatAdd: (n, t) => chatAdd(n, t, ''), chatLogNow: () => (chatSwitch(), chatLog.map(m => m.txt)), placingId: () => placing && placing.it ? placing.it.id : null, lvFix: () => S.lvFix, joinParty: (h, n) => joinParty(h, n), tFinish: () => finishPlacing(), myBase: () => myBase(), delTarget: (s) => delTarget(s), delThing: q => delThing(q), ws: () => ws, delThing, botsL: () => bots, localAsk, loadMap, startHosting, stopHosting, liveLinks, pinShown, ghostSpot, terrainSpot, saveWorld, respawn, addMisc, gateSpot: (s, h) => gateSpot(s, h), openPause, openLevels, openProfile, openInvites, askConfirm, openCode, openNameModal, toggleShop, toggleChat, placing: () => placing, finishPlacing, cancelPlacing, scUse: i => scUse(i), scList: () => scList().map(it => it && it.id), scCan: i => scCan(scList()[i]), canShop: () => canShop(), wallet, saveWallet, purseV, SHOP, buyItem, toggleShop, lks: () => lks, dvb: () => ({ others: [...others.values()].map(o => ({ name: o.name, dv: o.dv | 0, pub: o.pub, color: o.color, x: o.cx || o.x, y: o.cy || o.y })), devShow: !!settings.devShow, shown: devShown(), devOn: devOn(), pills: devPillN, me: S.b ? { x: S.b.x, y: S.b.y } : null }), openProfile: p => openProfile(p), mutes: () => mutes, found: a => { lpFound = a; }, lpRender, S, settings, bots, others, P, fx, tin, inp, room: () => room, sfx, SFX, AU, auWake, MUS, showWorldPop, hudTick, drawMinimap, dayPhase, toggleMmBig, party: () => party, solo2: () => solo2, online: () => online, mgCrownOf: id => mgCrownOf(id), shopIcon: id => shopIcon(id), shopName: id => (SHOP.find(i => i.id === id) || {}).name, code: v => { $('cdIn').value = v; submitCode(); return mgDevOn; }, mgDev: () => mgDevOn, bld: { buy: id => buyItem(SHOP.find(q => q.id === id)), put: (k, x, y) => placeProp(k, [x, y]), fin: () => finishPlacing(), cancel: () => cancelPlacing(true), placing: () => !!placing, ok: () => placing ? { ok: placing.ok, why: placing.bwhy || '' } : null, count: id => ownCount(SHOP.find(q => q.id === id)), lim: id => atLimit(SHOP.find(q => q.id === id)), tally: () => ownTally(), tag: () => myTag(), book: () => bookOut(), n: () => [S.bought.length, S.boughtGates.length, S.boughtMisc.length, S.boughtCps.length, S.dels.length] }, gfxWipe: () => { sprites.forEach(s => { s.width = s.width; }); return sprites.size; }, gfxN: () => sprites.size, oth: () => [...others.values()].map(o => ({ x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), n: o.name, seen: !!o.seen, dead: !!o.dead })), meB: () => ({ x: Math.round(S.b.x), y: Math.round(S.b.y), dead: S.dead, away: S.away, spawnT: S.spawnT, mode: S.mode, gate: !document.getElementById("netGate").classList.contains("hide"), paused }) };
-if (window.__d) window.__d.pad = { GP, gin, det: () => detected, placing: () => placing, pull: () => pullNow(), shop: () => shopOpen, paused: () => paused, map: () => mmBigOn, mb, set: () => settings, top: () => topWin(), home: () => inHome, kbSel: KB_SEL, kbCan, kbNav, menuBox, closeAll: () => closeAllMenus(), backTop: () => { const t = topWin(); if (t) backStep(); return t; } };   /* (v286: for tests of the controller and the menu keys) */
+if (window.__d) window.__d.pad = { GP, gin, det: () => detected, placing: () => placing, pull: () => pullNow(), shop: () => shopOpen, paused: () => paused, map: () => mmBigOn, mb, set: () => settings, top: () => topWin(), home: () => inHome, kbSel: KB_SEL, kbCan, kbNav, menuBox, OSK, CP, mouse, mAim, kbLast: () => kbLast, keysNow: () => keysNow(), mouseOn: () => mouseOn(), ctl: () => ctlWhat(), warn: () => inputWarnText(), closeAll: () => closeAllMenus(), backTop: () => { const t = topWin(); if (t) backStep(); return t; } };   /* (v286: for tests of the controller and the menu keys) */
 setNet(settings.mp ? 'offline' : 'solo');
 nameUI(); setInterval(nameUI, 20000);
 if ((resumeAfterUpdate() || (params && params.get('test') && settings.autoEnter)) && settings.name) enterGame(true); else showHome();
@@ -15382,6 +15611,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [287, 'Keyboard, mouse, touch or controller', [['pad', 'A controller now does everything: a keyboard on the screen for names and chat, and the colour picker.'], ['key', 'Keyboard alone works everywhere. Turn on "Use the mouse too" to aim and place with the pointer.'], ['gear', 'Settings, Controls: what you choose to play with stays chosen, and says in red if it is not there.'], ['check', 'Auto-detect follows what you used last: a key, a finger, or a button on a controller.']]],
   [286, 'Play with a controller', [['pad', 'Plug in a controller and press a button on it: the game finds it, and you can play with it.'], ['up', 'One stick rolls, A jumps, the other stick aims what you build. Menus and the big map work with it too.'], ['key', 'Settings, Controls: choose what every button and each stick does, and try them out.'], ['check', 'Menus work better from the keyboard: everything can be reached, Q and E change tabs.']]],
   [285, 'Taps beside a pop-up', [['eye', 'A tap beside a pop-up closes it and nothing more: it no longer also presses what was under it.']]],
   [284, 'Offline mode, your own day and night, tidier folders', [['user', 'Offline mode, in Settings, More: the whole game on this device alone, with its own saves.'], ['clock', 'Your private game can have its own day and night: set how long, and drag where morning and day end.'], ['map', 'Organize my maps is easier: maps sit under their folders, and you can move several at once.'], ['warn', 'When the rules of the game change while you play, it says so instead of changing quietly.'], ['dev', 'Dev tools: shape the public day by hand; you are asked before changing rules while people play.']]],
