@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* the very first thing the page does: nudge the game server awake (a tiny request), so by the time the menu is up it is already answering. The server is
    the built-in address, the page's own (when a game server handed it out), or the new address a moved server gave this device (see srvBase) */
-(function(){try{var h=location.hostname,b='__BUILD__',own=/^(localhost|127\.|10\.|192\.168\.|\[?::1)/.test(h)||/onrender\.com$/.test(h)||b.charAt(0)!=='_',s='';if(location.protocol==='file:')return;try{s=localStorage.getItem('ballrun4_srv')||'';}catch(e){}if(!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(s))s='';var u=s||(own?'':'https://play.ballpit.party');if(u){var l=document.createElement('link');l.rel='preconnect';l.href=u;l.crossOrigin='';document.head.appendChild(l);}fetch(u+'/version',{cache:'no-store'}).catch(function(){});}catch(e){}})();</script>
+(function(){try{var h=location.hostname,b='__BUILD__',own=/^(localhost|127\.|10\.|192\.168\.|\[?::1)/.test(h)||/onrender\.com$/.test(h)||b.charAt(0)!=='_',s='';if(location.protocol==='file:')return;try{if(localStorage.getItem('ballrun4_offmode'))return;}catch(e){}try{s=localStorage.getItem('ballrun4_srv')||'';}catch(e){}if(!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(s))s='';var u=s||(own?'':'https://play.ballpit.party');if(u){var l=document.createElement('link');l.rel='preconnect';l.href=u;l.crossOrigin='';document.head.appendChild(l);}fetch(u+'/version',{cache:'no-store'}).catch(function(){});}catch(e){}})();</script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ballpit.party">
 <title>ballpit.party</title>
@@ -287,6 +287,7 @@
   .shopitem.kb{outline:3px solid #ffd23d;outline-offset:-2px;border-radius:12px;background:rgba(255,210,61,.08)}
   #shopKeys{margin:6px 0 0;opacity:.75}
   .offsw{align-self:center}.offsw.on{background:rgba(120,170,255,.22);border-color:rgba(140,185,255,.7)}
+  #ruleCover{background:rgba(8,10,20,.72);z-index:890!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   #netGate{background:rgba(8,10,20,.72);z-index:900!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}   /* (v266: over everything, every menu and the maps too, with what is behind blurred) */.ngcard{width:min(320px,100%);display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center}.ngcard h3{margin:0;font-size:24px}.ngspin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#fff;animation:ngs .9s linear infinite}@keyframes ngs{to{transform:rotate(360deg)}}
   .overlay{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px}
   .overlay.kbfit{padding:8px 14px;overflow:auto}.overlay.kbfit > .card{max-height:100%;overflow:auto;margin:auto 0}   /* (v237: in the space above the on-screen keyboard) */
@@ -1075,6 +1076,8 @@
   #lvlModal .lvpick.detail:not(.split) .lvleft{display:none}
   #lvlModal .lvfil{margin:0 0 8px;flex:none}
   #lvlModal #lvGrid{display:flex;flex-direction:column;gap:6px;max-height:none;flex:1 1 auto;min-height:0;overflow-y:auto;padding:3px 4px 3px 3px}
+  /* (v284) a phone held sideways: the current map, the search box and the tabs took nearly all of the height and the list under them was a sliver. There the whole left side scrolls as one, and the list is as long as it needs to be */
+  @media (max-height:520px){#lvlModal .lvleft{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:8px}#lvlModal .lvleft>*{flex:none}#lvlModal #lvGrid{overflow:visible;flex:none;min-height:0;max-height:none}}
   #lvlModal .lvb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;width:100%;border:2px solid rgba(232,220,192,.35);border-radius:14px;background:#2c2644;flex:none}
   #lvlModal .lvb:hover{border-color:var(--line)}#lvlModal .lvb.hid{display:none}
   #lvlModal .lvb .lnum{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1b1726;border:2px solid rgba(232,220,192,.35);font-size:15px;font-weight:700;font-family:system-ui,sans-serif}
@@ -1393,6 +1396,8 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 #home .hbox,#home>.card{position:relative;z-index:2}
 /* v269: a private game is blue (orange read as "something is wrong"); offline is the orange one now */
 .mpseg button[data-m=priv].on{background:#4f6fd0}.mptrack i{background:#4f6fd0}body.mpriv .hplay{background:#4f6fd0}body.offl .hplay{background:#d98a2f}
+/* v284: offline mode is the game with everything that needs somebody else taken out */
+body.offmode #btnChat,body.offmode #homeSeg,body.offmode #homeFriends,body.offmode #homeFg,body.offmode #homeOnline,body.offmode #homeShare,body.offmode #pInvite,body.offmode #pShare,body.offmode #btnInviteF,body.offmode #bugBox,body.offmode .rcbox,body.offmode #chatRow,body.offmode #chatTeen,body.offmode #feed,body.offmode #tabs button[data-tab=notify],body.offmode #tabs button[data-tab=dev],body.offmode #tabs button[data-tab=friends],body.offmode #lvShare,body.offmode #autoInvRow,body.offmode #noCheatRow,body.offmode .onlyon,body:not(.offmode) .onlyoff{display:none!important}#homeGoOn.hide{display:none}#offBox{display:flex;flex-direction:column;gap:8px;margin-top:14px}#offBox h4{margin-bottom:0}
 /* v269: the main menu: no coins shown; Settings is a gear in the corner */
 #homeWallet{display:none!important}
 #homeSet{position:fixed;right:12px;top:12px;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:4;display:none;zoom:var(--uis,1)}body.home #homeSet{display:flex}
@@ -1504,7 +1509,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 .axpick{display:flex;flex-direction:column;gap:5px}.axpick button{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid rgba(232,220,192,.35);border-radius:12px;background:#2c2644;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;width:100%}.axpick button .achico{width:26px;height:26px;flex:none}.axpick button .achico svg,.axpick button .achico img{width:26px;height:26px}.axpick button span.t{flex:1;min-width:0;display:flex;flex-direction:column}.axpick button small{opacity:.75;font-size:12px;font-family:system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.axpick button.on{border-color:var(--accent)}.axpick button i{font-style:normal;font-size:12px;font-family:system-ui,sans-serif;opacity:.8;flex:none}
 .hollist .holrow.kd b::before{content:attr(data-k);font-size:11px;font-family:system-ui,sans-serif;font-weight:700;margin-right:8px;padding:1px 7px;border-radius:999px;background:rgba(255,210,61,.16);color:#ffd23d;border:1px solid rgba(255,210,61,.6);vertical-align:middle}
 #holOneArWrap{display:flex;flex-direction:column;gap:8px}#holOneArWrap.off{opacity:.45}.holcard .amsubh{margin-top:4px}.holcard .dnrow{margin:0}.holcard{gap:8px;max-height:min(92vh,820px);overflow-y:auto}#holMyBox{display:flex;flex-direction:column;gap:8px}#holMyBox.hide{display:none}#holMyBox .holall label:first-child{flex:2 1 170px}#holMyBox select{flex:1;min-width:0;height:38px;border-radius:10px;border:2px solid var(--line);background:#2c2644;color:inherit;font:inherit;font-size:15px;padding:0 6px}
-.dnrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:14px}.dnrow>span{display:flex;align-items:center;gap:8px;min-width:0}
+.dnrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:14px}.numbox{display:inline-flex;align-items:center;gap:6px;flex:none}.numbox input{width:86px;background:#120f1c;border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:5px 8px;font:inherit;font-size:16px;text-align:right}.numbox i{font-style:normal;opacity:.75;font-size:13px}.dsrow{display:flex;flex-direction:column;gap:8px;margin:6px 0}.dsrow.hide{display:none}.dsplit{position:relative;height:34px;border-radius:12px;border:2px solid rgba(232,220,192,.45);overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;margin:6px 12px}.dsplit .dsg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;overflow:hidden;white-space:nowrap}.dsplit .dsg.m{left:0;background:linear-gradient(90deg,#ff9a56,#ffd27a);color:#3a2408;border-radius:10px 0 0 10px}.dsplit .dsg.d{background:#6ec6ff;color:#0d2b45}.dsplit .dsg.n{right:0;background:linear-gradient(90deg,#4a3f86,#16142e 40%,#16142e 85%,#3a3470);color:#e8dcc0;border-radius:0 10px 10px 0}.dsplit .dsh{position:absolute;top:-7px;width:22px;height:44px;margin-left:-11px;border-radius:9px;background:#fff7dc;border:3px solid #241a05;box-shadow:0 2px 0 rgba(0,0,0,.35);padding:0;cursor:ew-resize;touch-action:none}.dsplit .dsh:focus-visible{outline:3px solid var(--accent,#ffd23d);outline-offset:2px}.dsplit.lock .dsh{background:#cfc6ad}.dstx{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}.dstx b{font-weight:800}.dsreal{margin:0}.dnrow>span{display:flex;align-items:center;gap:8px;min-width:0}
 .dnrow select{flex:0 1 200px;min-width:0;width:50%;height:40px;border-radius:12px;border:2px solid var(--line);background:#2c2644;color:inherit;font:inherit;font-size:15px;padding:0 8px}
 .dnsl{padding:8px 12px 6px;border:2px solid rgba(232,220,192,.35);border-radius:14px;background:#2c2644;margin:6px 0}.dnsl.chg{border-color:var(--accent)}
 .dnslh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}.dnslh>span{display:flex;align-items:center;gap:8px;min-width:0}.dnslh b{font-variant-numeric:tabular-nums;white-space:nowrap}.dnsl.chg .dnslh b{color:var(--accent)}
@@ -1540,9 +1545,27 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 .orgbody{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;flex:1;margin-top:8px;padding:2px 4px 2px 2px;overscroll-behavior:contain}
 .orgbody .orgh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#58d68d;margin:8px 4px 0}.orgbody .orgh:first-child{margin-top:0}
 .orgbody .orgrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:2px solid rgba(232,220,192,.35);border-radius:14px;background:#2c2644;flex:none}.orgbody .orgrow.fold{border-style:dashed}
-.orgbody .ot{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.orgbody .ot b{font-weight:400;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.orgbody .ot small{font-size:12px;opacity:.8;font-family:system-ui,sans-serif}
+.orgbody .ot,.orgto .ot{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}.orgbody .ot b,.orgto .ot b{font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.orgbody .ot small,.orgto .ot small{font-size:12.5px;opacity:.8;font-family:system-ui,sans-serif}.orgbody .orgrow.fold{border-style:solid;border-color:rgba(88,214,141,.55);background:#1f2d2a;margin-top:10px;position:sticky;top:0;z-index:1}.orgbody .orgrow.fold:first-child{margin-top:0}.orgbody .orgrow.fold>svg{width:22px;height:22px;flex:none;color:#58d68d}.orgbody .orgrow.map{margin-left:14px;cursor:pointer}.orgbody .orgrow.map.sel{border-color:var(--accent,#ffd23d);background:#3a3154}.orgbody .orgrow.map input{width:24px;height:24px;flex:none;accent-color:#ffd23d;margin:0}.orgbody .orgmv{flex:none;display:inline-flex;align-items:center;gap:5px}.orgbody .orgmv svg{width:16px;height:16px}.orgbody .orgempty{margin-left:14px;font-size:13px}.orgfoot{flex-wrap:wrap}.orgfoot #orgMove{order:-1;flex:1 1 100%}.orgfoot #orgMove.hide{display:none}#orgPick{z-index:16;background:rgba(10,8,16,.6)}.orgpickcard{max-height:min(86vh,640px);display:flex;flex-direction:column}.orgpickl{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;margin-top:8px;padding:2px}.orgto{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;width:100%}.orgto>svg{width:22px;height:22px;flex:none}.orgto>i{font-style:normal;font-size:12px;opacity:.8;flex:none}.orgto.here{opacity:.6}
 .orgbody select{flex:none;max-width:46%;height:38px;border-radius:10px;border:2px solid var(--line);background:#1b1726;color:inherit;font:inherit;font-size:14px;padding:0 6px}
 .orgbody .lvnone{padding:8px 10px;font-size:13px;opacity:.75;border:1.5px dashed rgba(232,220,192,.3);border-radius:10px}
+/* v284: the map picker on a phone held sideways. The list used to be a sliver: the title, the current map's card, the search box, two rows of tabs and a Play bar across
+   the whole window took nearly all of a 340-px-high screen. Now everything above the list is small, the tabs are one row, and with two columns the list has the whole left
+   side from top to bottom (Play sits under the map's page on the right); with one column the current map and the search box share a row */
+@media (max-height:520px) and (orientation:landscape){
+  #lvlModal .lvpick{gap:4px;padding-top:6px;padding-bottom:6px}#lvlModal .lvpick .chead h3{font-size:17px}#lvlModal .lvpick .chead .xbtn,#lvlModal .lvpick .chead .dmback{width:32px;height:32px;min-width:32px;min-height:32px}
+  #lvlModal .lvpick.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px;row-gap:4px}
+  #lvlModal .lvpick.split .chead{grid-column:1/-1}#lvlModal .lvpick.split .lvl{display:contents}
+  #lvlModal .lvpick.split .lvleft{grid-column:1;grid-row:2/4;min-height:0;padding-right:10px}#lvlModal .lvpick.split .lvright{grid-column:2;grid-row:2}#lvlModal .lvpick.split .lvfoot{grid-column:2;grid-row:3;margin:0}
+  #lvlModal .lvpicked{margin:0 0 4px;padding:0 2px 5px;gap:2px}#lvlModal .lvpicked .lvpkh{font-size:10px;margin:0 4px}#lvlModal .lvpicked .lvpkh:nth-child(n+3),#lvlModal .lvpicked .lvsel2{display:none}
+  #lvlModal .lvfind{height:32px;margin:0 0 4px;padding:0 8px}#lvlModal .lvfind input{font-size:14px}
+  #lvlModal .lvfil{flex-wrap:nowrap;gap:4px;margin-bottom:4px}#lvlModal .lvfil button{flex:1 1 auto;min-width:0;justify-content:center;padding:2px 6px;font-size:12px}#lvlModal .lvfil button svg,#lvlModal .lvfil button .k{display:none}
+  #lvlModal .lvfoot #lvOk{padding:5px;font-size:16px}
+  /* rows: one line each (the name, then its kind; the coloured dots are left out), so four or five show at once */
+  #lvlModal .lvb{padding:3px 8px;gap:8px;min-height:0}#lvlModal .lvb .lt{flex-direction:row;align-items:center;gap:8px;min-width:0}#lvlModal .lvb .nm{font-size:15px;min-width:0}#lvlModal .lvb .dots i{display:none}#lvlModal .lvb .dots{flex:none}#lvlModal .lvb .lnum{font-size:12px;padding:1px 6px;min-width:0;height:auto}#lvlModal .lvb .lnum.cl{width:26px;height:26px;padding:0}
+  #lvlModal #lvGrid{gap:4px}#lvGrid button.lvhead{padding:4px 10px;margin:6px 0 3px;font-size:12px}#lvGrid button.lvhead:first-child{margin-top:0}
+  #lvlModal .lvpick:not(.split) .lvleft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-content:start}
+  #lvlModal .lvpick:not(.split) .lvleft>*{grid-column:1/-1}#lvlModal .lvpick:not(.split) #lvPicked:not(.hide){grid-column:1;margin:0;border-bottom:0;padding-bottom:4px}#lvlModal .lvpick:not(.split) #lvPicked:not(.hide)+#lvFindBox{grid-column:2;align-self:end;margin-bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -1556,7 +1579,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 283; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 284; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1674,11 +1697,12 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
     try { Promise.all([navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }) : 0, window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k2) { return caches.delete(k2); })); }) : 0]).then(go, go); } catch (e) { go(); }
     setTimeout(go, 2500); return true;
   };
+  var offV = false; try { offV = !!localStorage.getItem('ballrun4_offmode'); } catch (e) {}   /* (v284: offline mode asks nobody anything, not even whether there is a newer version) */
   try {   // is there a newer copy of the game on the website than the one that just opened? (the page itself says which version it is)
-    fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /GAME_V = (\d+)/.exec(t || ''); if (m && +m[1] > GAME_V) wipe('site'); }).catch(function () {});
+    if (!offV) fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /GAME_V = (\d+)/.exec(t || ''); if (m && +m[1] > GAME_V) wipe('site'); }).catch(function () {});
   } catch (e) {}
   try {
-    fetch('/version?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+    (offV ? Promise.resolve(null) : fetch('/version?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })).then(function (v) {
       clearTimeout(give); if (!v || !v.build) { fill(40); return; }
       fill(35);
       if (v.home && v.home.replace(/\/$/, '') !== location.origin && !/^(localhost|127\.)/.test(location.hostname)) { msg('Taking you to the newest address…'); fill(60); window.__toBase(function () { location.replace(v.home.replace(/\/$/, '') + location.pathname + location.search + location.hash); }); return; }
@@ -2111,6 +2135,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <div class="lvmode">
         <div class="row todrow"><span data-ic="clock"></span><div id="selTod"></div></div>
         <div class="small dim" id="todDesc"></div>
+        <div id="todCycBox" class="dsrow hide"><label class="dnrow"><span>A whole day and night lasts</span><span class="numbox"><input id="todLen" type="number" min="1" max="1440" step="1" inputmode="numeric" aria-label="Minutes in a whole day and night"><i>minutes</i></span></label><div class="dsplit" id="todSplit"></div><div class="small dstx" id="todSplitTx"></div><label class="sw2 dsreal"><span class="ti"><span><b>A realistic day</b><small>Morning, day and night as long as they really are</small></span></span><input type="checkbox" id="todReal"><i></i></label></div>
         <div class="row todrow hide"><span data-ic="flag"></span><div id="selFin"></div><label class="sw2 finroll" id="lvRollRow" title="Draw a new finish spot every time a game starts"><span>New each game</span><input type="checkbox" id="lvRoll"><i></i></label></div>
         <div class="row todrow hide"><span data-ic="dice"></span><div id="selMgn"></div></div>
         <div class="row todrow hide"><span data-ic="map"></span><div id="selMgs"></div><label class="sw2 finroll" id="mgRollRow" title="Draw the random mini games again every time a game starts"><span>New each game</span><input type="checkbox" id="mgRoll"><i></i></label></div>
@@ -2253,7 +2278,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
           <div class="dep sub" id="pmDayDep"><div>
             <label class="dnrow" id="pmHourRow"><span id="pmHourL">What time</span><select id="pmHour"><option value="0">12 AM</option><option value="1">1 AM</option><option value="2">2 AM</option><option value="3">3 AM</option><option value="4">4 AM</option><option value="5">5 AM</option><option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option><option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option><option value="12">12 PM</option><option value="13">1 PM</option><option value="14">2 PM</option><option value="15">3 PM</option><option value="16">4 PM</option><option value="17">5 PM</option><option value="18">6 PM</option><option value="19">7 PM</option><option value="20">8 PM</option><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option></select></label>
             <label class="dnrow" id="pmCycRow"><span>Days and nights in a map</span><select id="pmCyc"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="12">12</option><option value="24">24</option></select></label>
-            <label class="dnrow" id="pmLenRow"><span>A whole day and night lasts</span><select id="pmLen"><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">An hour and a half</option><option value="120">2 hours</option><option value="180">3 hours (one map)</option><option value="360">6 hours</option><option value="720">12 hours</option><option value="1440">24 hours</option></select></label>
+            <label class="dnrow" id="pmLenRow"><span>A whole day and night lasts</span><span class="numbox"><input id="pmLen" type="number" min="1" max="1440" step="1" inputmode="numeric" aria-label="Minutes in a whole day and night"><i>minutes</i></span></label>
+            <div id="pmSplitRow" class="dsrow"><div class="dsplit" id="pmSplit"></div><div class="small dstx" id="pmSplitTx"></div><label class="sw2 dsreal"><span class="ti"><span><b>A realistic day</b><small>Morning, day and night as long as they really are</small></span></span><input type="checkbox" id="pmReal"><i></i></label></div>
           </div></div>
           <div class="small dim" id="pmDayNote"></div>
         </div>
@@ -2389,6 +2415,12 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       </div>
       <h4><span data-ic="map"></span> Your maps</h4>
       <button class="btn full" id="btnOrgMaps" type="button"><span data-ic="edit"></span>Organize my maps</button>
+      <div id="offBox"><h4><span data-ic="user"></span> <span id="offH">Offline mode</span></h4>
+        <div class="small dim" id="offNoteTx"></div>
+        <button class="btn full" id="btnOffGo" type="button"><span data-ic="user"></span><span id="btnOffGoT">Go to offline mode</span></button>
+        <label class="sw2 ic2 onlyon"><span class="ti"><span data-ic="warn"></span><span><b>Offer offline play when there is no connection</b><small>The "game is down" screen gets a Play offline button beside Try again</small></span></span><input type="checkbox" id="setOffOffer"><i></i></label>
+        <label class="sw2 ic2 onlyoff"><span class="ti"><span data-ic="bell"></span><span><b>Tell me when I can go online again</b><small>Once, if you came here because there was no connection</small></span></span><input type="checkbox" id="setOffNote"><i></i></label>
+        <label class="sw2 ic2 onlyoff"><span class="ti"><span data-ic="globe"></span><span><b>A Go online button on the main menu</b><small>Off: going online is only here in Settings</small></span></span><input type="checkbox" id="setOffHome"><i></i></label></div>
       <div class="bkbox"><h4><span data-ic="install"></span>Backup</h4>
         <div class="small">Everything on this device in one file: your profile, friends, settings and maps. Load it here or on another device to get it all back.</div>
         <div class="bkrow"><button class="btn" id="btnExport" type="button"><span data-ic="down"></span>Save a backup</button><button class="btn" id="btnImport" type="button"><span data-ic="up"></span>Load a backup</button></div>
@@ -2419,7 +2451,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
       <button id="homeLvl" class="btn lvrow" type="button"></button>
       <button id="homePlay" class="hplay" type="button">Play</button>
       <div id="homeFg" class="hide" aria-live="polite"><div class="fgh"><span data-ic="lock"></span> Friends' private games</div><div id="homeFgList"></div></div>
-      <div class="hbtns"><button class="btn" id="homeLook" type="button"><span data-ic="user"></span>Customize</button><button class="btn" id="homeFriends" type="button"><span data-ic="users"></span>Friends<span class="hbadge hide" id="homeFrN"></span></button><button class="btn" id="homeAch" type="button"><span data-ic="trophy"></span>Achievements</button><button class="btn" id="homeWn" type="button"><span data-ic="spark"></span>What's new</button></div>
+      <div class="hbtns"><button class="btn" id="homeLook" type="button"><span data-ic="user"></span>Customize</button><button class="btn" id="homeFriends" type="button"><span data-ic="users"></span>Friends<span class="hbadge hide" id="homeFrN"></span></button><button class="btn" id="homeAch" type="button"><span data-ic="trophy"></span>Achievements</button><button class="btn" id="homeWn" type="button"><span data-ic="spark"></span>What's new</button><button class="btn hide" id="homeGoOn" type="button"><span data-ic="globe"></span>Go online</button></div>
       <div class="hbtns"><button class="btn hide" id="homeInstall" type="button"><span data-ic="install"></span>Install the app</button></div>
     </div>
     <div class="small dim" id="homeOnline"></div>
@@ -2432,8 +2464,9 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   <h3 id="hgTitle">Connecting to the server…</h3>
   <div class="hgsub" id="hgSub">Friends, chats and your games all need it. This only takes a moment.</div>
   <div class="hgbtns hide" id="hgBtns"><button id="hgRetry" class="btn prim" type="button"><svg class="ic"><use href="#i-reset"/></svg>Try again</button><button id="hgOff" class="btn" type="button"><svg class="ic"><use href="#i-user"/></svg>Play offline</button></div>
-  <div class="hgsub hide" id="hgOffNote">Offline: the starting maps, just you and bots, saved on this device.</div>
+  <div class="hgsub hide" id="hgOffNote">Offline mode: every map, just you, saved on this device. Your online game is not touched, and Go online brings it back.</div>
 </div><button class="ldtip" id="hgTipBox" type="button" title="Next tip"><b>Tip</b><span id="hgTip"></span></button></div>
+<div id="ruleCover" class="overlay hide" role="status" aria-live="polite"><div class="card ngcard"><div class="ngspin" aria-hidden="true"></div><h3 id="rcTitle">The game's rules were updated</h3><div class="small" id="rcSub">Carrying on in a moment.</div></div></div>
 <div id="netGate" class="overlay hide" role="alertdialog" aria-live="polite" aria-labelledby="ngTitle"><div class="card ngcard">
   <div class="ngspin" aria-hidden="true"></div>
   <h3 id="ngTitle">Connecting</h3>
@@ -2588,7 +2621,11 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   <div class="chead"><h3 id="orgTitle">Organize my maps</h3><button id="orgX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div class="small dim" id="orgSub"></div>
   <div class="orgbody" id="orgBody"></div>
-  <div class="btns"><button id="orgNew" type="button"><svg class="ic"><use href="#i-plus"/></svg><span>New folder</span></button><button id="orgDone" type="button" class="go">Done</button></div>
+  <div class="btns orgfoot"><button id="orgNew" type="button"><svg class="ic"><use href="#i-plus"/></svg><span>New folder</span></button><button id="orgMove" type="button" class="prim hide"><svg class="ic"><use href="#i-right"/></svg><span>Move to…</span></button><button id="orgDone" type="button" class="go">Done</button></div>
+</div></div>
+<div id="orgPick" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="orgPickT"><div class="card nfcard orgpickcard">
+  <div class="chead"><h3 id="orgPickT"></h3><button id="orgPickX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="orgpickl" id="orgPickL"></div>
 </div></div>
 <div id="devWin" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="devWinT"><div class="card nfcard dwcard">
   <div class="chead"><h3 id="devWinT"></h3><span id="devSaved" class="dwsaved" role="status" aria-live="polite"></span><button id="devWinX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
@@ -2818,8 +2855,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=283"></script>
-<script src="physics.js?v=283"></script>
+<script src="maps.js?v=284"></script>
+<script src="physics.js?v=284"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -2864,7 +2901,7 @@ function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight',
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
     tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
-    minimap: true, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, tod: 'live', vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
+    minimap: true, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
     beacon: true, fallWarn: true, sfx: true, amb: true, ambVol: 0.7, sfxVol: 0.7, music: 'random', musicVol: 0.5,
@@ -2906,6 +2943,13 @@ let devShSrv = 0;   // (the server shows this player's Dev badge to others right
 const devShown = () => devOn() && settings.devShow && devShSrv ? (devShSrv === 2 ? 2 : 1) : 0;   /* (0 none, 1 'Dev', 2 'Dev K') */
 const dshWant = () => !(devOn() && settings.devShow) ? 0 : settings.devK && typeof king === 'function' && king() ? 2 : 1;
 try { const o = JSON.parse(localStorage.getItem('ballrun4') || 'null'); if (o && typeof o === 'object') Object.assign(settings, o); } catch (e) {}
+/* (v284) offline mode: the whole game on this device alone, as its own version of the app. ballrun4_offmode is 'me' (chosen in Settings, More) or 'net'
+   (taken from the no-connection screen); while it is set the game never connects to anything: no server, no chat, no friends, no public world, no giving.
+   It has its own maps and money (the offline stores, as ever), so nothing of the online game is touched, and going online again finds it all as it was.
+   ballrun4_offprev remembers whether you were in the public or the private game. Settings (controls, looks, sound) are the same in both */
+let OFFMODE = (() => { try { const v = localStorage.getItem('ballrun4_offmode'); return v === 'me' || v === 'net' ? v : ''; } catch (e) { return ''; } })();
+const offMode = () => !!OFFMODE;
+try { if (OFFMODE) document.body.classList.add('offmode'); } catch (e) {}
 function normalize() {
   const d = defaults();
   settings.name = typeof P !== 'undefined' && P.nameClean ? P.nameClean(settings.name) : String(settings.name == null ? '' : settings.name).replace(NAME_BAD, '').slice(0, 12);
@@ -2937,7 +2981,8 @@ function normalize() {
   for (const key of ['lvSave', 'lvSaveO']) { const o = {}; if (settings[key] && typeof settings[key] === 'object') for (const k in settings[key]) if (/^\d+$/.test(k)) o[k] = settings[key][k] ? 1 : 0; settings[key] = o; }   // (v235: 1 saved state, 0 continuous; a level not in here has saved state)   // (private and offline levels each keep their own saved states)
   if (settings.unl != null) settings.unl = !!settings.unl;   // the game settings: the same on every level of yours, and kept for your next game (left unset, they are worked out from how your levels were set before)
   { const f = settings.fin; settings.fin = f && typeof f === 'object' && !Array.isArray(f) ? { k: f.k === 'r' ? 'r' : Math.max(0, Math.min(3, f.k | 0)), roll: f.roll ? 1 : 0 } : null; }
-  settings.offline = false;   // the game always starts on the server: offline is only offered when the server cannot be reached
+  settings.offline = offMode();   // the game always starts on the server, unless this device is in offline mode (v284)
+  if (offMode()) settings.mp = false;
   { const q = settings.nQuiet && typeof settings.nQuiet === 'object' ? settings.nQuiet : {}, ok = v => Number.isInteger(v) && v >= 0 && v <= 1439; settings.nQuiet = { on: !!q.on, a: ok(q.a) ? q.a : 1320, b: ok(q.b) ? q.b : 420 }; }
   settings.nOff = Array.isArray(settings.nOff) ? settings.nOff.filter(x => /^[0-9a-f]{16}$/.test(x)).slice(0, 500) : [];
   settings.nMsgOff = Array.isArray(settings.nMsgOff) ? settings.nMsgOff.filter(x => /^[0-9a-f]{16}$/.test(x)).slice(0, 500) : [];
@@ -2946,7 +2991,8 @@ function normalize() {
   settings.keys = cleanKeys(settings.keys);
   if (!(/^\d+$/.test(String(settings.soloMap)) && +settings.soloMap < 1000000 + BallMaps.SEEDS)) settings.soloMap = '0';   /* (v263: keys of seeds go up to 2,000,000) */ settings.soloMap = String(settings.soloMap);   // (v235: a saved map's key too: level + count x n. soloMk() falls back to its level if that map is gone)
   settings.finArrow = settings.finArrow !== false; delete settings.finMode;
-  if (['live', 'morning', 'midday', 'night'].indexOf(settings.tod) < 0) settings.tod = 'live';
+  if (['live', 'morning', 'midday', 'night', 'cycle'].indexOf(settings.tod) < 0) settings.tod = 'live';
+  settings.dayLen = Math.max(1, Math.min(1440, Math.round(+settings.dayLen) || 20)); { const s = settings.daySp, a = Array.isArray(s) ? +s[0] : NaN, b = Array.isArray(s) ? +s[1] : NaN; settings.daySp = a >= 0.02 && b <= 0.98 && b >= a + 0.02 ? [a, b] : [0.1333, 0.4917]; } settings.dayReal = settings.dayReal !== false;   /* (v284: a private game's own day and night) */
   settings.botFill = Math.max(2, Math.min(20, Math.round(+settings.botFill) || 12));   // (how full the host wants their private world: players and bots together)
   settings.scN = Math.max(2, Math.min(5, Math.round(+settings.scN) || 3)); settings.sc = [0, 1, 2, 3, 4].map(i => { const v = Array.isArray(settings.sc) ? settings.sc[i] : null; return typeof v === 'string' && v.length < 16 ? v : null; });   // (the three build shortcuts: which item each holds)
   settings.jkN = Number.isInteger(settings.jkN) && settings.jkN >= 0 && settings.jkN <= 5 ? settings.jkN : -1; delete settings.jkL;   // (v248: jackpots on your levels, 0 to 5, or -1: 1 to 5 by the map)
@@ -3903,7 +3949,7 @@ function startTransition(slot, next) {
 let placing = null;   // the item you are building right now (a ghost that follows you until you tap Place)
 let inHome = true, paused = false;   // the main screen is up: nothing in the game listens to the keyboard or the touch controls
 const typing = () => { const a = document.activeElement; return a && ((a.tagName === 'INPUT' && (a.type === 'text' || a.type === 'password')) || a.tagName === 'TEXTAREA') && !a.readOnly; };   /* (v283: and the parent's password boxes) */
-const blocked = () => gateHeld() || holDueNow() || !$('netGate').classList.contains('hide') || !$('holGift').classList.contains('hide') || !$('ageGate').classList.contains('hide') || !$('shIn').classList.contains('hide') || !$('intro').classList.contains('hide') || inHome || paused || !$('emoPop').classList.contains('hide') || !$('shopPop').classList.contains('hide') || !$('codeModal').classList.contains('hide') || !$('profModal').classList.contains('hide') || !$('lvlModal').classList.contains('hide') || !$('msModal').classList.contains('hide') || !$('invModal').classList.contains('hide') || !$('confirm').classList.contains('hide') || !$('admModal').classList.contains('hide') || !$('mmbig').classList.contains('hide') || typing() || editMode;
+const blocked = () => gateHeld() || holDueNow() || !$('netGate').classList.contains('hide') || !$('ruleCover').classList.contains('hide') || !$('holGift').classList.contains('hide') || !$('ageGate').classList.contains('hide') || !$('shIn').classList.contains('hide') || !$('intro').classList.contains('hide') || inHome || paused || !$('emoPop').classList.contains('hide') || !$('shopPop').classList.contains('hide') || !$('codeModal').classList.contains('hide') || !$('profModal').classList.contains('hide') || !$('lvlModal').classList.contains('hide') || !$('msModal').classList.contains('hide') || !$('invModal').classList.contains('hide') || !$('confirm').classList.contains('hide') || !$('admModal').classList.contains('hide') || !$('mmbig').classList.contains('hide') || typing() || editMode;
 
 const gateHeld = () => { try { return gateOn; } catch (e) { return false; } };
 const holDueNow = () => { try { return holDue(); } catch (e) { return false; } };
@@ -5009,6 +5055,7 @@ const KB_BOXES = ['ageGate', 'holGift', 'welMsg', 'wnModal', 'orgModal', 'picPic
 addEventListener('pointerdown', () => { if (kbBox) { document.querySelectorAll('.kbf').forEach(x => x.classList.remove('kbf')); kbBox = null; } }, true);
 addEventListener('keydown', e => {
   if (keyCapture || typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^Arrow/.test(e.key) && document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('dsh')) return;   /* (v284: a handle of the day's bar has the focus: the arrow keys move it) */
   const has = (a) => (settings.keys[a] || []).indexOf(e.code) >= 0, eat = () => { e.preventDefault(); e.stopPropagation(); };
   { const L = document.querySelector('body > .csel-list');   // an open drop-down: up and down walk its lines, Enter picks
     if (L) { const its = [...L.children], c = e.code, up = mk('mup', c), dn = mk('mdown', c); let i = its.findIndex(x => x.classList.contains('kbf')); if (i < 0) i = its.findIndex(x => x.classList.contains('on'));
@@ -5767,9 +5814,17 @@ function applyUi() { const k = Math.round(uiScaleNow() * 100) / 100, st = docume
 addEventListener('resize', applyUi);
 const selMouse = makeSelect($('selMouse'), Object.keys(MOUSE).map(k => ({ v: k, label: MOUSE[k][0] })), v => { settings.mouseMove = v; save(); $('mouseDesc').textContent = MOUSE[v][1]; });
 const selVs = makeSelect($('selVs'), Object.keys(VSS).map(k => ({ v: k, label: VSS[k][0] })), v => { settings.vs = v; save(); applyVs(); $('vsDesc').textContent = VSS[v][1]; });
-const TODS = { live: 'Follows the real clock, like the public world.', morning: 'It is always morning in your private world.', midday: 'It is always midday in your private world.', night: 'It is always night in your private world.' };
-const selTod = makeSelect($('selTod'), [{ v: 'live', label: 'Time of day: Live' }, { v: 'morning', label: 'Time of day: Morning' }, { v: 'midday', label: 'Time of day: Midday' }, { v: 'night', label: 'Time of day: Night' }],
-  v => { settings.tod = v; save(); $('todDesc').textContent = TODS[v]; });
+const TODS = { live: 'Follows the real clock, like the public world.', morning: 'It is always morning in your private world.', midday: 'It is always midday in your private world.', night: 'It is always night in your private world.', cycle: 'Your own day and night, as long as you like, in the shape you like. Friends in your game see the same sky.' };
+/* (v284) a private game's own day: how long a whole day and night lasts, and its shape (the two-handle bar: morning, day, night), or a realistic day's shape.
+   The maker's choice is a rule of the game (dy, sent like the others), so guests see the same sky; todRender / todSend come once the page's later code is there */
+let todSp = null;
+function todRender() { try { const cyc = settings.tod === 'cycle'; $('todCycBox').classList.toggle('hide', !cyc); if (!cyc) return; if (!todSp) todSp = makeSplit($('todSplit'), (a, b, done) => { settings.dayReal = false; $('todReal').checked = false; settings.daySp = [a, b]; splitTx($('todSplitTx'), a, b, settings.dayLen); if (done) { save(); todSend(); } });
+  const sp = settings.dayReal ? P.SPLIT_REAL : settings.daySp; if (document.activeElement !== $('todLen')) $('todLen').value = String(settings.dayLen); $('todReal').checked = !!settings.dayReal; todSp.set(sp[0], sp[1]); splitTx($('todSplitTx'), sp[0], sp[1], settings.dayLen); } catch (e) {} }
+function todSend() { try { rulesSend(); } catch (e) {} }
+const selTod = makeSelect($('selTod'), [{ v: 'live', label: 'Time of day: Live' }, { v: 'morning', label: 'Time of day: Morning' }, { v: 'midday', label: 'Time of day: Midday' }, { v: 'night', label: 'Time of day: Night' }, { v: 'cycle', label: 'Time of day: My own day and night' }],
+  v => { settings.tod = v; save(); $('todDesc').textContent = TODS[v]; todRender(); todSend(); });
+$('todLen').addEventListener('change', () => { settings.dayLen = Math.max(1, Math.min(1440, Math.round(+$('todLen').value) || 20)); $('todLen').value = String(settings.dayLen); save(); todRender(); todSend(); });
+$('todReal').addEventListener('change', () => { settings.dayReal = $('todReal').checked; if (!settings.dayReal && todSp) settings.daySp = todSp.get(); save(); todRender(); todSend(); });
 /* (v278) music: Random (every song), or only the moods you pick. The moods are whatever folders the game's music has: nothing is listed here by hand */
 const selMusic = makeSelect($('selMusic'), [{ v: 'random', label: 'Random: every song' }, { v: 'moods', label: 'Only the moods I pick' }],
   v => { settings.music = v; save(); musicUI(); if (!AU.ctx) auInit(); musicStart(); auVol(); });
@@ -5839,13 +5894,13 @@ function buildLook() {
 }
 function syncUI() {
   nameUI();
-  [['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
+  [['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setOffOffer', 'offOffer'], ['setOffNote', 'offNote'], ['setOffHome', 'offHome'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
     ['setMinimap', 'minimap'], ['setMmPlayers', 'mmPlayers'], ['setMmBots', 'mmBots'], ['setDeathMark', 'deathMark'], ['setFs', 'fs'], ['setAnnounce', 'announce'], ['setJoinMsg', 'joinMsg'], ['setNotify', 'notify'], ['setNFriends', 'nFriends'], ['setNMsgs', 'nMsgs'], ['setNRequests', 'nRequests'], ['setNInvites', 'nInvites'], ['setNMaps', 'nMaps'], ['setNShares', 'nShares'], ['setNJoins', 'nJoins'], ['setNGifts', 'nGifts'], ['setNBugFix', 'nBugFix'], ['setNBugNew', 'nBugNew'],
     ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
     .forEach(p => { $(p[0]).checked = settings[p[1]]; });
   if (settings.ownGlow === undefined) settings.ownGlow = true; $('setOwnGlow').checked = settings.ownGlow !== false; ownGlowShow();
   layoutCorner(); selMouse.set(settings.mouseMove); $('mouseDesc').textContent = MOUSE[settings.mouseMove][1]; applyUi();
-  boostWayRender(); selInput.set(settings.inputMode); selScheme.set(settings.scheme); selPreset.set(curPreset()); selMusic.set(settings.music); selTod.set(settings.tod); selVs.set(settings.vs); $('vsDesc').textContent = (VSS[settings.vs] || VSS.classic)[1]; $('todDesc').textContent = TODS[settings.tod];
+  boostWayRender(); selInput.set(settings.inputMode); selScheme.set(settings.scheme); selPreset.set(curPreset()); selMusic.set(settings.music); selTod.set(settings.tod); todRender(); selVs.set(settings.vs); $('vsDesc').textContent = (VSS[settings.vs] || VSS.classic)[1]; $('todDesc').textContent = TODS[settings.tod];
   $('schemeDesc').textContent = SCHEMES[settings.scheme].desc; musicUI(); try { if (Date.now() - MUS.at > 30000) musicLoad(); } catch (e) {}   /* (settings opened: is there a new mood or song?) */
   $('setSfxVol').value = settings.sfxVol; $('setAmbVol').value = settings.ambVol === undefined ? 0.7 : settings.ambVol; $('setMusicVol').value = settings.musicVol; $('setBotMax').value = settings.botMaxOff; $('botMaxVal').textContent = settings.botMaxOff; botFillShow();
   buildKeys();
@@ -5875,6 +5930,7 @@ bindToggle('setMinimap', 'minimap', () => { applyMmVisibility(); });
 bindToggle('setBotsOff', 'botsOff', () => applyDeps()); bindToggle('setFamily', 'family', () => { if (settings.teen && !settings.family) { settings.family = true; $('setFamily').checked = true; save(); } try { shopRender(); } catch (e) {} }); bindToggle('setMyName', 'myName'); bindToggle('setBaseArrow', 'baseArrow'); bindToggle('setBaseBig', 'baseBig'); bindToggle('setBaseShow', 'baseShow', () => applyDeps()); bindToggle('setBaseOthers', 'baseOthers', () => applyDeps()); function scNShow() { const n = Math.max(2, Math.min(5, settings.scN | 0 || 3)); if (scNSel) scNSel.set(n); }
 var scNSel = makeSelect($('scNSel'), [2, 3, 4, 5].map(n => ({ v: n, label: n + ' shortcuts' })), v => { settings.scN = v; save(); sfx('ui'); scNShow(); buildKeys(); });   // (v234: the game's own drop-down)
 scNShow();
+bindToggle('setOffOffer', 'offOffer', () => { try { gateRender(); } catch (e) {} }); bindToggle('setOffNote', 'offNote'); bindToggle('setOffHome', 'offHome', () => { try { offUI(); } catch (e) {} });   /* (v284: offline mode) */
 bindToggle('setScOn', 'scOn', () => { applyDeps(); buildKeys(); if (!settings.scOn && typeof scRingClose === 'function') scRingClose(); if (typeof shopOpen !== 'undefined' && shopOpen) shopRender(); }); bindToggle('setBaseBigAll', 'baseBigAll'); bindToggle('setMapNames', 'mapNames'); bindToggle('setBallTimers', 'ballTimers', () => applyDeps()); bindToggle('setBtnTimers', 'btnTimers', () => { S.tjq = S.tjjq = S.tbq = -1; }); bindToggle('setBarTimers', 'barTimers', () => { try { actSig = ''; actBar(); } catch (e) {} }); bindToggle('setChuteShow', 'chuteShow'); bindToggle('setLeavePriv', 'leaveAskPriv'); bindToggle('setLeavePub', 'leaveAskPub'); document.body.classList.toggle('nofeed', settings.feedOn === false); bindToggle('setPopMsgs', 'popMsgs', () => { if (!settings.popMsgs) { $('notice').className = ''; $('worldpop').classList.add('hide'); $('dmToast').classList.add('hide'); } }); bindToggle('setFeedOn', 'feedOn', () => document.body.classList.toggle('nofeed', settings.feedOn === false)); bindToggle('setMusicOn', 'musicOn', () => { applyDeps(); if (!AU.ctx) auInit(); musicStart(); auVol(); }); bindToggle('setBotChat', 'botChat'); bindToggle('setBotAnn', 'botAnnounce'); bindToggle('setBotCrown', 'botCrowns'); bindToggle('setMmBigP', 'mmBigP'); bindToggle('setMmBigB', 'mmBigB'); bindToggle('setBots', 'botsPriv', () => { applyDeps(); if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'bots', on: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0 })); } catch (e) {} } });
 bindToggle('setBoost', 'boost', () => { applyTouchUI(); }); bindToggle('setBoostAuto', 'boostAuto', () => { applyTouchUI(); applyDeps(); }); bindToggle('setBoostBtn', 'boostBtn', () => { settings.boostPull = !settings.boostBtn; $('setBoostPull').checked = settings.boostPull; save(); applyTouchUI(); });   /* (a button, or pull farther: one or the other) */ bindToggle('setShopBtn', 'shopBtn', () => { applyTouchUI(); applyDeps(); }); bindToggle('setShopBoth', 'shopBoth', () => applyTouchUI()); bindToggle('setBoostPull', 'boostPull', () => { settings.boostBtn = !settings.boostPull; $('setBoostBtn').checked = settings.boostBtn; save(); applyTouchUI(); }); bindToggle('setSuperBtn', 'superBtn', () => { applyTouchUI(); }); bindToggle('setJoy', 'joy', () => joyUpdate());
 bindToggle('setSfx', 'sfx', () => { auVol(); if (settings.sfx) sfx('on'); }); bindToggle('setAmb', 'amb', () => { applyDeps(); auVol(); }); $('setAmbVol').oninput = () => { settings.ambVol = +$('setAmbVol').value; save(); auVol(); }; $('setSfxVol').oninput = () => { settings.sfxVol = +$('setSfxVol').value; save(); auVol(); }; $('setSfxVol').onchange = () => sfx('coin');
@@ -6881,6 +6937,7 @@ function closePick() { $('pickPop').classList.add('hide'); if (closeSelectFn ===
 $('pickClose').onclick = closePick;
 $('pickPop').addEventListener('pointerdown', e => { if (e.target === $('pickPop')) { e.preventDefault(); closePick(); } });
 function toggleChat(on, view) {   // a pop-up in the middle of the screen: tap anywhere outside it to close it
+  if (offMode()) return;   /* (v284: no chat and no giving in offline mode) */
   if (on && !chatOk()) { if (inHome) { notice(settings.teen ? 'Chat is off for players under 18' : 'Chat is off. Turn it on in Settings, More', ''); sfx('warn'); return; } view = 'g'; }   // (v250: with chat off, the chat button gives coins: Give is all there is)
   chatOpen = on; $('emoPop').classList.toggle('hide', !on); if (!on && closeSelectFn) closeSelectFn(); if (on && shopOpen) toggleShop(false);
   chatFit();
@@ -8506,7 +8563,7 @@ setInterval(() => { try { if (inHome && !document.hidden && srvSt === 'ok') home
 function homeStats() {
   const o = $('homeOnline');
   if (location.protocol === 'file:') return;
-  if (offlineOn() || settings.offline) return;   // (the line keeps its place, so nothing on the menu moves)
+  if (offMode() || offlineOn() || settings.offline) return;   // (the line keeps its place, so nothing on the menu moves)
   fetch(homeBase() + '/stats', { cache: 'no-store' }).then(r => r.json()).then(j => {
     /* (v267: how many are in the public world right now, plainly: a green dot and a bold number under the menu, and the number on the Public tab) */
     const pubN = Array.isArray(j.rooms) ? j.rooms.reduce((a, r) => a + (r.players | 0), 0) : (j.online | 0), pp = j.pp | 0;
@@ -8534,13 +8591,13 @@ function setMode(m) {
 segRender();
 $('homeSeg').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; sfx('ui'); setMode(b.getAttribute('data-m')); });
 function homeModeText() { netRender(); segRender(); const pub = $('homeMp').checked;
-  $('homeModeNote').textContent = srvSt === 'fail' ? 'The game is down right now. Close it and try again later, or check your internet.' : srvSt === 'wait' && !offlineOn() ? 'Connecting to the server…' : pub ? 'A public world. Everyone online shares it.' : offlineOn() ? 'Just you and bots, on this device. Nothing goes online.' : 'Your own world. Invite friends to play in it with you.';
+  $('homeModeNote').textContent = srvSt === 'fail' ? 'The game is down right now. Close it and try again later, or check your internet.' : srvSt === 'wait' && !offlineOn() ? 'Connecting to the server…' : pub ? 'A public world. Everyone online shares it.' : offMode() ? 'Offline mode: every map, saved on this device. Nothing goes online.' : offlineOn() ? 'Just you, on this device. Nothing goes online.' : 'Your own world. Invite friends to play in it with you.';
   $('homeRetry').classList.toggle('hide', srvSt !== 'fail');
   { const b = $('homePlay'), wait = srvSt !== 'ok' && !offlineOn(); b.disabled = wait; b.innerHTML = wait ? '<span class="btnspin"></span>Connecting…' : offlineOn() ? 'Play offline' : 'Play'; }
   lvlRender(); }
 /* the server comes first: Private and Public both need it. If it cannot be reached in a few seconds, Offline is offered instead (and goes away again when the server is back) */
 var srvSt = 'wait', srvT = 0, srvPrev = '';   // (var: the menu asks for it before this line runs)
-function srvWait() { setTimeout(gateRender, 0); if (srvSt === 'ok') srvSt = 'wait'; if (srvSt === 'wait' && !srvT) srvT = setTimeout(() => { srvT = 0; if (srvSt !== 'ok') srvFail(); }, 30000);   /* (v234: 30 seconds of trying before it says the game is down) */ if (inHome) homeModeText(); }   // (one clock for the whole wait: each failed try does not start it again)
+function srvWait() { if (offMode()) { setTimeout(gateRender, 0); return; }   /* (v284: offline mode waits for no server) */ setTimeout(gateRender, 0); if (srvSt === 'ok') srvSt = 'wait'; if (srvSt === 'wait' && !srvT) srvT = setTimeout(() => { srvT = 0; if (srvSt !== 'ok') srvFail(); }, 30000);   /* (v234: 30 seconds of trying before it says the game is down) */ if (inHome) homeModeText(); }   // (one clock for the whole wait: each failed try does not start it again)
 function srvFail() { srvSt = 'fail'; if (inHome) homeModeText(); gateRender(); bootTry(); }
 /* one loading screen: it stays up while the game connects, and goes once the server has answered, so the main menu never shows a second "Connecting" screen
    right after it. If the server cannot be reached (9 seconds), the same-looking screen below it says so and offers offline play */
@@ -8559,14 +8616,14 @@ function gateRender() {
   if (!gateArmed) { if (!gateArm) gateArm = setTimeout(() => { gateArm = 0; gateArmed = true; gateRender(); }, 900); return; }   // (a quick blip never flashes a screen)
   const bar = barred && barred.why !== 'boot' ? barred : null, fail = srvSt === 'fail' || !!bar; $('homeGate').classList.remove('hide');
   if (!gateTips && window.__tips) try { gateTips = window.__tips($('hgTip'), $('hgTipBox')); } catch (e) {} if (gateTips) gateTips.start();   // (the same tips as the loading screen)
-  $('hgSpin').classList.toggle('hide', fail && !(bar && bar.why === 'closed')); $('hgBtns').classList.toggle('hide', !fail); $('hgOffNote').classList.add('hide'); $('hgOff').classList.add('hide');   // (v234: no offline play offered: it keeps reconnecting)
+  $('hgSpin').classList.toggle('hide', fail && !(bar && bar.why === 'closed')); $('hgBtns').classList.toggle('hide', !fail); { const off = fail && !bar && !!settings.offOffer; $('hgOffNote').classList.toggle('hide', !off); $('hgOff').classList.toggle('hide', !off); }   // (v234: no offline play offered: it keeps reconnecting. v284: unless you turned on "Offer offline play when there is no connection")
   try { $('hgRetry').lastChild.textContent = bar && bar.why === 'twin' ? 'Play here instead' : 'Try again'; } catch (e) {}   /* (v273) */
   $('hgTitle').textContent = bar ? barTitle() : fail ? 'The game is down right now' : 'Connecting to the server…';
   $('hgSub').textContent = bar ? barSub() : fail ? 'Close the game and try again later, or check your internet. It keeps trying, and you go straight back in when it is back.' : 'Friends, chats and your games all need it. This only takes a moment.';
 }
 setInterval(() => { gateRender(); bootTry(); }, 1000);
 $('hgRetry').onclick = () => { sfx('ui'); if (barred) barred.next = 0; srvSt = 'wait'; gateArmed = true; srvWait(); retryNow(); gateRender(); };
-$('hgOff').onclick = () => { sfx('ui'); srvPrev = curMode(); setMode('off'); gateRender(); };
+$('hgOff').onclick = () => { sfx('ui'); offGo('net'); };
 function srvOk() {
   if (barred && barred.why === 'ban' && shownEl('confirm') && $('confirm').dataset.k === 'barred') $('confirm').classList.add('hide');   // (let back in: the old "you are banned" goes)
   barred = null;   // (let in again: a ban or a closed game is over)
@@ -8576,6 +8633,42 @@ function srvOk() {
 }
 $('homeRetry').onclick = () => { sfx('ui'); srvSt = 'wait'; srvWait(); retryNow(); homeModeText(); };
 setTimeout(srvWait, 0);
+/* (v284) into offline mode and out of it. Chosen in Settings (why 'me') the game loads itself again, as the other version of the app; from the no-connection screen
+   (why 'net') it changes where it stands, since a page cannot be loaded again without a connection. Going online always loads the game again, and needs a connection */
+const offCanLoad = () => { try { return navigator.onLine !== false || !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) { return true; } };
+const offReload = () => { window.__noAsk = true; try { if (window.__toBase) { window.__toBase(() => location.reload()); return; } } catch (e) {} location.reload(); };
+function offGo(why) {
+  try { localStorage.setItem('ballrun4_offprev', settings.mp ? 'pub' : 'priv'); localStorage.setItem('ballrun4_offmode', why === 'net' ? 'net' : 'me'); localStorage.removeItem('ballrun4_offtold'); } catch (e) {}
+  try { saveWorld(true); } catch (e) {}
+  if (why !== 'net' && offCanLoad()) { offReload(); return; }
+  OFFMODE = why === 'net' ? 'net' : 'me'; document.body.classList.add('offmode'); try { if (party) leaveParty(); } catch (e) {} try { if (!inHome) quitToHome(); } catch (e) {}
+  clearTimeout(retryTimer); retryTimer = 0; clearTimeout(srvT); srvT = 0; dropConnection(); try { toggleChatOff(); } catch (e) {} S.worldReady = true;   /* (no server will say the world is there: offline it simply is) */
+  if (curMode() !== 'off') setMode('off'); settings.offline = true; settings.mp = false; save();
+  try { closeAllMenus(); } catch (e) {} gateRender(); homeModeText(); offUI(); try { syncUI(); } catch (e) {} bootTry();
+}
+function onlineGo() {
+  if (!offMode()) return; try { if (navigator.onLine === false) { notice('There is no connection right now', 'Going online needs one.'); sfx('warn'); return; } } catch (e) {}
+  let prev = 'priv'; try { prev = localStorage.getItem('ballrun4_offprev') === 'pub' ? 'pub' : 'priv'; localStorage.removeItem('ballrun4_offmode'); localStorage.removeItem('ballrun4_offprev'); localStorage.removeItem('ballrun4_offtold'); } catch (e) {}
+  try { saveWorld(true); } catch (e) {} settings.offline = false; settings.mp = prev === 'pub'; save(); offReload();
+}
+function toggleChatOff() { if (typeof chatOpen !== 'undefined' && chatOpen) { chatOpen = false; $('emoPop').classList.add('hide'); } }
+function offUI() {   /* the parts of the page that say which version this is */
+  const on = offMode(); $('offH').textContent = on ? 'You are in offline mode' : 'Offline mode';
+  $('offNoteTx').textContent = on ? 'Everything here stays on this device: every map, its own saves and money. Your online game is untouched and waiting.' : 'The whole game on this device alone: every map, its own saves, nothing online. No chat, friends, giving or public world there. Your online game is not touched.';
+  $('btnOffGoT').textContent = on ? 'Go online' : 'Go to offline mode'; $('homeGoOn').classList.toggle('hide', !on || settings.offHome === false);
+}
+$('btnOffGo').onclick = () => { sfx('ui'); if (offMode()) { onlineGo(); return; } askConfirm('Go to offline mode?', 'The game loads again as its offline version: just you, on this device. Nothing of your online game changes; Go online in Settings, More brings it all back.', 'Go offline', () => offGo('me'), { no: 'Cancel', yesClass: 'go' }); };
+$('homeGoOn').onclick = () => { sfx('ui'); onlineGo(); };
+offUI();
+/* in offline mode because there was no connection: it looks, now and then, whether the game could go online again, and says so once (a switch in Settings turns that off).
+   Chosen offline mode never looks: nothing leaves the device */
+setInterval(() => { try { if (OFFMODE !== 'net' || settings.offNote === false || localStorage.getItem('ballrun4_offtold') || location.protocol === 'file:') return; if (navigator.onLine === false) return;
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(() => { try { ac && ac.abort(); } catch (e) {} }, 5000);
+  fetch(homeBase() + '/stats?x=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(r => { clearTimeout(tm); if (!r.ok || OFFMODE !== 'net' || localStorage.getItem('ballrun4_offtold')) return; offBack = true; }).catch(() => {}); } catch (e) {} }, 15000);
+let offBack = false;
+setInterval(() => { try { if (!offBack || OFFMODE !== 'net' || settings.offNote === false) return; if (topWin() || (!inHome && (S.dead > 0 || blocked()))) return;
+  offBack = false; localStorage.setItem('ballrun4_offtold', '1'); sfx('notice');
+  askConfirm('The game can go online again', 'You are in offline mode. Go back online now? You can also do it later, in Settings, More.', 'Go online', () => onlineGo(), { no: 'Stay offline', yesClass: 'go', k: 'offback' }); } catch (e) {} }, 1000);
 function showHome() {
   setTimeout(() => { try { if (inHome) mapPre(settings.mp ? pubIdx().i : lvOfK(soloMk())); } catch (e) {} }, 1500);   /* (v265: the map Play opens, made in the background while you are on the menu) */
   setTimeout(ntFriendAsk, 900);   // (a friend made while playing: asked on the way back to the main menu)
@@ -8881,7 +8974,7 @@ const BACK = {   // what Back does to each window: the same as its back arrow, o
   codeBox: () => $('codeBox').classList.add('hide'), srvStat: () => $('srvStat').classList.add('hide'),
   admModal: () => admBackStep(), tpModal: () => tpClose(), codesModal: () => $('codesModal').classList.add('hide'), quickModal: () => $('quickModal').classList.add('hide'),
   giveModal: () => $('giveModal').classList.add('hide'), wiModal: () => $('wiModal').classList.add('hide'), descModal: () => dsClose(false),
-  orgModal: () => orgClose(), devWin: () => devWinClose(), holOne: () => holOneClose(), achEd: () => axEdClose(), picPick: () => picPickClose(), welMsg: () => welClose(), holGift: () => holGiftClose(), admOne: () => admBackStep(), histModal: () => histClose(), achModal: () => $('achModal').classList.add('hide'), wnModal: () => $('wnModal').classList.add('hide'), shIn: () => $('shInX').click(), profModal: () => closeProfile(), shModal: () => shClose(), msModal: () => msClose(), nfModal: () => nfClose(),
+  orgPick: () => orgPickClose(), orgModal: () => orgClose(), devWin: () => devWinClose(), holOne: () => holOneClose(), achEd: () => axEdClose(), picPick: () => picPickClose(), welMsg: () => welClose(), holGift: () => holGiftClose(), admOne: () => admBackStep(), histModal: () => histClose(), achModal: () => $('achModal').classList.add('hide'), wnModal: () => $('wnModal').classList.add('hide'), shIn: () => $('shInX').click(), profModal: () => closeProfile(), shModal: () => shClose(), msModal: () => msClose(), nfModal: () => nfClose(),
   varAsk: () => varAskClose(), scAsk: () => scAskClose(), priceModal: () => priceClose(), rcModal: () => rcShowClose(), rcInModal: () => rcInClose(),   /* (v266: which kind? and which shortcut?; v274: the public game's prices) */
   pickPop: () => closePick(), mmbig: () => toggleMmBig(false), shopPop: () => toggleShop(false), intro: () => $('btnOk').click(),
   addModal: () => closeAdd(), invModal: () => closeInvites(), lvlModal: () => closeLevels(), codeModal: () => closeCode(), nameModal: () => closeNameModal(), shareModal: () => closeShareModal(),
@@ -9118,7 +9211,21 @@ const pmDur = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.fl
 const pmTime = t => new Date(t - (clockOff || 0)).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const pmHourTx = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return (hh % 12 === 0 ? 12 : hh % 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (hh % 24 < 12 ? ' AM' : ' PM'); };
 let pmMade = false; const pmSl = {};
-let pmDayMine = null, pmDayT = 0, pmLenMine = null, pmLenT = 0;
+/* (v284) a day's shape, set by hand: one bar, two handles. The first part is the morning, the middle the day, the rest the night; drag a handle (or the arrow keys on it)
+   and the line under it says how long each part lasts for the day's length. onChange(a, b, done): done once the finger is up */
+function makeSplit(host, onChange) {
+  host.textContent = ''; const seg = k => { const e = el('div', 'dsg ' + k); host.appendChild(e); return e; }, M = seg('m'), D = seg('d'), N = seg('n'), hs = [0, 1].map(i => { const q = el('button', 'dsh'); q.type = 'button'; q.setAttribute('role', 'slider'); q.setAttribute('aria-label', i ? 'Where the day ends and the night begins' : 'Where the morning ends and the day begins'); host.appendChild(q); return q; });
+  let a = 0.1333, b = 0.4917; const lay = () => { M.style.width = a * 100 + '%'; D.style.left = a * 100 + '%'; D.style.width = (b - a) * 100 + '%'; N.style.width = (1 - b) * 100 + '%'; hs[0].style.left = a * 100 + '%'; hs[1].style.left = b * 100 + '%'; M.textContent = a > 0.14 ? 'Morning' : ''; D.textContent = b - a > 0.1 ? 'Day' : ''; N.textContent = 1 - b > 0.12 ? 'Night' : ''; hs[0].setAttribute('aria-valuenow', Math.round(a * 100)); hs[1].setAttribute('aria-valuenow', Math.round(b * 100)); };
+  const put = (i, v, done) => { v = Math.round(v * 200) / 200; if (i === 0) a = clamp(v, 0.02, b - 0.02); else b = clamp(v, a + 0.02, 0.98); lay(); onChange(a, b, !!done); };
+  hs.forEach((q, i) => { let on = false; const at = e => { const r = host.getBoundingClientRect(); return (e.clientX - r.left) / Math.max(1, r.width); };
+    q.addEventListener('pointerdown', e => { on = true; try { q.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); }); q.addEventListener('pointermove', e => { if (on) put(i, at(e), false); });
+    const up = e => { if (!on) return; on = false; put(i, i ? b : a, true); }; q.addEventListener('pointerup', up); q.addEventListener('pointercancel', up);
+    q.addEventListener('keydown', e => { const d = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.01 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.01 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); put(i, (i ? b : a) + d, true); }); });
+  lay(); return { set: (x, y) => { a = clamp(+x || 0.1333, 0.02, 0.94); b = clamp(+y || 0.4917, a + 0.02, 0.98); lay(); }, get: () => [a, b], lock: v => host.classList.toggle('lock', !!v) };
+}
+function splitDur(sec) { return sec < 90 ? Math.round(sec) + ' s' : sec < 600 ? (Math.round(sec / 6) / 10) + ' min' : sec < 3600 ? Math.round(sec / 60) + ' min' : Math.floor(sec / 3600) + ' h ' + (Math.round(sec / 60) % 60 ? (Math.round(sec / 60) % 60) + ' min' : ''); }
+function splitTx(host, a, b, min) { host.textContent = ''; const part = (nm, f) => { const s = el('span'); s.appendChild(document.createTextNode(nm + ' ')); s.appendChild(el('b', '', splitDur(Math.max(0, f) * min * 60).trim())); host.appendChild(s); }; part('Morning', a); part('Day', b - a); part('Night', 1 - b); }
+let pmDayMine = null, pmDayT = 0, pmLenMine = null, pmLenT = 0, pmSp = null;
 function pmMixSend(patch) { const mx = BallMaps.mixOf(Object.assign({}, pubSet.mix, patch)); pubSet.mix = mx; rlSend({ mix: mx }); }   /* (each change builds on the last one at once, also while that one is still on its way to the server: two sliders moved one after the other both count) */
 function pmSeedTyped() { const k = $('pmKind').value, n = Math.floor(+$('pmNum').value); if (k === 'w') return n >= 1 && n <= 1000000 ? worldSeed(n) : -1; if (k === 'c') return n >= 1 && n <= BallMaps.CLASSIC ? n - 1 : -1; const base = k === 'd' ? BallMaps.DIRT0 : BallMaps.BLANK0; return base + Math.floor(Math.random() * BallMaps.BLANKS); }
 function pmRender() {
@@ -9137,9 +9244,10 @@ function pmRender() {
   for (const cb of document.querySelectorAll('#pmKinds input')) { const kk = cb.getAttribute('data-wk'); cb.checked = !mix.off[kk]; cb.parentNode.classList.toggle('off', !!mix.off[kk]); }
   const dk = day.m === 'cyc' ? (day.n === 1 ? 'real' : day.n > 1 ? 'many' : 'cyc') : day.m;   /* (v283: what the list calls it) */
   { const L = pmLenMine !== null && Date.now() - pmLenT < 3000 ? pmLenMine : ps.len | 0; if (document.activeElement !== $('pmMapLenBtn')) $('pmMapLen').value = String([0, -1, 10, 15, 30, 60, 120, 240, 360, 480, 720, 1440].includes(L) ? L : 0); $('pmMapLenNote').textContent = (L === 0 ? 'A new map every three hours, on the hour, Kansas time.' : L === -1 ? 'A new map at midnight, Kansas time: one map a day.' : 'A new map ' + pmDur(L * 60000) + ' after the last one began.') + (c && now < c[1] ? ' The one that is on ends ' + pmTime(c[1]) + '.' : ''); }
-  if (document.activeElement !== $('pmDayBtn')) { if (day.n > 1) $('pmCyc').value = String([2, 3, 4, 6, 8, 12, 24].reduce((a, q) => Math.abs(q - day.n) < Math.abs(a - day.n) ? q : a, 2)); $('pmDay').value = dk; $('pmHour').value = String(Math.floor(day.h) % 24); $('pmLen').value = String([2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 360, 720, 1440].reduce((a, b) => Math.abs(b - day.len) < Math.abs(a - day.len) ? b : a, 60)); }
-  $('pmDayDep').classList.toggle('off', day.m === 'map' || day.m === 'clk'); $('pmLenRow').classList.toggle('hide', dk !== 'cyc'); $('pmCycRow').classList.toggle('hide', dk !== 'many'); $('pmHourL').textContent = day.m === 'cyc' ? 'When a map starts it is' : 'What time';
-  $('pmDayNote').textContent = day.m === 'map' ? 'As the game came: a golden morning when a map starts, daylight for most of it, night as it ends.' : day.m === 'fix' ? 'Always ' + pmHourTx(day.h) + ' in the public game.' : dk === 'real' ? 'One whole day and night over each map, however long the map is: as a real day goes, squeezed into it. It is ' + pmHourTx(day.h) + ' when a map starts.' : dk === 'many' ? day.n + ' whole days and nights in each map, however long the map is, starting at ' + pmHourTx(day.h) + '.' : day.m === 'cyc' ? 'A whole day and night every ' + pmDur(day.len * 60000) + ', starting at ' + pmHourTx(day.h) + ' with each map.' : 'The time of day in Kansas, on every device wherever it is: there it is ' + pmHourTx(Math.floor(P.dayHour(day, nowMs(), 0, BallMaps.centralOff(nowMs())) * 4) / 4) + ' now. With one real day a map, each map is a whole real day there.';
+  if (document.activeElement !== $('pmDayBtn')) { if (day.n > 1) $('pmCyc').value = String([2, 3, 4, 6, 8, 12, 24].reduce((a, q) => Math.abs(q - day.n) < Math.abs(a - day.n) ? q : a, 2)); $('pmDay').value = dk; $('pmHour').value = String(Math.floor(day.h) % 24); if (document.activeElement !== $('pmLen')) $('pmLen').value = String(day.len); }
+  { const cyc = day.m === 'cyc', mapMin = (ps.len | 0) === 0 ? 180 : (ps.len | 0) === -1 ? 1440 : ps.len | 0, min = dk === 'cyc' ? day.len : mapMin / Math.max(1, day.n || 1), sp = day.sp || P.SPLIT_REAL; $('pmSplitRow').classList.toggle('hide', !cyc); if (cyc) { if (!pmSp) pmSp = makeSplit($('pmSplit'), (a, b, done) => { $('pmReal').checked = false; splitTx($('pmSplitTx'), a, b, pmSp.min || 60); if (done) pmDaySend(); }); pmSp.min = min; if (!$('pmSplit').querySelector('.dsh:active')) pmSp.set(sp[0], sp[1]); $('pmReal').checked = !day.sp; splitTx($('pmSplitTx'), sp[0], sp[1], min); } }   /* (v284: the day's own shape) */
+  $('pmDayDep').classList.toggle('off', day.m === 'map' || day.m === 'clk'); $('pmLenRow').classList.toggle('hide', dk !== 'cyc'); $('pmCycRow').classList.toggle('hide', dk !== 'many'); $('pmHourL').textContent = day.m === 'cyc' ? 'When a map starts it is' : 'What time'; $('pmHourRow').classList.toggle('hide', day.m === 'cyc' && !!day.sp);   /* (a day with its own shape starts at sunrise) */
+  $('pmDayNote').textContent = day.m === 'cyc' && day.sp ? (dk === 'real' ? 'One day and night over each map' : dk === 'many' ? day.n + ' days and nights in each map' : 'A whole day and night every ' + pmDur(day.len * 60000)) + ', in the shape set above. Each one starts at sunrise.' : day.m === 'map' ? 'As the game came: a golden morning when a map starts, daylight for most of it, night as it ends.' : day.m === 'fix' ? 'Always ' + pmHourTx(day.h) + ' in the public game.' : dk === 'real' ? 'One whole day and night over each map, however long the map is: as a real day goes, squeezed into it. It is ' + pmHourTx(day.h) + ' when a map starts.' : dk === 'many' ? day.n + ' whole days and nights in each map, however long the map is, starting at ' + pmHourTx(day.h) + '.' : day.m === 'cyc' ? 'A whole day and night every ' + pmDur(day.len * 60000) + ', starting at ' + pmHourTx(day.h) + ' with each map.' : 'The time of day in Kansas, on every device wherever it is: there it is ' + pmHourTx(Math.floor(P.dayHour(day, nowMs(), 0, BallMaps.centralOff(nowMs())) * 4) / 4) + ' now. With one real day a map, each map is a whole real day there.';
   $('devSub_maps').textContent = (ps.q.length ? ps.q.length + ' in line · ' : '') + (BallMaps.mixPlain(mix) ? 'Maps as the game came' : mix.eq ? 'Every map the same chance' : 'Your own mix of maps') + ' · ' + (day.m === 'map' ? 'morning to night' : day.m === 'fix' ? 'always ' + pmHourTx(day.h) : day.m === 'cyc' ? 'a day every ' + pmDur(day.len * 60000) : 'the real time of day');
 }
 $('pmExtGo').onclick = () => { if (!king()) return; sfx('on'); rlSend({ extend: +$('pmExt').value || 30 }); };
@@ -9149,7 +9257,8 @@ $('pmAdd').onclick = () => { if (!king()) return; const sd = pmSeedTyped(); if (
 $('pmClr').onclick = () => { if (!king()) return; sfx('ui'); rlSend({ qclr: 1 }); };
 $('pmEq').onchange = () => { const on = $('pmEq').checked; if (!king()) return; sfx(on ? 'on' : 'off'); pmMixSend({ eq: on ? 1 : 0 }); };
 $('pmMixBack').onclick = () => { if (!king()) return; sfx('ui'); for (const k in pmSl) dnHold['pmW_' + k] = 0; pmMixSend(Object.assign({}, BallMaps.MIX_DEF, { off: {} })); };
-{ const send = () => { if (!king()) return; sfx('ui'); { const k = $('pmDay').value; pmDayMine = { m: k === 'real' || k === 'many' ? 'cyc' : k, h: +$('pmHour').value || 0, len: +$('pmLen').value || 60, n: k === 'real' ? 1 : k === 'many' ? (+$('pmCyc').value || 2) : 0 }; } pmDayT = Date.now(); try { pubSet.day = P.dayOf(pmDayMine); } catch (e) {} rlSend({ day: pmDayMine }); try { pmRender(); } catch (e) {} }; for (const id of ['pmDay', 'pmHour', 'pmLen', 'pmCyc']) $(id).addEventListener('change', send);
+var pmDaySend = () => {};
+{ const send = () => { if (!king()) return; sfx('ui'); { const k = $('pmDay').value, cy = k === 'real' || k === 'many' || k === 'cyc'; pmDayMine = { m: cy ? 'cyc' : k, h: +$('pmHour').value || 0, len: clamp(Math.round(+$('pmLen').value) || 60, 1, 1440), n: k === 'real' ? 1 : k === 'many' ? (+$('pmCyc').value || 2) : 0, sp: cy && pmSp && !$('pmReal').checked ? pmSp.get() : null }; } pmDayT = Date.now(); try { pubSet.day = P.dayOf(pmDayMine); } catch (e) {} rlSend({ day: pmDayMine }); try { pmRender(); } catch (e) {} }; for (const id of ['pmDay', 'pmHour', 'pmLen', 'pmCyc', 'pmReal']) $(id).addEventListener('change', send); pmDaySend = send;
   $('pmMapLen').addEventListener('change', () => { if (!king()) return; sfx('ui'); pmLenMine = +$('pmMapLen').value || 0; pmLenT = Date.now(); rlSend({ len: pmLenMine }); try { pmRender(); } catch (e) {} }); }   /* (v283: how long a map lasts) */
 setInterval(() => { try { if (devWinSec === 'maps') pmRender(); else if (devWinSec === 'lock') mtRender(); } catch (e) {} }, 5000);
 /* (v282) Opening and closing: closed for maintenance, now or at a set time, for a length of time (the server opens it again by itself) */
@@ -9186,9 +9295,17 @@ function rulesRender() {
 }
 /* (v280) every change to the game's rules goes through here. Changes made close together are sent as one (200 ms apart at most), each with a number the server
    answers with, so the window can say Saving and then Saved, and closing it says that what was changed is kept */
+/* (v284) rules changed under you: everybody in the public game sees a short cover saying so (the server marks such a change: ch), and nothing is played under it.
+   Several changes one after another are one cover: it stays until 1.6 s after the last. With ?test=1 only when &rules=1 */
+let ruleCoverT = 0;
+function ruleCover() { try { if (inHome || privWorld() || !settings.mp || (params && params.get('test') && !params.get('rules'))) return; $('ruleCover').classList.remove('hide'); clearTimeout(ruleCoverT); ruleCoverT = setTimeout(() => $('ruleCover').classList.add('hide'), 1600); } catch (e) {} }
+/* and the owner is asked before such a change goes out while people are playing: the server answers admpubask with how many, the change is held (rlHeld),
+   and Yes sends it again as sure, as it does every change for the next five minutes */
+let rlHeld = null, rlSure = 0;
+function rlAsked(m) { const o = rlHeld; if (!o) return; const n = m.n | 0; askConfirm(n === 1 ? 'Somebody is playing right now' : n + ' players are playing right now', 'They are in the public game. They will see "The game\'s rules were updated" for a moment. Change it now?', 'Change it now', () => { rlSure = Date.now() + 300000; rlHeld = null; rlSeq++; rlLast = Date.now(); wsSend(Object.assign({ t: 'admpub', n: rlSeq, sure: 1 }, o)); rlNote(); setTimeout(rlNote, 4100); }, { no: 'Not now', k: 'rlask', top: true, onNo: () => { rlHeld = null; rlAck = rlSeq; pmDayMine = null; pmLenMine = null; rlNote(); try { pubDevRender(); } catch (e) {} } }); }
 let rlQ = null, rlQT = 0, rlSeq = 0, rlAck = 0, rlN = 0, rlLast = 0;
 function rlNote() { const e = $('devSaved'); if (!e) return; const wait = !!rlQ || rlSeq > rlAck, late = rlSeq > rlAck && Date.now() - rlLast > 4000; e.className = 'dwsaved' + (late ? ' bad' : wait ? ' wait' : rlN ? ' ok' : ''); e.textContent = late ? 'Not saved yet' : wait ? 'Saving' : rlN ? 'Saved' : ''; }
-function rlFlush() { clearTimeout(rlQT); rlQT = 0; const o = rlQ; rlQ = null; if (!o || !king()) { rlNote(); return; } rlSeq++; rlLast = Date.now(); wsSend(Object.assign({ t: 'admpub', n: rlSeq }, o)); rlNote(); setTimeout(rlNote, 4100); }
+function rlFlush() { clearTimeout(rlQT); rlQT = 0; const o = rlQ; rlQ = null; if (!o || !king()) { rlNote(); return; } rlSeq++; rlLast = Date.now(); const sure = Date.now() < rlSure; if (!sure) rlHeld = o.reset ? { reset: 1 } : Object.assign(rlHeld && !rlHeld.reset ? rlHeld : {}, o); wsSend(Object.assign({ t: 'admpub', n: rlSeq }, sure ? { sure: 1 } : null, o)); rlNote(); setTimeout(rlNote, 4100); }
 const rlSend = o => { if (!king()) return; rlQ = o.reset ? { reset: 1 } : Object.assign(rlQ && !rlQ.reset ? rlQ : {}, o); rlN++; rlNote(); if (!rlQT) rlQT = setTimeout(rlFlush, clamp(200 - (Date.now() - rlLast), 0, 200)); };
 const rlDen = (key, v) => rlSend({ den: Object.assign({}, pubSet.den, rlQ && rlQ.den, { [key]: v }) });   /* (one rule about what lies around: on top of any change still waiting to go) */
 function rlAcked(n) { rlAck = n > 0 ? Math.max(rlAck, n) : rlSeq; rlNote(); }
@@ -9638,7 +9755,8 @@ function admIn(m) {   // messages for the admin tools, and the ones an admin sen
         admOne = Object.assign({}, keep, fresh, m, { banH: keep.banH, last: m.last || fresh.last }); if (!m.on) { admOne.w = ''; admOne.since = 0; } }
       admOneRender(); return true;
     case 'admw': if (admOne && m.pub === admOne.pub) { admOne.wl = { c: Math.max(0, +m.c || 0), g: Math.max(0, +m.g || 0), inf: m.inf ? 1 : 0, at: Date.now(), ch: Array.isArray(m.ch) ? m.ch : null, pre: Array.isArray(m.pre) ? m.pre : null }; if (Array.isArray(m.ch)) admOne.chOff = {}; admMoneyRender(); } return true;
-    case 'admok': {
+    case 'admpubask': rlAsked(m); break;   /* (v284) */
+    case 'admok': { if (m.what === 'pub') rlHeld = null;
       if (m.what === 'pub') { rlAcked(m.n | 0); break; }
       if (m.what === 'maint' || m.what === 'maintoff') { okPop(m.what === 'maint' ? 'Set' : 'Called off', m.what === 'maint' ? 'The game closes for maintenance as you set it' : 'No maintenance: the game stays open'); try { mtRender(); } catch (e) {} return true; }   /* (v280: a rule change was taken: the window says Saved; no message for every slider) */
       const t = { pub: 'The public game is set', money: 'Their money is set', moneyme: 'Your money is set', moneylater: 'Their money is set for the next time they play', pkc1: 'Unlimited coins and diamonds for them, for good', pkg1: 'They can build mini games now', pkg0: 'They can no longer build mini games', unchinf: 'Their unlimited coins and diamonds are off', unchnc: 'Their building limits are back', unchmon: 'The money from their code is gone: they have what they had before it', unchinfL: 'Their unlimited coins and diamonds go off the next time they play', unchncL: 'Their building limits come back the next time they play', unchmonL: 'The money from their code goes the next time they play', pkc0: 'Their unlimited coins and diamonds are off', pkb1: 'No building limits for them, for good', pkb0: 'Their building limits are back', nob1: 'They can build again', nob0: 'They can\u2019t build now', noc1: 'They can use codes again', noc0: 'Codes are off for them', boot: 'Booted', ban: 'Banned', unban: 'Unbanned', closed: 'The game is closed to everyone', opened: 'The game is open again', admin: 'That is a dev: nothing changed', owner: 'That is an owner: nothing changed', noperm: 'You can\u2019t do that: ask an owner', dev1: 'Saved: they are on the dev team', dev0: 'They are off the dev team' }[m.what];
@@ -10361,23 +10479,45 @@ const FOLD_K = 'ballrun4_folders';
 function foldGet() { try { const o = JSON.parse(localStorage.getItem(FOLD_K) || 'null'); if (o && Array.isArray(o.list) && o.of && typeof o.of === 'object') { const list = o.list.filter(f => f && typeof f.id === 'string' && typeof f.nm === 'string' && f.nm).slice(0, 40), ids = new Set(list.map(f => f.id)), of = {}; for (const k in o.of) if (ids.has(o.of[k])) of[k] = o.of[k]; return { list, of }; } } catch (e) {} return { list: [], of: {} }; }
 function foldSave(o) { try { localStorage.setItem(FOLD_K, JSON.stringify(o)); } catch (e) {} try { if (shownEl('lvlModal')) { lvBuild(); lvSelect(lvSel); } } catch (e) {} }
 const foldName = k => { const FO = foldGet(), f = FO.list.find(q => q.id === FO.of[k]); return f ? f.nm : ''; };
+/* (v284) Organize, made easy to read and to use: the maps are listed under the folder they are in (those in none first), each with its whole name on its own line.
+   Tick as many as you like and "Move to…" at the bottom moves them together, or use a map's own Move button; either opens one list of where it can go
+   (every folder with how many maps it has, "No folder", and "A new folder…"). Folders are renamed and deleted from their own heading */
+let orgSel = new Set();
 function orgRender() {
-  const B = $('orgBody'), FO = foldGet(), maps = savedOf().sort((a, b) => savedName(a).localeCompare(savedName(b))); B.textContent = '';
-  $('orgSub').textContent = maps.length ? 'Make folders, then put each map in the one you like. A map is only ever in one folder.' : 'You have no saved maps yet. Save in any map and it shows up here.';
-  B.appendChild(el('div', 'orgh', 'Folders'));
-  if (!FO.list.length) B.appendChild(el('div', 'lvnone', 'No folders yet.'));
-  for (const f of FO.list) { const n = maps.filter(k => FO.of[k] === f.id).length, r = el('div', 'orgrow fold'); r.setAttribute('data-fo', f.id); const t = el('span', 'ot'); t.appendChild(el('b', '', f.nm)); t.appendChild(el('small', '', n + (n === 1 ? ' map' : ' maps'))); r.appendChild(t);
-    const rn = el('button', 'btn sm'); rn.type = 'button'; rn.textContent = 'Rename'; rn.onclick = () => { sfx('ui'); askName({ title: 'Rename the folder', note: '', a: f.nm, ok: 'Rename' }, nm => { if (!nm) return; const o = foldGet(), q = o.list.find(x => x.id === f.id); if (q) { q.nm = nm; foldSave(o); orgRender(); } }); }; r.appendChild(rn);
-    const dl = el('button', 'btn sm'); dl.type = 'button'; dl.textContent = 'Delete'; dl.onclick = () => { sfx('ui'); askConfirm('Delete the folder “' + f.nm + '”?', n ? 'Its ' + n + (n === 1 ? ' map is' : ' maps are') + ' kept: they just go back to no folder.' : 'It is empty.', 'Delete the folder', () => { const o = foldGet(); o.list = o.list.filter(x => x.id !== f.id); for (const k in o.of) if (o.of[k] === f.id) delete o.of[k]; foldSave(o); orgRender(); }, { no: 'Cancel' }); }; r.appendChild(dl); B.appendChild(r); }
-  if (maps.length) B.appendChild(el('div', 'orgh', 'Your maps'));
-  for (const k of maps) { const r = el('div', 'orgrow'); r.setAttribute('data-k', k); const t = el('span', 'ot'); t.appendChild(el('b', '', savedName(k))); t.appendChild(el('small', '', seedLabel(lvOfK(k)))); r.appendChild(t);
-    const sl = document.createElement('select'); sl.setAttribute('aria-label', 'Folder for ' + savedName(k)); const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'No folder'; sl.appendChild(o0); for (const f of FO.list) { const o = document.createElement('option'); o.value = f.id; o.textContent = f.nm; sl.appendChild(o); } sl.value = FO.of[k] || '';
-    sl.disabled = !FO.list.length; sl.onchange = () => { const o = foldGet(); if (sl.value) o.of[k] = sl.value; else delete o.of[k]; foldSave(o); sfx('ui'); orgRender(); }; r.appendChild(sl); B.appendChild(r); }
+  const B = $('orgBody'), FO = foldGet(), maps = savedOf().sort((a, b) => savedName(a).localeCompare(savedName(b))), keep = B.scrollTop; B.textContent = '';
+  orgSel = new Set([...orgSel].filter(k => maps.includes(k)));
+  $('orgSub').textContent = maps.length ? 'Tick maps and move them together, or move one with its own button. A map is only ever in one folder.' : 'You have no saved maps yet. Save in any map and it shows up here.';
+  const row = k => { const r = el('label', 'orgrow map' + (orgSel.has(k) ? ' sel' : '')); r.setAttribute('data-k', k); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = orgSel.has(k); c.setAttribute('aria-label', 'Pick ' + savedName(k)); c.onchange = () => { if (c.checked) orgSel.add(k); else orgSel.delete(k); r.classList.toggle('sel', c.checked); orgFoot(); }; r.appendChild(c);
+    const t = el('span', 'ot'); t.appendChild(el('b', '', savedName(k))); t.appendChild(el('small', '', seedLabel(lvOfK(k)))); r.appendChild(t);
+    const mv = el('button', 'btn sm orgmv'); mv.type = 'button'; mv.innerHTML = ico('right') + '<span>Move</span>'; mv.onclick = e => { e.preventDefault(); e.stopPropagation(); sfx('ui'); orgPick([k]); }; r.appendChild(mv); return r; };
+  const head = (f, n) => { const r = el('div', 'orgrow fold'); if (f) r.setAttribute('data-fo', f.id); r.insertAdjacentHTML('beforeend', ico(f ? 'tag' : 'map')); const t = el('span', 'ot'); t.appendChild(el('b', '', f ? f.nm : 'Not in a folder')); t.appendChild(el('small', '', n + (n === 1 ? ' map' : ' maps'))); r.appendChild(t);
+    if (f) { const rn = el('button', 'btn sm'); rn.type = 'button'; rn.textContent = 'Rename'; rn.onclick = () => { sfx('ui'); askName({ title: 'Rename the folder', note: '', a: f.nm, ok: 'Rename' }, nm => { if (!nm) return; const o = foldGet(), q = o.list.find(x => x.id === f.id); if (q) { q.nm = nm; foldSave(o); orgRender(); } }); }; r.appendChild(rn);
+      const dl = el('button', 'btn sm'); dl.type = 'button'; dl.textContent = 'Delete'; dl.onclick = () => { sfx('ui'); askConfirm('Delete the folder “' + f.nm + '”?', n ? 'Its ' + n + (n === 1 ? ' map is' : ' maps are') + ' kept: they just go back to no folder.' : 'It is empty.', 'Delete the folder', () => { const o = foldGet(); o.list = o.list.filter(x => x.id !== f.id); for (const k in o.of) if (o.of[k] === f.id) delete o.of[k]; foldSave(o); orgRender(); }, { no: 'Cancel' }); }; r.appendChild(dl); }
+    return r; };
+  const loose = maps.filter(k => !FO.of[k]);
+  if (loose.length || !FO.list.length) { if (maps.length) B.appendChild(head(null, loose.length)); for (const k of loose) B.appendChild(row(k)); }
+  for (const f of FO.list) { const mine = maps.filter(k => FO.of[k] === f.id); B.appendChild(head(f, mine.length)); for (const k of mine) B.appendChild(row(k)); if (!mine.length) B.appendChild(el('div', 'lvnone orgempty', 'Nothing in it yet. Tick maps and use Move to put them here.')); }
+  if (maps.length && !FO.list.length) B.appendChild(el('div', 'lvnone orgempty', 'No folders yet. Make one with New folder, or with Move.'));
+  B.scrollTop = keep; orgFoot();
 }
-function orgOpen() { try { loadSolo(); } catch (e) {} orgRender(); $('orgModal').classList.remove('hide'); }
-function orgClose() { $('orgModal').classList.add('hide'); }
+function orgFoot() { const n = orgSel.size, b = $('orgMove'); b.classList.toggle('hide', !n); b.lastChild.textContent = n === 1 ? 'Move 1 map to…' : 'Move ' + n + ' maps to…'; }
+function orgPut(keys, fid) { const o = foldGet(); for (const k of keys) { if (fid) o.of[k] = fid; else delete o.of[k]; } foldSave(o); orgSel = new Set(); sfx('ui'); orgRender(); }
+function orgNewFolder(then) { if (foldGet().list.length >= 40) { notice('That is as many folders as there can be', 'urgent'); return; } askName({ title: 'New folder', note: '', a: '', ok: 'Create' }, nm => { if (!nm) return; const o = foldGet(); if (o.list.some(f => f.nm.toLowerCase() === nm.toLowerCase())) { notice('You already have a folder called that', 'urgent'); return; } const id = 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); o.list.push({ id, nm }); foldSave(o); if (then) then(id); else orgRender(); }); }
+function orgPick(keys) {   /* where to? one list, big enough to tap */
+  const FO = foldGet(), L = $('orgPickL'), maps = savedOf(); L.textContent = ''; $('orgPickT').textContent = keys.length === 1 ? 'Move “' + savedName(keys[0]) + '” to' : 'Move ' + keys.length + ' maps to';
+  const add = (icn, nm, sub, here, fn) => { const q = el('button', 'btn orgto' + (here ? ' here' : '')); q.type = 'button'; q.innerHTML = ico(icn); const t = el('span', 'ot'); t.appendChild(el('b', '', nm)); if (sub) t.appendChild(el('small', '', sub)); q.appendChild(t); if (here) q.appendChild(el('i', '', 'It is here')); q.disabled = !!here; q.onclick = () => { orgPickClose(); fn(); }; L.appendChild(q); return q; };
+  for (const f of FO.list) { const n = maps.filter(k => FO.of[k] === f.id).length; add('tag', f.nm, n + (n === 1 ? ' map' : ' maps'), keys.every(k => FO.of[k] === f.id), () => orgPut(keys, f.id)).setAttribute('data-fo', f.id); }
+  add('map', 'No folder', '', keys.every(k => !FO.of[k]), () => orgPut(keys, '')).setAttribute('data-fo', '');
+  add('plus', 'A new folder…', '', false, () => orgNewFolder(id => orgPut(keys, id))).id = 'orgPickNew';
+  $('orgPick').classList.remove('hide');
+}
+function orgPickClose() { $('orgPick').classList.add('hide'); }
+$('orgPickX').onclick = () => { sfx('ui'); orgPickClose(); }; $('orgPick').addEventListener('pointerdown', e => { if (e.target === $('orgPick')) orgPickClose(); });
+$('orgMove').onclick = () => { sfx('ui'); if (orgSel.size) orgPick([...orgSel]); };
+function orgOpen() { try { loadSolo(); } catch (e) {} orgSel = new Set(); orgRender(); $('orgModal').classList.remove('hide'); }
+function orgClose() { orgPickClose(); $('orgModal').classList.add('hide'); }
 $('orgX').onclick = () => { sfx('ui'); orgClose(); }; $('orgDone').onclick = () => { sfx('ui'); orgClose(); }; $('orgModal').addEventListener('pointerdown', e => { if (e.target === $('orgModal')) orgClose(); });
-$('orgNew').onclick = () => { sfx('ui'); if (foldGet().list.length >= 40) { notice('That is as many folders as there can be', 'urgent'); return; } askName({ title: 'New folder', note: '', a: '', ok: 'Create' }, nm => { if (!nm) return; const o = foldGet(); if (o.list.some(f => f.nm.toLowerCase() === nm.toLowerCase())) { notice('You already have a folder called that', 'urgent'); return; } o.list.push({ id: 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), nm }); foldSave(o); orgRender(); }); };
+$('orgNew').onclick = () => { sfx('ui'); orgNewFolder(null); };
 { const b = $('btnOrgMaps'); if (b) b.onclick = () => { sfx('ui'); orgOpen(); }; }
 function lvPickedShow() {   // (v273) above the tabs and the list: the map you are on (the one you last chose), set apart so it is plainly not one of the lists; a tap picks it again. And, when you are looking at another map, that one under it. (v272 showed only the map picked, under the tabs)
   const box = $('lvPicked'); if (!box) return; box.innerHTML = ''; const k = lvSel, cur = soloMk(), okK = q => typeof q === 'number' && q >= 0 && (isStd(q) || !!solo2[q]);
@@ -10437,7 +10577,7 @@ $('lvUnl').onchange = () => {   // unlimited coins and diamonds: a game setting,
   settings.unl = on; save(); sfx(on ? 'on' : 'off'); $('lvMoney').textContent = lvMoneyText(optIdx()); rulesSend();
   lastCoinShown = lastGemShown = -1; homeWalletRender.k = ''; if (shopOpen) shopRender();
 };
-function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0, mb: settings.mgBuild ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, jk: jkLv(soloLevel()) })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
+function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0, mb: settings.mgBuild ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, dy: dyMine(), jk: jkLv(soloLevel()) })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
 /* where the finish is: spot 1 to 4, or Random (a spot drawn for each level and kept, or drawn again every game). A game setting too: the same on every level */
 let finChg = false;
 const selFin = makeSelect($('selFin'), [{ v: 's0', label: 'Finish: Spot 1' }, { v: 's1', label: 'Finish: Spot 2' }, { v: 's2', label: 'Finish: Spot 3' }, { v: 's3', label: 'Finish: Spot 4' }, { v: 'r', label: 'Finish: Random' }], v => {
@@ -10638,7 +10778,7 @@ function wiFill() {
 }
 function openWorldInfo() {
   wiFill(); $('wiModal').classList.remove('hide'); clearInterval(wiTimer); wiTimer = setInterval(() => { if ($('wiModal').classList.contains('hide')) { clearInterval(wiTimer); return; } wiFill(); }, 1000);
-  if (location.protocol !== 'file:') fetch(homeBase() + '/stats', { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (location.protocol !== 'file:' && !offMode()) fetch(homeBase() + '/stats', { cache: 'no-store' }).then(r => r.json()).then(j => {
     const n = j.online | 0, rs = Array.isArray(j.rooms) ? j.rooms.filter(r => r.players > 0) : [];
     pubMany = rs.length > 1; $('wiPlayers').textContent = n > 0 ? n + (n === 1 ? ' player' : ' players') + ' online' + (rs.length > 1 ? ' · ' + rs.map(r => 'World ' + r.id + ': ' + r.players).join(', ') : '') : 'Nobody yet. Be the first!';
   }).catch(() => { $('wiPlayers').textContent = 'Could not reach the server just now'; });
@@ -11430,7 +11570,9 @@ const achClose = () => $('achModal').classList.add('hide');
 $('achX').onclick = achClose; $('achModal').addEventListener('pointerdown', e => { if (e.target === $('achModal')) achClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('achModal').classList.contains('hide')) { achClose(); e.stopPropagation(); e.preventDefault(); } }, true);
 
-if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v283: { birth: () => myBirth ? JSON.parse(JSON.stringify(myBirth)) : null, purse: () => ({ c: purseP.c, g: purseP.g, hg: purseP.hg || '', hu: purseP.hu || '', bg: purseP.bg || '', sl: purseP.sl }), gf: () => [...gfGot], due: () => holDue(), teen: () => !!settings.teen, chatOk: () => chatOk(), send: o => { try { ws.send(JSON.stringify(o)); return true; } catch (e) { return false; } }, hash: (pw, s) => pwHash(pw, s), tip: () => lsGet('ballrun4_chattip') || '', bs: () => beatSplit(), dm: pub => openDm(pub), prof: pub => openProfile({ pub }), rich: (tx, ty) => scenRich(tx, ty), decoScan: () => { const n = [0, 0, 0, 0, 0]; let pairs = 0, sizes = new Set(); for (let ty = 100; ty < 140; ty++) for (let tx = 100; tx < 900; tx++) { const k = decoKind(tx, ty); n[k]++; if (k === 0 && decoKind(tx + 1, ty) === 0) pairs++; sizes.add(Math.round(hsh(tx, ty, 142) * 10)); } return { n, pairs, sizes: sizes.size }; }, richScan: () => { const w = S.world, out = { lo: 9, hi: 0, bare: 0, thick: 0, n: 0, loAt: null, hiAt: null }; for (let ty = 20; ty < w.H - 20; ty += 15) for (let tx = 20; tx < w.W - 20; tx += 15) { const r = scenRich(tx, ty); out.n++; if (r < out.lo) { out.lo = r; out.loAt = [tx, ty]; } if (r > out.hi) { out.hi = r; out.hiAt = [tx, ty]; } if (r <= 0.3) out.bare++; if (r >= 1.6) out.thick++; } return out; } } });
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { Object.assign(window.__d, { v284: { off: () => OFFMODE, go: w => offGo(w), sky: () => dayPhase(), dy: () => dyMine(), partyDy: () => party && party.dy, role: () => party ? party.role : '', mode: () => curMode(), srv: () => srvSt, held: () => rlHeld, cover: () => !$('ruleCover').classList.contains('hide'), folders: () => foldGet() } });
+Object.assign(window.__d, { v284: { off: () => OFFMODE, dy: () => dyMine(), partyDy: () => (party && party.dy) || null, role: () => (party ? party.role : ''), cover: () => !$('ruleCover').classList.contains('hide'), told: () => lsGet('ballrun4_offtold') || '', sure: () => rlSure > Date.now() } });
+Object.assign(window.__d, { v283: { birth: () => myBirth ? JSON.parse(JSON.stringify(myBirth)) : null, purse: () => ({ c: purseP.c, g: purseP.g, hg: purseP.hg || '', hu: purseP.hu || '', bg: purseP.bg || '', sl: purseP.sl }), gf: () => [...gfGot], due: () => holDue(), teen: () => !!settings.teen, chatOk: () => chatOk(), send: o => { try { ws.send(JSON.stringify(o)); return true; } catch (e) { return false; } }, hash: (pw, s) => pwHash(pw, s), tip: () => lsGet('ballrun4_chattip') || '', bs: () => beatSplit(), dm: pub => openDm(pub), prof: pub => openProfile({ pub }), rich: (tx, ty) => scenRich(tx, ty), decoScan: () => { const n = [0, 0, 0, 0, 0]; let pairs = 0, sizes = new Set(); for (let ty = 100; ty < 140; ty++) for (let tx = 100; tx < 900; tx++) { const k = decoKind(tx, ty); n[k]++; if (k === 0 && decoKind(tx + 1, ty) === 0) pairs++; sizes.add(Math.round(hsh(tx, ty, 142) * 10)); } return { n, pairs, sizes: sizes.size }; }, richScan: () => { const w = S.world, out = { lo: 9, hi: 0, bare: 0, thick: 0, n: 0, loAt: null, hiAt: null }; for (let ty = 20; ty < w.H - 20; ty += 15) for (let tx = 20; tx < w.W - 20; tx += 15) { const r = scenRich(tx, ty); out.n++; if (r < out.lo) { out.lo = r; out.loAt = [tx, ty]; } if (r > out.hi) { out.hi = r; out.hiAt = [tx, ty]; } if (r <= 0.3) out.bare++; if (r >= 1.6) out.thick++; } return out; } } });
 Object.assign(window.__d, { v282: { pubSet: () => JSON.parse(JSON.stringify(pubSet)), treeBad: (n) => { const w = S.world, g = w.grid, W = w.W, out = [], air = (x, y) => x >= 0 && x < W && (y < 0 || g[y * W + x] === 0); let all = 0, back = 0; if (!(S.map && S.map.world)) return { all, back, bad: out }; for (let ty = 6; ty < w.H - 2 && all < (n || 400); ty++) for (let tx = 4; tx < W - 4 && all < (n || 400); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty), bt = treeAt(g, W, w.H, tx, ty, th); if (!bt) continue; all++; if (bt >= 64) back++; const h = bt & 63, hw = Math.max(1, Math.round(h * (TREE_WIDE[BIG_DECO[th.deco]] || 0.14))), y1 = ty - Math.max(1, Math.round(h * 0.4)); let bad = 0; for (let yy = ty - h; yy <= ty - 1; yy++) { const q = yy <= y1 ? hw : 0; for (let xx = tx - q; xx <= tx + q; xx++) if (!air(xx, yy)) bad++; } if (bad) out.push([tx, ty, h, bad]); } return { all, back, bad: out }; },
   front: (n, x0, x1) => { const w = S.world, out = []; for (let ty = 3; ty < w.H - 1 && out.length < (n || 50); ty++) for (let tx = Math.max(2, x0 || 0); tx < Math.min(w.W - 2, x1 || w.W) && out.length < (n || 50); tx++) { const k = frontPlantAt(w, tx, ty); if (k) out.push([tx, ty, k, (THEMES[S.tg[ty * w.W + tx]] || THEMES[0]).id]); } return out; }, frontSafe: fn => { try { drawFrontPlants(0, 0, 10, 10); return true; } catch (e) { return String(e); } }, act: () => [...document.querySelectorAll('#actBar .achip')].map(c => c.textContent), same: (id, n) => { const t = document.createElement('div'); t.innerHTML = picSvg(n); return $(id).innerHTML === t.innerHTML; }, meters: () => (S.b ? powMeters(S.b).map(q => q[0] + (q[0] === 'c' ? (q[1] ? '!' : '') : (q[2] || ''))) : []), lbl: () => [S.lblTop, S.b ? S.b.y : 0, meterAt(S.b)[1], meterUp(S.b)], chuteSet: v => chuteSet(v), give: ty => powGive(ty), phase: () => dayPhase(), ck: () => pubSet.ck, nextAt: () => S.nextAt, slot: () => S.slot, blocked: () => blocked(), held: () => gateHeld(), unsure: () => netUnsure(), pend: () => pickPend.size,
   away: ms => { goAway(); S.awayAt = Date.now() - ms; comeBack(); }, respawn: () => respawn(true, false), base: (tx, ty) => { const w = S.world; if (!w.bases) w.bases = []; w.bases.push({ tx, ty, o: myTag(), cx: (tx + 0.5) * TS, cy: (ty + 0.5) * TS }); return myBase(); }, noBase: () => { S.world.bases = (S.world.bases || []).filter(b => (b.o >>> 0) !== myTag()); }, maxOf: id => maxOf(SHOP.find(q => q.id === id)), price: id => { const it = SHOP.find(q => q.id === id); return [it.c, it.g]; },
@@ -11499,7 +11641,7 @@ const helloMsg = lobby => {
   const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, seat: seatId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), bs: beatSplit(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
   try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infOn() ? 1 : 0, ncOn() ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = dshWant(); }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
-  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()), fr: typeof hostFresh === 'number' && Date.now() - hostFresh < 20000 ? 1 : 0 /* (v272: a restart: nothing taken in the game before counts) */ }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
+  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, dy: dyMine(), jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()), fr: typeof hostFresh === 'number' && Date.now() - hostFresh < 20000 ? 1 : 0 /* (v272: a restart: nothing taken in the game before counts) */ }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
   o.nochat = chatOk() ? 0 : 1;   // (v249: no player chat for this device: the server sends none and takes none)
   try { const v = chatSee(); o.cm = v.cm; o.mu = v.mu; chatSeeSig = JSON.stringify(v); } catch (e) {}   // (v254: what this device does not show, for chat achievements)
   try { o.ach = Object.keys(achS.got).filter(id => !id.startsWith('c:')).slice(0, 300); } catch (e) {}   // (v249: your achievements, kept with your profile)
@@ -11511,6 +11653,7 @@ function joinWorld() {
   else if (!ws) { retry = 0; setNet('connecting'); connect(); }
 }
 function connect() {
+  if (offMode()) { if (ws) dropConnection(); return; }   /* (v284: offline mode never connects, on the main menu either) */
   const lobby = wantLobby();
   if (offlineOn() && !inHome) { if (ws) dropConnection(); return; }
   if (ws) return;
@@ -11541,7 +11684,7 @@ function connect() {
   sock.onerror = () => {};
 }
 function scheduleRetry() {
-  if (offlineOn() && !inHome) return;
+  if (offMode() || (offlineOn() && !inHome)) return;
   if (retryTimer) return;
   retry++; retryTimer = setTimeout(() => { retryTimer = 0; connect(); }, Math.min(5000, Math.round(200 * Math.pow(1.45, retry - 1))));   // tries again almost at once, then eases off to every few seconds if the server stays away
 }
@@ -11798,7 +11941,7 @@ function onMsg(m) {
       if (Number.isFinite(m.v) && m.v > GAME_V && !m.lobby) { try { forceUpdate(); } catch (e) {} }   // (v255: the server already runs a newer version: this page must be that one too, or the physics would not match)
       if (m.priv && !party) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a friend's world we are no longer going to)
       if (party && !m.priv) { partyOver(''); return; }
-      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.sh = m.priv.sh !== 0; { const mk0 = party.mk; party.mk = m.priv.mk | 0; if (party.role === 'guest' && (mk0 === undefined || mk0 !== party.mk)) party.purseNew = 1; } party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } if (party.role === 'host') ppSend();   /* (v272) */ S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
+      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.sh = m.priv.sh !== 0; party.dy = Array.isArray(m.priv.dy) ? m.priv.dy : null; { const mk0 = party.mk; party.mk = m.priv.mk | 0; if (party.role === 'guest' && (mk0 === undefined || mk0 !== party.mk)) party.purseNew = 1; } party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } if (party.role === 'host') ppSend();   /* (v272) */ S.seedRows = null; if (party.role === 'host') setTimeout(autoInvite, 1500); }   // (v234: from here on the server has this world, and it moves again)
       net.online = m.online; net.peak = m.peak;
       myCode = m.code || myCode; try { if (m.code) localStorage.setItem('ballrun4_code', m.code); } catch (e) {} showMyCode(); nameServer(m.name, m.nameLeft | 0, false);
       lastSent = infoMsg();
@@ -11852,7 +11995,7 @@ function onMsg(m) {
     case 'newlead': if (party) { party.name = m.name; if (typeof m.pub === 'string') party.host = m.pub; }   /* (reconnecting goes to the game where it now is) */ notice(who(m.was) + ' left. ' + who(m.name) + ' leads this game now', ''); break;
     case 'hostaway': notice(who(m.name) + "'s connection dropped. Their game stays open while they come back", ''); break;
     case 'hostback': notice(who(m.name) + ' is back', ''); break;
-    case 'rules': if (party) { if (m.sh !== undefined) party.sh = m.sh !== 0; const was = !!party.nc, wu = !!party.ul; if (m.jk !== undefined) party.jk = Number.isInteger(m.jk) ? m.jk : -1; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
+    case 'rules': if (party) { if (m.sh !== undefined) party.sh = m.sh !== 0; if (m.dy !== undefined) party.dy = Array.isArray(m.dy) ? m.dy : null; const was = !!party.nc, wu = !!party.ul; if (m.jk !== undefined) party.jk = Number.isInteger(m.jk) ? m.jk : -1; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
     case 'baseno': notice(m.why === 'ground' ? 'Your base has to stand on dirt or ice' : 'Clear the land first: there is ' + m.why + ' that is not yours in the circle', 'urgent'); break;
     case 'gift': onGift(m); break;
     case 'giftok': giftOk(m); break;
@@ -11888,7 +12031,7 @@ function onMsg(m) {
       if (placing) cancelPlacing(true);
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
-    case 'pubset': { try { pubSetTake(m); if (shopOpen) shopRender(); pubDevRender(); } catch (e) {} break; }   /* (v274: the public game's settings changed, or this device just arrived) */
+    case 'pubset': { try { pubSetTake(m); if (shopOpen) shopRender(); pubDevRender(); if (m.ch) ruleCover(); } catch (e) {} break; }   /* (v274: the public game's settings changed, or this device just arrived) */
     case 'age': ageFromServer(m); break;   /* (v283) */
     case 'ageno': ageNo(m); break;
     case 'kidok': kidAnswer(true); break;
@@ -12137,11 +12280,17 @@ function skyAt(p) {
   const l = SKY[SKY.length - 1]; return [l[1], l[2], l[3], l[4]];
 }
 const TOD_PH = { morning: 0.1, midday: 0.55, night: 0.985 };
+/* (v284) this device's own choice for a private game's day, as a rule: [0 the clock's, 1 morning, 2 midday, 3 night, 4 its own day and night, minutes, morning's end, day's end (parts of 1000)] */
+const dyMine = () => { const sp = settings.dayReal !== false ? P.SPLIT_REAL : settings.daySp || P.SPLIT_REAL; return [Math.max(0, ['live', 'morning', 'midday', 'night', 'cycle'].indexOf(settings.tod)), settings.dayLen | 0 || 20, Math.round(sp[0] * 1000), Math.round(sp[1] * 1000)]; };
 function dayPhase() {
-  if (privWorld() && TOD_PH[settings.tod] !== undefined) return TOD_PH[settings.tod];   // your private world can stay at one time of day
+  if (privWorld()) {   /* your private world can stay at one time of day, or have a day and night of its own (v284); a guest sees the sky its maker set (party.dy) */
+    const dy = party && party.role === 'guest' && Array.isArray(party.dy) ? party.dy : dyMine(), k = dy[0];
+    if (k >= 1 && k <= 3) return [0, TOD_PH.morning, TOD_PH.midday, TOD_PH.night][k];
+    if (k === 4) { const L = Math.max(1, dy[1]) * 60000; return P.splitPhase((((nowMs() % L) + L) % L) / L, [dy[2] / 1000, dy[3] / 1000]); }
+  }
   if (!privWorld() && settings.mp) {   /* (v282) the public game's day is its owner's to set: always one hour of the day, a whole day and night every so many minutes, or the real time of day in Kansas (Central time) on every device, wherever it is. As the game came: morning when a map starts, night as it ends */
     const d = pubSet.day, c = pubCkRaw(), on = c && c[5] && S.slot === c[0], start = on ? c[5] : (S.nextAt || nowMs()) - SLOT_MS;
-    if (d && d.m !== 'map') return P.hourPhase(P.dayHour(d, nowMs(), start, BallMaps.centralOff(nowMs()), on && c[1] > c[5] ? c[1] : start + SLOT_MS));   /* (v283: and when the map ends, for so many days and nights in a map) */
+    if (d && d.m !== 'map') return P.dayPhaseOf(d, nowMs(), start, BallMaps.centralOff(nowMs()), on && c[1] > c[5] ? c[1] : start + SLOT_MS);   /* (v284: with its own shape too) */   /* (v283: and when the map ends, for so many days and nights in a map) */
     if (on && c[1] > c[5]) return clamp((nowMs() - c[5]) / (c[1] - c[5]), 0, 1);   /* (a map given more time: its day stretches over all of it) */
   }
   const len = inSolo() ? settings.soloLen * 60000 : party ? 0 : SLOT_MS;
@@ -14796,6 +14945,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [284, 'Offline mode, your own day and night, tidier folders', [['user', 'Offline mode, in Settings, More: the whole game on this device alone, with its own saves.'], ['clock', 'Your private game can have its own day and night: set how long, and drag where morning and day end.'], ['map', 'Organize my maps is easier: maps sit under their folders, and you can move several at once.'], ['warn', 'When the rules of the game change while you play, it says so instead of changing quietly.'], ['dev', 'Dev tools: shape the public day by hand; you are asked before changing rules while people play.']]],
   [283, 'Birthdays, safer chat, and richer scenery', [['gem', 'A holiday gift comes once a public game. Leaving and coming back no longer gives it again.'], ['chat', 'The game asks your birthday. Chat is for 18 and over; a parent can lock that with a password.'], ['gcoin', 'On your birthday there is a gift in every public game. Profiles show three kinds of maps beaten.'], ['leaf', 'More scenery where the land is rich, bare where it is not. No jetpack picture on your ball.'], ['dev', 'Dev tools: how long a map lasts, more day and night choices, the birthday gift. No all water in public maps.']]],
   [282, 'Tidier timers, your base, and no playing while cut off', [['clock', 'Power-up time shows as small round meters over your name. Display says where: ball, buttons, side bar.'], ['flag', 'Built a base? That is where you start again after a fall or a restart, until you delete it.'], ['bolt', 'Not connected, nothing moves until you are back. And an open menu no longer stops the game.'], ['leaf', 'Giant trees fit the open space, never behind the ground. A few small plants stand in front of you.'], ['dev', 'Maintenance closing, map line-up and mix, the day, five-coins, build limits, pictures, Dev K.']]],
   [281, 'More achievements on the way', [['trophy', 'New achievements can turn up at any time now, in with the others.'],
