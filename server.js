@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 288;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 291;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -534,16 +534,25 @@ function achAdd(pub, ids, tell, conn) {   // (adds what is new; tell: let their 
 const ACHX_MAX = 200, ACHX_UNDO = 20, CHAT_ACH_FILE = process.env.CHAT_ACH_FILE || path.join(__dirname, 'chat-achievements.js');
 function cleanAchOne(a) {
   if (!a || typeof a !== 'object') return null; const id = String(a.id || ''); if (!/^x[0-9]{1,6}$/.test(id) && !/^c:.{1,60}$/.test(id)) return null;
-  const nm = cleanText(a.nm, 40); if (!nm) return null; const k = a.k === 'do' || a.k === 'all' ? a.k : 'say', r = { id, nm, ab: cleanText(a.ab, 120), fam: a.fam ? 1 : 0, on: a.on === 0 ? 0 : 1, k, at: Math.max(0, Math.floor(+a.at) || 0) }; { const ic = P.icName(a.ic); if (ic) r.ic = ic; }   /* (v282: its picture, when its maker chose one) */
-  if (k === 'say') { const ph = [...new Set((Array.isArray(a.ph) ? a.ph : []).map(x => cleanText(x, 80)).filter(Boolean))].slice(0, 30); if (!ph.length) return null; r.ph = ph; r.whole = a.whole ? 1 : 0; r.wh = a.wh === 'pub' || a.wh === 'priv' ? a.wh : 'any'; }
+  const nm = cleanText(a.nm, 40); if (!nm) return null; const k = a.k === 'do' || a.k === 'all' || a.k === 'name' ? a.k : 'say', r = { id, nm, ab: cleanText(a.ab, 120), fam: a.fam ? 1 : 0, on: a.on === 0 ? 0 : 1, k, at: Math.max(0, Math.floor(+a.at) || 0) }; { const ic = P.icName(a.ic); if (ic) r.ic = ic; }   /* (v282: its picture, when its maker chose one) */
+  if (k === 'name') { const ph = [...new Set((Array.isArray(a.ph) ? a.ph : []).map(x => cleanText(x, 40)).filter(Boolean))].slice(0, 30); if (!ph.length) return null; r.ph = ph; r.whole = a.whole ? 1 : 0; }   /* (v289: for what a player calls themselves) */
+  else if (k === 'say') { const ph = [...new Set((Array.isArray(a.ph) ? a.ph : []).map(x => cleanText(x, 80)).filter(Boolean))].slice(0, 30); if (!ph.length) return null; r.ph = ph; r.whole = a.whole ? 1 : 0; r.wh = a.wh === 'pub' || a.wh === 'priv' ? a.wh : 'any'; }
   else if (k === 'do') { if (!P.ACH_DO.some(q => q[0] === a.c)) return null; r.c = a.c; r.n = Math.max(1, Math.min(1e9, Math.floor(+a.n) || 1)); r.fr = a.fr ? 1 : 0; }
   else { const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter(x => okAch(x) && x !== id))].slice(0, 40); if (!ids.length) return null; r.ids = ids; r.need = Math.max(0, Math.min(ids.length, Math.floor(+a.need) || 0)); if (r.need === ids.length) r.need = 0; }
   return r;
 }
 function cleanAchList(L) { const out = [], seen = new Set(); for (const a of Array.isArray(L) ? L : []) { const q = cleanAchOne(a); if (q && !seen.has(q.id) && out.length < ACHX_MAX) { seen.add(q.id); out.push(q); } } return out; }
 let chatAch = [];   // (the 'say' ones that are on, with their phrases folded for matching)
-function achxIndex() { chatAch = (mods.ach || []).filter(a => a.on && a.k === 'say').map(a => ({ id: a.id, wh: a.wh, whole: !!a.whole, ph: a.ph.map(chatNorm).filter(Boolean) })); }
-const chatAchInfo = () => (mods.ach || []).filter(a => a.on).map(a => [a.id, a.nm, a.ab, a.fam, a.k === 'say' ? a.wh : '', a.k === 'say' ? 's' : a.k === 'do' ? 'd' : 'a', a.k === 'do' ? [a.c, a.n, a.fr] : a.k === 'all' ? [a.ids, a.need] : 0, a.ic || '']);   // (what devices are sent: never the phrases)
+let nameAch = [];   /* (v289: the ones for what a player calls themselves) */
+const ACH_OLD = process.env.ACH_OLD_KINDS === '1';   /* (tests only: the two older kinds can still be made, so the ones that already exist stay tested. Never set on a real server) */
+function achxIndex() { chatAch = (mods.ach || []).filter(a => a.on && a.k === 'say').map(a => ({ id: a.id, wh: a.wh, whole: !!a.whole, ph: a.ph.map(chatNorm).filter(Boolean) }));
+  nameAch = (mods.ach || []).filter(a => a.on && a.k === 'name').map(a => ({ id: a.id, whole: !!a.whole, ph: a.ph.map(chatNorm).filter(Boolean) })); }
+function nameAchCheck(p) {   /* (when a name is picked, and every time its player comes back: so one made later is earned too) */
+  if (!p.pub || !nameAch.length || !p.name) return; const t = chatNorm(p.name), ids = [];
+  for (const a of nameAch) if (a.ph.some(ph => a.whole ? t === ph : t.includes(ph))) ids.push(a.id);
+  if (ids.length) achAdd(p.pub, ids, true, p);
+}
+const chatAchInfo = () => (mods.ach || []).filter(a => a.on).map(a => [a.id, a.nm, a.ab, a.fam, a.k === 'say' ? a.wh : '', a.k === 'say' ? 's' : a.k === 'name' ? 'n' : a.k === 'do' ? 'd' : 'a', a.k === 'do' ? [a.c, a.n, a.fr] : a.k === 'all' ? [a.ids, a.need] : 0, a.ic || '']);   // (what devices are sent: never the phrases)
 let achxGot = null, achxGotAt = 0;   /* (how many players have earned each of the owner's own, for the owner's list: counted at most every 20 s) */
 function achxEarned() { const now = Date.now(); if (achxGot && now - achxGotAt < 20000) return achxGot; const mine = new Set((mods.ach || []).map(a => a.id)), o = {}; if (mine.size) for (const k of known.values()) { const L = k && k.ach; if (!L || !L.length) continue; for (const id of L) if (mine.has(id)) o[id] = (o[id] || 0) + 1; } achxGot = o; achxGotAt = now; return o; }
 function achxTell() { achxIndex(); try { const msg = { t: 'achc', chat: chatAchInfo() }; for (const q of allConns()) if (q.ws && q.ws.readyState === 1) send(q, msg); } catch (e) {} }   // (everybody on gets the new list at once)
@@ -1128,7 +1137,7 @@ function simTick() {
   phys.busy = Math.max(1, phys.busyN); phys.busyN = 0;
   for (const room of rooms.values()) {
     try {
-    if (room.world && !room.priv) P.znSet(room.world, (mods.pub || {}).zn);   /* (v288: the public game's no-build circles, as the owner set them) */
+    if (room.world) P.znSet(room.world, (mods.pub || {}).zn, !!room.priv);   /* (v288, v289: the no-build circles as the owner set them, on every map; in a private game they only stop building) */
     const act = room.actL || (room.actL = []); act.length = 0; for (const p of room.players.values()) { if (p.has && !p.dead && !p.hidden && p.ws.readyState === 1) { act.push(p); p._act = room.tk + 1; } }   // (who is really playing here right now; reused, nothing new made each update)
     if (act.length) room.aloneT = 0; else room.aloneT = (room.aloneT || 0) + dtReal;
     if (!act.length && !(room.world && room.world.nAct > 0 && room.aloneT < 30)) continue;   // (with nobody there, the world still runs until everything that was moving has come to rest, and never more than 30 seconds)
@@ -1180,6 +1189,7 @@ function simTick() {
           for (const q of list) if (q.p.swX !== undefined && q.p.swR === room && !q.p.dead) { q.sx = q.p.swX; q.sy = q.p.swY; }
           P.stepSwitches(w, room.bots && room.bots.length ? list.concat(room.bots.filter(bt => !(bt.dead > 0)).map(bt => bt.b)) : list, SIMDT * n);
           for (const q of list) { q.p.swX = q.x; q.p.swY = q.y; q.p.swR = room; }
+          if (w.elv && w.elv.length) { const nowE = Date.now(); if (nowE - (room.elvThT || 0) > 400) { room.elvThT = nowE; try { const L = P.elvThings(w, nowE); if (L.length) broadcast(room, { t: 'elvs', l: L }); } catch (er) {} } }   /* (v290: a crate, ball or spring left on an elevator's button keeps sending it up and down) */
         }
       }
       w.ev.length = 0;
@@ -1295,7 +1305,7 @@ const okMisc = q => Array.isArray(q) && q.length === 5 && q[0] === 'mg' && q.sli
   : Array.isArray(q) && q.length === 4 && q[0] === 'base' && q.slice(1).every(Number.isFinite) ? ['base', Math.round(q[1]), Math.round(q[2]), q[3] >>> 0]   // (a base, with its owner's number: it must come with the world, or nobody but the host would see it)
   : Array.isArray(q) && q.length === 5 && q[0] === 'rope' && q.slice(1).every(Number.isFinite) ? ['rope', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])]
   : Array.isArray(q) && (q.length === 6 || q.length === 8) && q[0] === 'elv' && q.slice(1).every(Number.isFinite) ? q.map((v, i) => i ? Math.round(v) : v)   // (v255: an elevator: its column, the ledge's row, the ground's row, then where its one or two buttons are)
-  : (Array.isArray(q) && q.length === 4 && (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || q[0] === 'tl' || q[0] === 'pwr') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pwr' ? (q[3] === 3 ? 3 : q[3] === 2 ? 2 : q[3] ? 1 : 0) : Math.round(q[3])] : Array.isArray(q) && q.length === 4 && (q[0] === 'see' || q[0] === 'pad') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[3] < 0 ? -1 : q[3] > 0 ? 1 : 0] : (Array.isArray(q) && (q.length === 5 || q.length === 6) && q[0] === 'por' && q.slice(1).every(Number.isFinite) ? ['por', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])].concat(q.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(q[5])))] : []) : null));
+  : (Array.isArray(q) && q.length === 4 && (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || q[0] === 'tl' || q[0] === 'pwr') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pwr' ? (q[3] === 3 ? 3 : q[3] === 2 ? 2 : q[3] ? 1 : 0) : Math.round(q[3])] : Array.isArray(q) && q.length === 4 && (q[0] === 'see' || q[0] === 'pad') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pad' && Math.abs(q[3]) >= 2 ? (q[3] < 0 ? -2 : 2) /* (v290: a super floor booster stays one: it was kept as a normal one) */ : q[3] < 0 ? -1 : q[3] > 0 ? 1 : 0] : (Array.isArray(q) && (q.length === 5 || q.length === 6) && q[0] === 'por' && q.slice(1).every(Number.isFinite) ? ['por', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])].concat(q.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(q[5])))] : []) : null));
 const okDel = q => (Array.isArray(q) && (((q[0] === 'b' || q[0] === 's' || q[0] === 'g' || q[0] === 'r' || q[0] === 'e') && q.length === 2 && Number.isFinite(q[1]) && q[1] >= 0 && q[1] < 4294967296) || ((q[0] === 'pad' || q[0] === 'por' || q[0] === 'c' || q[0] === 'base' || q[0] === 'pwr' || q[0] === 'mg') && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2]))) ? (q.length === 2 ? [q[0], Math.round(q[1])] : [q[0], Math.round(q[1]), Math.round(q[2])]) : null);   // something removed with the delete tool
 const okCp = q => (Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) ? [Math.round(q[0]), Math.round(q[1])] : null);
 function send(p, obj) { if (p.ws.readyState === 1) p.ws.send(JSON.stringify(obj)); }
@@ -1334,7 +1344,7 @@ function jackBurst(r, p, k, now) {
 function digTreasure(r, p, tx, ty) {
   const w = r.world; if (!w) return; const key = 'd' + (ty * w.W + tx), tk = r.taken || (r.taken = new Map()), now = Date.now(); if ((tk.get(key) || 0) > now) return;
   const sd = r.priv ? ((r.priv.idx >>> 0) ^ 0x51ED) >>> 0 : (seedOfSlot(curSlot) ^ Math.imul(curSlot + 1, 2654435761)) >>> 0, k = P.digKind((mods.pub || cleanPub()).den, maps.digLoot(sd, tx, ty), sd, tx, ty) /* (v278: the rules say how much treasure the ground holds; v280: in every game) */; if (!k) return;
-  tk.set(key, now + DIG_BACK);
+  tk.set(key, now + Math.min(DIG_BACK, P.backMs((mods.pub || cleanPub()).den, k === 3 ? 'g' : 'c')));   /* (v291: treasure in the ground comes back like the coins and diamonds lying about: put the dirt back, and once that time is over digging it gives again. It used to give once and never again) */
   const jdr = r.jdr || (r.jdr = new Map()); for (const [n, o] of jdr) if (now - o.t0 > JDR_LIFE) jdr.delete(n);
   const n = jdnOf(r), rec = P.digPiece(n, tx, ty, k); r.jdn = n + 1;
   jdr.set(n, { x: rec[6], y: rec[7], v: rec[1], w: rec[2], land: now + rec[8] + rec[9], t0: now, rec });
@@ -1683,7 +1693,8 @@ function admMsg(p, m, ip) {
     const keep = () => { mods.achU.push(JSON.parse(JSON.stringify(mods.ach))); if (mods.achU.length > ACHX_UNDO) mods.achU.shift(); };
     if (m.op === 'put') { const a = m.a && typeof m.a === 'object' ? Object.assign({}, m.a) : null; if (!a) return tell('bad'); const isNew = !a.id;
       if (isNew) { if (mods.ach.length >= ACHX_MAX) return tell('full'); let n = Math.max(mods.achN | 0, 0) + 1; while (mods.ach.some(q => q.id === 'x' + n)) n++; a.id = 'x' + n; a.at = now; }
-      else { const was = mods.ach.find(q => q.id === a.id); if (!was) return tell('gone'); a.at = was.at || now; }
+      else { const was = mods.ach.find(q => q.id === a.id); if (!was) return tell('gone'); a.at = was.at || now; if (!ACH_OLD && (a.k === 'do' || a.k === 'all') && was.k !== a.k) return tell('kind'); }
+      if (!ACH_OLD && isNew && (a.k === 'do' || a.k === 'all')) return tell('kind');   /* (v289: new ones are for saying something or for what a player calls themselves. Ones made before, for doing something or earning others, stay and can still be renamed, turned off or deleted) */
       const q = cleanAchOne(a); if (!q) return tell('bad'); if (mods.ach.some(x => x.id !== q.id && x.nm.toLowerCase() === q.nm.toLowerCase())) return tell('name');
       keep(); if (isNew) { mods.achN = +q.id.slice(1); mods.ach.push(q); } else mods.ach = mods.ach.map(x => x.id === q.id ? q : x); m._id = q.id;
       noteEv(isNew ? 'an achievement was made in Dev tools' : 'an achievement was changed in Dev tools'); achxTell(); modsChanged(); saveMods(false); return tell('saved'); }
@@ -1916,7 +1927,7 @@ wss.on('connection', (ws, req) => {
       let nm = cleanName(m.name);
       if (!nm && !lobby) nm = (p.pub && known.get(p.pub) && known.get(p.pub).name) || randomName();   // everybody has a name once they play
       if (!nm && lobby) nm = (p.pub && known.get(p.pub) && known.get(p.pub).name) || '';          // (a brand-new visitor on the menu has not picked one yet: that first pick stays free)
-      const nameLeft = setName(p, nm);
+      const nameLeft = setName(p, nm); nameAchCheck(p);
       noChatSet(p, !!m.nochat); seeSet(p, m);
       if (p.pub) send(p, ageMsg(p.pub));   /* (v283: what the server has as their birth date, and what follows from it. Their device goes by this) */
       if (p.pub) { if (Array.isArray(m.ach)) achAdd(p.pub, m.ach.slice(0, ACH_MAX), false); send(p, { t: 'achall', ids: (known.get(p.pub) || {}).ach || [], chat: chatAchInfo() }); }
@@ -2163,9 +2174,9 @@ wss.on('connection', (ws, req) => {
         if (g0 && r.bots && r.bots.length && (g0[2] === 1 || g0[2] === 3)) roomCtx(r).builds.push({ x: g0[0], y: g0[1] });
         return;
       }
-      const e = m.g[0] === 'elv' ? m.g.map((v, i) => i ? Math.round(v) : v) : m.g[0] === 'pwr' ? ['pwr', Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] === 3 ? 3 : m.g[3] === 2 ? 2 : m.g[3] ? 1 : 0] : (m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl') ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])] : m.g[0] === 'por' || m.g[0] === 'rope' ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3]), Math.round(m.g[4])].concat(m.g[0] === 'por' && m.g.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(m.g[5])))] : []) : [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] < 0 ? -1 : m.g[3] > 0 ? 1 : 0];
-      if (e[0] === 'elv') { const ww = roomWorld(r), why = !ww ? 'room' : !miscOkZ(ww, e) ? 'zone' : P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) ? 'base' : P.recInGames(ww, 'm', e) ? 'game' : !P.elvOk(ww, e) ? 'room' : ''; if (why) send(p, { t: 'elvno', why }); }   // (v256: a refused elevator: the builder is told why and gets it back)
-      if (e[0] === 'elv' && (!roomWorld(r) || !P.elvOk(roomWorld(r), e) || !miscOkZ(roomWorld(r), e) || P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) || P.recInGames(roomWorld(r), 'm', e))) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v255: an elevator only where it really fits, as the server sees the world: if not, that device gets the world as it really is)
+      const e = m.g[0] === 'elv' ? m.g.map((v, i) => i ? Math.round(v) : v) : m.g[0] === 'pwr' ? ['pwr', Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] === 3 ? 3 : m.g[3] === 2 ? 2 : m.g[3] ? 1 : 0] : (m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl') ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])] : m.g[0] === 'por' || m.g[0] === 'rope' ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3]), Math.round(m.g[4])].concat(m.g[0] === 'por' && m.g.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(m.g[5])))] : []) : [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), m.g[0] === 'pad' && Math.abs(m.g[3]) >= 2 ? (m.g[3] < 0 ? -2 : 2) /* (v290: a super floor booster stays one) */ : m.g[3] < 0 ? -1 : m.g[3] > 0 ? 1 : 0];
+      if (e[0] === 'elv') { const ww = roomWorld(r), why = !ww ? 'room' : !miscOkZ(ww, e) ? 'zone' : P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) ? 'base' : P.recInGames(ww, 'm', e) ? 'game' : !P.elvOk(ww, e, false, true) ? 'room' : ''; if (why) send(p, { t: 'elvno', why }); }   // (v256: a refused elevator: the builder is told why and gets it back)
+      if (e[0] === 'elv' && (!roomWorld(r) || !P.elvOk(roomWorld(r), e, false, true) /* (v290: a crate or a spring pushed into its shaft while its buttons were being placed does not turn it away) */ || !miscOkZ(roomWorld(r), e) || P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) || P.recInGames(roomWorld(r), 'm', e))) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v255: an elevator only where it really fits, as the server sees the world: if not, that device gets the world as it really is)
       if (r.world && P.recInGames(r.world, 'm', e)) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v238: nothing is built inside a mini game)
       if (e[0] === 'base') { e[3] = p.otag >>> 0 || 0; }   // (a base is always the builder's own)
       if (e[0] === 'base' && (!p.otag || bstate(r).misc.some(x => x[0] === 'base' && (x[3] >>> 0) === (e[3] >>> 0)))) return;
@@ -2327,7 +2338,7 @@ wss.on('connection', (ws, req) => {
       if (!addOk(p)) return;
       const e = m.g.map(Math.round); if (roomWorld(r) && (!gateOkZ(r.world, e) || P.recInGames(r.world, 'g', e) || bLock(r.world, (e[0] + 0.5) * P.TS, (e[1] + P.gateH(e) / 2) * P.TS, p.otag) || bLock(r.world, (e[3] + 1) * P.TS, e[4] * P.TS, p.otag) || (e.length >= 7 && bLock(r.world, (e[5] + 1) * P.TS, e[6] * P.TS, p.otag)))) return;
       (r.mown || (r.mown = new Map())).set('g,' + e.slice(0, 5).join(','), p.otag >>> 0);   // (the same rule every device uses: no gate, and no plate of one, in a no-build circle)
-      bstate(r).gates.push(e); owAdd(bstate(r), 'g', e, p.otag >>> 0); worldAdd.gate(r, e); broadcast(r, { t: 'pgate', g: e, o: p.otag >>> 0 }, p);
+      bstate(r).gates.push(e); owAdd(bstate(r), 'g', e, p.otag >>> 0); worldAdd.gate(r, e); try { const gw = roomWorld(r), gd = gw && gw.doors[gw.doors.length - 1]; if (gd && gd.x === e[0] && gd.y === e[1]) P.doorShut(gw, gd, null); } catch (er) {}   /* (v290: a crate, ball or spring pushed into its doorway while its button was being placed is put out, never left inside the shut gate) */ broadcast(r, { t: 'pgate', g: e, o: p.otag >>> 0 }, p);
     } else if (m.t === 'padd' || m.t === 'pcp') {   // somebody built something in a friend's world: everyone there gets it
       try { if (p.room) ocNote(p.room, p); } catch (x) {}
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
@@ -2446,7 +2457,7 @@ wss.on('connection', (ws, req) => {
       sendLinks(p);
     } else if (m.t === 'info') {
       { const now = Date.now(); p.infT = (p.infT || []).filter(t => now - t < 10000); if (p.infT.length >= 20) return; p.infT.push(now); }   // (a name or a look changed: twenty times in ten seconds is plenty)
-      const want = cleanName(m.name) || p.name, left = setName(p, want);
+      const want = cleanName(m.name) || p.name, left = setName(p, want); nameAchCheck(p);
       send(p, { t: 'name', name: p.name, left, denied: want !== p.name ? 1 : 0 });
       p.color = cleanColor(m.color, p.color); p.color2 = cleanColor(m.color2, p.color2); p.pat = cleanPat(m.pat);
       if (p.room) ocTouch(p.room, p);

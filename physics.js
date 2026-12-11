@@ -394,12 +394,14 @@
       const q = w.btns[i], x0 = q.x * TS - R, x1 = (q.x + 1) * TS + R, fy = q.y * TS; let hit = false;
       for (let k = 0; k < L.length && !hit; k++) { const b = L[k]; if (b && !b.ghost && (b.x > x0 && b.x < x1 && b.y + R >= fy - 8 && b.y + R <= fy + 6 || swept(b, x0, x1, fy))) hit = true; }
       let on = null;   // (what rests on it: crates, balls and springs press it too, once it is up again)
-      if (!w.follow && !noneNear(w, (x0 + x1) / 2, fy, 700)) { const DL0 = w.cand || w.dyn, DL = DL0.length > 48 ? nearCol(DL0, (x0 + x1) / 2) : DL0;
+      const looked = !w.follow && !noneNear(w, (x0 + x1) / 2, fy, 700);
+      if (looked) { const DL0 = w.cand || w.dyn, DL = DL0.length > 48 ? nearCol(DL0, (x0 + x1) / 2) : DL0;
         for (let j = 0; j < DL.length; j++) { const o = DL[j]; if (o.burn > 0 || Math.abs(o.x - (x0 + x1) / 2) > 200) continue; const bot = o.y + (o.r || o.hh); if (o.x > x0 + R - 4 && o.x < x1 - R + 4 && bot >= fy - 10 && bot <= fy + 6) (on || (on = [])).push(o); } }
       if (q._was && !q.on && !(q.cool > 0)) q.cool = 1.5;   // (it has just popped back up: it cannot be pressed again for a moment)
       if (q.on) {   // pressed: it counts all the way down, whoever stands on it. Nobody can keep winding it up
         q.left = (q.left === undefined ? BTN_T : q.left) - (dt || 0);
-        if (q.left <= 0) { q.left = 0; if (!w.follow) { q.on = false; q.cool = 1.5; w.ev.push({ k: 'btnup', x: (q.x + 0.5) * TS, y: fy }); if (on) btnPop(w, q, on); } }   // (in the shared world the server says when it is up again)
+        if (looked) q.held = !!on;   /* (v290: something rests on it, as far as anybody has looked) */
+        if (q.left <= 0) { q.left = 0; if (!w.follow) { if (on || (q.held && !looked)) { q.left = BTN_T; q.pT = Date.now(); q.rf = ((q.rf || 0) + 1) % 1000; }   /* (v290: a crate, ball or spring left on it keeps it down: its minute starts again. It used to pop up and throw the thing off) */ else { q.on = false; q.cool = 1.5; w.ev.push({ k: 'btnup', x: (q.x + 0.5) * TS, y: fy }); } } }   // (in the shared world the server says when it is up again)
       } else if (q.cool > 0) q.cool -= (dt || 0);
       else if (hit || on) { q.on = true; q.t = 1; q.pT = Date.now(); q.left = BTN_T; q.rf = ((q.rf || 0) + 1) % 1000; w.ev.push({ k: 'btn', x: (q.x + 0.5) * TS, y: fy }); }
       q._was = q.on;
@@ -790,7 +792,7 @@
   }
   function elvArea(e) { return [e.x0, e.top - 2 * TS, e.x1, e.bot]; }   // (the shaft, from 2 blocks above the ledge down to the ground)
   const elvBtnsOf = q => { const out = []; for (let i = 4; i + 1 < q.length && out.length < 2; i += 2) out.push([Math.round(q[i]), Math.round(q[i + 1])]); return out; };   // (a built one's buttons: one or two, where the builder put them)
-  function elvBtnOk(w, x, yt, yb, bx, by, more) {   // (v255) can a button of the elevator in columns x, x+1 (top row yt, bottom row yb) go on the ground at bx, by? on dirt or ice, room above, near the shaft, never in it
+  function elvBtnOk(w, x, yt, yb, bx, by, more, soft) {   // (v255) can a button of the elevator in columns x, x+1 (top row yt, bottom row yb) go on the ground at bx, by? on dirt or ice, room above, near the shaft, never in it
     const T = (a, b) => tile(w, a, b);
     if (!Number.isFinite(bx) || !Number.isFinite(by) || !elvGround(T(bx, by)) || T(bx, by - 1) !== 0 || T(bx, by - 2) !== 0) return false;
     if (bx >= x - 1 && bx <= x + ELV_W && by > yt && by < yb) return false;   // (not hanging on the side of the shaft)
@@ -799,11 +801,11 @@
     if (gadgetTile(w, bx, by - 1) || gadgetTile(w, bx, by)) return false;
     for (const o of w.pads) if (!o.gone && o.y === by && bx >= o.x - 1 && bx <= o.x + o.w) return false;
     for (const o of w.see) if (!o.gone && Math.abs(o.cx - (bx + 0.5) * TS) < o.hl + TS && Math.abs(o.cy - by * TS) < 90) return false;
-    for (const d of w.dyn) if (!(d.burn > 0) && !d.gone) { const e = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42; if (d.x + e > bx * TS && d.x - e < (bx + 1) * TS && d.y + e > (by - 2) * TS && d.y - e < by * TS) return false; }
+    if (!soft) for (const d of w.dyn) if (!(d.burn > 0) && !d.gone) { const e = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42; if (d.x + e > bx * TS && d.x - e < (bx + 1) * TS && d.y + e > (by - 2) * TS && d.y - e < by * TS) return false; }
     for (const B of more || []) if (Math.abs(B[0] - bx) < 2 && B[1] === by) return false;
     return true;
   }
-  function elvOk(w, q, shaftOnly) {   // can an elevator go here? (shaftOnly: its shaft alone, while its buttons are still being placed) the shaft clear of everything from 2 blocks above the ledge's top down to solid ground, the right height, beside the edge of a ledge, and its buttons where buttons may go
+  function elvOk(w, q, shaftOnly, soft) {   /* (v290) soft: crates, balls and springs do not count. Its shaft was clear when its builder set it down; what was pushed in since rests on its deck and rides it */   // can an elevator go here? (shaftOnly: its shaft alone, while its buttons are still being placed) the shaft clear of everything from 2 blocks above the ledge's top down to solid ground, the right height, beside the edge of a ledge, and its buttons where buttons may go
     if (!Array.isArray(q) || (q.length !== 4 && q.length !== 6 && q.length !== 8) || q[0] !== 'elv' || !q.slice(1).every(Number.isFinite)) return false;
     if (shaftOnly) q = q.slice(0, 4);
     const [x, yt, yb] = elvQ(q), T = (a, b) => tile(w, a, b), h = yb - yt;
@@ -814,7 +816,7 @@
     const flatOut = c => elvGround(T(c, yb)) && T(c, yb - 1) === 0 && T(c, yb - 2) === 0;   // (v256: and at the bottom, flat ground right beside it on at least one side: you roll straight off it there too, no step up or down)
     if (!flatOut(x - 1) && !flatOut(x + ELV_W)) return false;
     let btns; if (shaftOnly) btns = []; else if (q.length === 4) { const sd = elvSides(w, x, yt, yb); if (!sd) return false; btns = [sd.bb, sd.tb]; } else btns = elvBtnsOf(q);   // (the map's own: one at each end. A built one: where its builder put them)
-    for (let i = 0; i < btns.length; i++) if (!elvBtnOk(w, x, yt, yb, btns[i][0], btns[i][1], btns.slice(0, i))) return false;
+    for (let i = 0; i < btns.length; i++) if (!elvBtnOk(w, x, yt, yb, btns[i][0], btns[i][1], btns.slice(0, i), soft)) return false;
     const x0 = x * TS, x1 = (x + ELV_W) * TS, y0 = (yt - 2) * TS, y1 = yb * TS, spots = [[x0, y0, x1, y1]].concat(btns.map(B => [B[0] * TS, (B[1] - 2) * TS, (B[0] + 1) * TS, B[1] * TS]));
     const hit = (a0, b0, a1, b1, m) => spots.some(z => a1 > z[0] - m && a0 < z[2] + m && b1 > z[1] - m && b0 < z[3] + m);
     for (const e of w.elv || []) if (!e.gone) { const A = elvArea(e); if (hit(A[0], A[1], A[2], A[3], TS)) return false; for (const B of e.btns) if (hit(B[0] * TS, (B[1] - 2) * TS, (B[0] + 1) * TS, B[1] * TS, 4)) return false; }   // (never in, on or right beside another one or its buttons)
@@ -826,7 +828,7 @@
     for (const o of w.btns.concat(w.plates)) if (!o.gone && hit(o.x * TS, o.y * TS - 24, (o.x + (o.w || 1)) * TS, o.y * TS, 2)) return false;
     for (const o of w.pwrs || []) if (!o.gone && hit(o.x - 20, o.y - 20, o.x + 20, o.y + 20, 2)) return false;
     { const cps = w.map && w.map.checkpoints; if (cps) for (const c of cps) if (c[0] > -1000 && hit(c[0] * TS, (c[1] - 2) * TS, (c[0] + 1) * TS, c[1] * TS, 2)) return false; }
-    for (const d of w.dyn) if (!(d.burn > 0) && !d.gone) { const e = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42; if (hit(d.x - e, d.y - e, d.x + e, d.y + e, 2)) return false; }   // (nothing at all where it goes: not even a crate or a ball)
+    if (!soft) for (const d of w.dyn) if (!(d.burn > 0) && !d.gone) { const e = d.r || Math.max(d.hw, d.hh || d.hw) * 1.42; if (hit(d.x - e, d.y - e, d.x + e, d.y + e, 2)) return false; }   // (nothing at all where it goes: not even a crate or a ball)
     return true;
   }
   function addElv(w, q) {
@@ -889,6 +891,16 @@
     for (let k = 0; k < e.btns.length; k++) { const B = e.btns[k], cx = (B[0] + 0.5) * TS, gy = B[1] * TS; if (Math.abs(b.x - cx) < TS * 0.5 + 2 && b.y + R > gy - 10 && b.y + R < gy + 6) return k; }
     return -1;
   }
+  function elvThings(w, now) {   /* (v290) the elevators a crate, ball or spring resting on one of their buttons sends on their way at this moment: [[uid, s0, p0, end, r0], ...]. Asked a few times a second by the server (alone, by the device) */
+    const out = []; if (!w.elv || !w.elv.length || !w.dyn.length) return out;
+    for (const e of w.elv) {
+      if (e.gone || elvAt(w, e, now).st < 4) continue;   // (only one at rest takes a press)
+      for (let k = 0; k < e.btns.length; k++) { const B = e.btns[k], cx = (B[0] + 0.5) * TS, gy = B[1] * TS; let hit = false;
+        for (let i = 0; i < w.dyn.length && !hit; i++) { const o = w.dyn[i]; if (o.burn > 0 || o.gone || Math.abs(o.x - cx) > TS * 0.5 + 2 || Math.abs(o.y - gy) > 140) continue; const bot = o.y + (o.r || shapeOf(o).ey); if (bot >= gy - 10 && bot <= gy + 6) hit = true; }
+        if (hit) { const r = elvPress(w, e, elvBtnEnd(e, k), now); if (r) { out.push([e.uid, r[0], r[1], r[2], r[3]]); break; } } }
+    }
+    return out;
+  }
   function elvOpen(w, e, y) {   // which way out of the shaft there is room at this height (-1 left, 1 right, 0 none): for what the platform pushes out as it comes down
     const r = Math.floor((y - 4) / TS), L = tile(w, e.q[0] - 1, r) === 0 && tile(w, e.q[0] - 1, r - 1) === 0, Rt = tile(w, e.q[0] + ELV_W, r) === 0 && tile(w, e.q[0] + ELV_W, r - 1) === 0;
     return L && Rt ? 0.5 : L ? -1 : Rt ? 1 : 0;
@@ -900,7 +912,8 @@
     for (const e of w.elv) {
       if (e.gone || b.x < e.x0 - R || b.x > e.x1 + R) continue;
       const s = elvAt(w, e, t), y = s.y, vy = s.vy, was = b._elvOn === e.uid, foot = b.y + R, inX = b.x > e.x0 - R * 0.45 && b.x < e.x1 + R * 0.45;
-      if (inX && foot >= y - (was ? 16 : 3) && foot <= y + ELV_TH * 0.6 && b.y < y + 2 && !(b.vy < vy - 60)) { b.y = y - R; if (b.vy > vy) b.vy = vy; b.ground = true; b.gType = 1; b.flat = true; on = e.uid; break; }   // (on top of it)
+      const rose = was && Number.isFinite(b._elvY) ? Math.max(0, b._elvY + R - y) : 0;   /* (v290) how far the deck has gone up since this ball last stood on it. The deck goes by the clock and the ball by the game's steps: after a frame that took long (the big map opening, a slow phone) the deck was more than a hand's width above your feet, you no longer counted as on it and fell straight through */
+      if (inX && foot >= y - (was ? 16 : 3) && foot <= y + ELV_TH * 0.6 + rose && b.y < y + 2 + rose && !(b.vy < vy - 60)) { b.y = y - R; if (b.vy > vy) b.vy = vy; b.ground = true; b.gType = 1; b.flat = true; on = e.uid; break; }   // (on top of it)
       const bot = y + ELV_TH, dx = b.x < e.x0 ? e.x0 - b.x : b.x > e.x1 ? b.x - e.x1 : 0;
       if (b.y <= y + ELV_TH * 0.5 || dx >= R - 1) continue;   // (its middle is above the deck, or it is beside it)
       const reach = Math.sqrt(R * R - dx * dx);   // (how far the ball's top reaches up at the edge of the deck)
@@ -934,12 +947,13 @@
       if (e.gone || d.x + ex < e.x0 + 2 || d.x - ex > e.x1 - 2) continue;
       const s = elvAt(w, e, t);
       if (d.y - ey > s.y + ELV_TH + 2 && d.x > e.x0 && d.x < e.x1 && d.gr && d.y > e.top) {   // (v260: lying in the shaft under the deck (it fell off, or was pushed in): it rolls out of the shaft at once, so nothing ever sits under an elevator)
+        if (s.st === 5) continue;   /* (v290: only while the elevator is on its way or about to go. With it resting at the top, what you push into the shaft stays: it used to be pushed straight back out, like a wall nobody could see) */
         let o = elvOpen(w, e, d.y + ey); if (o === 0.5) o = d.x < (e.x0 + e.x1) / 2 ? -1 : 1; if (o) { d.vx = o * Math.max(o * d.vx, 170); if (d.r) d.av = d.vx / d.r; d.nap = false; d.st = 0; } continue; }
       if (d.y <= s.y + 2 || d.y - ey > s.y + ELV_TH + 2) continue;
       if (!(s.vy > 0)) { d.vy = Math.max(d.vy, 0); continue; }   // (bumped into its underside: it stops there)
       let o = elvOpen(w, e, d.y + ey); if (o === 0.5) o = d.x < (e.x0 + e.x1) / 2 ? -1 : 1;
       const low = SOLIDT(tile(w, Math.floor(d.x / TS), Math.floor((d.y + ey + 3) / TS))) && d.y - ey < s.y + ELV_TH - 6;   // (down on the ground with the platform already pressing into it)
-      if (low && (!o || d.y - ey < s.y + ELV_TH - 28)) { (w._elvCr || (w._elvCr = new Set())).add(d); continue; }   // (no way out, or still under it when it is pressed well into it: crushed)
+      if (low && (!o || d.y - ey < s.y + ELV_TH - 28)) { d.y = s.y - ey - 1; d.vy = s.vy; d.vx *= 0.3; if (d.av !== undefined) d.av *= 0.3; d.nap = false; d.st = 0; d.tpT = w.tick || 0; continue; }   /* (v290: no way out, or still under it when it is pressed well into it: it ends up on the deck. It used to be crushed and gone, which one screen showed and another did not) */
       if (o) { d.vx = o * Math.max(Math.abs(d.vx), low ? 560 : 260); d.vy = Math.max(d.vy, s.vy); d.nap = false; d.st = 0; }   // (shot out to the side, harder once it is pressing on it)
     }
   }
@@ -1085,13 +1099,14 @@
   const baseR = w => w && w.zn ? w.zn.b * TS : BASE_R;
   function zmap(w) {   /* (what stands in for a world's map wherever the circles round the start and the finish are asked about: the map itself, or the same with this world's sizes) */
     const zn = w && w.zn; if (!zn) return w.map;
-    if (w._zm && w._zmZ === zn && w._zmM === w.map) return w._zm;
-    const z = noBuild(w.map).map(q => Object.assign({}, q, { r: (q.k === 's' ? zn.s : zn.f) * TS }));
-    w._zm = { rects: w.map.rects || [], start: w.map.start, flag: w.map.flag, zones: w.map.zones, _nb: z }; w._zmZ = zn; w._zmM = w.map; return w._zm;
+    if (w._zm && w._zmZ === zn && w._zmM === w.map && w._zmS === !!w.znSoft) return w._zm;
+    const z = noBuild(w.map).map(q => { const r = (q.k === 's' ? zn.s : zn.f) * TS, o = Object.assign({}, q, { r }); if (w.znSoft) o.rb = Math.min(r, q.r); return o; });
+    w._zm = { rects: w.map.rects || [], start: w.map.start, flag: w.map.flag, zones: w.map.zones, _nb: z }; w._zmZ = zn; w._zmM = w.map; w._zmS = !!w.znSoft; return w._zm;
   }
-  function znSet(w, zn) {   /* (true when it changed) */
-    zn = zn || null; if (!w || (w.zn || null) === zn || JSON.stringify(w.zn || null) === JSON.stringify(zn)) return false;
-    w.zn = zn; const r = baseR(w); for (const b of w.bases || []) b.r = r; w._nbv = (w._nbv | 0) + 1; w._nbA = null; w._zm = null; return true;
+  function znSet(w, zn, soft) {   /* (true when it changed. soft (v289: a private game): the sizes only decide where nothing is built; things lying about burn up only inside the usual sizes, as they always did,
+       so a rule the game's owner changes never takes anything out of a player's own map) */
+    zn = zn || null; soft = !!(soft && zn); if (!w) return false; if (!!w.znSoft === soft && ((w.zn || null) === zn || JSON.stringify(w.zn || null) === JSON.stringify(zn))) return false;
+    w.zn = zn; w.znSoft = soft; const r = baseR(w); for (const b of w.bases || []) b.r = r; w._nbv = (w._nbv | 0) + 1; w._nbA = null; w._zm = null; return true;
   }
   function addPwr(w, q) { if (!w.pwrs) w.pwrs = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.pwrs.some(p => !p.gone && p.tx === tx && p.ty === ty)) return; w.pwrs.push({ tx, ty, t: q[3] === 3 ? 3 /* (v278: a jetpack) */ : q[3] === 2 ? 2 : q[3] ? 1 : 0, x: (tx + 0.5) * TS, y: (ty + 0.5) * TS }); }   // a bought power-up: ['pwr', column, row, 0 sushi / 1 flowers], floating where it was set down
   function addBase(w, q) { if (!w.bases) w.bases = []; const tx = q[1] | 0, ty = q[2] | 0; if (w.bases.some(b => b.tx === tx && b.ty === ty)) return; w.bases.push({ tx, ty, o: q[3] >>> 0, cx: (tx + 0.5) * TS, cy: (ty + 0.5) * TS, r: baseR(w), k: 'b' }); w._nbv = (w._nbv | 0) + 1; }
@@ -1481,13 +1496,13 @@
   }
   function mgSolidOn(w, b, a, c) { for (let x = a; x <= c + 0.1; x += 8) { const t = tile(w, Math.floor(Math.min(x, c) / TS), Math.floor(b.y / TS)); if (t === 1 || t === 3) return true; } return false; }   // (a shot along a..c at its height: anything solid in the way?)
   function mgSnap(M, now) { return M.map(s => ({dr: s.pz > now ? s.drops.map(mgDropRec) : [],  wid: s.pz > now ? s.wid : null, st: s.st, cd: s.cd, pz: s.pz > now ? s.pz : 0, wn: s.pz > now ? s.wn : '', ws: s.ws | 0, L: s.L, R: s.R, sc: [...s.sc], h: s.h, hs: s.hs, b: [...s.bars], lv: [...s.lives], item: s.item ? [s.item.x, s.item.y, s.item.v, s.item.n] : null })); }   // (for someone just arriving: the round, lights, scores, lives, the bomb and the coin; never what is flying)
-  function zoneC(o, px, py, m, own) { const z = noBuild(o); for (let i = 0; i < z.length; i++) { const q = z[i]; if (own !== undefined && q.k === 'b' && (q.o >>> 0) === (own >>> 0)) continue; const dx = px - q.cx, dy = py - q.cy, rr = q.r + (m || 0); if (dx * dx + dy * dy <= rr * rr) return true; } return false; }   // (the circles only: what burns things)
+  function zoneC(o, px, py, m, own) { const z = noBuild(o); for (let i = 0; i < z.length; i++) { const q = z[i]; if (own !== undefined && q.k === 'b' && (q.o >>> 0) === (own >>> 0)) continue; const dx = px - q.cx, dy = py - q.cy, rr = (q.rb !== undefined ? q.rb : q.r) + (m || 0);   /* (v289: rb, in a private game: things only ever burn inside the usual size) */ if (dx * dx + dy * dy <= rr * rr) return true; } return false; }   // (the circles only: what burns things)
   function zoneP(o, px, py, m, own) { if (mgIn0(o, px, py)) return true; const z = noBuild(o), mine = own !== undefined && !(o.zn && o.zn.own === 0);   /* (v288: with the rule that nobody builds in a base, its owner's own base counts for them too) */ for (let i = 0; i < z.length; i++) { const q = z[i]; if (mine && q.k === 'b' && (q.o >>> 0) === (own >>> 0)) continue; const dx = px - q.cx, dy = py - q.cy, rr = q.r + (m || 0); if (dx * dx + dy * dy <= rr * rr) return true; } return false; }   // (own: a player's own base does not count for them)
   function burnZone(w, d) {   // does this thing burn up where it is? Always in the circles at the start and the finish; in a player's base, anything that is not theirs (the server decides that in a shared world)
     if (zoneC(zmap(w), d.x, d.y, 0)) return true;
     if (!d.mgo && !(d.sb >= 0) && d.x > -9e4 && mgInside(w, d.x, d.y)) return true;   // (v242: anything that is not a game's own, inside a game's walls, burns up)
     if (w.follow || !w.bases || !w.bases.length) return false;
-    for (const b of w.bases) { const dx = d.x - b.cx, dy = d.y - b.cy; if (dx * dx + dy * dy <= b.r * b.r && (d.ownTag >>> 0) !== (b.o >>> 0)) return true; }
+    for (const b of w.bases) { const dx = d.x - b.cx, dy = d.y - b.cy, br = w.znSoft ? Math.min(b.r, BASE_R) : b.r; if (dx * dx + dy * dy <= br * br && (d.ownTag >>> 0) !== (b.o >>> 0)) return true; }
     return false;
   }
   function baseGround(w, tx, ty) { const t = tile(w, tx, ty + 1), here = tile(w, tx, ty); return (t === 1 || t === 3) && here === 0; }   // (a base stands on dirt or ice, like a flag)
@@ -2609,8 +2624,8 @@
      power-up lasts; rc, rg, rp, rj: seconds until a coin, a diamond, a power-up, a jackpot is back after it is taken (0: not for the rest of the game).
      The same answer on the server and on every device: it only depends on the block and the rules. */
   const POW_IDS = ['pu0', 'pu1', 'pu2', 'pu3'], NEVER_MS = 3650 * 86400000;
-  const DEN_DEF = { fc: 100, f5: 100, fg: 100, fp: 100, fj: 100, dc: 100, dg: 100, w: 1, gw: 1, t: 60, t0: -1, t1: -1, t3: -1, rc: 600, rg: 600, rp: 600, rj: 1800 };   /* (fc, fg, fp, fj, dc, dg: how many coins, diamonds, power-ups and jackpots a map has, and coins and diamonds in its ground, as a share of the usual: 100 is what each map made, 25 a quarter, 400 four times, 0 none. t0, t1, t3: how long sushi, flowers and the jetpack last by themselves; -1: as long as every power-up, t) */
-  const DEN_LIM = { fc: [0, 400], f5: [0, 400], fg: [0, 400], fp: [0, 400], fj: [0, 400], dc: [0, 400], dg: [0, 400], w: [1, 100], gw: [1, 20], t: [15, 600], t0: [-1, 600], t1: [-1, 600], t3: [-1, 600], rc: [0, 10800], rg: [0, 10800], rp: [0, 10800], rj: [0, 10800] };
+  const DEN_DEF = { v5: 5, fc: 100, f5: 100, fg: 100, fp: 100, fj: 100, dc: 100, dg: 100, w: 1, gw: 1, t: 60, t0: -1, t1: -1, t3: -1, rc: 600, rg: 600, rp: 600, rj: 1800 };   /* (fc, fg, fp, fj, dc, dg: how many coins, diamonds, power-ups and jackpots a map has, and coins and diamonds in its ground, as a share of the usual: 100 is what each map made, 25 a quarter, 400 four times, 0 none. t0, t1, t3: how long sushi, flowers and the jetpack last by themselves; -1: as long as every power-up, t) */
+  const DEN_LIM = { v5: [1, 100], fc: [0, 400], f5: [0, 400], fg: [0, 400], fp: [0, 400], fj: [0, 400], dc: [0, 400], dg: [0, 400], w: [1, 100], gw: [1, 20], t: [15, 600], t0: [-1, 600], t1: [-1, 600], t3: [-1, 600], rc: [0, 10800], rg: [0, 10800], rp: [0, 10800], rj: [0, 10800] };
   const denOf = cfg => { const d = (cfg && cfg.den) || {}, r = {}; for (const k in DEN_DEF) { const v = d[k] === null || d[k] === undefined || d[k] === '' ? NaN : +d[k]; r[k] = Number.isFinite(v) ? Math.max(DEN_LIM[k][0], Math.min(DEN_LIM[k][1], Math.round(v))) : DEN_DEF[k]; }
     for (const k of ['rc', 'rg', 'rp', 'rj']) if (r[k] > 0 && r[k] < 10) r[k] = 10; for (const k of ['t0', 't1', 't3']) if (r[k] >= 0 && r[k] < 15) r[k] = 15; return r; };
   const powSecs = (den, ty) => { const v = den ? den['t' + ty] : -1; return v >= 15 ? v : den ? den.t : 60; };   // (how long power-up ty lasts: its own time, or the one for them all)
@@ -2807,7 +2822,7 @@
   const mapLenOf = v => { v = Math.round(+v); return v === -1 ? -1 : v >= 5 && v <= 1440 ? v : 0; };
   function limOf(o) { const r = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { if (n >= 150) break; const v = Math.floor(+o[k]); if (!/^[a-z0-9]{1,12}$/i.test(k) || !(v >= 0 && v <= 100000)) continue; r[k] = v; n++; } return r; }
   const icName = v => typeof v === 'string' && /^[a-z0-9]{1,16}$/.test(v) ? v : '';   /* (the name of a picture from the game's own set, for a holiday or an achievement) */
-  const api = { znOf, znSet, zmap, baseR, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 288, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { znOf, znSet, zmap, baseR, _burn: burnZone, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 291, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvThings, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
