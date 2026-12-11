@@ -173,14 +173,14 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
   /* (v270) the unique maps: a thousand each of blank (land only at the start and the finish), all dirt (open only at the start and the finish) and all water.
      And one more range: 4,000,000 + seed is that seed as v269 laid it out (the start a quarter of the way down), for maps saved in v269: v270 puts the start
      a little lower (three eighths of the way down). gen(s): 0 before v269, 1 v269, 2 now. */
-  const WEND = 1000050, BLANK0 = WEND, BLANKS = 1000, DIRT0 = BLANK0 + BLANKS, WATER0 = DIRT0 + BLANKS, UEND = WATER0 + BLANKS, BEND = UEND, OLD0 = 2000000, OLD1 = 4000000, SEEDS = OLD1 + DIRT0, CLASSIC = DEFS.length;
-  const gen = s => (s >= OLD1 + CLASSIC && s < SEEDS ? 1 : s >= OLD0 + CLASSIC && s < OLD0 + WEND ? 0 : 2), isOld = s => gen(s) < 2, baseOf = s => (gen(s) === 1 ? s - OLD1 : gen(s) === 0 ? s - OLD0 : s);
+  const WEND = 1000050, BLANK0 = WEND, BLANKS = 1000, DIRT0 = BLANK0 + BLANKS, WATER0 = DIRT0 + BLANKS, UEND = WATER0 + BLANKS, BEND = UEND, OLD0 = 2000000, OLD1 = 4000000, END1 = OLD1 + DIRT0, OLD2 = 6000000, SEEDS = OLD2 + WEND, CLASSIC = DEFS.length;   /* (v295: OLD2 + a world's number is that world as v270 to v294 laid it out: the same but for its start, which was one playground copied into every world) */
+  const gen = s => (s >= OLD1 + CLASSIC && s < END1 ? 1 : s >= OLD0 + CLASSIC && s < OLD0 + WEND ? 0 : s >= OLD2 + CLASSIC && s < SEEDS ? 2 : 3), isOld = s => gen(s) < 3, baseOf = s => (gen(s) === 1 ? s - OLD1 : gen(s) === 0 ? s - OLD0 : gen(s) === 2 ? s - OLD2 : s);   /* (v295: 0 before v269, 1 v269, 2 v270 to v294, 3 now) */
   const uniqOf = s => { s = baseOf(s); return s >= BLANK0 && s < DIRT0 ? 1 : s >= DIRT0 && s < WATER0 ? 2 : s >= WATER0 && s < UEND ? 3 : 0; }, isUniq = s => uniqOf(s) > 0, isBlank = s => uniqOf(s) === 1;   /* (1 blank, 2 all dirt, 3 all water) */
   const UNAMES = ['', 'Blank map', 'All dirt', 'All water'], UNIQ0 = [0, BLANK0, DIRT0, WATER0], UJK = 12;   /* (UJK: the jackpots of a unique map: two at the start, ten at the finish) */
   const oldOf = s => (s >= CLASSIC && s < WEND ? s + OLD0 : s);
   /* the seed a saved map (or a shared one) is really on, from the seed it says (sd) and the layout it was saved under (g: nothing before v269, 2 in v269, 3 now) */
-  const ofGen = (sd, g) => { sd = Math.floor(+sd) || 0; if (g === 3 || gen(sd) < 2 || sd < CLASSIC) return sd; if (g === 2) return sd < DIRT0 ? sd + OLD1 : sd; return sd < WEND ? sd + OLD0 : sd; };
-  const seedOk = s => Number.isInteger(s) && s >= 0 && (s < UEND || (s >= OLD0 + CLASSIC && s < OLD0 + WEND) || (s >= OLD1 + CLASSIC && s < SEEDS));
+  const ofGen = (sd, g) => { sd = Math.floor(+sd) || 0; if (g === 4 || gen(sd) < 3 || sd < CLASSIC) return sd; if (g === 3) return sd < WEND ? sd + OLD2 : sd;   /* (v295: saved from v270 to v294: its world with the start it had then) */ if (g === 2) return sd < DIRT0 ? sd + OLD1 : sd; return sd < WEND ? sd + OLD0 : sd; };
+  const seedOk = s => Number.isInteger(s) && s >= 0 && (s < UEND || (s >= OLD0 + CLASSIC && s < OLD0 + WEND) || (s >= OLD1 + CLASSIC && s < END1) || (s >= OLD2 + CLASSIC && s < SEEDS));
   const seedClamp = s => { s = Math.floor(+s); if (!Number.isFinite(s)) return 0; s = ((s % SEEDS) + SEEDS) % SEEDS; return seedOk(s) ? s : s % WEND; };   /* (a number in the gap between the ranges is brought back into the worlds) */
   const sHash = (s, salt) => { let h = (Math.imul((s >>> 0) ^ 0x5bd1e995, 2654435761) ^ Math.imul(salt + 0x27d4eb2d, 2246822519)) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
   function sizeOf(s) {   // 0 like the classic ones, 1 big (2 to 2.7 times as wide, more levels up and down), 2 huge (3 to 3.6 times)
@@ -2304,9 +2304,46 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
         else { for (let k = 0; k < 6; k++) { const sx = x0 + 1 + k * 4, sy = y - 3 - Math.round(Math.sin(k * 1.1) * 3 + 3); fill(sx, sy, 2, 1, 1, th); coin(sx + 1, sy - 1.4, 0); } }   // a floating step run, up and down
       }
     }
+    /* (v295) the start, different in every world: how wide it is, how its ground steps up and down, what stands on it (springs, a pond, a pile or a tower of crates, balls, a teeter-totter,
+       floating steps, an arch, pillars, a sheet of ice, loose toys), its ledges of coins and the shape of the coins over the start all come from the world's own number. The plaza round the start
+       itself stays level and bare (nothing may be left in its circle). Its own random numbers (PR), and five of the world's used up as the old playground did, so the rest of the world is exactly
+       as it was. Water or lava the playground cuts into is banked with ground, never left open at the side */
+    function playNew() {
+      const PR = rng(sHash(s, 301)), pi = (a, b) => a + Math.floor(PR() * (b - a + 1)), th0 = thAt(sx0, sy0), L = sx0 - pi(30, 38), Rr = sx0 + pi(30, 38), n = Rr - L + 1, top = new Int16Array(n).fill(sy0);
+      for (const sd of [-1, 1]) { let x = sx0 + sd * 11, y = sy0; for (;;) { if (sd < 0 ? x <= L + 2 : x >= Rr - 2) break; const len = pi(5, 10); if (PR() > 0.5) y = Math.max(sy0 - 3, Math.min(sy0 + 3, y + (PR() < 0.5 ? -1 : 1) * pi(1, 2))); for (let k = 0; k < len; k++) { const xx = x + sd * k; if (xx < L || xx > Rr) break; top[xx - L] = y; } x += sd * len; } }
+      for (let x = L; x <= Rr; x++) { const t = top[x - L], e = Math.min(x - L, Rr - x), up = 8 + Math.round(9 * Math.min(1, e / 8)); for (let y = Math.max(1, t - up); y < t; y++) g[y * W + x] = 0; fill(x, t, 1, sy0 + 6 - t, 1, th0); }
+      fill(L, top[0] - 3, 2, 3, 1, th0); fill(Rr - 1, top[n - 1] - 3, 2, 3, 1, th0);   // (a low wall at each end, so toys stay on it)
+      const segs = []; for (let x = L + 2; x <= Rr - 2;) { if (Math.abs(x - sx0) < 11) { x++; continue; } let e = x; while (e + 1 <= Rr - 2 && top[e + 1 - L] === top[x - L] && Math.abs(e + 1 - sx0) >= 11) e++; segs.push({ x0: x, x1: e, y: top[x - L], len: e - x + 1 }); x = e + 1; }
+      const deck = ['springs', 'pond', 'pile', 'tower', 'balls', 'see', 'steps', 'arch', 'pillars', 'ice', 'toys']; for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(PR() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+      const need = { springs: 5, pond: 6, pile: 5, tower: 4, balls: 5, see: 9, steps: 7, arch: 8, pillars: 7, ice: 6, toys: 4 };
+      segs.sort((a, b) => b.len - a.len); { const i = deck.indexOf('see'); if (i > 0 && segs.length && segs[0].len >= need.see) { deck.splice(i, 1); deck.unshift('see'); } }   /* (a teeter-totter goes on the longest stretch whenever one is long enough) */
+      const n0 = props.length;
+      for (const q of segs) { const di = deck.findIndex(k => need[k] <= q.len); if (di < 0) { if (q.len >= 2) props.push([[0, 2, 7, 8][pi(0, 3)], q.x0 + 1 + 0.5, q.y]); continue; } const k = deck.splice(di, 1)[0], y = q.y, c = (q.x0 + q.x1) >> 1;
+        if (k === 'springs') { fill(c - 1, y, 2, 1, 6, th0); for (let i = 0; i < 3; i++) coin(c + 0.5, y - 5 - i, i === 2 && PR() < 0.4 ? 1 : 0); if (q.len >= 9) { fill(c + 3, y, 1, 1, 6, th0); coin(c + 3.5, y - 6, 0); } }
+        else if (k === 'pond') { const wd = Math.min(q.len - 2, pi(3, 6)); fill(c - (wd >> 1), y, wd, 1, 5, th0); }
+        else if (k === 'pile') { for (let i = 0; i < 3; i++) props.push([0, c - 1 + i + 0.5, y]); props.push([0, c, y - 1]); props.push([0, c + 1, y - 1]); props.push([0, c + 0.5, y - 2]); }
+        else if (k === 'tower') { const h = pi(3, 5); for (let r = 0; r < h; r++) props.push([0, c + 0.5, y - r]); coin(c + 0.5, y - h - 1.5, 1); }
+        else if (k === 'balls') { const B = [7, 2, 3, 2, 7], m = Math.min(5, q.len - 2); for (let i = 0; i < m; i++) props.push([B[(i + pi(0, 4)) % 5], c - m * 0.7 + i * 1.4 + 0.5, y]); }
+        else if (k === 'see') gad.see.push([c + 0.5, y - 1.6, 3.2, PR() < 0.5 ? 0.12 : -0.12]);
+        else if (k === 'steps') { const dir = PR() < 0.5 ? 1 : -1, x0 = dir > 0 ? q.x0 + 1 : q.x1 - 2; for (let i = 0; i < 3 && (dir > 0 ? x0 + i * 3 + 1 <= q.x1 : x0 - i * 3 >= q.x0); i++) { const sx = x0 + dir * i * 3, sy = y - 3 - i * 2; fill(sx, sy, 2, 1, 1, th0); coin(sx + 1, sy - 1.4, i === 2 ? 1 : 0); } }
+        else if (k === 'arch') { const a = c - 3, b = c + 3; fill(a, y - 4, 1, 4, 1, th0); fill(b, y - 4, 1, 4, 1, th0); fill(a, y - 5, b - a + 1, 1, 1, th0); for (let x = a + 1; x < b; x++) coin(x + 0.5, y - 1.4, 0); for (let x = a + 1; x < b; x += 2) coin(x + 0.5, y - 6.4, 0); }
+        else if (k === 'pillars') { for (let i = 0; i < 3; i++) { const h = pi(1, 3), px = c - 3 + i * 3; fill(px, y - h, 1, h, 1, th0); coin(px + 0.5, y - h - 1.4, 0); } }
+        else if (k === 'ice') { fill(q.x0 + 1, y, q.len - 2, 1, 3, th0); for (let x = q.x0 + 1; x < q.x1; x += 2) coin(x + 0.5, y - 1.4, 0); }
+        else { const T = [0, 1, 8, 5, 2]; for (let i = 0; i < Math.min(3, q.len - 1); i++) props.push([T[pi(0, 4)], q.x0 + 1 + i * 1.3 + 0.5, y]); } }
+      /* plenty to push about: loose toys on the open ground until there are a dozen or more */
+      { const want = 13 + pi(0, 5), cand = []; for (let x = L + 3; x <= Rr - 3; x++) { const t = top[x - L]; if (Math.abs(x - sx0) >= 11 && g[t * W + x] === 1 && g[(t - 1) * W + x] === 0 && g[(t - 2) * W + x] === 0 && (top[x - 1 - L] === t || top[x + 1 - L] === t) && !gad.see.some(q => Math.abs(q[0] - x - 0.5) < 4.2 && Math.abs(q[1] - t) < 4)) cand.push(x); }
+        for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(PR() * (i + 1)), t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
+        for (const x of cand) { if (props.length - n0 >= want) break; const t = top[x - L]; let near = false; for (let i = n0; i < props.length; i++) if (Math.abs(props[i][1] - x - 0.5) < 1.15 && Math.abs(props[i][2] - t) < 4) { near = true; break; } if (!near) props.push([[0, 0, 0, 2, 2, 7, 7, 8, 5][pi(0, 8)], x + 0.5, t]); } }   /* (small ones: side by side they never start inside each other, so the tidying leaves them be) */
+      for (let i = 0, m = pi(2, 5); i < m; i++) { const w0 = pi(3, 6), x0 = pi(L + 4, Rr - 4 - w0), y0 = sy0 - pi(8, 13); if (Math.abs(x0 + w0 / 2 - sx0) < 9 && y0 > sy0 - 12) continue; let free = true; for (let x = x0 - 1; x <= x0 + w0 && free; x++) for (let y = y0 - 2; y <= y0 + 2; y++) if (g[y * W + x] !== 0) { free = false; break; } if (!free) continue;
+        fill(x0, y0, w0, 1, 1, th0); for (let k = 0; k < w0; k++) coin(x0 + k + 0.5, y0 - 1.4, k === (w0 >> 1) && PR() < 0.5 ? 1 : 0); }
+      { const v = pi(0, 2); for (let i = 0; i < 9; i++) { const t = i / 8; coin(sx0 - 4 + i + 0.5, v === 0 ? sy0 - 4 - Math.sin(Math.PI * t) * 3 : v === 1 ? sy0 - 5 - Math.sin(Math.PI * 2 * t) * 1.6 : sy0 - 4 - (i < 5 ? i : 8 - i) * 0.8, 0); } }
+      /* water or lava beside or over the open air of the playground (a lake it cut into): its edge becomes ground, so it is held in again */
+      for (let pass = 0; pass < 6; pass++) { let ch = false; for (let y = Math.max(1, sy0 - 22); y <= Math.min(H - 2, sy0 + 8); y++) for (let x = Math.max(1, L - 4); x <= Math.min(W - 2, Rr + 4); x++) { const v = g[y * W + x]; if ((v === 5 || v === 2 || v === 7) && (g[y * W + x - 1] === 0 || g[y * W + x + 1] === 0 || g[(y + 1) * W + x] === 0)) { g[y * W + x] = 1; gth[y * W + x] = th0; ch = true; } } if (!ch) break; }
+      for (let i = 0; i < 5; i++) R0();   // (the old playground used five of the world's random numbers: the same number here, so everything made after it is as it was)
+    }
     /* (v265) the start: a playground round it, whatever the world is like. Wide ground either side, toys to push and stack, springs, a teeter-totter, a puddle,
        little ledges with coins over it all: something fun to do from the first moment, outside the circle where nothing can be built */
-    { const th0 = thAt(sx0, sy0), L = sx0 - 34, Rr = sx0 + 34;
+    if (GEN >= 3) playNew(); else { const th0 = thAt(sx0, sy0), L = sx0 - 34, Rr = sx0 + 34;
       for (let y = sy0 - 16; y < sy0; y++) for (let x = L; x < Rr; x++) g[y * W + x] = 0;
       fill(L, sy0, Rr - L, 3, 1, th0); fill(L + 2, sy0 + 3, Rr - L - 4, 1, 1, th0);
       fill(L, sy0 - 3, 2, 3, 1, th0); fill(Rr - 2, sy0 - 3, 2, 3, 1, th0);   // (a low wall at each end, so toys stay on it)
@@ -2541,7 +2578,7 @@ const S = (m, n, th, o) => Object.assign({ m, n: Math.max(3, Math.round(n * BIG)
     s = seedClamp(s); if (s < CLASSIC) return 0; const m = generate(s), n = (m.fins || [1]).length; return Math.min(n - 1, Math.floor(fixedOf(s).u * n));
   }
   const worldKey = sd => (sd = seedClamp(sd), sd < CLASSIC ? sd : sd + 9000000);   /* (v270: laid out anew again) */   /* (v269: the worlds are laid out anew, so what was built on the public ones before is left behind) */   // (v264: what a public world is remembered under: the seeds' maps changed in v264, so what was built on them in v263 is left behind)
-  const api = { findNames, findMaps, kindWords, WORLD_NAMES, WORLD_KINDS: Object.keys(WORLD_NAMES), has, put, worldKey, TS, R, count: DEFS.length, CLASSIC, SEEDS, WEND, BLANK0, BLANKS, DIRT0, WATER0, UEND, UNIQ0, UNAMES, OLD0, OLD1, gen, isOld, isBlank, isUniq, uniqOf, baseOf, oldOf, ofGen, digLoot, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, pubSeedMix, mixOf, mixPlain, MIX_DEF, centralOff, worldKind, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
+  const api = { findNames, findMaps, kindWords, WORLD_NAMES, WORLD_KINDS: Object.keys(WORLD_NAMES), has, put, worldKey, TS, R, count: DEFS.length, CLASSIC, SEEDS, WEND, BLANK0, BLANKS, DIRT0, WATER0, UEND, UNIQ0, UNAMES, OLD0, OLD1, OLD2, gen, isOld, isBlank, isUniq, uniqOf, baseOf, oldOf, ofGen, digLoot, names: DEFS.map(d => d.name), meta, metaOf, nameOf, sizeOf, fixedOf, finOf, pubSeed, pubSeedMix, mixOf, mixPlain, MIX_DEF, centralOff, worldKind, seedOk, seedClamp, themes: THEMES, generate, withFin, withGames, GSETS, GK_MAX, gkSplit, gkMake, gamesFor, slotOf, slotStart, SLOT_LEN, jackList, jackCount, jackKey, JACK_MAX };   // (count: the classic levels, 50)
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallMaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);

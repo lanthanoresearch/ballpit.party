@@ -1657,7 +1657,7 @@ body.padmode #shopKeys{display:none}
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 293; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 295; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2993,8 +2993,8 @@ body.padmode #shopKeys{display:none}
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=293"></script>
-<script src="physics.js?v=293"></script>
+<script src="maps.js?v=295"></script>
+<script src="physics.js?v=295"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -4017,7 +4017,7 @@ function saveCopy(key, snap, nm, mode) {   // (v235) a new saved map under its l
   snap = snap || copySnap(); if (!snap) return -1;
   key = key || SOLOKEY; const st = key === SOLOKEY ? solo2 : readSolo(key), i = BallMaps.seedClamp(snap.idx), name = cleanName(nm) || 'My map';
   const k = nameTaken(i, name, st) !== undefined ? nameTaken(i, name, st) : newKey(i, st); if (k < 0) return -1;
-  const was = st[k]; st[k] = Object.assign(JSON.parse(JSON.stringify(snap.o)), { nm: name, t: Date.now(), sd: i, g: 3 });   // (v263: it says which seed it is made from)
+  const was = st[k]; st[k] = Object.assign(JSON.parse(JSON.stringify(snap.o)), { nm: name, t: Date.now(), sd: i, g: 4 /* (v295: the layout it is saved on: 4 now, 3 was v270 to v294) */ });   // (v263: it says which seed it is made from)
   delete st[k].fog; if (!snap.dark) { try { const f = fogSnap(i); if (f) st[k].fog = f; } catch (e) {} }   /* (v268: the saved map carries what you had uncovered of the shroud, unless it is to start all dark) */
   try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { if (was) st[k] = was; else delete st[k]; return -1; }
   try { achNum('saves', 1, ACH_CNT.saves); } catch (e) {}   /* (v270) */
@@ -9634,7 +9634,7 @@ function shareData(k) {   // what is shared: the map as it is now (or its saved 
   else if (!isStd(k) && solo2[k]) o = JSON.parse(JSON.stringify(solo2[k]));
   if (!o) return null;
   delete o.slot; delete o.from; delete o.nm; delete o.t; delete o.fog; delete o.pc; delete o.pg; delete o.pp;   /* (v272: nobody's money goes out with a share) */ o.got = []; o.n = 0; o.own = {};   // (v268: what you uncovered is yours, never sent) (their own coins to collect, their own portal colours; who built what stays in the owner book)
-  return { v: 1, g: 3, idx: lvOfK(k), nm: isStd(k) ? '' : savedName(k), desc: isStd(k) ? '' : savedName(k), o };   /* (g: 2 = the seed is the real one, v269) */
+  return { v: 1, g: 4, idx: lvOfK(k), nm: isStd(k) ? '' : savedName(k), desc: isStd(k) ? '' : savedName(k), o };   /* (g: 2 = the seed is the real one, v269) */
 }
 function openShare(k) {
   if (offlineOn()) { notice('Sharing needs the server. Offline maps stay on this device', 'urgent'); return; }
@@ -13967,6 +13967,7 @@ const elvNow = () => Date.now() + (online || party ? clockOff || 0 : 0);
 const elvSt = new Map(); let elvStV = 0;
 function elvStIn(l) { if (!Array.isArray(l)) return; for (const q of l.slice(0, 200)) if (Array.isArray(q) && q.length >= 5 && q.every(Number.isFinite)) elvSt.set(q[0] >>> 0, q.slice(1, 5)); elvStV++; elvStApply(); }
 function elvStApply() { const w = S.world; if (!w || !w.elv) return; for (const e of w.elv) { const r = elvSt.get(e.uid >>> 0); if (r) P.elvSet(e, r); } w._elvV = elvStV; w._elvN = w.elv.length; }
+function elvHeldDraw(e, k) { if (k < 0 || !S.world) return false; const now = performance.now(); if (!e._hd || !(now - e._hdAt < 300)) { e._hdAt = now; e._hd = e.btns.map((b, i) => { try { return P.elvBtnHeld(S.world, e, i); } catch (er) { return false; } }); } return !!e._hd[k]; }   /* (v294: looked at three times a second at most) */
 function drawElv(e, camL, camT, vw, vh, ghost) {
   const w = S.world; if (!w || e.gone || e.x1 < camL - 40 || e.x0 > camL + vw + 40 || e.bot < camT - 40 || e.top - 3 * TS > camT + vh + 40) return;
   const bad = ghost === 'bad', s = ghost ? { y: e.top + (e.bot - e.top) * (0.5 + 0.5 * Math.sin(performance.now() / 600)), st: 1 } : P.elvAt(w, e, elvNow()), y = s.y, x0 = e.x0, x1 = e.x1, cx = (x0 + x1) / 2, TH = P.ELV_TH;
@@ -13987,10 +13988,11 @@ function drawElv(e, camL, camT, vw, vh, ghost) {
   if (!ghost && (s.st === 0 || s.st === 2)) { ctx.fillStyle = '#58d68d'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x1 - 4, top - 4, 3.2, 0, TAU); ctx.fill(); ctx.stroke(); }   // (a little green light on the beam while it waits at an end)
   const run = !ghost && s.st <= 3, left = run ? Math.max(0, (e.end || 0) - elvNow()) : 0;
   for (const B of (e.btns || [])) { if (!B) continue; const bx = (B[0] + 0.5) * TS, by = B[1] * TS;   // (its two buttons: red while it rests, green with a ring that winds down while it runs)
+    const hk = !ghost && elvHeldDraw(e, e.btns.indexOf(B));   /* (v294: something lies on it: it is drawn held down, like one that has just been pressed) */
     ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.fillStyle = '#555'; ctx.fillRect(bx - 12, by - 5, 24, 5); ctx.strokeRect(bx - 12, by - 5, 24, 5);
-    ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 5 - (run ? 8 : 20), bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : run ? '#249a57' : '#3fd37a'; ctx.fill(); ctx.stroke();   // (v259: an elevator's buttons are always green (pressed in, a darker green); a gate's are red)
+    ctx.beginPath(); ctx.moveTo(bx - 9, by - 5); ctx.quadraticCurveTo(bx, by - 5 - (run || hk ? 8 : 20), bx + 9, by - 5); ctx.closePath(); ctx.fillStyle = bad ? '#ff7a6a' : run || hk ? '#249a57' : '#3fd37a'; ctx.fill(); ctx.stroke();   // (v259: an elevator's buttons are always green (pressed in, a darker green); a gate's are red)
     if (run && left > 0) drawTimer(bx, by - 32, left / Math.max(left, (e.end || 0) - (e.s0 || 0), 1), left, '#3fd37a');   // (v257: the time until it gets there)
-    if (!run && !ghost) { const dn = s.st === 5; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); if (dn) { ctx.moveTo(bx, by - 18); ctx.lineTo(bx - 7, by - 28); ctx.lineTo(bx + 7, by - 28); } else { ctx.moveTo(bx, by - 30); ctx.lineTo(bx - 7, by - 20); ctx.lineTo(bx + 7, by - 20); } ctx.closePath(); ctx.fill(); ctx.stroke(); }   // (v257: while it rests, an arrow over the button shows which way a press sends it)
+    if (!run && !ghost && !hk) { const dn = s.st === 5; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); if (dn) { ctx.moveTo(bx, by - 18); ctx.lineTo(bx - 7, by - 28); ctx.lineTo(bx + 7, by - 28); } else { ctx.moveTo(bx, by - 30); ctx.lineTo(bx - 7, by - 20); ctx.lineTo(bx + 7, by - 20); } ctx.closePath(); ctx.fill(); ctx.stroke(); }   // (v257: while it rests, an arrow over the button shows which way a press sends it)
   }
   ctx.restore();
 }
@@ -15888,6 +15890,8 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [295, 'A start of its own for every world', [['spark', 'Every world now has a start of its own: its own ground, toys, springs, ponds and coins.'], ['map', 'Water next to the start is held in by ground again. The rest of each world is as it was.'], ['plus', 'Maps you saved before keep the start they had.']]],
+  [294, 'Buttons you can hold down', [['up', 'Anything left lying on a button holds it down: a gate stays open and any elevator keeps going.'], ['plus', 'A button with something on it is shown pressed in, so you can see why. Take the thing off and it stops.']]],
   [293, 'A bigger world', [['map', 'The big map shows at most half a world, so there is more to find. The mini-map has two closer views.'], ['clock', 'Recently played lists the maps you saved from a map right under it, the public one too.'], ['plus', 'Saving the public map again remembers the name you gave your copy, also after you leave.'], ['spark', 'Past the edge of a world the dark is in front of everything: a ball that goes out there is gone from sight.']]],
   [292, 'Calmer wild life', [['map', 'Animals are drawn more simply, and no longer stand everywhere: little herds here and there in the wild.'], ['up', 'Only an elevator you built keeps going while a block lies on its button. The others wait for you.']]],
   [291, 'Wild places', [['spark', 'Parts of every world are now wild: groves of huge trees, thick plants, and many animals at once.'], ['map', 'New animals: deer, foxes, elephants, tigers, monkeys, camels, turtles, flamingos and more.'], ['plus', 'Treasure in the ground comes back like coins: fill the hole, wait, and dig there again.']]],
