@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 287;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 288;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -939,7 +939,7 @@ function privFull() { const n = privCount(); if (n >= PRIV_ROOMS || (health.leve
   try { if (n >= 4 && process.memoryUsage().rss > MEM_LIMIT * 0.72) { noteEv('no new private world: memory is short'); return true; } } catch (e) {}   /* (v276: every private world keeps its own map and everything in it in memory, 30 to 50 MB for a big one. On a small server memory runs out long before the processor does, so past 72% no new one is opened until some close) */
   return false; }
 function roomMap(room) { return maps.withGames(maps.withFin(genMap(seedOfSlot(rslot(room))), room.fk | 0), room.gk | 0); }
-const inZoneT = (w, tx, ty) => P.zoneT(w.map, tx, ty);
+const inZoneT = (w, tx, ty) => P.zoneT(P.zmap(w), tx, ty);   /* (v288: with the sizes the owner set for this world's circles) */
 function miscOkZ(w, q) {   // (the same rule every device uses: nothing built in the start zone or around the finish, wherever the finish is this round)
   if (!Array.isArray(q)) return false;
   if (q[0] === 'por' || q[0] === 'rope') return !inZoneT(w, q[1], q[2]) && !inZoneT(w, q[3], q[4]);
@@ -947,7 +947,7 @@ function miscOkZ(w, q) {   // (the same rule every device uses: nothing built in
   return !inZoneT(w, q[1], q[2]) && !inZoneT(w, q[1] + 1, q[2]);
 }
 /* bases: inside somebody's base only they can build. bLock(w, px, py, otag): is this spot in a base that is not this player's? */
-function bLock(w, px, py, otag) { if (!w || !w.bases) return false; for (const b of w.bases) { const dx = px - b.cx, dy = py - b.cy; if (dx * dx + dy * dy <= b.r * b.r && (b.o >>> 0) !== ((otag || 0) >>> 0)) return true; } return false; }
+function bLock(w, px, py, otag, del) { if (!w || !w.bases) return false; const all = !del && w.zn && w.zn.own === 0;   /* (v288: the owner's rule that nobody builds in a base, its owner neither. Taking things away in your own base is still yours) */ for (const b of w.bases) { const dx = px - b.cx, dy = py - b.cy; if (dx * dx + dy * dy <= b.r * b.r && (all || (b.o >>> 0) !== ((otag || 0) >>> 0))) return true; } return false; }
 const mkey = q => q.slice(0, q[0] === 'por' || q[0] === 'rope' ? 5 : 3).join(',');
 function gateOkZ(w, q) { if (!Array.isArray(q) || q.length < 5) return false; return !inZoneT(w, q[0], q[1]) && !inZoneT(w, q[3], q[4]) && !(q.length >= 7 && inZoneT(w, q[5], q[6])); }   // (exactly the client's validGate)
 const MG_CAPS = new Map();   // (v240: what each player has earned from gem dash this hour, so it is a game and not a mine)
@@ -1128,6 +1128,7 @@ function simTick() {
   phys.busy = Math.max(1, phys.busyN); phys.busyN = 0;
   for (const room of rooms.values()) {
     try {
+    if (room.world && !room.priv) P.znSet(room.world, (mods.pub || {}).zn);   /* (v288: the public game's no-build circles, as the owner set them) */
     const act = room.actL || (room.actL = []); act.length = 0; for (const p of room.players.values()) { if (p.has && !p.dead && !p.hidden && p.ws.readyState === 1) { act.push(p); p._act = room.tk + 1; } }   // (who is really playing here right now; reused, nothing new made each update)
     if (act.length) room.aloneT = 0; else room.aloneT = (room.aloneT || 0) + dtReal;
     if (!act.length && !(room.world && room.world.nAct > 0 && room.aloneT < 30)) continue;   // (with nobody there, the world still runs until everything that was moving has come to rest, and never more than 30 seconds)
@@ -1502,7 +1503,7 @@ const cleanPub = o => { o = o || {}; const r = { ns: o.ns ? 1 : 0, ul: o.ul ? 1 
   const w = o.wel || {}; r.wel = { on: w.on ? 1 : 0, ti: cleanText(w.ti, 40), tx: cleanText(w.tx, 400), ev: w.ev ? 1 : 0, n: Math.max(0, Math.floor(+w.n) || 0) };
   { const q = o.st && typeof o.st === 'object' ? o.st : {}, n = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.st = { pc: n(q.pc, 1e7), pg: n(q.pg, 1e6), vc: n(q.vc, 1e7), vg: n(q.vg, 1e6) }; }   /* (v280: what everybody starts a public game with, and a new private game) */
   r.hol = cleanHol(o.hol); r.den = P.denOf(o); r.pm = P.pmObj(o); r.jk = P.jkOf(o);   /* (what lies around the public map) */
-  r.day = P.dayOf(o.day, r.tod); r.mix = maps.mixOf(o.mix); r.lim = P.limOf(o.lim);
+  r.day = P.dayOf(o.day, r.tod); r.mix = maps.mixOf(o.mix); r.lim = P.limOf(o.lim); r.zn = P.znOf(o.zn);   /* (v288: the sizes of the public game's no-build circles, and who builds in a base) */
   { const b = o.bday && typeof o.bday === 'object' ? o.bday : {}, n = (v, hi, df) => v === undefined ? df : Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.bday = { on: b.on === undefined ? 1 : b.on ? 1 : 0, c: n(b.c, 1e7, 2000), g: n(b.g, 1e6, 100) }; }   /* (v283: the birthday gift: every public game on your birthday, as the owner sets it) */   /* (v282: the public game's day, which maps it draws from, and how many of each thing a player may build) */
   r.q = (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0 && x < maps.UEND).slice(0, 20);   /* (maps in line to be played next) */
   const pair = v => Array.isArray(v) && Number.isFinite(+v[0]) && Number.isFinite(+v[1]) && +v[1] >= 0 ? [Math.floor(+v[0]), Math.floor(+v[1])] : null; r.ext = pair(o.ext); if (r.ext && o.ext[2]) r.ext.push(1); r.cs = pair(o.cs); r.run = pair(o.run); r.len = P.mapLenOf(o.len);   /* (v283: how long a map lasts, and when the one that is on began) */ return r; };
@@ -1531,7 +1532,7 @@ function holToday() {   // the holiday event that is on today, or null
   let y, m, d; { const T = todayYMD(); y = T[0]; m = T[1]; d = T[2]; } const td = null;
   try { return P.holNow((mods.pub || cleanPub()).hol, y, m, d); } catch (e) { return null; }
 }
-const pubSetMsg = () => { const q = mods.pub || cleanPub(), hn = holToday(); pubSetMsg.hk = hn ? hn.id + ':' + hn.y + ':' + hn.c + ':' + hn.g + ':' + hn.ul : ''; return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr, off: q.off, on: q.on, nu: q.nu, nc: q.nc, npc: q.npc, nmg: q.nmg, ncp: q.ncp, pmg: q.pmg, tod: q.tod, wel: q.wel, hol: q.hol, hn, den: q.den, pm: q.pm, jk: q.jk, st: q.st, day: q.day, mix: q.mix, lim: q.lim, bday: q.bday, len: q.len | 0, xm: (e => e && e[0] === curSlot && !e[2] ? 1 : 0)(pubExt()), q: q.q, ck: pubCk(), mt: maintMsg() }; };
+const pubSetMsg = () => { const q = mods.pub || cleanPub(), hn = holToday(); pubSetMsg.hk = hn ? hn.id + ':' + hn.y + ':' + hn.c + ':' + hn.g + ':' + hn.ul : ''; return { t: 'pubset', ns: q.ns, ul: q.ul, pr: q.pr, off: q.off, on: q.on, nu: q.nu, nc: q.nc, npc: q.npc, nmg: q.nmg, ncp: q.ncp, pmg: q.pmg, tod: q.tod, wel: q.wel, hol: q.hol, hn, den: q.den, pm: q.pm, jk: q.jk, st: q.st, day: q.day, mix: q.mix, lim: q.lim, zn: q.zn, bday: q.bday, len: q.len | 0, xm: (e => e && e[0] === curSlot && !e[2] ? 1 : 0)(pubExt()), q: q.q, ck: pubCk(), mt: maintMsg() }; };
 const pubCk = () => { try { const n = slotAfter(curSlot); return [curSlot, nextAt(curSlot), seedOfSlot(curSlot), n, seedOfSlot(n), runStart()]; } catch (e) { return null; } };   /* (v282: the public round as the server has it: its number, when it ends, its map, the round after it and that one's map, when it began) */
 setInterval(() => { try { const was = pubSetMsg.hk, ps = pubSetMsg(); if (was !== undefined && was !== pubSetMsg.hk) for (const q of allConns()) send(q, ps); } catch (e) {} }, 10 * 60000).unref();   /* (a holiday begins or ends: every device is told) */
 { let dayKey = todayYMD().join('-'); setInterval(() => { try { const k = todayYMD().join('-'); if (k === dayKey) return; dayKey = k; for (const q of allConns()) if (q.pub && (known.get(q.pub) || {}).bd) { noChatSet(q, q.wantOff); send(q, ageMsg(q.pub)); } } catch (e) {} }, 5 * 60000).unref(); }   /* (v283: a new day: somebody may be 18 now, or have a birthday) */
@@ -1698,7 +1699,7 @@ function admMsg(p, m, ip) {
        RULE_ASK=0 turns the question off (tests) */
     const light = !m.reset && !Object.keys(m).some(k => !['t', 'n', 'sure', 'extend', 'qadd', 'qdel', 'qclr'].includes(k));
     if (!light && !m.sure && process.env.RULE_ASK !== '0') { let n = 0; for (const r of rooms.values()) if (!r.priv) for (const q of r.players.values()) if (q !== p && !q.bot) n++; if (n > 0) { send(p, { t: 'admpubask', n, seq: Math.floor(+m.n) || 0 }); send(p, pubSetMsg()); return; } }
-    const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'den', 'pm', 'jk', 'st', 'day', 'mix', 'lim', 'bday', 'len']) if (m[k] !== undefined) nx[k] = m[k];
+    const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'den', 'pm', 'jk', 'st', 'day', 'mix', 'lim', 'bday', 'len', 'zn']) if (m[k] !== undefined) nx[k] = m[k];
     if (m.reset) { nx.ext = cur.ext; nx.cs = cur.cs; nx.run = cur.run; }   /* (the map being played stays what it is) */
     if (!m.reset && m.day !== undefined) nx.tod = 'live';
     if (!m.reset && Number.isFinite(+m.extend)) { const x = Math.max(0, Math.min(1440, Math.floor(+m.extend))); if (!x) nx.ext = null; else { const base = nextAt(curSlot); nx.ext = [curSlot, Math.min(now + 86400000, base + x * 60000)]; } }   /* (more time for the map being played, at most a day from now; 0: back to its usual time) */
@@ -2309,7 +2310,7 @@ wss.on('connection', (ws, req) => {
         else if (q[0] === 'r') { const e = (w.ropes || []).find(o => o.uid === (q[1] >>> 0)); if (e) at = [(e.ax + e.bx) / 2, (e.ay + e.by) / 2]; }
         else if (q[0] === 'e') { const e = (w.elv || []).find(o => o.uid === (q[1] >>> 0)); if (e) at = [(e.x0 + e.x1) / 2, e.top]; }   // (v255: an elevator)
         else at = [(q[1] + 1) * T, q[2] * T];
-        if (at && bLock(w, at[0], at[1], p.otag)) return;
+        if (at && bLock(w, at[0], at[1], p.otag, true)) return;
       }
       if (q[0] === 'b' && r.world) {   // deleting a crate, ball or spring somebody built: it is simply taken off the list of built things, as if it had never been put down. Nothing has to be remembered, so this never runs out
         const d = r.world.dynBy.get(q[1] >>> 0), i = d && d.brec ? B.props.indexOf(d.brec) : -1;
@@ -2335,7 +2336,7 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'padd') {
         const k = m.k | 0; if (k < 0 || k > P.KINDS_MAX || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
         if (P.kindOff(mods.pub, k)) { send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y), off: 1 }); return; }   /* (v278: the key holder turned this thing off for everybody) */
-        if (roomWorld(r) && (P.zoneP(r.world, m.x, m.y, P.TS * 0.6) || bLock(r.world, m.x, m.y, p.otag) || (!(TEST_HOOKS && process.env.TEST_ELV_PUT) && P.elvBox(r.world, m.x, m.y, P.propDims(k).hw || P.propDims(k).r, P.propDims(k).half)))) {   /* (TEST_ELV_PUT: tests only, a stack set straight on a deck) */ send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y) }); return; }   /* (v266: never in an elevator's shaft) */
+        if (roomWorld(r) && (P.zoneP(r.world, m.x, m.y, P.TS * 0.6, p.otag >>> 0) || bLock(r.world, m.x, m.y, p.otag) || (!(TEST_HOOKS && process.env.TEST_ELV_PUT) && P.elvBox(r.world, m.x, m.y, P.propDims(k).hw || P.propDims(k).r, P.propDims(k).half)))) {   /* (TEST_ELV_PUT: tests only, a stack set straight on a deck) */ send(p, { t: 'pno', k, x: Math.round(m.x), y: Math.round(m.y) }); return; }   /* (v266: never in an elevator's shaft) */
         { // a fair share for everybody: each player in the world always has room for their share of crates, balls and springs of their own; past that they may go on building only while that leaves every other player here their share
           const B = bstate(r), own = owCounts(B, 'p', 'props'), mine = own.get(p.otag >>> 0) || 0; let used = B.props.length, keep = 0;   // (counted from who really built each one, so leaving and coming back changes nothing)
           for (const e of B.dels) if (e[0] === 'b') used--;
