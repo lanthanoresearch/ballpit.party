@@ -318,6 +318,15 @@
   #unsupported{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#14111c;z-index:100;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column}
   #unsupported h2{margin:0 0 10px;font-size:28px;font-weight:400}
   #unsupported p{max-width:440px;line-height:1.4;opacity:.9;margin:6px 0;font-size:18px}
+  /* (v301: the plain reason and what to do; the error itself only behind Error details, with Copy, so a player can send it on) */
+  #unsupported .ubtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  #unsupported .ubtns button{font:inherit;font-size:17px;padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;min-width:120px}
+  #unsupported .ubtns button.go{background:#2f9e5a;border-color:#2f9e5a}
+  #unsupported .ubtns button[hidden]{display:none}
+  #unsupBox{width:min(520px,100%);margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  #unsupBox[hidden]{display:none}
+  #unsupDetail{width:100%;height:150px;box-sizing:border-box;resize:none;background:#0b0910;color:#cfc8de;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:left}
+  #unsupBox small{opacity:.7;font-size:14px}
 
   /* ---- v5 additions ---- */
   #onl{font-size:13px}
@@ -1657,7 +1666,7 @@ body.padmode #shopKeys{display:none}
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 300; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 301; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2963,11 +2972,11 @@ body.padmode #shopKeys{display:none}
 
 <div id="fade"><b>SESSION OVER</b><span id="fadeText"></span></div>
 
-<div id="unsupported">
-  <h2>This game can't run here</h2>
-  <p>ballpit.party needs a reasonably modern browser, and it looks like this device or browser can't run it.</p>
-  <p>Please try a different device, or open this page in an up-to-date Chrome, Edge, Firefox or Safari.</p>
-  <p id="unsupDetail" style="font-size:14px;opacity:.75"></p>
+<div id="unsupported" role="alert">
+  <h2 id="unsupTitle">This game can't run here</h2>
+  <p id="unsupMsg">This browser is too old for the game. Open this page in an up-to-date Chrome, Edge, Firefox or Safari, or try another device.</p>
+  <div class="ubtns"><button type="button" class="go" id="unsupRetry">Try again</button><button type="button" id="unsupMore" aria-expanded="false">Error details</button></div>
+  <div id="unsupBox" hidden><small>If you report this, send the text below with it.</small><textarea id="unsupDetail" readonly spellcheck="false" aria-label="Error details"></textarea><div class="ubtns" style="margin-top:0"><button type="button" id="unsupCopy">Copy</button></div></div>
 </div>
 <noscript><div style="position:fixed;left:0;top:0;right:0;bottom:0;background:#14111c;color:#fff;z-index:200;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px">This game needs JavaScript. Please enable it, or try a different browser or device.</div></noscript>
 
@@ -2980,28 +2989,62 @@ body.padmode #shopKeys{display:none}
     if (!(c.getContext && c.getContext('2d'))) ok = false;
     if (!window.Uint8Array || !Math.imul || !window.requestAnimationFrame) ok = false;
   } catch (e) { ok = false; }
-  var why = '';
-  window.__ballFail = function (m) {
-    if (m) why = m;
-    var d = document.getElementById('unsupported'); if (d) d.style.display = 'flex';
-    var bo = document.getElementById('boot'); if (bo) bo.style.display = 'none';
-    var t = document.getElementById('unsupDetail'); if (t && why) t.textContent = 'Details: ' + why;
+  var why = '', kind = '';
+  /* (v301) what the player sees is only the plain reason and what they can do about it, by kind: old (this browser cannot run it), net (it did not finish loading),
+     upd (the game is being updated), err (it stopped). The error itself is behind Error details, with the version, browser, screen and time, and a Copy button */
+  var MSG = {
+    old: ['This browser is too old for the game', 'Open this page in an up-to-date Chrome, Edge, Firefox or Safari, or try another device.'],
+    net: ['The game did not finish loading', 'Your internet connection may be slow or down. Check it, then try again.'],
+    upd: ['The game is being updated', 'Try again in a few minutes.'],
+    err: ['Something stopped the game', 'Try again. If it keeps happening, open this page in an up-to-date Chrome, Edge, Firefox or Safari.']
   };
-  if (!ok) window.__ballFail('browser is missing a basic feature (canvas / typed arrays)');
-  window.onerror = function (msg, src, line) {
-    if (!window.__ballOk) window.__ballFail(String(msg) + (src ? ' (' + String(src).split('/').pop() + ':' + line + ')' : '') + '. If this mentions maps.js or physics.js, those files are out of date: upload all five files together.');
+  var el = function (id) { return document.getElementById(id); };
+  var detail = function () {
+    var v = (typeof GAME_V !== 'undefined') ? GAME_V : '?', sz = '';
+    try { sz = (window.innerWidth || 0) + 'x' + (window.innerHeight || 0) + ' at ' + (window.devicePixelRatio || 1); } catch (e) {}
+    return 'Error: ' + (why || 'unknown') + (also.length ? '\nAlso: ' + also.join('\nAlso: ') : '') + '\nKind: ' + (kind || 'err') + '\nGame version: ' + v + '\nBrowser: ' + (navigator.userAgent || '?') + '\nScreen: ' + sz + '\nOnline: ' + (navigator.onLine === false ? 'no' : 'yes') + '\nTime: ' + new Date().toISOString() + '\nPage: ' + String(location.href).split('#')[0];
   };
-  setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
+  var wired = false;
+  var RANK = { err: 1, net: 2, upd: 2, old: 3 }, also = [];   /* (one failure often brings others after it: the one that says most about the cause is shown, the rest go in the details) */
+  window.__ballFail = function (m, k) {
+    k = k || (kind ? '' : 'err');
+    if (m && (!why || (k && (RANK[k] || 0) > (RANK[kind] || 0)))) { if (why) also.push(why); why = String(m); if (k) kind = k; }
+    else if (m && String(m) !== why && also.length < 4) also.push(String(m));
+    if (kind === 'net' && navigator.onLine === false && why.indexOf('(the device says it is offline)') < 0) why = why + ' (the device says it is offline)';
+    var d = el('unsupported'); if (d) d.style.display = 'flex';
+    var bo = el('boot'); if (bo) bo.style.display = 'none';
+    var M = MSG[kind] || MSG.err, t = el('unsupTitle'), p = el('unsupMsg'), r = el('unsupRetry'), x = el('unsupDetail');
+    if (t) t.textContent = M[0]; if (p) p.textContent = M[1]; if (r) r.hidden = kind === 'old'; if (x) x.value = detail();
+    try { console.error('[ballpit] ' + detail()); } catch (e) {}
+    if (wired) return; wired = true;
+    if (r) r.onclick = function () { try { if (window.__toBase) window.__toBase(function () { location.reload(); }); else location.reload(); } catch (e) { location.reload(); } };
+    var more = el('unsupMore'), box = el('unsupBox'), cp = el('unsupCopy');
+    if (more && box) more.onclick = function () { box.hidden = !box.hidden; more.setAttribute('aria-expanded', box.hidden ? 'false' : 'true'); more.textContent = box.hidden ? 'Error details' : 'Hide details'; };
+    if (cp && x) cp.onclick = function () {
+      var done = function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1600); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(x.value).then(done, function () { x.focus(); x.select(); }); return; } } catch (e) {}
+      try { x.focus(); x.select(); if (document.execCommand && document.execCommand('copy')) done(); } catch (e) {}
+    };
+  };
+  if (!ok) window.__ballFail('browser is missing a basic feature (canvas / typed arrays)', 'old');
+  window.onerror = function (msg, src, line, col, err) {
+    if (window.__ballOk) return;
+    var s = String(msg), k = /SyntaxError|Unexpected token|Unexpected identifier|Invalid regular expression|missing \) after|expected expression/i.test(s) ? 'old' : 'err';   /* (a page this browser cannot even read is an old browser) */
+    window.__ballFail(s + (src ? ' (' + String(src).split('/').pop() + ':' + line + (col ? ':' + col : '') + ')' : '') + (err && err.stack ? '\n' + String(err.stack).slice(0, 1500) : ''), k);
+  };
+  var slow = false;
+  setTimeout(function () { if (!window.__ballOk) { slow = !why; window.__ballFail(why || 'the game took more than 8 seconds to start', why ? '' : 'net'); } }, 8000);
+  window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=300"></script>
-<script src="physics.js?v=300"></script>
+<script src="maps.js?v=301"></script>
+<script src="physics.js?v=301"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
   if (!m) bad.push('maps.js did not load'); else if (!m.themes) bad.push('maps.js is an OLD version');
   if (!p) bad.push('physics.js did not load'); else if (!p.stepDyn || !p.botCtx) bad.push('physics.js is an OLD version');
-  if (bad.length && window.__ballFail) { window.__ballFail(bad.join(' and ') + ' on this site. Re-upload maps.js and physics.js from the newest batch (replace the old ones), wait for the redeploy, then refresh.'); window.__ballStop = true; }
+  if (bad.length && window.__ballFail) { var old = /OLD/.test(bad.join(' ')); window.__ballFail(bad.join(' and ') + ' on this site. Re-upload maps.js and physics.js from the newest batch (replace the old ones), wait for the redeploy, then refresh.', old ? 'upd' : 'net'); window.__ballStop = true; }
 })();
 </script>
 <script>
@@ -4018,7 +4061,7 @@ function saveCopy(key, snap, nm, mode) {   // (v235) a new saved map under its l
   snap = snap || copySnap(); if (!snap) return -1;
   key = key || SOLOKEY; const st = key === SOLOKEY ? solo2 : readSolo(key), i = BallMaps.seedClamp(snap.idx), name = cleanName(nm) || 'My map';
   const k = nameTaken(i, name, st) !== undefined ? nameTaken(i, name, st) : newKey(i, st); if (k < 0) return -1;
-  const was = st[k]; st[k] = Object.assign(JSON.parse(JSON.stringify(snap.o)), { nm: name, t: Date.now(), sd: i, g: 7 /* (v300: 7 now, 6 was v299, 5 v298) */ /* (v298: the layout it is saved on: 5 now, 4 was v295 to v297, 3 v270 to v294) */ });   // (v263: it says which seed it is made from)
+  const was = st[k]; st[k] = Object.assign(JSON.parse(JSON.stringify(snap.o)), { nm: name, t: Date.now(), sd: i, g: 8 /* (v301: 8 now, 7 was v300, 6 v299, 5 v298) */ /* (v298: the layout it is saved on: 5 now, 4 was v295 to v297, 3 v270 to v294) */ });   // (v263: it says which seed it is made from)
   delete st[k].fog; if (!snap.dark) { try { const f = fogSnap(i); if (f) st[k].fog = f; } catch (e) {} }   /* (v268: the saved map carries what you had uncovered of the shroud, unless it is to start all dark) */
   try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { if (was) st[k] = was; else delete st[k]; return -1; }
   try { achNum('saves', 1, ACH_CNT.saves); } catch (e) {}   /* (v270) */
@@ -9667,7 +9710,7 @@ function shareData(k) {   // what is shared: the map as it is now (or its saved 
   else if (!isStd(k) && solo2[k]) o = JSON.parse(JSON.stringify(solo2[k]));
   if (!o) return null;
   delete o.slot; delete o.from; delete o.nm; delete o.t; delete o.fog; delete o.pc; delete o.pg; delete o.pp;   /* (v272: nobody's money goes out with a share) */ o.got = []; o.n = 0; o.own = {};   // (v268: what you uncovered is yours, never sent) (their own coins to collect, their own portal colours; who built what stays in the owner book)
-  return { v: 1, g: 7, idx: lvOfK(k), nm: isStd(k) ? '' : savedName(k), desc: isStd(k) ? '' : savedName(k), o };   /* (g: 2 = the seed is the real one, v269) */
+  return { v: 1, g: 8, idx: lvOfK(k), nm: isStd(k) ? '' : savedName(k), desc: isStd(k) ? '' : savedName(k), o };   /* (g: 2 = the seed is the real one, v269) */
 }
 function openShare(k) {
   if (offlineOn()) { notice('Sharing needs the server. Offline maps stay on this device', 'urgent'); return; }
@@ -15100,6 +15143,7 @@ function drawGameShots() {   // what is flying, worked out from when it was fire
     }
   }
 }
+let lastFrameErr = null;   /* (v301: the last error a frame threw, for the give-up screen's Error details) */
 function frame(nowT) {
   requestAnimationFrame(frame);
   try {
@@ -15122,10 +15166,10 @@ function frame(nowT) {
     render(Math.min(0.1, (nowT - lastDraw) / 1000), nowT); lastDraw = nowT;
     errCount = 0;
   } catch (e) {   // (v245) the game itself went wrong this frame: step by step it tries to put itself right before ever giving up
-    errCount++; if (errCount <= 2) try { console.warn('[frame]', e); } catch (x) {}
+    errCount++; lastFrameErr = e; if (errCount <= 2) try { console.warn('[frame]', e); } catch (x) {}
     if (errCount === 10) { try { cv.width = cv.width; } catch (x) {} }   // (a clean canvas: whatever drawing state was left half-done is gone)
     else if (errCount === 40 && !frameFix) { frameFix = true; try { if (S.slot !== undefined && S.mode !== 'fade') loadMap(S.slot, S.nextAt); } catch (x) {} }   // (once: the map is set up again from scratch, everything built kept)
-    else if (errCount > 120 && window.__ballFail) window.__ballFail();
+    else if (errCount > 120 && window.__ballFail) { const x = lastFrameErr; window.__ballFail('the game failed 120 frames in a row: ' + (x ? String(x.message || x) + (x.stack ? '\n' + String(x.stack).slice(0, 1500) : '') : 'unknown'), 'err'); }   /* (v301: the error itself goes behind Error details) */
   }
 }
 
@@ -15925,6 +15969,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [301, 'Trails across the sky', [['map', 'Lots of open air again, crossed by trails. Most jumps on them are hard, and a miss is a long way down.'], ['check', 'A few safer paths with easy hops, mostly near the start. They do not go everywhere.'], ['gem', 'Bold trails lead to treasure islands. Some just stop, and some islands float alone: build to them.'], ['spark', 'If the game cannot start, it says why in plain words. The error itself is under Error details.']]],
   [300, 'Room to breathe', [['map', 'Room to breathe: most of a world has space between its platforms, and you can fall a long way.'], ['spark', 'Every part is its own mix: packed places, airy ones, open sky, wet places, and places full of islands.'], ['up', 'Every world leans its own way. Some spots you can only reach by building to them.'], ['check', 'Maps you saved keep the world they were saved on.']]],
   [299, 'Worlds worth exploring', [['map', 'The rows of small platforms from the last version are gone. Worlds are filled in the natural way instead.'], ['spark', 'Blocks, ledges, pillars and floating islands of every size fill the open air, with coins, toys and puddles.'], ['check', 'A few wide open skies are left, and water stays water. Maps you saved keep the world they were saved on.']]],
   [298, 'More to stand on', [['plus', 'Worlds have thousands more small platforms: the open air between the big lands is no longer empty.'], ['up', 'Hop from one to the next to cross the sky. Some carry a coin, now and then a diamond.'], ['check', 'Maps you saved before keep the world they were saved on. Classic maps are as they were.']]],
@@ -16092,7 +16137,7 @@ swMode(); document.addEventListener('visibilitychange', () => { if (!document.hi
 /* in the browser, the phone can say whether the game is installed as an app here: then a tapped notification opens the app, not the browser */
 function appCheck() { try { if (isStandalone() || !navigator.getInstalledRelatedApps) return; navigator.getInstalledRelatedApps().then(a => { if (Array.isArray(a) && a.some(x => x && x.platform === 'webapp')) swMode(true); }).catch(() => {}); } catch (e) {} }
 setTimeout(appCheck, 3000);
-window.__ballOk = true;
+window.__ballOk = true; try { if (window.__ballLate) window.__ballLate(); } catch (e) {}
 })();
 </script>
 </body>
