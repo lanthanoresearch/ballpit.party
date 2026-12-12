@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 301;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 302;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -349,7 +349,7 @@ try {
   for (const k in (o.links || {})) if (PUB.test(k)) links.set(k, new Set((o.links[k] || []).filter(v => PUB.test(v)).slice(0, MAX_LINKS)));
   for (const k in (o.gone || {})) if (PUB.test(k)) gone.set(k, new Set((o.gone[k] || []).filter(v => PUB.test(v)).slice(0, 50)));
   for (const k in (o.claims || {})) if (PUB.test(k)) claimsOf.set(k, new Set((o.claims[k] || []).filter(v => PUB.test(v)).slice(0, MAX_LINKS)));   // (who each player says their friends are, so friendships rebuild after a restart even when the two come back at different times)
-  for (const k in (o.known || {})) if (PUB.test(k)) { const v = o.known[k] || {}; known.set(k, { name: cleanName(v.name), color: HEX.test(v.color) ? v.color : '#ff4d4d', color2: HEX.test(v.color2) ? v.color2 : '#ffffff', pat: cleanPat(v.pat), last: +v.last || 0, nameAt: +v.nameAt || 0, first: +v.first || +v.last || Date.now(), ach: Array.isArray(v.ach) ? v.ach.filter(okAch).slice(0, ACH_MAX) : undefined, noChat: v.noChat ? 1 : 0, firstEst: v.first ? (v.firstEst ? 1 : 0) : 1, share: v.share && typeof v.share === 'object' ? cleanShare(v.share) : undefined, played: v.played === undefined ? 1 : v.played ? 1 : 0, beat: Math.max(0, Math.min(999, v.beat | 0)), bs: cleanBs(v.bs), code: typeof v.code === 'string' && /^[A-Z2-9]{6}$/.test(v.code) ? v.code : undefined, wc: Math.max(0, Math.min(1e9, Math.floor(+v.wc) || 0)), wg: Math.max(0, Math.min(1e9, Math.floor(+v.wg) || 0)), wi: v.wi ? 1 : 0, wAt: Math.max(0, +v.wAt || 0), wch: typeof v.wch === 'string' ? ['inf', 'nc', 'mon'].filter(x => v.wch.split(',').includes(x)).join(',') : '', wpre: Array.isArray(v.wpre) && v.wpre.length === 2 && v.wpre.every(x => +x >= 0) ? v.wpre.map(x => Math.min(1e9, Math.floor(+x) || 0)) : null, bd: cleanBd(v.bd), kid: cleanKid(v.kid) }); }
+  for (const k in (o.known || {})) if (PUB.test(k)) { const v = o.known[k] || {}; known.set(k, { name: cleanName(v.name), color: HEX.test(v.color) ? v.color : '#ff4d4d', color2: HEX.test(v.color2) ? v.color2 : '#ffffff', pat: cleanPat(v.pat), last: +v.last || 0, nameAt: +v.nameAt || 0, first: +v.first || +v.last || Date.now(), ach: Array.isArray(v.ach) ? v.ach.filter(okAch).slice(0, ACH_MAX) : undefined, noChat: v.noChat ? 1 : 0, firstEst: v.first ? (v.firstEst ? 1 : 0) : 1, share: v.share && typeof v.share === 'object' ? cleanShare(v.share) : undefined, played: v.played === undefined ? 1 : v.played ? 1 : 0, beat: Math.max(0, Math.min(999, v.beat | 0)), bs: cleanBs(v.bs), code: typeof v.code === 'string' && /^[A-Z2-9]{6}$/.test(v.code) ? v.code : undefined, wc: Math.max(0, Math.min(1e9, Math.floor(+v.wc) || 0)), wg: Math.max(0, Math.min(1e9, Math.floor(+v.wg) || 0)), wi: v.wi ? 1 : 0, wAt: Math.max(0, +v.wAt || 0), wch: typeof v.wch === 'string' ? ['inf', 'nc', 'mon'].filter(x => v.wch.split(',').includes(x)).join(',') : '', wpre: Array.isArray(v.wpre) && v.wpre.length === 2 && v.wpre.every(x => +x >= 0) ? v.wpre.map(x => Math.min(1e9, Math.floor(+x) || 0)) : null, bd: cleanBd(v.bd), kid: cleanKid(v.kid), bdChg: Number.isFinite(+v.bdChg) && +v.bdChg > 0 ? +v.bdChg : undefined }); }
   for (const k in (o.blocks || {})) if (PUB.test(k)) blocks.set(k, new Set((o.blocks[k] || []).filter(v => PUB.test(v)).slice(0, 200)));
   for (const k in (o.pairs || {})) if (/^[0-9a-f]{16}\|[0-9a-f]{16}$/.test(k)) { const v = o.pairs[k] || {}; pairT.set(k, { s: +v.s || 0, m: +v.m || 0, c: +v.c || 0 }); }
   for (const e of (o.pend || [])) if (Array.isArray(e) && /^[0-9a-f]{16}>[0-9a-f]{16}$/.test(e[0]) && Date.now() - e[1] < REQ_TTL) pend.set(e[0], { t: +e[1] });
@@ -1398,6 +1398,10 @@ function warpCheck(p, x, y, d) {
   }
   p.wpv = { x, y, d, cu: p.cU, t: now, r, s: sl };
 }
+const BQ_T = { padd: 1, pcp: 1, pdel: 1, pobj: 1, pgate: 1 };   /* (v302: the build messages a device numbers) */
+function resyncSoon(p) {   /* (v302) something this device did that the server will not take: it gets the world as the server has it, so it never shows something else (at most every 2 s) */
+  const r = p.room; if (!r || !bstate(r)) return; const now = Date.now(); if (p.rsT) return; const go = () => { p.rsT = 0; if (!p.room || !bstate(p.room) || p.ws.readyState !== 1) return; p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: p.room.priv ? 1 : 0, b: bOut(bstate(p.room)) }); };
+  if (now - (p.rsAt || 0) >= 2000) go(); else p.rsT = setTimeout(go, 2000 - (now - (p.rsAt || 0))); }
 function addOk(p) {   // building is rate-limited as a bucket (a burst of placements is fine, a flood is not): dropping one would leave this world and the builder's out of step
   const now = Date.now(); p.tok = Math.min(60, (p.tok === undefined ? 60 : p.tok) + (now - (p.tokT || now)) / 1000 * 25); p.tokT = now;   // (far more than anybody can build by hand: only a flood is ever turned away)
   if (p.tok < 1) return false; p.tok -= 1; return true;
@@ -1514,7 +1518,7 @@ const cleanPub = o => { o = o || {}; const r = { ns: o.ns ? 1 : 0, ul: o.ul ? 1 
   { const q = o.st && typeof o.st === 'object' ? o.st : {}, n = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.st = { pc: n(q.pc, 1e7), pg: n(q.pg, 1e6), vc: n(q.vc, 1e7), vg: n(q.vg, 1e6) }; }   /* (v280: what everybody starts a public game with, and a new private game) */
   r.hol = cleanHol(o.hol); r.den = P.denOf(o); r.pm = P.pmObj(o); r.jk = P.jkOf(o);   /* (what lies around the public map) */
   r.day = P.dayOf(o.day, r.tod); r.mix = maps.mixOf(o.mix); r.lim = P.limOf(o.lim); r.zn = P.znOf(o.zn);   /* (v288: the sizes of the public game's no-build circles, and who builds in a base) */
-  { const b = o.bday && typeof o.bday === 'object' ? o.bday : {}, n = (v, hi, df) => v === undefined ? df : Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.bday = { on: b.on === undefined ? 1 : b.on ? 1 : 0, c: n(b.c, 1e7, 2000), g: n(b.g, 1e6, 100) }; }   /* (v283: the birthday gift: every public game on your birthday, as the owner sets it) */   /* (v282: the public game's day, which maps it draws from, and how many of each thing a player may build) */
+  { const b = o.bday && typeof o.bday === 'object' ? o.bday : {}, n = (v, hi, df) => v === undefined ? df : Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.bday = { on: b.on === undefined ? 1 : b.on ? 1 : 0, c: n(b.c, 1e7, 2000), g: n(b.g, 1e6, 100), ul: b.ul ? 1 : 0, pw: n(b.pw, 15, 0) }; }   /* (v302: ul unlimited money all their birthday in the public game; pw the power-ups given at the start of each game, 1 sushi, 2 flowers, 4 a parachute, 8 a jetpack) */   /* (v283: the birthday gift: every public game on your birthday, as the owner sets it) */   /* (v282: the public game's day, which maps it draws from, and how many of each thing a player may build) */
   r.q = (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0 && x < maps.UEND).slice(0, 20);   /* (maps in line to be played next) */
   const pair = v => Array.isArray(v) && Number.isFinite(+v[0]) && Number.isFinite(+v[1]) && +v[1] >= 0 ? [Math.floor(+v[0]), Math.floor(+v[1])] : null; r.ext = pair(o.ext); if (r.ext && o.ext[2]) r.ext.push(1); r.cs = pair(o.cs); r.run = pair(o.run); r.len = P.mapLenOf(o.len);   /* (v283: how long a map lasts, and when the one that is on began) */ return r; };
 const HOL_TZ = process.env.HOL_TZ || 'America/Chicago';   // (whose calendar the holidays go by)
@@ -1527,12 +1531,13 @@ function todayYMD() {   /* (today by the holidays' calendar: [year, month, day].
    Under 18 means no player chat, whatever their device says (noChatSet), and it cannot be changed by them: it ends by itself on the day they are 18,
    or a parent who set a password can change it. A birthday (month and day) brings the birthday gift every public game that day: the first one given counts at once,
    a changed one only once it has stood for 30 days, so nobody has a birthday every day */
+const BD_CHG = (+process.env.BD_CHG_MS >= 0 && process.env.BD_CHG_MS !== undefined && process.env.BD_CHG_MS !== '') ? +process.env.BD_CHG_MS : 30 * 86400000;   /* (v302: a birthday on record changes at most once in this long) */
 const BD_WAIT = (+process.env.BD_WAIT_MS >= 0 && process.env.BD_WAIT_MS !== undefined && process.env.BD_WAIT_MS !== '') ? +process.env.BD_WAIT_MS : 30 * 86400000;
 const bdValid = (y, m, d, T) => Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d) && y >= 1900 && y <= T[0] && m >= 0 && m <= 12 && d >= 0 && d <= 31 && (m > 0) === (d > 0) && (!m || d <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]) && !(m === 2 && d === 29 && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))) && !(y === T[0] && m && (m > T[1] || (m === T[1] && d > T[2])));
 const bdTeen = (bd, T) => { if (!bd) return false; if (!bd[1]) return T[0] - bd[0] < 19; let a = T[0] - bd[0]; if (T[1] < bd[1] || (T[1] === bd[1] && T[2] < bd[2])) a--; return a < 18; };
 const bdToday = (bd, T) => { if (!bd || !bd[1]) return false; if (bd[4] && Date.now() - bd[3] < BD_WAIT) return false; const leap = T[0] % 4 === 0 && (T[0] % 100 !== 0 || T[0] % 400 === 0); return (bd[1] === T[1] && bd[2] === T[2]) || (bd[1] === 2 && bd[2] === 29 && !leap && T[1] === 2 && T[2] === 28); };
 const teenOf = pub => { const k = pub && known.get(pub); return !!(k && k.bd && bdTeen(k.bd, todayYMD())); };
-function ageMsg(pub) { const k = known.get(pub), bd = k && k.bd; if (!bd) return { t: 'age', none: 1 }; const T = todayYMD(), teen = bdTeen(bd, T), lock = teen ? (k.kid ? 2 : 1) : 0; return { t: 'age', y: bd[0], m: bd[1], d: bd[2], teen: teen ? 1 : 0, lock, ks: lock === 2 ? k.kid.s : undefined, bn: bdToday(bd, T) ? 1 : 0, ty: T[0], wait: bd[1] && bd[4] && Date.now() - bd[3] < BD_WAIT ? Math.ceil((BD_WAIT - (Date.now() - bd[3])) / 86400000) : 0 }; }
+function ageMsg(pub) { const k = known.get(pub), bd = k && k.bd; if (!bd) return { t: 'age', none: 1 }; const T = todayYMD(), teen = bdTeen(bd, T), lock = teen ? (k.kid ? 2 : 1) : 0; return { t: 'age', y: bd[0], m: bd[1], d: bd[2], teen: teen ? 1 : 0, lock, ks: lock === 2 ? k.kid.s : undefined, bn: bdToday(bd, T) ? 1 : 0, ty: T[0], cw: bd[1] && k.bdChg && Date.now() - k.bdChg < BD_CHG ? Math.max(1, Math.ceil((BD_CHG - (Date.now() - k.bdChg)) / 86400000)) : 0, cwAt: bd[1] && k.bdChg && Date.now() - k.bdChg < BD_CHG ? k.bdChg + BD_CHG : 0, wait: bd[1] && bd[4] && Date.now() - bd[3] < BD_WAIT ? Math.ceil((BD_WAIT - (Date.now() - bd[3])) / 86400000) : 0 }; }
 const rateOk = (p, key, n, ms) => { const now = Date.now(), q = p._rl || (p._rl = {}), e = q[key] || (q[key] = [0, 0]); if (now - e[0] > ms) { e[0] = now; e[1] = 0; } return ++e[1] <= n; };   /* (so many of one kind of message from a connection in so long) */
 const kidHash = (h, ss) => crypto.scryptSync(String(h), 'ballpit-kid:' + ss, 32).toString('hex');
 const kidTries = new Map();   /* (wrong passwords: five per account in 15 minutes) */
@@ -1989,6 +1994,9 @@ wss.on('connection', (ws, req) => {
       return;
     }
     if (!p.room && !p.lobby) return;
+    if (m.bq !== undefined && BQ_T[m.t]) {   /* (v302) a numbered build, dig or delete: answered as soon as it is here, and taken only once (a device sends one again when the answer did not come) */
+      if (typeof m.bq !== 'string' || m.bq.length > 32 || !p.room) return; const r = p.room, seen = r.bqSeen || (r.bqSeen = new Map()), key = (p.pub || p.dev || p.id) + '|' + m.bq;
+      send(p, { t: 'bk', n: m.bq }); if (seen.has(key)) return; seen.set(key, Date.now()); if (seen.size > 6000) { let k = 0; for (const x of seen.keys()) { seen.delete(x); if (++k >= 1500) break; } } }
     if (m.t === 'lobby') { if (p.room) leave(p, true); return; }
     if (m.t === 'bye') { p.bye = true; return; }   // (the page is being closed for good, not just put away)   // back to the main menu: leave the world, stay connected
 
@@ -2004,6 +2012,7 @@ wss.on('connection', (ws, req) => {
       const k = known.get(r.pub), w = walOf(r.pub);
       send(p, { t: 'rcgot', dev: r.dev, name: (k && k.name) || '', color: k && k.color, color2: k && k.color2, pat: k ? k.pat | 0 : 0, w: w ? [w.c, w.g] : null, on: byPub.has(r.pub) ? 1 : 0 }); return;
     }
+    if (m.t === 'fx') { if (!p.room) return; const now = Date.now(); if (now - (p.fxW || 0) > 1000) { p.fxW = now; p.fxN = 0; } if (++p.fxN > 14) return; const s = (m.s | 0) & 7, e = typeof m.e === 'string' && /^(sj|bs|bn|sp)$/.test(m.e) ? m.e : ''; p.fxS = s; broadcast(p.room, e ? { t: 'fx', id: p.id, s, e } : { t: 'fx', id: p.id, s }, p); return; }   /* (v302: what a player is doing (boosting, a power-up going) and what just happened (an extra tall jump, a boost, a spring, a splash), for everybody else in the world to see on their ball; at most 14 a second) */
     if (m.t === 'jet') { if (!p.room) return; const on = m.on === 2 ? 2 : m.on ? 1 : 0, now = Date.now(); if (on === (p.jet | 0) || now - (p.jetAt || 0) < 150) return; p.jet = on; p.jetAt = now; broadcast(p.room, { t: 'jet', id: p.id, on }, p); return; }   /* (v279: a player has a jetpack (1), is flying with it (2), or it is over (0)) */
     if (m.t === 'chute') { if (!p.room) return; const on = m.on ? 1 : 0, now = Date.now(); if (on === (p.chute | 0) || (on && now - (p.chuteAt || 0) < 400)) return; p.chute = on; p.chuteAt = now; broadcast(p.room, { t: 'chute', id: p.id, on }, p); return; }   /* (v274: a player's parachute is open (or they are down): the others draw it) */
     if (m.t === 'emo') {
@@ -2310,7 +2319,7 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'pdel') {   // somebody deleted something: it is gone for everyone in that world
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
       const r = p.room, B = bstate(r); if (!B) return;
-      const q = okDel(m.g); if (!q || !addOk(p)) return;
+      const q = okDel(m.g); if (!q) return; if (!addOk(p)) { resyncSoon(p); return; }
       if (q[0] === 'base') { const e = B.misc.find(x => x[0] === 'base' && x[1] === q[1] && x[2] === q[2]); if (!e || (e[3] >>> 0) !== (p.otag >>> 0)) return; }   // (only its owner can take a base away)
       if (q[0] === 'mg') { if (!mgDevOf(p, r) || q[1] === P.MG_LOCK) return; const e = B.misc.find(x => x[0] === 'mg' && x[1] === q[1] && x[2] === q[2]); if (!e && !(r.world && (r.world.games || []).some(g => !g.b && g.tx === q[1] && g.ty === q[2]))) return; mgLockAdd(r, B); }   // (v242: only someone with the games code takes a mini game away, the map's own or a built one)   // (v238: a mini game somebody built: only they take it away. One of the map's: anybody, like the map's other things)
       if (r.world && q[0] !== 'base' && q[0] !== 'mg') {   // nothing in somebody else's base can be deleted by anyone but them
@@ -2321,14 +2330,14 @@ wss.on('connection', (ws, req) => {
         else if (q[0] === 'r') { const e = (w.ropes || []).find(o => o.uid === (q[1] >>> 0)); if (e) at = [(e.ax + e.bx) / 2, (e.ay + e.by) / 2]; }
         else if (q[0] === 'e') { const e = (w.elv || []).find(o => o.uid === (q[1] >>> 0)); if (e) at = [(e.x0 + e.x1) / 2, e.top]; }   // (v255: an elevator)
         else at = [(q[1] + 1) * T, q[2] * T];
-        if (at && bLock(w, at[0], at[1], p.otag, true)) return;
+        if (at && bLock(w, at[0], at[1], p.otag, true)) { resyncSoon(p); return; }   /* (v302: somebody else's base: not taken, and this device is put right) */
       }
       if (q[0] === 'b' && r.world) {   // deleting a crate, ball or spring somebody built: it is simply taken off the list of built things, as if it had never been put down. Nothing has to be remembered, so this never runs out
         const d = r.world.dynBy.get(q[1] >>> 0), i = d && d.brec ? B.props.indexOf(d.brec) : -1;
         if (i >= 0) { owDel(B, 'p', B.props[i], d.ownTag); B.props.splice(i, 1); d.brec = null; worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p); giveBack(r, d, p); return; }
       }
       if (P.coordDel(q) && owDiff(B, () => P.delCancel(B, q))) { worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p); worldsDirty = true; return; }   // (a built portal, booster or flag: simply off the list, so the same spot can be built on and deleted again)
-      if (B.dels.length >= ROOM_DELS) return;
+      if (B.dels.length >= ROOM_DELS) { resyncSoon(p); return; }
       if (B.dels.some(e => e.length === q.length && e.every((v, i) => v === q[i]))) return;
       B.dels.push(q); owAdd(B, 'd', q, p.otag >>> 0); worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p);
     } else if (m.t === 'pgate') {   // a gate and its trigger, built in a friend's world
@@ -2567,8 +2576,10 @@ wss.on('connection', (ws, req) => {
       if (cur && cur[0] === y && cur[1] === mo && cur[2] === d && !m.kid === !k.kid && !(m.kid && m.kh)) { send(p, ageMsg(p.pub)); return; }   /* (the same answer again: nothing changes) */
       if (teenNow) { if (k.kid) { if (!(p.kidOpen > Date.now())) { send(p, { t: 'ageno', why: 'lock' }); send(p, ageMsg(p.pub)); return; } }   /* (a parent's lock: only after the password) */
         else if (!(cur[0] === y && !cur[1] && mo)) { send(p, { t: 'ageno', why: 'teen' }); send(p, ageMsg(p.pub)); return; } }   /* (under 18 by their own answer: only the month and day can still be added to a bare year) */
+      const chg = !!(cur && cur[1] && (cur[0] !== y || cur[1] !== mo || cur[2] !== d));   /* (v302: a full birthday on record being changed: at most once a month; the first one given, and a day added to a bare year, are not changes) */
+      if (chg && k.bdChg && Date.now() - k.bdChg < BD_CHG) { send(p, { t: 'ageno', why: 'month', at: k.bdChg + BD_CHG }); send(p, ageMsg(p.pub)); return; }
       if (mo) { const same = cur && cur[1] === mo && cur[2] === d; nb[3] = same ? cur[3] : Date.now(); nb[4] = same ? cur[4] : (cur && cur[1] ? 1 : 0); }
-      k.bd = nb;
+      k.bd = nb; if (chg) k.bdChg = Date.now();
       if (m.kid && teenNew) { if (typeof m.kh === 'string' && /^[0-9a-f]{64}$/.test(m.kh) && typeof m.ks === 'string' && /^[0-9a-f]{16,64}$/.test(m.ks)) { const ss = crypto.randomBytes(16).toString('hex'); k.kid = { s: m.ks, ss, h: kidHash(m.kh, ss) }; } else if (!k.kid) { k.bd = cur; send(p, { t: 'ageno', why: 'pw' }); send(p, ageMsg(p.pub)); return; } }
       else k.kid = undefined;   /* (not a parent's set-up, or 18 and over: no lock) */
       p.kidOpen = 0; knownDirty = true; linksDirty = true; noChatSet(p, p.wantOff); send(p, Object.assign(ageMsg(p.pub), { set: 1 }));
