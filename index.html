@@ -1657,7 +1657,7 @@ body.padmode #shopKeys{display:none}
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 295; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 297; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2019,7 +2019,7 @@ body.padmode #shopKeys{display:none}
 
 <div id="touch" class="hide"><button id="tl" data-ic="left"></button><button id="tr" data-ic="right"></button><button id="tj" data-ic="up"></button><button id="tb" data-ic="bolt" class="hide"></button></div>
 <div id="joy" class="hide"><i class="jb"></i><i class="jk"></i></div>
-<div id="editbar" class="paper hide" role="group" aria-label="Edit your buttons"><div class="eb1"><b id="ebTitle">Drag a button to move it, tap it to resize.</b><span class="ebb"><button class="btn sm" id="ebSwap" type="button" title="Move this bar to the other end of the screen" aria-label="Move this bar"><svg class="ic" viewBox="0 0 24 24"><path d="M8 4v16M8 4l-4 4M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm hide" id="ebGroup" type="button">Whole group</button><button class="btn sm" id="editReset" type="button">Reset</button><button class="btn prim sm" id="editDone" type="button">Done</button></span></div>
+<div id="editbar" class="paper hide" role="group" aria-label="Edit your buttons"><div class="eb1"><b id="ebTitle">Drag a button to move it, tap it to resize.</b><span class="ebb"><button class="btn sm" id="ebSwap" type="button" title="Move this bar to the other end of the screen" aria-label="Move this bar"><svg class="ic" viewBox="0 0 24 24"><path d="M8 4v16M8 4l-4 4M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm hide" id="ebLock" type="button">Lock to another piece</button><button class="btn sm hide" id="ebGroup" type="button">Whole group</button><button class="btn sm" id="editReset" type="button">Reset</button><button class="btn prim sm" id="editDone" type="button">Done</button></span></div>
     <div class="eb2"><div id="ebPresets" role="group" aria-label="Layouts"><button type="button" data-p="moveleft">Left hand</button><button type="button" data-p="moveright">Right hand</button></div><button class="btn sm hide" id="ebFlip" type="button"><span data-ic="reset"></span><span class="t">Edit sideways</span></button></div>
   <label class="ebs"><span>Size: <b id="ebSelName">Jump</b></span><input type="range" id="ebSize" min="0.5" max="1.8" step="0.05"><span id="ebSizeVal" class="dim"></span></label>
   <label class="ebpush hide" id="ebPushW"><input type="checkbox" id="ebPush"><span>Push what is below out of the way when something grows or moves</span></label>
@@ -2211,7 +2211,8 @@ body.padmode #shopKeys{display:none}
       <label class="sw2 ic2"><span class="ti"><span data-ic="chat"></span><span><b>Join / leave messages</b><small>When people come and go</small></span></span><input type="checkbox" id="setJoinMsg"><i></i></label>
       <h4><span data-ic="map"></span> Mini-map</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="map"></span><span><b>Mini-map</b><small>A big area around you, and where you are</small></span></span><input type="checkbox" id="setMinimap"><i></i></label>
-      <div class="row scnrow" id="mmZoomRow"><span class="lbl"><span data-ic="map"></span>&nbsp;How close it looks</span><div class="scnsel" id="mmZoomSel" aria-label="How close the mini-map looks"></div></div>
+      <div class="row" id="mmZoomRow"><span class="lbl"><span data-ic="map"></span> How close it looks <span id="mmZVal" class="dim"></span></span>
+        <div class="zrow"><button class="btn" id="mmZOut" type="button" aria-label="Show a bigger area">−</button><input type="range" id="setMmZ" min="1" max="3" step="0.1" aria-label="How close the mini-map looks"><button class="btn" id="mmZIn" type="button" aria-label="Look closer">+</button></div></div>
       <div class="dep" data-dep="minimap"><div><label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Players on the mini-map</b><small>People on your screen, as little blips</small></span></span><input type="checkbox" id="setMmPlayers"><i></i></label>
       <div class="dep sub" data-dep="mmPlayers"><div><label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Big player dots</b><small>Easier to spot on both maps</small></span></span><input type="checkbox" id="setMmBigP"><i></i></label></div></div><label class="sw2 ic2"><span class="ti"><span data-ic="bot"></span><span><b>Bots on the mini-map</b><small>Bots on your screen, as little blips</small></span></span><input type="checkbox" id="setMmBots"><i></i></label>
       <div class="dep sub" data-dep="mmBots"><div><label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Big bot dots</b><small>Easier to spot on both maps</small></span></span><input type="checkbox" id="setMmBigB"><i></i></label></div></div></div></div>
@@ -2993,8 +2994,8 @@ body.padmode #shopKeys{display:none}
   setTimeout(function () { if (!window.__ballOk) window.__ballFail(why || 'the game took too long to start. Check that maps.js and physics.js are next to index.html.'); }, 8000);
 })();
 </script>
-<script src="maps.js?v=295"></script>
-<script src="physics.js?v=295"></script>
+<script src="maps.js?v=297"></script>
+<script src="physics.js?v=297"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3044,7 +3045,7 @@ function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight',
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
     tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
-    minimap: true, mmZoom: 0, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
+    minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
     beacon: true, fallWarn: true, sfx: true, amb: true, ambVol: 0.7, sfxVol: 0.7, music: 'random', musicVol: 0.5,
@@ -5659,7 +5660,7 @@ function pressSuper() { if (!blocked() && S.mode === 'play' && S.b && !S.away &&
 let editSel = 'j';
 function layoutKey() { return posK(); }
 function selectBtn(k) {
-  editSel = k; edKind = 'btn'; $('ebGroup').classList.add('hide'); uiMark(); edZone(); BK.forEach(q => $(BEL[q]).classList.toggle('sel', q === k && editMode));
+  editSel = k; edKind = 'btn'; lkPick = null; $('ebGroup').classList.add('hide'); try { $('ebLock').classList.add('hide'); } catch (e) {} uiMark(); edZone(); BK.forEach(q => $(BEL[q]).classList.toggle('sel', q === k && editMode));
   $('ebSelName').textContent = BNAME[k]; const v = curMul()[k] || 1; $('ebSize').value = v; $('ebSizeVal').textContent = Math.round(v * 100) + '%';
 }
 function editChips() { document.querySelectorAll('#ebPresets button').forEach(b => { const on = b.getAttribute('data-p') === curPreset(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
@@ -5832,11 +5833,11 @@ function applyUiL() {
   const L = uiLay(), z = uiZ(), W = innerWidth, H = innerHeight, fixed = edSess && uiEdit ? uiSel : null;
   { const rb = $('btnResetUi'); if (rb) rb.disabled = !Object.keys(L).some(k => k !== 'cb' || Object.keys(L.cb || {}).length); }
   { const st = $('stack'); if (st) { st.style.removeProperty('--mx'); st.style.removeProperty('--my'); st.style.removeProperty('--ms'); } }
-  const put = (k, e, ady) => { const o = L[k]; if (!o && !ady) { e.style.transform = ''; return; } const x = o ? o.x : 0, y = (o ? o.y : 0) + ady, sc = o ? o.s || 1 : 1; e.style.transform = 'translate(' + (x / z) + 'px,' + (y / z) + 'px)' + (sc !== 1 ? ' scale(' + sc + ')' : ''); };
+  const put = (k, e, ady) => { const o = L[k]; if (!o && !ady && !e._lx && !e._ly) { e.style.transform = ''; return; } const x = (o ? o.x : 0) + (e._lx || 0), y = (o ? o.y : 0) + ady + (e._ly || 0), sc = o ? o.s || 1 : 1; e.style.transform = 'translate(' + (x / z) + 'px,' + (y / z) + 'px)' + (sc !== 1 ? ' scale(' + sc + ')' : ''); };
   applyPop();
   for (const k in UIP) {
     if (k === 'pop') continue;
-    const e = $(UIP[k]); if (!e) continue; const o = L[k]; e.style.zoom = ''; e._ady = 0;
+    const e = $(UIP[k]); if (!e) continue; const o = L[k]; e.style.zoom = ''; e._ady = 0; e._lx = 0; e._ly = 0;
     put(k, e, 0); if (!o) continue; const r = e.getBoundingClientRect(); if (r.width < 2) continue;
     let dx = 0, dy = 0; if (r.left < 2) dx = 2 - r.left; else if (r.right > W - 2) dx = W - 2 - r.right; if (r.top < 2) dy = 2 - r.top; else if (r.bottom > H - 2) dy = H - 2 - r.bottom;   // (never off the screen, even after turning the phone)
     if (dx || dy) { o.x = Math.round(o.x + dx); o.y = Math.round(o.y + dy); put(k, e, 0); }
@@ -5857,9 +5858,32 @@ function applyUiL() {
     }
     done.push([k, r]);
   }
+  /* (v297) pieces locked together: the one that follows keeps the gap it had to its leader when they were locked, measured between the edges that face each other. So when the
+     leader grows it pushes the follower along, when it shrinks it pulls it back, and when it is moved the follower comes too. Worked out again every time, never written into the
+     follower's own place; the piece being moved or sized right now is left where the hand puts it (its gap is measured again as it goes) */
+  { const K = uiLocks(); for (let pass = 0; pass < 2; pass++) for (const b in K) { const lk = K[b], e = $(UIP[b]); if (!e || b === fixed || !UIP[lk.a]) continue; const A = lkBox(lk.a), B = lkBox(b); if (!A || !B) continue;
+      let dx = (lk.gx[0] === 'r' ? A[2] + lk.gx[1] : lk.gx[0] === 'l' ? A[0] - lk.gx[1] - (B[2] - B[0]) : A[0] + lk.gx[1]) - B[0], dy = (lk.gy[0] === 'b' ? A[3] + lk.gy[1] : lk.gy[0] === 't' ? A[1] - lk.gy[1] - (B[3] - B[1]) : A[1] + lk.gy[1]) - B[1];
+      dx = Math.max(2 - B[0], Math.min(W - 2 - B[2], dx)); dy = Math.max(2 - B[1], Math.min(H - 2 - B[3], dy));   // (never off the screen)
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { e._lx = (e._lx || 0) + Math.round(dx); e._ly = (e._ly || 0) + Math.round(dy); put(b, e, e._ady || 0); } } }
   const mm = $('mm'), sk = Math.min(3, Math.max(1, ((L.info && L.info.s) || 1) * (devicePixelRatio || 1)));   // (a bigger map gets a sharper picture of the same area)
   if (Math.abs((mm._k || 1) - sk) > 0.01) { mm._k = sk; mm.width = Math.round(170 * sk); mm.height = Math.round(110 * sk); }
 }
+/* (v297) locking two pieces of the screen together (in the layout editor: Lock to another piece, then tap the other one). settings.uiLk: { follower: { a: leader, gx: [side, gap], gy: [side, gap] } }.
+   Side by side, the gap is between the edges that face each other ('r' the follower is to the right of its leader, 'l' to the left, 'b' below, 't' above); where they overlap on an axis,
+   how far the follower's left (or top) edge is from the leader's ('a'). A piece follows one leader; a leader can have several followers. Not the pop-up messages, the chat and joins, or the touch buttons */
+const LKS = ['info', 'stats', 'act', 'corner'];   /* (not the chat and joins: they come and go and are always moved out of the way of everything, so a gap to them would mean nothing) */
+let lkPick = null;
+function uiLocks() { const K = settings.uiLk; if (!K || typeof K !== 'object' || Array.isArray(K)) return (settings.uiLk = {}); for (const b in K) { const q = K[b]; if (!LKS.includes(b) || !q || !LKS.includes(q.a) || q.a === b || !Array.isArray(q.gx) || !Array.isArray(q.gy) || !Number.isFinite(q.gx[1]) || !Number.isFinite(q.gy[1])) delete K[b]; } return K; }
+function lkBox(k) { const rs = pieceRects(k); if (!rs.length) return null; return [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))]; }
+function lkMeasure(b) { const K = uiLocks(), lk = K[b]; if (!lk) return false; const A = lkBox(lk.a), B = lkBox(b); if (!A || !B) return false;
+  lk.gx = B[0] >= A[2] - 4 ? ['r', Math.round(B[0] - A[2])] : B[2] <= A[0] + 4 ? ['l', Math.round(A[0] - B[2])] : ['a', Math.round(B[0] - A[0])];
+  lk.gy = B[1] >= A[3] - 4 ? ['b', Math.round(B[1] - A[3])] : B[3] <= A[1] + 4 ? ['t', Math.round(A[1] - B[3])] : ['a', Math.round(B[1] - A[1])]; return true; }
+function lkMake(b, a) { const K = uiLocks(); if (!LKS.includes(a) || !LKS.includes(b) || a === b || !lkBox(a) || !lkBox(b)) return false; if (K[a] && K[a].a === b) delete K[a];   /* (never round in a circle: the other way about is undone) */
+  lkBake(b); K[b] = { a, gx: ['a', 0], gy: ['a', 0] }; if (!lkMeasure(b)) { delete K[b]; return false; } save(); return true; }
+function lkBake(k) { const e = $(UIP[k]); if (!e || (!e._lx && !e._ly)) return; const o = uiLay()[k] || { x: 0, y: 0, s: 1 }; uiSet(k, { x: o.x + e._lx, y: o.y + e._ly, s: o.s || 1 }); e._lx = 0; e._ly = 0; }   /* (where the lock has put it becomes its own place: so it does not jump when it is picked up) */
+function lkUi() { const bt = $('ebLock'); if (!bt) return; const on = !!(uiEdit && edKind === 'ui' && uiSel && !cbSel && LKS.includes(uiSel)), lk = on && uiLocks()[uiSel]; bt.classList.toggle('hide', !on); if (!on) return;
+  bt.textContent = lk ? 'Unlock from ' + UIN[lk.a] : lkPick === uiSel ? 'Now tap the other piece' : 'Lock to another piece'; bt.classList.toggle('on', lkPick === uiSel); }
+setInterval(() => { try { const K = settings.uiLk; if (!K || !Object.keys(K).length || (edSess && uiEdit)) return; let s = ''; for (const b in K) { const A = lkBox(K[b].a); s += A ? A.map(Math.round).join() + ';' : '-;'; } if (s !== lkUi.sig) { lkUi.sig = s; applyUiL(); try { layoutCorner(); } catch (e) {} } } catch (e) {} }, 500);   /* (while you play: a leader that has grown, shrunk or moved takes its followers with it) */
 function uiOk(k) {   // on the screen, never on a touch button's room, never on another piece
   const mine = pieceRects(k); if (!mine.length) return true; const W = innerWidth, H = innerHeight;
   for (const r of mine) if (r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H) return false;
@@ -5885,10 +5909,14 @@ function edZone() {   // red: where what you are moving may not go
   { const pw = $('ebPushW'); if (pw) { pw.classList.toggle('hide', !uiEdit); $('ebPush').checked = uiPushOn(); } }
 }
 function uiSelect(k, cb) {
+  if (lkPick) { const b = lkPick; lkPick = null; if (k !== b && LKS.includes(k)) { if (lkMake(b, k)) { relayUi(); sfx('ready'); try { notice(UIN[b] + ' now follows ' + UIN[k], ''); } catch (e) {} } k = b; cb = null; } }   /* (v297: the second piece tapped is the one to follow) */
+  if (LKS.includes(k) && uiLocks()[k]) lkBake(k);
   uiSel = k; cbSel = k === 'corner' && cb ? cb : null; edKind = 'ui'; BK.forEach(q => $(BEL[q]).classList.remove('sel')); uiMark(); edZone();
   const v = cbSel ? ((cbLay()[cbSel] || {}).s || 1) : ((uiLay()[k] || {}).s || 1);
   $('ebSelName').textContent = cbSel ? CBN[cbSel] : UIN[k]; $('ebSize').min = cbSel ? '0.6' : '0.5'; $('ebSize').max = cbSel ? '2' : '1.8'; $('ebSize').value = v; $('ebSizeVal').textContent = Math.round(v * 100) + '%';
   $('ebGroup').classList.toggle('hide', !cbSel);
+  if (!cbSel && LKS.includes(k) && uiLocks()[k]) $('ebSelName').textContent = UIN[k] + ' (follows ' + UIN[uiLocks()[k].a] + ')';
+  lkUi();
 }
 function uiSet(k, o) { const L = uiLay(); if (k === 'pop') { L.pop = o; applyPop(); return; } if (Math.abs(o.x) < 1 && Math.abs(o.y) < 1 && Math.abs((o.s || 1) - 1) < 0.001) delete L[k]; else L[k] = o; }
 function cbSet(q, o) { const C = cbLay(); if (Math.abs(o.x) < 1 && Math.abs(o.y) < 1 && Math.abs((o.s || 1) - 1) < 0.001) delete C[q]; else C[q] = o; }
@@ -5902,6 +5930,7 @@ function uiResize(want) {
   const k = uiSel, cur = k === 'pop' ? popCur() : uiLay()[k] || { x: 0, y: 0, s: 1 }, old = cur.s || 1, o = k === 'pop' ? Object.assign({}, cur, { s: want }) : { x: cur.x, y: cur.y, s: want };
   uiSet(k, o); relayUi();
   while (o.s > old && !uiOk(k)) { o.s = Math.round((o.s - 0.05) * 100) / 100; uiSet(k, o); relayUi(); }   // (bigger only while it still fits)
+  if (k !== 'pop') lkMeasure(k);
   $('ebSize').value = o.s; $('ebSizeVal').textContent = Math.round(o.s * 100) + '%'; save(); layoutTouch(); edZone();
 }
 function uiMoveBy(k, dx, dy) {   // try the move; if it is not allowed, slide along whichever way still works
@@ -5916,7 +5945,7 @@ function uiMoveBy(k, dx, dy) {   // try the move; if it is not allowed, slide al
     uiLay().pop = cur; applyPop(); return false;
   }
   const cur = uiLay()[k] || { x: 0, y: 0, s: 1 };
-  for (const t of [[dx, dy], [dx, 0], [0, dy]]) { if (!t[0] && !t[1]) continue; const o = { x: cur.x + t[0], y: cur.y + t[1], s: cur.s || 1 }; uiSet(k, o); applyUiL(); if (uiOk(k)) return true; }
+  for (const t of [[dx, dy], [dx, 0], [0, dy]]) { if (!t[0] && !t[1]) continue; const o = { x: cur.x + t[0], y: cur.y + t[1], s: cur.s || 1 }; uiSet(k, o); applyUiL(); if (uiOk(k)) { lkMeasure(k); return true; } }   /* (v297: a follower moved by hand keeps the gap it is given) */
   uiSet(k, cur); applyUiL(); return false;
 }
 const cbAt = (x, y) => { for (const q in CORNER) { const e = cbEl(q), r = e && rectOf(e); if (r && x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return q; } return null; };
@@ -5951,7 +5980,8 @@ addEventListener('keydown', e => {
   if (hit) { e.preventDefault(); e.stopPropagation(); save(); edZone(); }
 }, true);
 $('ebGroup').onclick = () => uiSelect('corner');
-function resetUi() { settings.uiL = {}; save(); relayUi(); layoutTouch(); if (edSess && uiEdit) uiSelect(uiSel); }
+$('ebLock').onclick = () => { const k = uiSel; if (!k || !LKS.includes(k)) return; const K = uiLocks(); if (K[k]) { lkBake(k); delete K[k]; lkPick = null; save(); relayUi(); sfx('ui'); uiSelect(k); return; } lkPick = lkPick === k ? null : k; sfx('ui'); lkUi(); };   /* (v297) */
+function resetUi() { settings.uiL = {}; settings.uiLk = {}; lkPick = null; save(); relayUi(); layoutTouch(); if (edSess && uiEdit) uiSelect(uiSel); }
 const askResetUi = () => { if ($('btnResetUi').disabled) return; askConfirm('Reset the screen info?', 'The info panel, the mini map, the stats, the corner buttons and the pop-up messages go back to where they started, at their normal size.', 'Reset', resetUi, { no: 'Keep them' }); };
 $('ebSwap').onclick = () => { ebSwapped = !ebSwapped; edZone(); };
 $('btnEditUi').onclick = () => startEdit(true);
@@ -6718,7 +6748,7 @@ function syncUI() {
     ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
     .forEach(p => { $(p[0]).checked = settings[p[1]]; });
   if (settings.ownGlow === undefined) settings.ownGlow = true; $('setOwnGlow').checked = settings.ownGlow !== false; ownGlowShow();
-  layoutCorner(); try { mmZoomSel.set(settings.mmZoom === 1 || settings.mmZoom === 2 ? settings.mmZoom : 0); } catch (e) {} selMouse.set(settings.mouseMove); $('mouseDesc').textContent = MOUSE[settings.mouseMove][1]; applyUi();
+  layoutCorner(); try { mmZShow(); } catch (e) {} selMouse.set(settings.mouseMove); $('mouseDesc').textContent = MOUSE[settings.mouseMove][1]; applyUi();
   try { padUI(); } catch (e) {}
   boostWayRender(); selInput.set(settings.inputMode); selScheme.set(settings.scheme); selPreset.set(curPreset()); selMusic.set(settings.music); selTod.set(settings.tod); todRender(); selVs.set(settings.vs); $('vsDesc').textContent = (VSS[settings.vs] || VSS.classic)[1]; $('todDesc').textContent = TODS[settings.tod];
   $('schemeDesc').textContent = SCHEMES[settings.scheme].desc; musicUI(); try { if (Date.now() - MUS.at > 30000) musicLoad(); } catch (e) {}   /* (settings opened: is there a new mood or song?) */
@@ -6749,7 +6779,10 @@ bindToggle('setDeathMark', 'deathMark', () => { if (!settings.deathMark) { S.dea
 bindToggle('setAnnounce', 'announce'); bindToggle('setJoinMsg', 'joinMsg');
 bindToggle('setMinimap', 'minimap', () => { applyMmVisibility(); });
 bindToggle('setBotsOff', 'botsOff', () => applyDeps()); bindToggle('setFamily', 'family', () => { if (settings.teen && !settings.family) { settings.family = true; $('setFamily').checked = true; save(); } try { shopRender(); } catch (e) {} }); bindToggle('setMyName', 'myName'); bindToggle('setBaseArrow', 'baseArrow'); bindToggle('setBaseBig', 'baseBig'); bindToggle('setBaseShow', 'baseShow', () => applyDeps()); bindToggle('setBaseOthers', 'baseOthers', () => applyDeps()); function scNShow() { const n = Math.max(2, Math.min(5, settings.scN | 0 || 3)); if (scNSel) scNSel.set(n); }
-var mmZoomSel = makeSelect($('mmZoomSel'), [{ v: 0, label: 'A big area' }, { v: 1, label: 'Closer' }, { v: 2, label: 'Closest' }], v => { settings.mmZoom = v; save(); sfx('ui'); });   /* (v293: three views of the mini-map) */
+/* (v296) how close the mini-map looks: a slider from the usual big area (1) to three times closer */
+function mmZSet(v) { settings.mmZ = Math.max(1, Math.min(3, Math.round(v * 10) / 10)); save(); mmZShow(); }
+function mmZShow() { const z = mmZoomNow(); $('setMmZ').value = z; $('mmZVal').textContent = z <= 1.001 ? 'a big area' : z.toFixed(1) + ' times closer'; }
+$('setMmZ').oninput = () => mmZSet(+$('setMmZ').value); $('mmZOut').onclick = () => { mmZSet(mmZoomNow() - 0.2); sfx('ui'); }; $('mmZIn').onclick = () => { mmZSet(mmZoomNow() + 0.2); sfx('ui'); };
 var scNSel = makeSelect($('scNSel'), [2, 3, 4, 5].map(n => ({ v: n, label: n + ' shortcuts' })), v => { settings.scN = v; save(); sfx('ui'); scNShow(); buildKeys(); applyDeps(); });   // (v234: the game's own drop-down)
 scNShow();
 bindToggle('setOffOffer', 'offOffer', () => { try { gateRender(); } catch (e) {} }); bindToggle('setOffNote', 'offNote'); bindToggle('setOffHome', 'offHome', () => { try { offUI(); } catch (e) {} });   /* (v284: offline mode) */
@@ -12478,6 +12511,7 @@ Object.assign(window.__d, { v282: { pubSet: () => JSON.parse(JSON.stringify(pubS
 if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { window.__d.v290 = { sl: v => { if (v !== undefined) { purseP.sl = v; saveWallet(); } return purseP.sl; } }; } catch (e) {} }, 0);   /* (v290, tests only: which public game the purse and the cheats belong to) */
 if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { window.__d.v291 = { wildAt, scenRich, lifeAt, lifeTh, lifeWorld, life: () => LIFE, creature: h => lifeCreature(h), kinds: () => Object.keys(LIFE_MV), ctx: () => ctx }; } catch (e) {} }, 0);   /* (v291, tests only: the wild, and who lives where) */
 if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { window.__d.v293 = { mb: () => ({ z: mb.z, fit: mbFit(), world: !!(S.map && S.map.world) }), mbZ: z => { mb.z = z; mbClamp(); return mb.z; }, saveMem: w => saveMemGet(w), px: (x, y) => { const d = cv.getContext('2d').getImageData(Math.round(x * (cv.width / cv.clientWidth)), Math.round(y * (cv.height / cv.clientHeight)), 1, 1).data; return [d[0], d[1], d[2]]; } }; } catch (e) {} }, 0);   /* (v293, tests only) */
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { window.__d.v297 = { box: k => lkBox(k), locks: () => JSON.parse(JSON.stringify(uiLocks())) }; } catch (e) {} }, 0);   /* (v297, tests only) */
 
 /* ================= networking ================= */
 /* The little bubble at the top says two plain things. The word is the kind of game: Public or Private. The dot is the connection: green = connected, orange = connecting, red = not connected. */
@@ -15399,10 +15433,11 @@ function mapUnder(g, X, Y, z, L, Rr, T, B, cw, ch) {   // (v262) under a level: 
 /* ================= mini-map: a big chunk of the world around you; other players only if they are on your screen ================= */
 function applyMmVisibility() { $('mm').classList.toggle('hide', !settings.minimap); }
 const MM_PPT = 1, PING_MS = 1600, MM_ZOOM = [1, 1.7, 2.8];
+function mmZoomNow() { const z = +settings.mmZ; return z >= 1 && z <= 3 ? z : MM_ZOOM[settings.mmZoom] || 1; }   /* (v296: how close the mini-map looks, 1 to 3, set with a slider (settings.mmZ); until it is moved, what v293's three choices left) */
 let mmPing = 0, mmDots = [];
 function drawMinimap() {
   if (!settings.minimap || S.mode !== 'play' || !S.mm || !S.b) return;
-  const c = $('mm'), g = c.getContext('2d'), sk = c._k || 1, w = 170, h = 110, mm = S.mm, m = S.map, ppt = MM_PPT * (MM_ZOOM[settings.mmZoom] || 1), now = performance.now();   /* (v293: the usual view, or one of two closer ones) */
+  const c = $('mm'), g = c.getContext('2d'), sk = c._k || 1, w = 170, h = 110, mm = S.mm, m = S.map, ppt = MM_PPT * mmZoomNow(), now = performance.now();   /* (v293: the usual view, or one of two closer ones) */
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(sk, 0, 0, sk, 0, 0);
   g.fillStyle = 'rgba(20,16,30,.55)'; g.fillRect(0, 0, w, h);
   const ctr = S.b.x / TS, ctrY = S.b.y / TS, left = ctr - w / (2 * ppt), top = ctrY - h / (2 * ppt);
@@ -15413,7 +15448,7 @@ function drawMinimap() {
   for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) {
     const code = mm.cell[y * mm.cw + x]; if (!code) continue;
     g.fillStyle = code === 201 ? LAVA : code === 202 ? ICE : code === 203 ? '#2e7be6' : THEMES[code - 1].top;
-    g.fillRect(Math.floor((x * 2 - left) * ppt), Math.floor((y * 2 - top) * ppt), cs, cs);
+    { const ax = Math.floor((x * 2 - left) * ppt), ay = Math.floor((y * 2 - top) * ppt); g.fillRect(ax, ay, Math.floor(((x + 1) * 2 - left) * ppt) - ax + 0.5, Math.floor(((y + 1) * 2 - top) * ppt) - ay + 0.5); }   /* (v296: from this piece's edge to the next one's, and a hair over. Each used to be drawn 2 x the zoom wide from a rounded-down corner: at any zoom but the first that left thin gaps between pieces, which showed as a grid of lines) */
   }
   drawThings(g, MX, MY, ppt, left, top, left + w / ppt, top + h / ppt);
   mapCoins(g, MX, MY, ppt, left, top, left + w / ppt, top + h / ppt);   // (v262: coins, diamonds and power-ups too)
@@ -15890,6 +15925,8 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [297, 'Lock pieces of the screen together', [['plus', 'Layout editor: lock one piece of the screen to another. It keeps the gap you set and follows along.'], ['up', 'When the piece it follows grows it is pushed along; when that shrinks or moves, it comes with it.']]],
+  [296, 'A cleaner mini-map', [['map', 'The lines across the mini-map when it looks closer are gone.'], ['eye', 'How close the mini-map looks is a slider now: Settings, Display, Mini-map.']]],
   [295, 'A start of its own for every world', [['spark', 'Every world now has a start of its own: its own ground, toys, springs, ponds and coins.'], ['map', 'Water next to the start is held in by ground again. The rest of each world is as it was.'], ['plus', 'Maps you saved before keep the start they had.']]],
   [294, 'Buttons you can hold down', [['up', 'Anything left lying on a button holds it down: a gate stays open and any elevator keeps going.'], ['plus', 'A button with something on it is shown pressed in, so you can see why. Take the thing off and it stops.']]],
   [293, 'A bigger world', [['map', 'The big map shows at most half a world, so there is more to find. The mini-map has two closer views.'], ['clock', 'Recently played lists the maps you saved from a map right under it, the public one too.'], ['plus', 'Saving the public map again remembers the name you gave your copy, also after you leave.'], ['spark', 'Past the edge of a world the dark is in front of everything: a ball that goes out there is gone from sight.']]],
