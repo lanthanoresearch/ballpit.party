@@ -13,6 +13,15 @@
 //                     server copies everything over (see move-in.js); set it by hand too, so the old server keeps sending people on after a restart
 //   VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY   keys for phone and desktop notifications. Set both so they never change (otherwise they are made once and
 //                     kept in the links file). VAPID_SUBJECT is an optional contact address, e.g. mailto:you@example.com
+//   MALLOC_TUNE=0     (v304) start without the memory settings below
+/* (v304) memory: making a big map borrows 100 to 170 MB from the system for a moment, and Linux's memory manager (glibc) kept nearly all of it after the map was
+   made, so the server sat at 300 to 450 MB doing nothing. With these three settings it hands large pieces back at once (4 maps made: 153 MB instead of 463 MB).
+   They only take effect when the program starts, so the server starts itself again in place with them (the same process: the service sees nothing). Node 22.15
+   or newer; on an older one it simply runs as before. */
+if (require.main === module && process.platform === 'linux' && !process.env.MALLOC_ARENA_MAX && process.env.MALLOC_TUNE !== '0' && typeof process.execve === 'function') {
+  try { const a = require('fs').readFileSync('/proc/self/cmdline', 'utf8').split('\0').filter(Boolean);   /* (exactly as it was started, "node server.js": whatever finds the server by its command line still finds it) */
+    if (a.length >= 2) process.execve(process.execPath, a, Object.assign({}, process.env, { MALLOC_ARENA_MAX: '2', MALLOC_MMAP_THRESHOLD_: '262144', MALLOC_TRIM_THRESHOLD_: '262144' })); } catch (e) {}
+}
 const http = require('http');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -61,7 +70,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 303;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 304;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -132,11 +141,11 @@ const health = { tickMs: [], late: [], lastTick: Date.now(), cpu: 0, cpuNow: 0, 
 /* (v257) where the time goes, so a busy moment says why. The game runs on one thread (its "loop"): how much of each second it was busy is what decides whether play stays smooth
    (loop), whatever the machine has. The processor figure (cpu) is the whole server process, extra threads (tidying memory) included, against what the server is allowed (CPU_LIMIT).
    Each second: the world updates (tick: physics and sending), messages from players (msg, and which kinds took longest), tidying memory (gc), worlds put together (opens) */
-const cost = { tick: 0, phys: 0, msg: 0, gc: 0, opens: 0, kinds: new Map() };
+const cost = { tick: 0, phys: 0, msg: 0, gc: 0, opens: 0, kinds: new Map(), relay: 0, open: 0, openT: 0, save: 0, web: 0, inTick: false };   /* (v304: also passing moves on, putting worlds together (and how much of that inside the world updates), saving files and web pages, for the usage book) */
 let eluPrev = performance.eventLoopUtilization(); health.loop = 0; health.loopNow = 0; health.loopHist = [];
 const CORES = Math.max(1, (() => { try { return require('os').cpus().length; } catch (e) { return 1; } })());
 try { new (require('perf_hooks').PerformanceObserver)(l => { for (const e of l.getEntries()) cost.gc += e.duration; }).observe({ entryTypes: ['gc'] }); } catch (e) {}
-function msgTimed(fn) { return (raw, bin) => { const t0 = performance.now(); try { return fn(raw, bin); } finally { const ms = performance.now() - t0; cost.msg += ms; if (ms > 0.2) { let k = 'position'; if (!bin) { const m = /"t":"([a-z0-9]{1,12})"/.exec(String(raw).slice(0, 48)); k = m ? m[1] : '?'; } cost.kinds.set(k, (cost.kinds.get(k) || 0) + ms); } } }; }
+function msgTimed(fn, ws) { return (raw, bin) => { const t0 = performance.now(); try { return fn(raw, bin); } finally { const ms = performance.now() - t0; cost.msg += ms; let k = 'position'; if (!bin) { const m = /"t":"([a-z0-9]{1,12})"/.exec(String(raw).slice(0, 48)); k = m ? m[1] : '?'; } if (ms > 0.2) cost.kinds.set(k, (cost.kinds.get(k) || 0) + ms); try { ubMsg(ws && ws._p, k, ms); } catch (e) {} } }; }   /* (v304: every message also goes into the usage book, by kind and by who sent it) */
 /* How hard it works: measured every second, but judged over the last 10 seconds. A single second can jump high and fall straight back (a new map being made,
    the JavaScript engine tuning itself up, tidying memory), and that is not the server being overloaded.
    Levels: 0 everything at full quality. 1 players hear about the world 20 times a second instead of 30. 2 also 15 a second. 3 also the world worked out in
@@ -145,7 +154,7 @@ setInterval(() => {
   useRoll(); usage.sec += 1;
   const t = Date.now(), dt = (t - netNow.t) / 1000; netNow.rOut = netNow.out / dt; netNow.rIn = netNow.in / dt; netNow.out = netNow.in = 0; netNow.t = t;
   const c = process.cpuUsage(health.cpuT), w = (t - health.cpuAt) * 1000; health.cpuNow = w > 0 ? (c.user + c.system) / w : 0; health.cpuT = process.cpuUsage(); health.cpuAt = t;
-  { const e = performance.eventLoopUtilization(eluPrev); eluPrev = performance.eventLoopUtilization(); health.loopNow = Math.max(0, Math.min(1, e.utilization || 0)); health.loopHist.push(health.loopNow); if (health.loopHist.length > 10) health.loopHist.shift(); health.loop = health.loopHist.reduce((a, b) => a + b, 0) / health.loopHist.length; }
+  { const e = performance.eventLoopUtilization(eluPrev); eluPrev = performance.eventLoopUtilization(); health.loopAct = e.active || 0; health.loopNow = Math.max(0, Math.min(1, e.utilization || 0)); health.loopHist.push(health.loopNow); if (health.loopHist.length > 10) health.loopHist.shift(); health.loop = health.loopHist.reduce((a, b) => a + b, 0) / health.loopHist.length; }
   health.cpuHist.push(health.cpuNow); if (health.cpuHist.length > 10) health.cpuHist.shift();
   health.cpu = health.cpuHist.reduce((a, b) => a + b, 0) / health.cpuHist.length;
   health.physAvg += (health.physMs / Math.max(0.2, dt) / 1000 - health.physAvg) * 0.3; health.physMs = 0;
@@ -153,7 +162,8 @@ setInterval(() => {
   { let rm = 0, mv = 0, th = 0; for (const r of rooms.values()) { if (r.players.size) rm++; if (r.world) { mv += r.world.nAct || 0; th += r.world.dyn.length; } }   // (how busy it is right now, every second)
     const ws1 = dt * 1000, kTop = [...cost.kinds].sort((a, b) => b[1] - a[1]).slice(0, 3);
     ctxWin.push({ pl: online, rm, mv, th, out: netNow.rOut, lp: health.loopNow, ct: cost.tick / ws1, cp: cost.phys / ws1, cm: cost.msg / ws1, cg: cost.gc / ws1, op: cost.opens, ck: kTop.map(q => [q[0], q[1] / ws1]) }); if (ctxWin.length > 10) ctxWin.shift();
-    cost.tick = cost.phys = cost.msg = cost.gc = 0; cost.opens = 0; cost.kinds.clear();
+    try { ubSecond(rm, mv, th); } catch (er) { errLog('usage book', er); }
+    cost.tick = cost.phys = cost.msg = cost.gc = 0; cost.opens = 0; cost.kinds.clear(); cost.relay = cost.open = cost.openT = cost.save = cost.web = 0;
     if (rm > (usage.pkRm || 0)) { usage.pkRm = rm; usage.pkRmAt = t; } if (mv > (usage.pkMv || 0)) { usage.pkMv = mv; usage.pkMvAt = t; } if (th > (usage.pkTh || 0)) usage.pkTh = th; if (netNow.rOut > (usage.pkOut || 0) && process.uptime() > 30) { usage.pkOut = Math.round(netNow.rOut); usage.pkOutAt = t; }
     const e = dayRec(); if (online > e[2]) e[2] = online; if (mv > e[3]) e[3] = mv; e[4] = usage.dayOut;
     if (health.cpuHist.length >= 10 && process.uptime() > 30 && load > e[1]) e[1] = +load.toFixed(3); }
@@ -495,6 +505,133 @@ function histTick() {
 setInterval(() => { try { histTick(); } catch (e) {} }, 60000).unref();
 function saveHist(sync) { if (!histDirty) return; histDirty = false; try { const s2 = JSON.stringify(hist), tmp = HIST_FILE + '.tmp'; if (sync) { fs.writeFileSync(tmp, s2); fs.renameSync(tmp, HIST_FILE); } else fs.writeFile(tmp, s2, er => { if (!er) fs.rename(tmp, HIST_FILE, () => {}); }); } catch (e) {} }
 setInterval(saveHist, 300000).unref();
+/* ---------- (v304) the usage book: where the processor went, and who played doing what, hour by hour ----------
+   Every second the server notes how the whole processor was spent, in parts (UB_PARTS below): the game's own thread by what it was doing (physics; working out
+   and sending world updates; passing players' moves on; players' messages; putting worlds together; saving files; web pages; tidying memory; anything else),
+   the game's other threads (making maps on the side, or helping: writing files, tidying memory alongside), other programs on the machine, time the host kept
+   for others sharing the same hardware, and what was free. Linux's own counters (/proc) give the real processor time; the game's measured times share out
+   its thread's. Each hour also keeps its busiest 10 seconds (what each part was then, and what was going on: players, worlds, things, the messages that took
+   longest and who sent them), and every player who was on: how long, where (the public world, a private game, the menu), what they did (counted by message
+   kind: building, deleting, chat, picking up, finishing, ...) and how much of the server their messages took. One line per hour in usage-hours.jsonl, kept
+   for good (a few MB a year); the last 14 days are also kept in memory. Staff ask for it over the websocket (ubq): owners and devs see the processor, only
+   owners (the key holder) see players. Days are counted in the asker's own time zone. */
+const UB_FILE = process.env.UB_FILE || path.join(path.dirname(LINKS_FILE), 'usage-hours.jsonl'), UB_N = 14, UB_KEEP = 14 * 24;
+const ubRecent = [];   // (the last 14 days of hours, oldest first)
+let ubHour = null, ubPrev = null, ubKinds = new Map(), ubPm = new Map(), ubGen = 0;
+const ubWin = [];   // (the last 10 seconds, for the busiest moment)
+function ubReadMain() { try { const s = fs.readFileSync('/proc/self/task/' + process.pid + '/stat', 'utf8'), f = s.slice(s.lastIndexOf(')') + 2).split(' '); const v = ((+f[11]) + (+f[12])) * 10; return Number.isFinite(v) ? v : -1; } catch (e) { return -1; } }   // (the game's own thread: processor time in ms, from Linux's 1/100 s ticks)
+function ubReadSys() { try { const l = fs.readFileSync('/proc/stat', 'utf8').split('\n', 1)[0].trim().split(/\s+/).slice(1).map(Number); if (l.length < 4 || !l.every(Number.isFinite)) return null; return { busy: (l[0] + l[1] + l[2] + (l[5] || 0) + (l[6] || 0)) * 10, idle: (l[3] + (l[4] || 0)) * 10, steal: (l[7] || 0) * 10 }; } catch (e) { return null; } }   // (the whole machine, every core: busy, idle and kept by the host)
+const ubSnap = () => ({ t: performance.now(), cpu: process.cpuUsage(), main: process.platform === 'linux' ? ubReadMain() : -1, sys: process.platform === 'linux' ? ubReadSys() : null });
+const ubNewHour = h => ({ h, n: 0, w: 0, c: CORES, u: new Array(UB_N).fill(0), g: 0, pk: null, on: 0, pl: {}, v: GAME_V });
+function ubPlayer(p) { if (!ubHour || !p || p.bot) return null; const id = p.pub || ('#' + p.id); let e = ubHour.pl[id]; if (!e) { if (Object.keys(ubHour.pl).length >= 500) return null; e = ubHour.pl[id] = ['', 0, 0, 0, 0, -1, 0, {}, {}]; } if (p.name) e[0] = String(p.name).slice(0, 24); if (p.tc === 0 || p.tc === 1) e[5] = p.tc; return e; }   // [name, seconds in a world, public, private, on the menu, touch 1 / computer 0, ms of the server their messages took, {message kind: how many}, {map: seconds}]
+function ubMsg(p, k, ms) {   // (from msgTimed: every message, by kind and by who sent it)
+  ubKinds.set(k, (ubKinds.get(k) || 0) + ms); if (p && !p.bot) ubPm.set(p, (ubPm.get(p) || 0) + ms);
+  const e = ubPlayer(p); if (!e) return; e[6] += ms; if (k !== 'position' && k !== 'ping') { const K = e[7]; if (K[k] !== undefined || Object.keys(K).length < 40) K[k] = (K[k] || 0) + 1; }
+}
+function ubSecond(rm, mv, th) {
+  const cur = ubSnap(), pv = ubPrev; ubPrev = cur;
+  const H = Math.floor(Date.now() / 3600000); if (!ubHour) ubHour = ubNewHour(H); else if (ubHour.h !== H) { ubFlush(false); ubHour = ubNewHour(H); }
+  const kinds = ubKinds, pm = ubPm; ubKinds = new Map(); ubPm = new Map();
+  if (!pv) return;
+  const wall = Math.max(1, cur.t - pv.t), total = wall * CORES, proc = Math.max(0, ((cur.cpu.user - pv.cpu.user) + (cur.cpu.system - pv.cpu.system)) / 1000);
+  const elu = Math.max(0, Math.min(wall, health.loopAct || 0));
+  let main = cur.main >= 0 && pv.main >= 0 ? Math.max(0, cur.main - pv.main) : Math.min(elu, proc); main = Math.min(main, proc);
+  const help = Math.max(0, proc - main); let other = 0, steal = 0;
+  if (cur.sys && pv.sys) { const b = cur.sys.busy - pv.sys.busy, st = cur.sys.steal - pv.sys.steal, id = cur.sys.idle - pv.sys.idle, T = b + st + id; if (T > 0) { const k = total / T; other = Math.max(0, b * k - proc); steal = Math.max(0, st * k); } }
+  const openM = Math.max(0, cost.open - cost.openT), raw = [cost.phys, Math.max(0, cost.tick - cost.phys - cost.relay - cost.openT), cost.relay, Math.max(0, cost.msg - openM), cost.open, cost.save, cost.web, cost.gc];
+  const sum = raw.reduce((a, b) => a + b, 0), u = new Array(UB_N).fill(0);
+  if (elu > 0) { const k = sum > elu ? elu / sum : 1, f = main / elu; for (let i = 0; i < 8; i++) u[i] = raw[i] * k * f; u[8] = Math.max(0, elu - sum * k) * f; } else u[8] = main;
+  if (genBusy.size || ubGen > 0) u[9] = help; else u[10] = help; ubGen = Math.max(0, ubGen - 1);
+  u[11] = other; u[12] = steal; u[13] = Math.max(0, total - proc - other - steal);
+  const Hr = ubHour; Hr.n++; Hr.w += wall; Hr.c = CORES; Hr.g += elu; for (let i = 0; i < UB_N; i++) Hr.u[i] += u[i];
+  /* who is on, and where */
+  let on = 0; const wd = [];
+  for (const r of rooms.values()) { if (!r.players.size) continue; let n = 0; const key = (r.priv ? 'v' : 'p') + seedOfSlot(rslot(r));
+    for (const p of r.players.values()) { if (p.bot) continue; n++; const e = ubPlayer(p); if (!e) continue; e[1]++; if (r.priv) e[3]++; else e[2]++; if (e[8][key] !== undefined || Object.keys(e[8]).length < 12) e[8][key] = (e[8][key] || 0) + 1; }
+    on += n; if (n) wd.push([seedOfSlot(rslot(r)), r.priv ? 1 : 0, n, r.world ? r.world.dyn.length : 0, r.world ? r.world.nAct | 0 : 0]); }
+  for (const ws of wss.clients) { const p = ws._p; if (p && !p.room && p.pub && p.lobby && ws.readyState === 1) { const e = ubPlayer(p); if (e) e[4]++; } }
+  Hr.on = Math.max(Hr.on, on);
+  /* the busiest 10 seconds of the hour */
+  const g = elu / wall, mach = Math.min(1, (total - u[13]) / total), f = u.map(x => x / total);
+  ubWin.push({ t: Date.now(), f, g, m: mach, pl: online, rm, mv, th, out: netNow.rOut, lv: health.level, kinds, pm, wd }); if (ubWin.length > 10) ubWin.shift();
+  if (ubWin.length >= 5 && process.uptime() > 30) {
+    const n = ubWin.length, av = k => ubWin.reduce((a, c) => a + c[k], 0) / n, v = Math.max(av('g'), av('m'));
+    if (!Hr.pk || v > Hr.pk.v) {
+      const fu = new Array(UB_N).fill(0); for (const c of ubWin) for (let i = 0; i < UB_N; i++) fu[i] += c.f[i] / n;
+      const kk = new Map(), pp = new Map(); for (const c of ubWin) { for (const [k, ms] of c.kinds) kk.set(k, (kk.get(k) || 0) + ms / n); for (const [p, ms] of c.pm) pp.set(p, (pp.get(p) || 0) + ms / n); }
+      const mx = k => ubWin.reduce((a, c) => Math.max(a, c[k]), 0), last = ubWin[n - 1];
+      Hr.pk = { t: last.t, v: +v.toFixed(3), g: +av('g').toFixed(3), m: +av('m').toFixed(3), u: fu.map(x => Math.round(x * 1000)), pl: mx('pl'), rm: mx('rm'), mv: mx('mv'), th: mx('th'), out: Math.round(mx('out')), lv: last.lv,
+        ck: [...kk].sort((a, b) => b[1] - a[1]).slice(0, 4).map(q => [q[0], +q[1].toFixed(1)]),
+        who: [...pp].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, ms]) => [String(p.name || '').slice(0, 24), +ms.toFixed(1)]),
+        wd: last.wd.slice(0, 6) };
+    }
+  }
+}
+function ubLine(o) { return JSON.stringify({ h: o.h, n: o.n, w: Math.round(o.w), c: o.c, u: o.u.map(x => Math.round(x)), g: Math.round(o.g), pk: o.pk, on: o.on, pl: o.pl, v: o.v }); }
+function ubFlush(sync) {   // (an hour is over, or the server is stopping: its line goes into the file, and into the last 14 days kept in memory)
+  const o = ubHour; if (!o || !o.n) return; ubHour = null;
+  const s = ubLine(o) + '\n'; try { fs.mkdirSync(path.dirname(UB_FILE), { recursive: true }); if (sync) fs.appendFileSync(UB_FILE, s); else fs.appendFile(UB_FILE, s, () => {}); } catch (e) {}
+  ubRecent.push(JSON.parse(s)); while (ubRecent.length > UB_KEEP + 24) ubRecent.shift(); ubCache = null;
+}
+try { const fd = fs.openSync(UB_FILE, 'r'), sz = fs.fstatSync(fd).size, n = Math.min(sz, 4e6), b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, sz - n); fs.closeSync(fd);   // (the last 14 days back in memory after a restart)
+  const H0 = Math.floor(Date.now() / 3600000) - UB_KEEP; for (const l of b.toString('utf8').split('\n')) { if (!l || l[0] !== '{') continue; try { const o = JSON.parse(l); if (o && o.h >= H0 && Array.isArray(o.u)) ubRecent.push(o); } catch (e) {} } } catch (e) {}
+/* reading it back: hours grouped into the asker's own days */
+const ubFmt = new Map();
+function ubTz(tz) { tz = typeof tz === 'string' && /^[A-Za-z0-9_+\-\/]{1,64}$/.test(tz) ? tz : 'UTC'; let f = ubFmt.get(tz); if (!f) { try { f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return ubTz('UTC'); } if (ubFmt.size > 20) ubFmt.clear(); ubFmt.set(tz, f); } return f; }
+const ubDay = (f, h) => { const s = f.format(new Date(h * 3600000)); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : new Date(h * 3600000).toISOString().slice(0, 10); };
+function ubMergePl(into, pl) { for (const id in pl) { const a = pl[id]; if (!Array.isArray(a)) continue; let e = into[id]; if (!e) e = into[id] = ['', 0, 0, 0, 0, -1, 0, {}, {}, 0, 0]; if (a[0]) e[0] = a[0]; for (let i = 1; i <= 4; i++) e[i] += +a[i] || 0; if (a[5] === 0 || a[5] === 1) e[5] = a[5]; e[6] += +a[6] || 0; for (const k in a[7] || {}) e[7][k] = (e[7][k] || 0) + (+a[7][k] || 0); for (const k in a[8] || {}) e[8][k] = (e[8][k] || 0) + (+a[8][k] || 0); } return into; }
+function ubSum(hours, withPl) {   // (several hours into one: the parts added up, the busiest moment the busiest of them, players added up)
+  const o = { n: 0, w: 0, c: 1, u: new Array(UB_N).fill(0), g: 0, pk: null, on: 0, np: 0, pl: withPl ? {} : undefined, h0: Infinity, h1: -Infinity }; const ids = new Set();
+  for (const h of hours) { o.n += h.n || 0; o.w += h.w || 0; o.c = Math.max(o.c, h.c || 1); o.g += h.g || 0; for (let i = 0; i < UB_N; i++) o.u[i] += (h.u && h.u[i]) || 0; if (h.pk && (!o.pk || h.pk.v > o.pk.v)) o.pk = h.pk; o.on = Math.max(o.on, h.on || 0); o.h0 = Math.min(o.h0, h.h); o.h1 = Math.max(o.h1, h.h); for (const id in h.pl || {}) ids.add(id); if (withPl) ubMergePl(o.pl, h.pl || {}); }
+  o.np = ids.size; return o;
+}
+let ubCache = null;   // (the whole file, read for a "full history" question and kept for five minutes)
+async function ubAll() {
+  if (ubCache && Date.now() - ubCache.at < 300000) return ubCache.L.concat(ubHour && ubHour.n ? [JSON.parse(ubLine(ubHour))] : []);
+  let txt = ''; try { txt = await fs.promises.readFile(UB_FILE, 'utf8'); } catch (e) {}
+  const L = []; for (const l of txt.split('\n')) { if (!l || l[0] !== '{') continue; try { const o = JSON.parse(l); if (o && Number.isFinite(o.h) && Array.isArray(o.u)) L.push(o); } catch (e) {} }
+  ubCache = { at: Date.now(), L }; return L.concat(ubHour && ubHour.n ? [JSON.parse(ubLine(ubHour))] : []);
+}
+const ubMine = () => ubRecent.concat(ubHour && ubHour.n ? [JSON.parse(ubLine(ubHour))] : []);
+const ubPlOut = (pl, own) => own ? Object.entries(pl || {}).map(([id, e]) => ({ id, nm: e[0], s: e[1], sp: e[2], sv: e[3], sm: e[4], tc: e[5], ms: Math.round(e[6]), k: e[7], m: e[8] })).sort((a, b) => (b.s + b.sm) - (a.s + a.sm)).slice(0, 300) : [];
+async function ubQuery(p, m) {
+  const own = p.role === 'owner', f = ubTz(m.tz), out = { t: 'ub', q: m.q, own, parts: UB_N, now: Date.now(), cores: CORES, rq: typeof m.rq === 'number' ? m.rq : 0 };
+  const byDay = hours => { const D = new Map(); for (const h of hours) { const d = ubDay(f, h.h); let a = D.get(d); if (!a) D.set(d, a = []); a.push(h); } return D; };
+  if (m.q === 'week') {   // (the last 7 days, today included: each day's parts and busiest moment, and every player on in that time)
+    const today = ubDay(f, Math.floor(Date.now() / 3600000)), D = byDay(ubMine()), keys = [...D.keys()].filter(d => d <= today).sort().slice(-7);
+    out.days = keys.map(d => { const s = ubSum(D.get(d), false); return { d, n: s.n, w: s.w, c: s.c, u: s.u.map(Math.round), g: Math.round(s.g), pk: s.pk && !own ? Object.assign({}, s.pk, { who: [] }) : s.pk, on: s.on, np: s.np }; });
+    const hrs = []; for (const d of keys) hrs.push(...D.get(d)); const pl = ubSum(hrs, true).pl;
+    if (own) { const lastOn = {}, dOn = {}; for (const d of keys) for (const h of D.get(d)) for (const id in h.pl || {}) { lastOn[id] = Math.max(lastOn[id] || 0, h.h); (dOn[id] = dOn[id] || new Set()).add(d); }
+      out.pl = ubPlOut(pl, true).map(e => Object.assign(e, { last: (lastOn[e.id] || 0) * 3600000, days: dOn[e.id] ? dOn[e.id].size : 0 })); }
+    return out;
+  }
+  if (m.q === 'days') {   // (every day there is: the list in the big window)
+    const D = byDay(await ubAll()), all = {};
+    out.days = [...D.keys()].sort().reverse().slice(0, 4000).map(d => { const hs = D.get(d), s = ubSum(hs, own); const r = { d, n: s.n, w: s.w, c: s.c, u: s.u.map(Math.round), pk: s.pk ? { t: s.pk.t, v: s.pk.v, u: s.pk.u } : null, on: s.on, np: s.np };
+      if (own) { r.nm = Object.values(s.pl).sort((a, b) => (b[1] + b[4]) - (a[1] + a[4])).slice(0, 6).map(e => e[0] || ''); for (const id in s.pl) { const e = s.pl[id]; let a = all[id]; if (!a) a = all[id] = { id, nm: '', s: 0, sm: 0, days: 0, first: d, last: d }; if (e[0] && d >= a.last) a.nm = e[0]; if (!a.nm) a.nm = e[0]; a.s += e[1]; a.sm += e[4]; a.days++; if (d < a.first) a.first = d; if (d > a.last) a.last = d; } }
+      return r; });
+    if (own) out.pl = Object.values(all).sort((a, b) => a.last < b.last ? 1 : a.last > b.last ? -1 : b.s - a.s).slice(0, 3000);
+    return out;
+  }
+  if (m.q === 'day' && typeof m.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.d)) {   // (one day: hour by hour, and everybody who was on)
+    const hrs0 = ubMine(), old = hrs0.length && ubDay(f, hrs0[0].h) < m.d ? null : await ubAll(), hs = (old || hrs0).filter(h => ubDay(f, h.h) === m.d);
+    const byH = new Map(); for (const h of hs) { let a = byH.get(h.h); if (!a) byH.set(h.h, a = []); a.push(h); }   // (an hour the server was restarted in has two lines: added up)
+    const s = ubSum(hs, own); out.d = m.d; out.sum = { n: s.n, w: s.w, c: s.c, u: s.u.map(Math.round), g: Math.round(s.g), pk: s.pk, on: s.on, np: s.np };
+    out.hours = [...byH.entries()].sort((a, b) => a[0] - b[0]).map(([h, L]) => Object.assign(ubSum(L, true), { h })).map(o => ({ h: o.h, n: o.n, w: o.w, c: o.c, u: o.u.map(Math.round), g: Math.round(o.g), pk: o.pk, on: o.on, np: o.np, nm: own ? Object.values(o.pl).sort((a, b) => (b[1] + b[4]) - (a[1] + a[4])).slice(0, 4).map(e => e[0] || '') : undefined }));
+    out.pl = ubPlOut(s.pl, own);
+    if (!own && s.pk) out.sum.pk = Object.assign({}, s.pk, { who: [] });
+    if (!own) for (const o of out.hours) if (o.pk) o.pk = Object.assign({}, o.pk, { who: [] });
+    return out;
+  }
+  if (m.q === 'pl' && own && typeof m.id === 'string' && m.id.length <= 40) {   // (one player: every day they were on)
+    const D = byDay((await ubAll()).filter(h => h.pl && h.pl[m.id])); out.id = m.id;
+    out.days = [...D.keys()].sort().reverse().map(d => { const e = ubMergePl({}, Object.fromEntries(D.get(d).map((h, i) => [m.id + '|' + h.h + '|' + i, h.pl[m.id]])));   // (each hour separately first, then added up; an hour the server restarted in has two lines)
+      const t = { nm: '', s: 0, sp: 0, sv: 0, sm: 0, tc: -1, ms: 0, k: {}, m: {}, hs: [] }; for (const id in e) { const a = e[id]; if (a[0]) t.nm = a[0]; t.s += a[1]; t.sp += a[2]; t.sv += a[3]; t.sm += a[4]; if (a[5] >= 0) t.tc = a[5]; t.ms += a[6]; for (const k in a[7]) t.k[k] = (t.k[k] || 0) + a[7][k]; for (const k in a[8]) t.m[k] = (t.m[k] || 0) + a[8][k]; t.hs.push(+id.split('|')[1]); }
+      t.ms = Math.round(t.ms); t.hs = [...new Set(t.hs)].sort((a, b) => a - b); return Object.assign({ d }, t); });
+    out.nm = (out.days.find(x => x.nm) || {}).nm || ''; return out;
+  }
+  out.err = 'what'; return out;
+}
 const histNow = () => ({ now: Date.now(), cols: ['t', 'most at once', 'most in public', 'most in private', 'most private games', 'different players', 'on touch', 'on computers', 'new players', 'public player-minutes', 'private player-minutes', 'processor %', 'game thread %'], h: hist.h.concat(histH.t ? [histRow(histH)] : []), d: hist.d.concat(histD.t ? [histRow(histD)] : []) });
 function sendGifts(p) { const l = giftBox.get(p.pub); if (!l) return; for (const x of l) send(p, { t: 'gift', from: 0, name: x.n, c: x.c, g: x.g, gid: x.gid, w: x.w, idx: x.idx, late: 1 }); }   // (the last message ids each player sent: a message sent twice goes once)
 let dmBoxN = 0, dmBoxAt = 0;
@@ -758,7 +895,7 @@ function musicServe(req, res, url) {
   head['Content-Length'] = b - a + 1; res.writeHead(code, head); if (req.method === 'HEAD') return res.end();
   const st = fs.createReadStream(f.file, { start: a, end: b }); st.on('data', d => useOut(d.length)); st.on('error', () => { try { res.destroy(); } catch (e) {} }); res.on('close', () => { try { st.destroy(); } catch (e) {} }); st.pipe(res);
 }
-const server = http.createServer((req, res) => {
+const server = http.createServer(ubWeb((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/move-out' && req.method === 'POST') return moveOut(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
@@ -823,7 +960,8 @@ const server = http.createServer((req, res) => {
   const hd = { 'Content-Type': f.type, 'Cache-Control': f.type.indexOf('image/') === 0 ? 'public, max-age=3600' : 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }; if (key) hd['Content-Security-Policy'] = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"; if (c.gz) hd.Vary = 'Accept-Encoding'; if (gz) hd['Content-Encoding'] = 'gzip';   // (CSP: the page cannot be shown inside somebody else's site)
   res.writeHead(200, hd);
   res.end(body);
-});
+}));
+function ubWeb(fn) { return (req, res) => { const t0 = performance.now(); try { return fn(req, res); } finally { cost.web += performance.now() - t0; } }; }   /* (v304: web pages, timed for the usage book) */
 
 const wss = new WebSocketServer({ server, maxPayload: 65536, perMessageDeflate: false });   // (a world's memory, sent back by a player after a restart, comes in parts of up to 60 KB)
 
@@ -961,8 +1099,11 @@ const mkey = q => q.slice(0, q[0] === 'por' || q[0] === 'rope' ? 5 : 3).join(','
 function gateOkZ(w, q) { if (!Array.isArray(q) || q.length < 5) return false; return !inZoneT(w, q[0], q[1]) && !inZoneT(w, q[3], q[4]) && !(q.length >= 7 && inZoneT(w, q[5], q[6])); }   // (exactly the client's validGate)
 const MG_CAPS = new Map();   // (v240: what each player has earned from gem dash this hour, so it is a game and not a mine)
 const gSigOf = B => B ? (B.props || []).length + '|' + (B.gates || []).length + '|' + (B.misc || []).length + '|' + (B.cps || []).length + '|' + (B.dels || []).length : '';   // (v238: anything built or deleted: which mini games there are is looked at again)
-function roomWorld(room) {
+function roomWorld(room) {   /* (v304: how long putting a world together takes, for the usage book) */
   if (room.world) return room.world;
+  const o0 = performance.now(); try { return roomWorld0(room); } finally { const ms = performance.now() - o0; cost.open += ms; if (cost.inTick) cost.openT += ms; }
+}
+function roomWorld0(room) {
   const m = roomMap(room), w = P.makeWorld(m); cost.opens++;
   w.orig = w.grid.slice(); w.closeDelay = 0.15;   /* (v262: a plate gate shuts almost the moment nothing is on its plate: just enough not to flicker, never long enough to run through after stepping off) */  w.focus = []; w.follow = false;
   const B = bstate(room);
@@ -1213,14 +1354,19 @@ function simTick() {
     const stepped = act.length > 0 && n > 0, tickDt = Math.max(1, n) * SIMDT;   // (only after the world really moved on: a tick with no step in it must not report everything as standing still)
     const chg = room.chg = room.chg || []; if (chg.length > 1500) { room.fullAll = true; chg.length = 0; } room.cw = room.cw | 0;
     w._slpChk = stepped ? 2 : Math.max(0, (w._slpChk | 0) - 1);   // (a couple of moments after the last step)
+    /* (v304) a thing at rest far from everybody whose place everybody has been told (TZ, by its place in w.dyn, like the physics' own w._dz) is not even touched
+       on seven updates out of eight: going over every one of thousands of things 60 times a second was half of what a big world cost the server. On its eighth it is
+       looked at as before, so anything that moved it without waking it is still told within a few updates */
+    const DZ = w._dz; let TZ = w._tz; if (!TZ || TZ.length < w.dyn.length) { const t2 = new Uint8Array(w.dyn.length + 512); if (TZ) t2.set(TZ); TZ = w._tz = t2; }
     for (let i = 0; (stepped || w._slpChk) && i < w.dyn.length; i++) {   // (v232: also on the moment after the last thing in the world went to sleep with nothing else moving, so where it stopped is still told: before, the last things far from everyone to come to rest were never told, and a device saved them where it last heard of them)
+      if (TZ[i] && DZ && DZ[i] && ((i + room.tk) & 7)) continue;
       const d = w.dyn[i];
-      if (d.pcy === 1) { if (d._dorm && d.nap && !(d.burn > 0) && d.x === d.lx && d.y === d.ly) continue; d.pcy = 0; }   /* (v267: at rest far from everybody and already told where: nothing to work out, thousands of times a second) */
+      if (d.pcy === 1) { if (d._dorm && d.nap && !(d.burn > 0) && d.x === d.lx && d.y === d.ly) continue; d.pcy = 0; } TZ[i] = 0;   /* (v267: at rest far from everybody and already told where: nothing to work out, thousands of times a second) */
       if (!stepped && !d.sleep) continue;
       if (d.sleep && d.skip && d._spr > 1 && !(d.burn > 0)) continue;   // (a busy server: it is waiting its turn to move on, slowly. Nothing new to tell)
       if (d.sleep) {   // (a thing that went to sleep in the middle of a move is still told to everybody once, where it stopped)
         if (!(d.burn > 0) && (Math.abs(d.x - d.lx) + Math.abs(d.y - d.ly) + Math.abs(d.rot - d.lr) > 0.04 || !d.lst)) { d.ver = ++room.verN; if (d._cw !== room.cw) { d._cw = room.cw; chg.push(d); } d.lx = d.x; d.ly = d.y; d.lr = d.rot; d.lb = false; if (d.ownT > 0) { d.lst = false; d.lvx = d.svx = d.vx; d.lvy = d.svy = d.vy; } else { d.lst = true; d.lvx = d.lvy = d.svx = d.svy = 0; } d.px = undefined; }
-        else if (d._dorm && d.nap && d.lst && !(d.burn > 0)) d.pcy = 1;
+        else if (d._dorm && d.nap && d.lst && !(d.burn > 0)) { d.pcy = 1; TZ[i] = 1; }
         continue;
       }
       const bn = d.burn > 0;
@@ -1248,7 +1394,9 @@ function simTick() {
       if (!sendNow && p.looked0 && p.dver && !p.readyDue) continue;
       if (!p.dver) plankSend(room, w.see, p);   // (someone who has just arrived is told how every plank lies, along with everything else)
       if (!p.dver) { p.looked0 = false; if (p.pend) p.pend.clear(); }   // (a new look: they are told once it has all been sent)
-      if (!p.dver || resend) { p.dver = new Map(); p.more = 1; }
+      if (!p.dver) { p.dver = new Map(); p.more = 1; }
+      else if (resend) {   /* (v304) every 5 seconds: everything near them is told again, and a twelfth of the rest in turn (each far thing at least once a minute). It used to be the whole world every 5 seconds: 84 KB for each player in a world of 3,600 things */
+        const sl = p.rsl = ((p.rsl | 0) + 1) % 12; for (let i = 0; i < w.dyn.length; i++) { const d = w.dyn[i]; if (i % 12 === sl || (Math.abs(d.x - p.x) <= SEE_X && Math.abs(d.y - p.y) <= SEE_Y)) p.dver.delete(d.uid); } p.more = 1; }
       const full = p.more || room.fullAll || Math.abs(p.x - p.sx) >= 200 || Math.abs(p.y - p.sy) >= 200;
       const pend = p.pend || (p.pend = new Set()), lastS = p.lastS || (p.lastS = new Map());
       if (full) {   // (a full look: first time, every few seconds, or after moving far: everything around them that they do not have the latest word on yet)
@@ -1833,7 +1981,7 @@ const MAX_CONN = parseInt(process.env.MAX_CONN, 10) || Math.max(300, MAX_TOTAL *
 let findBudget = { n: 0, at: 0 };   // (searches for players, for the whole server: each one looks through everybody)
 wss.on('connection', (ws, req) => {
   if (TEST_LAG > 0) { const snd = ws.send.bind(ws); ws.send = (...a) => setTimeout(() => { try { if (ws.readyState === 1) snd(...a); } catch (e) {} }, TEST_LAG); }   // (tests only: and everything back to it that late too)
-  { const on0 = ws.on.bind(ws); ws.on = (ev, fn) => on0(ev, ev === 'message' ? msgTimed(fn) : fn); }   // (v257: every message's time is counted, by kind)
+  { const on0 = ws.on.bind(ws); ws.on = (ev, fn) => on0(ev, ev === 'message' ? msgTimed(fn, ws) : fn); }   // (v257: every message's time is counted, by kind)
   if (movedTo) { ws.on('error', () => {}); tellMoved(ws); return; }   // (this server has moved: the game goes to the new one, and remembers it)
   const ip = ipOf(req);
   const c = (ipCount.get(ip) || 0) + 1;
@@ -2117,6 +2265,10 @@ wss.on('connection', (ws, req) => {
       hr.priv.asks.delete(m.to); const q = byPub.get(m.to); if (!live(q) || blocked(p.pub, m.to)) return;
       if (m.ok) { hr.priv.invited.add(m.to); send(q, { t: 'askok', pub: p.pub, name: p.name, idx: hr.priv.idx }); }
       else send(q, { t: 'askno', pub: p.pub, why: 'no', name: p.name });
+    } else if (m.t === 'ubq') {   /* (v304) the usage book: owners and devs (players: owners only, see ubQuery) */
+      if (p.role !== 'owner' && p.role !== 'dev') return; const now = Date.now(); const rq = typeof m.rq === 'number' ? m.rq : 0;
+      if (p.ubBusy || now - (p.ubAt || 0) < 150) { send(p, { t: 'ub', q: m.q, rq, err: 'busy' }); return; } p.ubAt = now; p.ubBusy = true;
+      ubQuery(p, m).then(o => send(p, o)).catch(e => { errLog('usage book', e); send(p, { t: 'ub', q: m.q, rq, err: 'fail' }); }).then(() => { p.ubBusy = false; });
     } else if (m.t === 'lkq') {   // (v234) the main menu asks for the friends list again now and then: who has a private game open
       const now = Date.now(); if (now - (p.lastLkq || 0) < 4000) return; p.lastLkq = now; if (p.pub) sendLinks(p);
     } else if (m.t === 'inv') {   // the host asks a friend to come to their world
@@ -2715,7 +2867,7 @@ let useRot = 0;
 setInterval(() => { useRoll(); const u = Object.assign({}, usage); delete u.days; const msg = JSON.stringify({ t: 'use', u }), all = []; for (const r of rooms.values()) for (const p of r.players.values()) if (p.ws.readyState === 1) all.push(p); if (!all.length) return; for (let k = 0; k < Math.min(4, all.length); k++) all[(useRot + k) % all.length].ws.send(msg); useRot = (useRot + 4) % Math.max(1, all.length); }, 30000).unref();   // (the month's counts go to a few players each time, in turn: their devices hand them back if the server restarts. Each day's highs are kept by the dev's device, from the status page)   // (every player's device keeps a copy of the month's counts)
 let lastTickAt = Date.now();
 setInterval(() => { const t0 = Date.now(), late = Math.max(0, t0 - lastTickAt - TICK_MS); lastTickAt = t0; const h0 = process.hrtime.bigint();
-  corkAll(true); try { simTick(); } catch (e) { errLog('sim error', e); } try { relayTick(); } catch (e) { errLog('relay error', e); } corkAll(false);
+  corkAll(true); cost.inTick = true; try { simTick(); } catch (e) { errLog('sim error', e); } cost.inTick = false; { const r0 = performance.now(); try { relayTick(); } catch (e) { errLog('relay error', e); } cost.relay += performance.now() - r0; } corkAll(false);
   { const tms = Number(process.hrtime.bigint() - h0) / 1e6; cost.tick += tms; health.tickMs.push(tms); } health.late.push(late); if (health.tickMs.length > 600) health.tickMs.shift(); if (health.late.length > 600) health.late.shift(); health.lastTick = Date.now();   // (how long each update takes, and how late it came: the last ten seconds)
 }, TICK_MS);
 
@@ -2773,8 +2925,11 @@ setInterval(() => {
   }
 }, 25000);
 
-function saveAll() { savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} try { rcDirty = true; saveRc(true); } catch (e) {} }
+function saveAll() { try { ubFlush(true); } catch (e) {} savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} try { rcDirty = true; saveRc(true); } catch (e) {} }
 function shutdown() { saveAll(); process.exit(0); }
+/* (v304) saving files and web pages are timed for the usage book */
+function ubTimed(fn) { return function (...a) { const t0 = performance.now(); try { return fn.apply(this, a); } finally { cost.save += performance.now() - t0; } }; }
+savePeak = ubTimed(savePeak); saveLinks = ubTimed(saveLinks); saveShares = ubTimed(saveShares); saveDms = ubTimed(saveDms); saveDmh = ubTimed(saveDmh); saveBugs = ubTimed(saveBugs); saveGifts = ubTimed(saveGifts); saveFogs = ubTimed(saveFogs); saveHist = ubTimed(saveHist); keepWorlds = ubTimed(keepWorlds); saveRc = ubTimed(saveRc); saveMods = ubTimed(saveMods);
 /* (v245) a safety net: an error in one message or one timer never takes the whole game down for everybody. It is written to the log and play goes on.
    Only if errors keep coming (50 in a minute: something is truly broken) does the server save everything and restart itself cleanly (systemd starts it again at once) */
 let crashN = 0, crashAt = 0;

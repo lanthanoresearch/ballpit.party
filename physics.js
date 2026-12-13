@@ -289,8 +289,26 @@
   }
   const SEE_BAL = 7;   // (how firmly an empty plank comes back to level)
   function seeLimit(s) { if (s.ang > SEE_MAX) { s.ang = SEE_MAX; if (s.av > 0) s.av = 0; } if (s.ang < -SEE_MAX) { s.ang = -SEE_MAX; if (s.av < 0) s.av = 0; } }
+  /* (v304) the things near a plank: looked up in the whole list at most every 8 steps (and whenever something new is added), with 260 px to spare, more than
+     anything moves in 8 steps. A plank swinging back to level asks seeTouch every step, and it used to go over every thing in the world each time: in a world
+     of 3,600 things one swinging plank near a player cost the server about a tenth of a processor */
+  /* One list of every thing by its column of the map (512 px wide), made again at most every 8 steps and shared by every plank: when a new world opens, all of
+     its planks swing level at once, and each of them going over the whole world every step was millions of looks a second for several seconds */
+  const SEE_IDX = new WeakMap(), SEE_COL = 512, SEE_OUT = [];
+  function seeTouchNear(w, s, reach) {   /* (not seeNear: that name is taken, the teeter-totters near a point; a second function of the same name silently replaces the first) */
+    const t = w.tick | 0, n = w.dyn.length; let I = SEE_IDX.get(w);
+    if (!I || I.n !== n || t < I.t || t - I.t >= 8) {
+      if (!I) SEE_IDX.set(w, I = { t: 0, n: 0, cols: new Map(), used: [] });
+      for (const a of I.used) a.length = 0; I.used.length = 0; if (I.cols.size > 4096) I.cols.clear();   // (columns left empty by things flung far off the map: start afresh now and then)
+      const L = w.dyn; for (let i = 0; i < L.length; i++) { const d = L[i], c = Math.floor(d.x / SEE_COL); let a = I.cols.get(c); if (!a) I.cols.set(c, a = []); if (!a.length) I.used.push(a); a.push(d); }
+      I.t = t; I.n = n;
+    }
+    const m = reach + 260, out = SEE_OUT; out.length = 0;
+    for (let c = Math.floor((s.cx - m) / SEE_COL); c <= Math.floor((s.cx + m) / SEE_COL); c++) { const a = I.cols.get(c); if (a) for (let j = 0; j < a.length; j++) { const d = a[j]; if (Math.abs(d.x - s.cx) <= m && Math.abs(d.y - s.cy) <= m) out.push(d); } }
+    return out;
+  }
   function seeTouch(w, s) {   /* (v274) is a crate, ball or spring right at this plank, on top of it or under it (awake or at rest)? */
-    const reach = s.hl + 80, L = w.dyn, sa = Math.sin(s.ang), ca = Math.cos(s.ang);
+    const reach = s.hl + 80, L = seeTouchNear(w, s, reach), sa = Math.sin(s.ang), ca = Math.cos(s.ang);
     for (let i = 0; i < L.length; i++) { const d = L[i]; if (Math.abs(d.x - s.cx) > reach || Math.abs(d.y - s.cy) > reach || d.gone || d.burn > 0) continue;
       const sd = (d.x - s.cx) * sa - (d.y - s.cy) * ca < 0 ? -1 : 1; if (plankGap(s, d, s.ang, sd) < 3) return true; }
     return false;
@@ -900,9 +918,15 @@
        Whenever the elevator has come to rest (the end of its trip) it is looked at: something still on a button, and it goes again; nothing, and it stays. Only a thing lying still on the button, seen there twice running before
        its first press, so one rolling by presses nothing. (v292 left the map's own elevators out; v294: every elevator again, and the button is drawn held down, so it is plain to see why one keeps going) */
     const out = []; if (!w.elv || !w.elv.length || !w.dyn.length) return out;
-    for (const e of w.elv) {
-      if (e.gone || elvAt(w, e, now).st < 4) continue;   // (only one at rest takes a press)
-      let hk = -1; for (let k = 0; k < e.btns.length && hk < 0; k++) if (elvBtnHeld(w, e, k)) hk = k;
+    /* (v304) every resting elevator's buttons in one look over the things (exactly elvBtnHeld's test): it used to be one look over every thing in the world for
+       each button, a few times a second; a world with 20 elevators went over all of them 40 times */
+    const rest = [], col = new Map(); for (const e of w.elv) { if (e.gone || elvAt(w, e, now).st < 4) continue; rest.push(e); for (let k = 0; k < e.btns.length; k++) { const B = e.btns[k]; if (!B) continue; const c0 = Math.floor(B[0] + 3 / TS), c1 = Math.floor(B[0] + 1 - 3 / TS); for (let c = c0; c <= c1; c++) { let a = col.get(c); if (!a) col.set(c, a = []); a.push([e, k]); } } }   // (only one at rest takes a press)
+    if (!rest.length) return out;
+    const held = new Map();
+    for (let i = 0; i < w.dyn.length; i++) { const o = w.dyn[i]; if (o.burn > 0 || o.gone) continue; const a = col.get(Math.floor(o.x / TS)); if (!a) continue;
+      for (const [e, k] of a) { const B = e.btns[k], cx = (B[0] + 0.5) * TS, gy = B[1] * TS; if (Math.abs(o.x - cx) > TS * 0.5 - 3 || Math.abs(o.y - gy) > 140 || Math.abs(o.vx) + Math.abs(o.vy) > 25) continue; const bot = o.y + (o.r || shapeOf(o).ey); if (bot >= gy - 10 && bot <= gy + 6) { let h = held.get(e); if (!h) held.set(e, h = new Set()); h.add(k); } } }
+    for (const e of rest) {
+      const h = held.get(e); let hk = -1; if (h) for (let k = 0; k < e.btns.length && hk < 0; k++) if (h.has(k)) hk = k;
       if (hk < 0) { e._thN = 0; continue; }
       e._thN = e._thK === hk ? (e._thN | 0) + 1 : 1; e._thK = hk; if (e._thN < 2) continue;
       const r = elvPress(w, e, elvBtnEnd(e, hk), now); if (r) out.push([e.uid, r[0], r[1], r[2], r[3]]);
@@ -2830,7 +2854,7 @@
   const mapLenOf = v => { v = Math.round(+v); return v === -1 ? -1 : v >= 5 && v <= 1440 ? v : 0; };
   function limOf(o) { const r = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { if (n >= 150) break; const v = Math.floor(+o[k]); if (!/^[a-z0-9]{1,12}$/i.test(k) || !(v >= 0 && v <= 100000)) continue; r[k] = v; n++; } return r; }
   const icName = v => typeof v === 'string' && /^[a-z0-9]{1,16}$/.test(v) ? v : '';   /* (the name of a picture from the game's own set, for a holiday or an achievement) */
-  const api = { znOf, znSet, zmap, baseR, _burn: burnZone, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 303, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvThings, elvBtnHeld, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { znOf, znSet, zmap, baseR, _burn: burnZone, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 304, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvThings, elvBtnHeld, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
