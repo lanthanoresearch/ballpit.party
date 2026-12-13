@@ -1545,6 +1545,8 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 .welcard{width:min(440px,100%);text-align:center}.welcard h3{margin:0 0 8px}.weltx{font-size:17px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow-y:auto;margin-bottom:12px}
 .prrow{grid-template-columns:34px minmax(0,1fr) 92px 82px 30px 52px!important}.prrow .prsw{display:flex;align-items:center;justify-content:flex-end;padding:0;margin:0;border:0;background:none;min-height:0}.prrow.isoff .pn,.prrow.isoff .prc,.prrow.isoff .prg{opacity:.45}
 @media (max-width:520px){.prrow{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 26px 52px!important;grid-template-areas:"ic nm nm nm sw" "ic c g rb sw";row-gap:4px}.prrow .sico{grid-area:ic;align-self:start}.prrow .pn{grid-area:nm}.prrow .prc{grid-area:c}.prrow .prg{grid-area:g}.prrow .prb{grid-area:rb}.prrow .prsw{grid-area:sw}}
+.prrow.prtr{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 30px 52px!important;grid-template-areas:"ic nm nm nm sw" "ic c g rb sw";row-gap:4px}.prrow.prtr .sico{grid-area:ic;align-self:start}.prrow.prtr .pn{grid-area:nm}.prrow.prtr .prc,.prrow.prtr .prg{grid-area:c}.prrow.prtr .prget{grid-area:g}.prrow.prtr .prb{grid-area:rb}.prrow.prtr .prsw{grid-area:sw}.prrow.isoff .prget{opacity:.45}.prrow .prw{font-size:11.5px;font-weight:700;opacity:.85;margin-right:2px;flex:none}   /* (v303: a trade's Pay and Get) */
+@media (max-width:520px){.prrow.prtr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 26px 52px!important}.prrow.prtr .prc,.prrow.prtr .prg{grid-area:c}.prrow.prtr .prget{grid-area:g}}
 /* v278: folders in the picker's Saved list, and the Organize window */
 #lvGrid [data-sec^="fo-"]{--sc:#58d68d;--scb:rgba(88,214,141,.08)}
 #lvGrid button.lvhead.lvfold{margin:6px 0 4px 12px;width:calc(100% - 12px);font-size:12.5px;padding:7px 10px;border-style:dashed;text-transform:none;letter-spacing:0}#lvGrid button.lvhead.lvfold.lvcol{display:none!important}
@@ -1667,7 +1669,7 @@ body.padmode #shopKeys{display:none}
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 302; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 303; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -3046,8 +3048,8 @@ body.padmode #shopKeys{display:none}
   window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=302"></script>
-<script src="physics.js?v=302"></script>
+<script src="maps.js?v=303"></script>
+<script src="physics.js?v=303"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3898,7 +3900,7 @@ function loadMap(slot, next) {
   S.fk = finKOf(slot); S.gk = gkOf(slot); S.bhBase = undefined; S.bhLast = null; S.bhBad = 0;
   S.seed = seedOfSlot(slot);   // (v263: which of the million maps this is)
   const m0 = BallMaps.withGames(BallMaps.withFin(BallMaps.generate(S.seed), S.fk), S.gk), m = Object.assign({}, m0, { checkpoints: (m0.checkpoints || []).slice() });   // (your own copy of the flag list: flags you buy are yours alone)
-  S.slot = slot; S.idx = m.idx; S.map = m; S.world = P.makeWorld(m); S.world.nb = { dyn: S.world.dyn.length, doors: S.world.doors.length, btns: S.world.btns.length }; S.pubKeys = new Set(); S.rcvN = 0;
+  S.slot = slot; S.idx = m.idx; S.map = m; S.world = P.makeWorld(m); try { S.world.g0 = S.world.grid.slice(); } catch (e) {}   /* (v303: the map's own ground as it was made: where the lamps are never moves with what is built) */ S.world.nb = { dyn: S.world.dyn.length, doors: S.world.doors.length, btns: S.world.btns.length }; S.pubKeys = new Set(); S.rcvN = 0;
   if (next) S.nextAt = next;
   const W = m.W, H = m.H, tg = new Uint8Array(W * H);
   for (const r of m.rects) for (let y = r[1]; y < r[1] + r[3]; y++) { if (y < 0 || y >= H) continue; for (let x = r[0]; x < r[0] + r[2]; x++) if (x >= 0 && x < W) tg[y * W + x] = r[5]; }
@@ -4325,7 +4327,7 @@ const pubSetOf = o => { o = o && typeof o === 'object' ? o : {}; const ids = q =
 let pubSet = pubSetOf(null); try { pubSet = pubSetOf(JSON.parse(localStorage.getItem('ballrun4_pubset') || 'null')); } catch (e) {}
 const itemOff = id => P.itemOff(pubSet, id);   // (a thing nobody can buy or build right now)
 const inPub = () => !!settings.mp && !party;
-function pubSetTake(m) { const pr = {}; if (m.pr && typeof m.pr === 'object') for (const k in m.pr) { const v = m.pr[k]; if (Array.isArray(v) && v[0] >= 0 && v[1] >= 0) pr[k] = [Math.floor(+v[0]) || 0, Math.floor(+v[1]) || 0]; }
+function pubSetTake(m) { const pr = {}; if (m.pr && typeof m.pr === 'object') for (const k in m.pr) { const v = m.pr[k]; if (Array.isArray(v) && v[0] >= 0 && v[1] >= 0) { pr[k] = [Math.floor(+v[0]) || 0, Math.floor(+v[1]) || 0]; if ((k === 'coins' || k === 'gems') && v[2] >= 1) pr[k].push(Math.floor(+v[2])); } }   /* (v303: a trade's third number, what you get for it) */
   pubSet = pubSetOf(Object.assign({}, m, { pr })); try { localStorage.setItem('ballrun4_pubset', JSON.stringify(pubSet)); } catch (e) {}
   try { const c = pubSet.ck; if (c && inPub() && !inHome && S.slot === c[0] && forcedLeft === null && Math.abs((S.nextAt || 0) - c[1]) > 1500) S.nextAt = c[1]; } catch (e) {} }   /* (v282: the map you are on was given more time, or its usual time back) */
 const bdUlNow = () => { try { const q = pubSet.bday; return !!(q && q.on && q.ul && myBirth && myBirth.bn); } catch (e) { return false; } };   /* (v302: unlimited money all your birthday, if the owner set the birthday gift that way) */
@@ -7948,8 +7950,8 @@ $('emoPop').addEventListener('pointerdown', e => { if (e.target === $('emoPop'))
 
 /* ----- the shop: spend coins (and diamonds) on things that appear right next to you. They are only yours: nobody else sees them. ----- */
 const SHOP = [
-  { cat: 'coins', id: 'coins', name: '250 coins', info: 'Trade one diamond for coins.', c: 0, g: 1, give: 250 },
-  { cat: 'coins', id: 'gems', name: 'A diamond', info: 'Trade coins for one diamond.', c: 500, g: 0, giveG: 1 },   /* (v278: the other way round. Off until the key holder turns it on, P.DEF_OFF) */
+  { cat: 'coins', id: 'coins', name: '250 coins', info: 'Trade diamonds for coins.', c: 0, g: 1, give: 250 },
+  { cat: 'coins', id: 'gems', name: 'A diamond', info: 'Trade coins for diamonds.', c: 500, g: 0, giveG: 1 },   /* (v278: the other way round. Off until the key holder turns it on, P.DEF_OFF) */
   { cat: 'gadgets', id: 'spring0', achN: 60, card: 'Spring', sub: 'Normal', name: 'Spring', info: 'Bounces you high.', c: 25, g: 0, kind: 5 },
   { cat: 'gadgets', id: 'spring', achN: 60, card: 'Spring', sub: 'Super', name: 'Super spring', info: 'Bounces you very high.', c: 50, g: 0, kind: 6 },
   { cat: 'travel', id: 'base', max: 1, base: true, name: 'Base', info: 'Your own safe zone: only you can build in it, and it is where you start again.', c: 500, g: 3 },
@@ -7995,7 +7997,11 @@ const SHOP = [
 ];
 /* (v274) prices: each thing's own, unless the public game's owner set another one (in the public game only) */
 for (const it of SHOP) { const c0 = it.c | 0, g0 = it.g | 0; it.c0 = c0; it.g0 = g0;
-  Object.defineProperty(it, 'c', { get: () => { const o = inPub() && pubSet.pr[it.id]; return o ? o[0] : c0; }, enumerable: true }); Object.defineProperty(it, 'g', { get: () => { const o = inPub() && pubSet.pr[it.id]; return o ? o[1] : g0; }, enumerable: true }); }
+  Object.defineProperty(it, 'c', { get: () => { const o = inPub() && pubSet.pr[it.id]; return o ? o[0] : c0; }, enumerable: true }); Object.defineProperty(it, 'g', { get: () => { const o = inPub() && pubSet.pr[it.id]; return o ? o[1] : g0; }, enumerable: true });
+  /* (v303) the two trades: the owner sets what you pay and what you get (Dev tools, Things and prices: a third number, pr[id][2]); their name and words follow */
+  if (it.give || it.giveG) { const k = it.give ? 'give' : 'giveG', x0 = it[k], n = x => x === 1 ? (k === 'give' ? '1 coin' : 'A diamond') : fmtN(x) + (k === 'give' ? ' coins' : ' diamonds'), pay = () => [it.c ? fmtN(it.c) + (it.c === 1 ? ' coin' : ' coins') : '', it.g ? fmtN(it.g) + (it.g === 1 ? ' diamond' : ' diamonds') : ''].filter(Boolean).join(' and ') || 'nothing';
+    it[k + '0'] = x0; Object.defineProperty(it, k, { get: () => { const o = inPub() && pubSet.pr[it.id]; return o && o[2] > 0 ? o[2] : x0; }, enumerable: true });
+    Object.defineProperty(it, 'name', { get: () => n(it[k]), enumerable: true }); Object.defineProperty(it, 'info', { get: () => 'Pay ' + pay() + ', get ' + n(it[k]).replace(/^A /, 'a ') + '.', enumerable: true }); } }
 const mgDevNow = () => (mgDevOn && !pubSet.nc && !(pubSet.ncp && inPub())) || perkG || privMgBuild() || (inPub() && !!pubSet.pmg);   /* (v279: or the public game's rules let everybody build them) */   /* (v278: the games code is a cheat code: off when the game's rules switch cheats off) */
 const privMgBuild = () => !pubSet.nmg && !settings.mp && (party ? (party.role === 'host' ? !!settings.mgBuild : !!party.mb) : !!settings.mgBuild);   // (v246: your own game, or a private game whose maker turned on Build mini games)   // (v243: the games code on this device, or a game admin let this player build mini games)
 let mgDevOn = false; try { mgDevOn = localStorage.getItem('ballrun4_mgdev') === '1'; } catch (e) {}   // (v242: the games code was typed on this device: the Games tab shows, and mini games can be built and taken away)
@@ -10162,17 +10168,19 @@ let prOff = null, prLim = null;
 function priceRender() {
   const L = $('prList'); L.textContent = ''; const d = prDraft || {}, off = prOff || {};
   for (const [tab, tn] of SHOP_TABS) { if (tab === 'all') continue; const items = SHOP.filter(it => it.cat === tab); if (!items.length) continue; L.appendChild(el('h5', '', tn));
-    for (const it of items) { const cur = d[it.id] || [it.c0, it.g0], r = el('div', 'prrow' + (d[it.id] ? ' chg' : '') + (off[it.id] ? ' isoff' : '')); r.setAttribute('data-id', it.id);
+    for (const it of items) { const tr = it.give0 ? 'c' : it.giveG0 ? 'g' : '', dflt = tr ? [it.c0, it.g0, it.give0 || it.giveG0] : [it.c0, it.g0], rowOf = q => q ? dflt.map((v, j) => q[j] !== undefined ? q[j] : v) : dflt.slice(), cur = rowOf(d[it.id]), r = el('div', 'prrow' + (tr ? ' prtr' : '') + (d[it.id] ? ' chg' : '') + (off[it.id] ? ' isoff' : '')); r.setAttribute('data-id', it.id);   /* (v303: a trade, coins or diamonds you get (tr), has a third number: how many you get) */
       const ic0 = el('span', 'sico'); ic0.innerHTML = shopIcon(it.id); r.appendChild(ic0);
-      const pn = el('span', 'pn'); pn.appendChild(el('b', '', it.card || it.name)); pn.appendChild(el('small', '', (it.sub ? it.sub + ' · ' : '') + (it.give ? 'gives ' + it.give + ' coins' : it.giveG ? 'gives a diamond' : (it.c0 || it.g0 ? [it.c0 ? it.c0 + ' coins' : '', it.g0 ? it.g0 + ' diamonds' : ''].filter(Boolean).join(' and ') : 'free')) + (P.DEF_OFF[it.id] ? ' · off unless you turn it on' : '')));
+      const pn = el('span', 'pn'); pn.appendChild(el('b', '', it.card || it.name)); pn.appendChild(el('small', '', (it.sub ? it.sub + ' · ' : '') + (tr === 'c' ? 'Usually ' + it.g0 + ' diamond for ' + it.give0 + ' coins' : tr === 'g' ? 'Usually ' + it.c0 + ' coins for ' + it.giveG0 + ' diamond' : (it.c0 || it.g0 ? [it.c0 ? it.c0 + ' coins' : '', it.g0 ? it.g0 + ' diamonds' : ''].filter(Boolean).join(' and ') : 'free')) + (P.DEF_OFF[it.id] ? ' · off unless you turn it on' : '')));
       if (!it.base && !it.mgk && !it.give && !it.giveG && it.use === undefined) { const lm = el('label', 'prm'), i = document.createElement('input'); lm.appendChild(el('span', '', 'At most')); i.type = 'number'; i.min = '0'; i.max = '100000'; i.step = '1'; i.inputMode = 'numeric'; i.placeholder = it.max ? String(it.max) : 'no limit'; i.value = prLim && prLim[it.id] !== undefined ? prLim[it.id] : ''; i.setAttribute('data-lim', it.id); i.setAttribute('aria-label', (it.card || it.name) + (it.sub ? ', ' + it.sub : '') + ': the most one player may build on a map');
         i.oninput = () => { const v = i.value === '' ? NaN : Math.floor(+i.value); if (Number.isFinite(v) && v >= 0) prLim[it.id] = Math.min(100000, v); else delete prLim[it.id]; lm.classList.toggle('chg', prLim[it.id] !== undefined); }; lm.classList.toggle('chg', !!(prLim && prLim[it.id] !== undefined)); lm.appendChild(i); lm.appendChild(el('span', '', 'for each player on a map')); r._lm = lm; }   /* (v282: how many of it one player may build on one map. Empty: as the game came; 0: no limit) */
       r.appendChild(pn);
-      const mk = (k, icn, lab) => { const l = el('label', k ? 'prg' : 'prc'); l.innerHTML = ico(icn); const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.max = k ? '1000000' : '10000000'; i.step = '1'; i.inputMode = 'numeric'; i.value = cur[k]; i.setAttribute('aria-label', (it.card || it.name) + (it.sub ? ', ' + it.sub : '') + ': ' + lab);
-        i.oninput = () => { const row = prDraft[it.id] ? prDraft[it.id].slice() : [it.c0, it.g0]; row[k] = clamp(Math.floor(+i.value) || 0, 0, k ? 1e6 : 1e7); if (row[0] === it.c0 && row[1] === it.g0) delete prDraft[it.id]; else prDraft[it.id] = row; r.classList.toggle('chg', !!prDraft[it.id]); };
-        i.onchange = () => { i.value = clamp(Math.floor(+i.value) || 0, 0, k ? 1e6 : 1e7); }; l.appendChild(i); return l; };
-      const ci = mk(0, 'gcoin', 'coins'), gi = mk(1, 'gem', 'diamonds'); r.appendChild(ci); r.appendChild(gi);
-      const rb = el('button', 'btn prb'); rb.type = 'button'; rb.innerHTML = ic('back'); rb.title = 'The normal price'; rb.setAttribute('aria-label', 'Put back the normal price of ' + (it.card || it.name)); rb.onclick = () => { sfx('ui'); delete prDraft[it.id]; ci.querySelector('input').value = it.c0; gi.querySelector('input').value = it.g0; r.classList.remove('chg'); }; r.appendChild(rb);
+      const hi = k => k === 1 || (k === 2 && tr === 'g') ? 1e6 : 1e7, lo = k => k === 2 ? 1 : 0;
+      const mk = (k, icn, lab, pre) => { const l = el('label', k === 2 ? 'prget' : k ? 'prg' : 'prc'); if (pre) l.appendChild(el('span', 'prw', pre)); l.insertAdjacentHTML('beforeend', ico(icn)); const i = document.createElement('input'); i.type = 'number'; i.min = String(lo(k)); i.max = String(hi(k)); i.step = '1'; i.inputMode = 'numeric'; i.value = cur[k]; i.setAttribute('aria-label', (it.card || it.name) + (it.sub ? ', ' + it.sub : '') + ': ' + lab);
+        i.oninput = () => { const row = rowOf(prDraft[it.id]); row[k] = clamp(Math.floor(+i.value) || 0, lo(k), hi(k)); if (row.every((v, j) => v === dflt[j])) delete prDraft[it.id]; else prDraft[it.id] = row; r.classList.toggle('chg', !!prDraft[it.id]); };
+        i.onchange = () => { i.value = clamp(Math.floor(+i.value) || 0, lo(k), hi(k)); }; l.appendChild(i); return l; };
+      const ci = tr === 'c' ? null : mk(0, 'gcoin', tr ? 'they pay, in coins' : 'coins', tr ? 'Pay' : ''), gi = tr === 'g' ? null : mk(1, 'gem', tr ? 'they pay, in diamonds' : 'diamonds', tr ? 'Pay' : ''), xi = tr ? mk(2, tr === 'c' ? 'gcoin' : 'gem', tr === 'c' ? 'they get, in coins' : 'they get, in diamonds', 'Get') : null;
+      for (const q of [ci, gi, xi]) if (q) r.appendChild(q);
+      const rb = el('button', 'btn prb'); rb.type = 'button'; rb.innerHTML = ic('back'); rb.title = 'The normal price'; rb.setAttribute('aria-label', 'Put back the normal price of ' + (it.card || it.name)); rb.onclick = () => { sfx('ui'); delete prDraft[it.id]; if (ci) ci.querySelector('input').value = it.c0; if (gi) gi.querySelector('input').value = it.g0; if (xi) xi.querySelector('input').value = dflt[2]; r.classList.remove('chg'); }; r.appendChild(rb);
       const sw = el('label', 'sw2 prsw'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !off[it.id]; cb.setAttribute('data-sw', it.id); cb.setAttribute('aria-label', (it.card || it.name) + (it.sub ? ', ' + it.sub : '') + ': on'); cb.onchange = () => { sfx(cb.checked ? 'on' : 'off'); if (cb.checked) delete prOff[it.id]; else prOff[it.id] = 1; r.classList.toggle('isoff', !cb.checked); }; sw.appendChild(cb); sw.appendChild(document.createElement('i')); r.appendChild(sw);
       if (r._lm) r.appendChild(r._lm);   /* (v282: on a line of its own under the rest of the row) */
       L.appendChild(r); } }
@@ -10186,7 +10194,7 @@ $('prSave').onclick = () => { if (!king() || !prDraft) return; sfx('on'); const 
 /* (v278) Dev tools is a menu: each row opens its part in a window of its own (#devWin). The parts live in #devSecs and are moved into the window while it is open, so every switch keeps its id */
 const DEV_SECS = { team: 'Dev team', pub: 'The public game', zn: 'No-build circles', den: 'What lies around every map', how: 'How coins, diamonds and power-ups work', cheat: 'Cheat codes', ach: 'Achievements', maps: 'Public maps and the day', priv: 'Private games', wel: 'Welcome message', hol: 'Holiday events', lock: 'Opening and closing', bugs: 'Bug reports', ntf: 'Notifications', srv: 'Server', scr: 'On my screen' };
 let devWinSec = '';
-function devWinClose(quiet) { const n = $('devWinB').firstElementChild, was = devWinSec; if (n) $('devSecs').appendChild(n); devWinSec = ''; $('devWin').classList.add('hide'); try { $('holOne').classList.add('hide'); $('achEd').classList.add('hide'); picPickClose(); } catch (e) {} if (was && !quiet) try { rlClosed(); } catch (e) {} }   /* (v280: closing says that what was changed is kept) */
+function devWinClose(quiet) { const n = $('devWinB').firstElementChild, was = devWinSec; if (was === 'wel' && rlDirty) { try { if (!welSaveNow(true)) notice('The welcome message is off: it had no words', 'warn'); } catch (e) {} } if (n) $('devSecs').appendChild(n); devWinSec = ''; $('devWin').classList.add('hide'); try { $('holOne').classList.add('hide'); $('achEd').classList.add('hide'); picPickClose(); } catch (e) {} if (was && !quiet) try { rlClosed(); } catch (e) {} }   /* (v280: closing says that what was changed is kept) */
 function devWinOpen(sec) { if (!DEV_SECS[sec] || !devOn()) return; devWinClose(true); rlN = 0; const n = document.querySelector('#devSecs .devsec[data-sec="' + sec + '"]'); if (!n) return; devWinSec = sec; $('devWinT').textContent = DEV_SECS[sec]; $('devWinB').appendChild(n);
   try { rlDirty = false; rulesRender(); if (sec === 'bugs') bugDevOpen(); if (sec === 'ach') { axRender(); axAsk(); } } catch (e) {} try { rlNote(); } catch (e) {} $('devWin').classList.remove('hide'); }
 document.querySelectorAll('#devMenu [data-dev]').forEach(b => { b.onclick = () => { sfx('ui'); devWinOpen(b.getAttribute('data-dev')); }; });
@@ -10295,13 +10303,30 @@ function ruleCover() { try { if (inHome || privWorld() || !settings.mp || (param
 /* and the owner is asked before such a change goes out while people are playing: the server answers admpubask with how many, the change is held (rlHeld),
    and Yes sends it again as sure, as it does every change for the next five minutes */
 let rlHeld = null, rlSure = 0;
-function rlAsked(m) { const o = rlHeld; if (!o) return; const n = m.n | 0; askConfirm(n === 1 ? 'Somebody is playing right now' : n + ' players are playing right now', 'They are in the public game. They will see "The game\'s rules were updated" for a moment. Change it now?', 'Change it now', () => { rlSure = Date.now() + 300000; rlHeld = null; rlSeq++; rlLast = Date.now(); wsSend(Object.assign({ t: 'admpub', n: rlSeq, sure: 1 }, o)); rlNote(); setTimeout(rlNote, 4100); }, { no: 'Not now', k: 'rlask', top: true, onNo: () => { rlHeld = null; rlAck = rlSeq; pmDayMine = null; pmLenMine = null; rlNote(); try { pubDevRender(); } catch (e) {} } }); }
+function rlAsked(m) { const o = rlHeld; if (!o) return; const n = m.n | 0; askConfirm(n === 1 ? 'Somebody is playing right now' : n + ' players are playing right now', 'They are in the public game. They will see "The game\'s rules were updated" for a moment. Change it now?', 'Change it now', () => { rlSure = Date.now() + 300000; rlHeld = null; rlSeq++; rlLast = Date.now(); for (const k in rlSent) { rlSent[k].n = rlSeq; rlSent[k].t = rlLast; } wsSend(Object.assign({ t: 'admpub', n: rlSeq, sure: 1 }, o)); rlNote(); setTimeout(rlNote, 4100); }, { no: 'Not now', k: 'rlask', top: true, onNo: () => { rlHeld = null; rlAck = rlSeq; pmDayMine = null; pmLenMine = null; rlForget(true); rlNote(); try { pubDevRender(); } catch (e) {} } }); for (const k in rlSent) rlSent[k].t = Date.now() + 120000; }
 let rlQ = null, rlQT = 0, rlSeq = 0, rlAck = 0, rlN = 0, rlLast = 0;
+/* (v303) a switch the owner just set stays as set: what was changed and not yet answered by the server (rlSent: each rule's newest value, with the number it
+   went with and when) is laid over every word the server sends (pubSetIn), until the answer for it comes. Before, the server's word in between put the
+   switch back: the one sent with the question "Somebody is playing right now" (the switch went back off behind the question), and the one for an
+   earlier change when two switches were set quickly one after the other (the second was built on the old settings and undid the first). Not now
+   puts it back as it was; no answer in 9 s, it goes back and says so (and why, when the server is still on an older version) */
+let pubRaw = null, rlWarnT = 0; const rlSent = {};
+const RL_KEYS = ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'wel', 'den', 'pm', 'jk', 'st', 'day', 'mix', 'lim', 'bday', 'len', 'zn'];
+function rlOverlay(m) { const o = Object.assign({}, m), put = (k, v) => { if ((k === 'hol' || k === 'wel') && v && typeof v === 'object') o[k] = Object.assign({}, m[k], v); else o[k] = v; if (k === 'day') o.tod = 'live'; };
+  for (const k in rlSent) put(k, rlSent[k].v); if (rlQ && !rlQ.reset) for (const k of RL_KEYS) if (rlQ[k] !== undefined) put(k, rlQ[k]); return o; }
+function pubSetIn(m) { pubRaw = m; pubSetTake(rlOverlay(m)); }   /* (the server's word about the public game's rules, with what is still on its way laid over it. Not pubTake: that name is the shared world's own) */
+function pubApply() { if (!pubRaw) return; try { pubSetTake(rlOverlay(pubRaw)); pubDevRender(); if (shopOpen) shopRender(); } catch (e) {} }
+function rlForget(all) { let ch = false; const now = Date.now(); for (const k in rlSent) if (all || now - rlSent[k].t > 9000) { delete rlSent[k]; ch = true; } if (ch) pubApply(); return ch; }
+const srvOld = () => srvGameV > 0 && srvGameV < GAME_V;
+setInterval(() => { try { if (rlForget(false)) { sfx('warn'); notice(srvOld() ? 'Not saved: the game server is still on version ' + srvGameV + '. Try again once it has updated' : 'Not saved: the server did not answer. Set it again', 'urgent'); } } catch (e) {} }, 1000);
 function rlNote() { const e = $('devSaved'); if (!e) return; const wait = !!rlQ || rlSeq > rlAck, late = rlSeq > rlAck && Date.now() - rlLast > 4000; e.className = 'dwsaved' + (late ? ' bad' : wait ? ' wait' : rlN ? ' ok' : ''); e.textContent = late ? 'Not saved yet' : wait ? 'Saving' : rlN ? 'Saved' : ''; }
-function rlFlush() { clearTimeout(rlQT); rlQT = 0; const o = rlQ; rlQ = null; if (!o || !king()) { rlNote(); return; } rlSeq++; rlLast = Date.now(); const sure = Date.now() < rlSure; if (!sure) rlHeld = o.reset ? { reset: 1 } : Object.assign(rlHeld && !rlHeld.reset ? rlHeld : {}, o); wsSend(Object.assign({ t: 'admpub', n: rlSeq }, sure ? { sure: 1 } : null, o)); rlNote(); setTimeout(rlNote, 4100); }
-const rlSend = o => { if (!king()) return; rlQ = o.reset ? { reset: 1 } : Object.assign(rlQ && !rlQ.reset ? rlQ : {}, o); rlN++; rlNote(); if (!rlQT) rlQT = setTimeout(rlFlush, clamp(200 - (Date.now() - rlLast), 0, 200)); };
+function rlFlush() { clearTimeout(rlQT); rlQT = 0; const o = rlQ; rlQ = null; if (!o || !king()) { rlNote(); return; } rlSeq++; rlLast = Date.now();
+  if (o.reset) { for (const k in rlSent) delete rlSent[k]; } else for (const k of RL_KEYS) if (o[k] !== undefined) rlSent[k] = { v: o[k], n: rlSeq, t: rlLast };
+  if (srvOld() && rlLast - rlWarnT > 60000) { rlWarnT = rlLast; notice('The game server is still on version ' + srvGameV + ': what is new may not stay set until it updates', 'urgent'); }
+  const sure = Date.now() < rlSure; if (!sure) rlHeld = o.reset ? { reset: 1 } : Object.assign(rlHeld && !rlHeld.reset ? rlHeld : {}, o); wsSend(Object.assign({ t: 'admpub', n: rlSeq }, sure ? { sure: 1 } : null, o)); rlNote(); setTimeout(rlNote, 4100); }
+const rlSend = o => { if (!king()) return; rlQ = o.reset ? { reset: 1 } : Object.assign(rlQ && !rlQ.reset ? rlQ : {}, o); rlN++; rlNote(); if (!rlQT) rlQT = setTimeout(rlFlush, clamp(200 - (Date.now() - rlLast), 0, 200)); if (!o.reset && RL_KEYS.some(k => o[k] !== undefined)) pubApply(); };
 const rlDen = (key, v) => rlSend({ den: Object.assign({}, pubSet.den, rlQ && rlQ.den, { [key]: v }) });   /* (one rule about what lies around: on top of any change still waiting to go) */
-function rlAcked(n) { rlAck = n > 0 ? Math.max(rlAck, n) : rlSeq; rlNote(); }
+function rlAcked(n) { rlAck = n > 0 ? Math.max(rlAck, n) : rlSeq; let ch = false; for (const k in rlSent) if (rlSent[k].n <= rlAck) { delete rlSent[k]; ch = true; } if (ch) pubApply(); rlNote(); }
 function rlClosed() {   // a Dev tools window was closed: say that what was changed there is kept (or that it is not)
   if (!rlN) { rlNote(); return; } rlN = 0; if (rlQ) rlFlush(); const done = () => { rlNote(); okPop('Saved', 'What you changed is kept, and every player has it now'); };
   if (rlSeq <= rlAck) { done(); return; } const t0 = Date.now(), iv = setInterval(() => { if (rlSeq <= rlAck) { clearInterval(iv); done(); } else if (Date.now() - t0 > 4000) { clearInterval(iv); sfx('warn'); notice('Not saved: the server did not answer. Open Dev tools and set it again', 'urgent'); } }, 80);
@@ -10374,8 +10399,14 @@ $('dnBack').onclick = () => { if (!king()) return; askConfirm('All back to norma
 $('dnBack2').onclick = () => { if (!king()) return; askConfirm('All back to normal?', 'What each is worth, when it comes back, how long power-ups last, where each power-up is and what jackpots hold: all as the game came.', 'Back to normal', () => { dnDirty = false; dnFree(); const d = Object.assign({}, pubSet.den, rlQ && rlQ.den), keep = {}; for (const k of ['fc', 'fg', 'fp', 'fj', 'dc', 'dg']) keep[k] = d[k]; rlSend({ den: keep, pm: {}, jk: { m: 0 } }); }, { no: 'Cancel' }); };
 for (const [id, key, inv] of [['rlUnl', 'nu', 1], ['rlMg', 'nmg', 1], ['rlCheat', 'nc', 1], ['rlCheatP', 'npc', 1]]) $(id).onchange = () => { const on = $(id).checked; rulesRender(); if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ [key]: inv ? (on ? 0 : 1) : (on ? 1 : 0) }); };
 for (const id of ['rlWelTi', 'rlWelTx']) $(id).addEventListener('input', () => { rlDirty = true; });
-$('rlWelOn').onchange = () => { rlDirty = true; }; $('rlWelEv').onchange = () => { rlDirty = true; };
-$('rlWelSave').onclick = () => { if (!king()) return; const tx = $('rlWelTx').value.trim(); if ($('rlWelOn').checked && !tx) { sfx('warn'); $('rlWelNote').textContent = 'Write the message first.'; return; } sfx('on'); rlDirty = false; rlSend({ wel: { on: $('rlWelOn').checked ? 1 : 0, ti: $('rlWelTi').value.trim(), tx, ev: $('rlWelEv').checked ? 1 : 0 } }); rlN = 0; okPop('Saved', $('rlWelOn').checked ? 'Everybody sees it when they open the game' : 'The message is off'); };
+/* (v303) the two switches are kept at once, like every other switch (they used to wait for Save, and went back when the window was opened again):
+   on with words written (saved or not) saves the message as it is; on with no words waits for them; off and Every time go straight away. Closing the
+   window with words changed and not saved saves them (welSaveNow) */
+function welSaveNow(quiet) { if (!king()) return false; const tx = $('rlWelTx').value.trim(); if ($('rlWelOn').checked && !tx) { if (!quiet) { sfx('warn'); $('rlWelNote').textContent = 'Write the message first.'; } return false; }
+  rlDirty = false; $('rlWelNote').textContent = ''; rlSend({ wel: { on: $('rlWelOn').checked ? 1 : 0, ti: $('rlWelTi').value.trim(), tx, ev: $('rlWelEv').checked ? 1 : 0 } }); return true; }
+$('rlWelOn').onchange = () => { if (!king()) return; const on = $('rlWelOn').checked; sfx(on ? 'on' : 'off'); if (on && !$('rlWelTx').value.trim()) { rlDirty = true; $('rlWelNote').textContent = 'Write the message, then it shows.'; try { $('rlWelTx').focus(); } catch (e) {} return; } if (on) welSaveNow(true); else { rlSend({ wel: { on: 0 } }); if (!rlDirty) $('rlWelNote').textContent = ''; } };
+$('rlWelEv').onchange = () => { if (!king()) return; const on = $('rlWelEv').checked; sfx(on ? 'on' : 'off'); rlSend({ wel: { ev: on ? 1 : 0 } }); };
+$('rlWelSave').onclick = () => { if (!welSaveNow(false)) return; sfx('on'); rlN = 0; okPop('Saved', $('rlWelOn').checked ? 'Everybody sees it when they open the game' : 'The message is off'); };
 $('rlWelAgain').onclick = () => { if (!king()) return; askConfirm('Show it to everybody again?', 'Everybody who has already seen the message sees it once more.', 'Show it again', () => { rlSend({ wel: { again: 1 } }); rlN = 0; okPop('Done', 'Everybody sees it once more'); }, { no: 'Cancel', yesClass: 'prim' }); };
 $('rlWelTry').onclick = () => { sfx('ui'); welShow($('rlWelTi').value.trim(), $('rlWelTx').value.trim() || 'Your message shows here.', true); };
 $('rlHolOn').onchange = () => { const on = $('rlHolOn').checked; rulesRender(); if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ hol: { on: on ? 1 : 0, h: pubSet.hol.h || {} } }); };
@@ -12595,7 +12626,7 @@ Object.assign(window.__d, { v283: { birth: () => myBirth ? JSON.parse(JSON.strin
 Object.assign(window.__d, { v282: { pubSet: () => JSON.parse(JSON.stringify(pubSet)), treeBad: (n) => { const w = S.world, g = w.grid, W = w.W, out = [], air = (x, y) => x >= 0 && x < W && (y < 0 || g[y * W + x] === 0); let all = 0, back = 0; if (!(S.map && S.map.world)) return { all, back, bad: out }; for (let ty = 6; ty < w.H - 2 && all < (n || 400); ty++) for (let tx = 4; tx < W - 4 && all < (n || 400); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty), bt = treeAt(g, W, w.H, tx, ty, th); if (!bt) continue; all++; if (bt >= 64) back++; const h = bt & 63, hw = Math.max(1, Math.round(h * (TREE_WIDE[BIG_DECO[th.deco]] || 0.14))), y1 = ty - Math.max(1, Math.round(h * 0.4)); let bad = 0; for (let yy = ty - h; yy <= ty - 1; yy++) { const q = yy <= y1 ? hw : 0; for (let xx = tx - q; xx <= tx + q; xx++) if (!air(xx, yy)) bad++; } if (bad) out.push([tx, ty, h, bad]); } return { all, back, bad: out }; },
   front: (n, x0, x1) => { const w = S.world, out = []; for (let ty = 3; ty < w.H - 1 && out.length < (n || 50); ty++) for (let tx = Math.max(2, x0 || 0); tx < Math.min(w.W - 2, x1 || w.W) && out.length < (n || 50); tx++) { const k = frontPlantAt(w, tx, ty); if (k) out.push([tx, ty, k, (THEMES[S.tg[ty * w.W + tx]] || THEMES[0]).id]); } return out; }, frontSafe: fn => { try { drawFrontPlants(0, 0, 10, 10); return true; } catch (e) { return String(e); } }, act: () => [...document.querySelectorAll('#actBar .achip')].map(c => c.textContent), same: (id, n) => { const t = document.createElement('div'); t.innerHTML = picSvg(n); return $(id).innerHTML === t.innerHTML; }, meters: () => (S.b ? powMeters(S.b).map(q => q[0] + (q[0] === 'c' ? (q[1] ? '!' : '') : (q[2] || ''))) : []), lbl: () => [S.lblTop, S.b ? S.b.y : 0, meterAt(S.b)[1], meterUp(S.b)], chuteSet: v => chuteSet(v), give: ty => powGive(ty), phase: () => dayPhase(), ck: () => pubSet.ck, nextAt: () => S.nextAt, slot: () => S.slot, blocked: () => blocked(), held: () => gateHeld(), unsure: () => netUnsure(), pend: () => pickPend.size,
   away: ms => { goAway(); S.awayAt = Date.now() - ms; comeBack(); }, respawn: () => respawn(true, false), base: (tx, ty) => { const w = S.world; if (!w.bases) w.bases = []; w.bases.push({ tx, ty, o: myTag(), cx: (tx + 0.5) * TS, cy: (ty + 0.5) * TS }); return myBase(); }, noBase: () => { S.world.bases = (S.world.bases || []).filter(b => (b.o >>> 0) !== myTag()); }, maxOf: id => maxOf(SHOP.find(q => q.id === id)), price: id => { const it = SHOP.find(q => q.id === id); return [it.c, it.g]; },
-  pic: n => picSvg(n), pics: () => PIC_LIST.length, holPic: (id, ic) => holPic(id, ic), achRec: id => achX(id), dv: () => [...others.values()].map(o => [o.name, o.dv | 0]), devShown: () => devShown(), sfxMenu: n => SFX_MENU.has(n), home: () => inHome, paused: () => paused, seedOf: s => seedOfSlot(s), after: s => pubSlotAfter(s), leaveAsk: () => leavePubAsk() }, v279: { goTo: name => { const o = [...others.values()].find(q => q.name === name); if (o && S.b) { S.b.x = o.cx + 110; S.b.y = o.cy; S.b.vx = S.b.vy = 0; } return !!o; }, fx: () => ({ flame: fx.filter(q => q.k === 4).length, smoke: fx.filter(q => q.k === 3).length }), phase: () => dayPhase(), jets: () => [...others.values()].map(o => [o.name, o.jet | 0]), canMg: () => mgDevNow(), cheats: () => ({ off: cheatsOff(), inf: infOn() }), icon: id => shopIcon(id), endSoon: ms => { S.nextAt = nowMs() + ms; }, fade: () => ({ mode: S.mode, on: $('fade').classList.contains('on'), quiet: !!S.fadeQuiet, slot: S.slot }) }, v280: { spots: (x0, y0, x1, y1) => { const L = []; spotsIn(x0, y0, x1, y1, q => { if (q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1) L.push([q[0], q[1], q[2], q[3], q[4], pkGone(q[3]) ? 1 : 0]); }); return L; }, free: (tx, ty) => P.spotUp(S.orig, S.world.W, S.world.H, tx, ty), powLen: ty => powLen(ty), saved: () => ({ q: !!rlQ, seq: rlSeq, ack: rlAck, n: rlN, txt: $('devSaved').textContent, cls: $('devSaved').className }), close: () => devWinClose(), dig: (tx, ty) => { const sd0 = ((S.seed >>> 0) ^ 0x51ED) >>> 0; return P.digKind(pubSet.den, BallMaps.digLoot(sd0, tx, ty), sd0, tx, ty); }, hols: () => P.holAll(pubSet.hol).filter(h => h.mine).map(h => [h.id, h.nm, h.m, h.d, P.holSet(pubSet.hol, h)]), holOpen: id => holOneOpen(id), groups: () => [...document.querySelectorAll('#devMenu > *')].filter(e => !e.classList.contains('hide')).map(e => e.classList.contains('devgrp') ? '# ' + e.querySelector('b').textContent : (e.querySelector('b') || e).textContent) }, v278: { coinIs: i => coinIs(i), around: () => { const cs = S.map.coins, n = [0, 0, 0]; for (let i = 0; i < cs.length; i++) { if (jackAt(i)) continue; if (!coinIs(i)) n[0]++; else n[(cs[i][2] | 0) === 2 ? 2 : 1]++; } const ps = allPowers(), k = [0, 0, 0, 0]; for (const p of ps) k[p[2]]++; return { gone: n[0], coins: n[1], gems: n[2], pow: ps.length, kinds: k, jacks: jacksNow().map(q => [q.c, q.d]), worth: coinWorth(), gem: gemWorth() }; }, rules: () => ({ den: pubSet.den, pm: pubSet.pm, jk: pubSet.jk, free: unlimitedNow(), nu: pubSet.nu, nc: pubSet.nc, npc: pubSet.npc, nmg: pubSet.nmg, unl: unlimitedSet(), cheatsOff: cheatsOff(), off: SHOP.filter(it => itemOff(it.id)).map(it => it.id), wel: pubSet.wel, hn: pubSet.hn, holOn: pubSet.hol.on, king: king(), role: devRole }), shop: tab => { shopTab = tab; shopRender(); return [...new Set(SHOP.filter(it => (tab === 'all' || it.cat === tab) && !itemOff(it.id) && !((it.give || it.giveG) && unlimitedNow())).map(it => it.id))]; }, jet: () => ({ on: powActive(3), jetOn: !!(S.b && S.b.jetOn), y: S.b ? S.b.y : 0, vy: S.b ? S.b.vy : 0, ground: !!(S.b && S.b.ground) }), folders: () => foldGet(), devOpen: sec => { devWinOpen(sec); return devWinSec; }, orgOpen: () => orgOpen(), purse: () => [purseP.c, purseP.g, purseP.hg || ''] }, v277: { hist: () => histAll().map(e => e.slice()), histNote: () => { histNote(); return histAll().length; }, histCur: () => histCur(), histSet: a => { histMem = a; histSave(); return histMem.length; }, histOpen: () => histOpen(), openLevels: () => openLevels(), find: v => { lvFindSet(v); return lvQ; }, scan: () => (lvScan ? { q: lvScan.q, n: lvScan.list.length, done: lvScan.done, next: lvScan.next } : null), wn: () => WHATS_NEW.slice(0, 4).map(v => [v[0], v[1], v[2].map(l => (Array.isArray(l) ? l : ['', l]))]), live: (k, on) => { lvSaveSet(k, !on); return lvSaveOn(k); }, curMk: () => curMk(), saved: () => savedOf().map(k => [k, savedName(k), lvSaveOn(k) ? 1 : 0, (solo2[k] && solo2[k].t) || 0]) }, v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
+  pic: n => picSvg(n), pics: () => PIC_LIST.length, holPic: (id, ic) => holPic(id, ic), achRec: id => achX(id), dv: () => [...others.values()].map(o => [o.name, o.dv | 0]), devShown: () => devShown(), sfxMenu: n => SFX_MENU.has(n), home: () => inHome, paused: () => paused, seedOf: s => seedOfSlot(s), after: s => pubSlotAfter(s), leaveAsk: () => leavePubAsk() }, v279: { goTo: name => { const o = [...others.values()].find(q => q.name === name); if (o && S.b) { S.b.x = o.cx + 110; S.b.y = o.cy; S.b.vx = S.b.vy = 0; } return !!o; }, fx: () => ({ flame: fx.filter(q => q.k === 4).length, smoke: fx.filter(q => q.k === 3).length }), phase: () => dayPhase(), jets: () => [...others.values()].map(o => [o.name, o.jet | 0]), canMg: () => mgDevNow(), cheats: () => ({ off: cheatsOff(), inf: infOn() }), icon: id => shopIcon(id), endSoon: ms => { S.nextAt = nowMs() + ms; }, fade: () => ({ mode: S.mode, on: $('fade').classList.contains('on'), quiet: !!S.fadeQuiet, slot: S.slot }) }, v280: { spots: (x0, y0, x1, y1) => { const L = []; spotsIn(x0, y0, x1, y1, q => { if (q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1) L.push([q[0], q[1], q[2], q[3], q[4], pkGone(q[3]) ? 1 : 0]); }); return L; }, free: (tx, ty) => P.spotUp(S.orig, S.world.W, S.world.H, tx, ty), powLen: ty => powLen(ty), saved: () => ({ q: !!rlQ, seq: rlSeq, ack: rlAck, n: rlN, txt: $('devSaved').textContent, cls: $('devSaved').className }), close: () => devWinClose(), dig: (tx, ty) => { const sd0 = ((S.seed >>> 0) ^ 0x51ED) >>> 0; return P.digKind(pubSet.den, BallMaps.digLoot(sd0, tx, ty), sd0, tx, ty); }, hols: () => P.holAll(pubSet.hol).filter(h => h.mine).map(h => [h.id, h.nm, h.m, h.d, P.holSet(pubSet.hol, h)]), holOpen: id => holOneOpen(id), groups: () => [...document.querySelectorAll('#devMenu > *')].filter(e => !e.classList.contains('hide')).map(e => e.classList.contains('devgrp') ? '# ' + e.querySelector('b').textContent : (e.querySelector('b') || e).textContent) }, v278: { coinIs: i => coinIs(i), jackAt: i => !!jackAt(i), around: () => { const cs = S.map.coins, n = [0, 0, 0]; for (let i = 0; i < cs.length; i++) { if (jackAt(i)) continue; if (!coinIs(i)) n[0]++; else n[(cs[i][2] | 0) === 2 ? 2 : 1]++; } const ps = allPowers(), k = [0, 0, 0, 0]; for (const p of ps) k[p[2]]++; return { gone: n[0], coins: n[1], gems: n[2], pow: ps.length, kinds: k, jacks: jacksNow().map(q => [q.c, q.d]), worth: coinWorth(), gem: gemWorth() }; }, rules: () => ({ den: pubSet.den, pm: pubSet.pm, jk: pubSet.jk, free: unlimitedNow(), nu: pubSet.nu, nc: pubSet.nc, npc: pubSet.npc, nmg: pubSet.nmg, unl: unlimitedSet(), cheatsOff: cheatsOff(), off: SHOP.filter(it => itemOff(it.id)).map(it => it.id), wel: pubSet.wel, hn: pubSet.hn, holOn: pubSet.hol.on, king: king(), role: devRole }), shop: tab => { shopTab = tab; shopRender(); return [...new Set(SHOP.filter(it => (tab === 'all' || it.cat === tab) && !itemOff(it.id) && !((it.give || it.giveG) && unlimitedNow())).map(it => it.id))]; }, jet: () => ({ on: powActive(3), jetOn: !!(S.b && S.b.jetOn), y: S.b ? S.b.y : 0, vy: S.b ? S.b.vy : 0, ground: !!(S.b && S.b.ground) }), folders: () => foldGet(), devOpen: sec => { devWinOpen(sec); return devWinSec; }, orgOpen: () => orgOpen(), purse: () => [purseP.c, purseP.g, purseP.hg || ''] }, v277: { hist: () => histAll().map(e => e.slice()), histNote: () => { histNote(); return histAll().length; }, histCur: () => histCur(), histSet: a => { histMem = a; histSave(); return histMem.length; }, histOpen: () => histOpen(), openLevels: () => openLevels(), find: v => { lvFindSet(v); return lvQ; }, scan: () => (lvScan ? { q: lvScan.q, n: lvScan.list.length, done: lvScan.done, next: lvScan.next } : null), wn: () => WHATS_NEW.slice(0, 4).map(v => [v[0], v[1], v[2].map(l => (Array.isArray(l) ? l : ['', l]))]), live: (k, on) => { lvSaveSet(k, !on); return lvSaveOn(k); }, curMk: () => curMk(), saved: () => savedOf().map(k => [k, savedName(k), lvSaveOn(k) ? 1 : 0, (solo2[k] && solo2[k].t) || 0]) }, v276: { nt: o => { if (o) Object.assign(settings, o); ntFriendAsk(); return { n: settings.ntAskN | 0, at: settings.ntAskAt || 0, due: ntAskDue(), q: !$('confirm').classList.contains('hide') && $('confirm').dataset.k === 'ntAsk' }; }, homes: () => [...LIFE.cells.values()].flatMap(c => (c.hs || []).map(h => ({ x: h.x, gy: h.gy, w: h.w, ok: !!h.ok }))), homeFind: () => { const w = S.world; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (c.hs.length) return { x: c.hs[0].x, gy: c.hs[0].gy }; } return null; }, treeNow: (tx, ty) => LAND.t.get(ty * S.world.W + tx), beacon: t => beaconInfo(t), tryList: () => lvTry.slice() }, v275: { landStats: id => { const w = S.world, g = w.grid, W = w.W, o = { n: 0, wd20: 0, wd60: 0, wd120: 0, wd200: 0, dp7: 0, dp10: 0, dp14: 0, both: 0, air20: 0 }; for (let ty = 6; ty < w.H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = THEMES[S.tg[i]] || THEMES[0]; if (th.id !== id) continue; o.n++; const ls = landSize(g, W, w.H, tx, ty), wd = ls % 1000, dp = (ls - wd) / 1000; if (wd >= 20) o.wd20++; if (wd >= 60) o.wd60++; if (wd >= 120) o.wd120++; if (wd >= 200) o.wd200++; if (dp >= 7) o.dp7++; if (dp >= 10) o.dp10++; if (dp >= 14) o.dp14++; if (wd >= 120 && dp >= 14) o.both++; let a = 0; while (a < 20 && g[(ty - 1 - a) * W + tx] === 0) a++; if (a >= 20) o.air20++; } return o; }, seaFind: n => { const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 3; ty < w.H - 1 && out.length < (n || 400); ty++) for (let tx = 5; tx < W - 5; tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 5) continue; const v = seaAt(g, W, w.H, tx, ty); if (v) out.push({ tx, ty, kind: (v / 100) | 0, h: v % 100 }); } return out; }, lifeTrees: () => LIFE.trees.map(T => [T.gx, T.gy]), liana: (gx, gy) => { const T = LIFE.trees.find(q => q.gx === gx && q.gy === gy); return T ? lianaOf(T) : undefined; } }, v274: { trees: () => LIFE.trees.map(T => ({ x: T.x, py: T.py, H: T.H, back: !!T.back, liana: !!lianaOf(T) })), snakes: () => 0,
   treeFind: (o) => { o = o || {}; const w = S.world, g = w.grid, W = w.W, out = []; if (!(S.map && S.map.world)) return out; for (let ty = 6; ty < w.H - 2 && out.length < (o.n || 60); ty++) for (let tx = 4; tx < W - 4 && out.length < (o.n || 60); tx++) { const i = ty * W + tx; if (g[i] !== 1 || g[i - W] !== 0) continue; const th = treeTh(S.tg, W, tx, ty); if (o.th && th.id !== o.th) continue; const bt = treeAt(g, W, w.H, tx, ty, th); if (!bt || (o.back && bt < 64) || (o.min && (bt & 63) < o.min)) continue; if (o.liana && !lianaOf({ gx: tx, gy: ty })) continue; out.push({ tx, ty, h: bt & 63, back: bt >= 64, th: th.id, wd: landSize(g, W, w.H, tx, ty) % 1000 }); tx += 6; } return out; },
   towns: () => { const w = S.world, out = { city: [], town: 0, village: 0 }; for (let cy = 0; cy * LCH < w.H; cy++) for (let cx = 0; cx * LCW < w.W; cx++) { const c = lifeCellRaw(cx, cy); if (!c.hs.length) continue; if (c.hs.some(h => h.tower)) out.city.push({ x: c.hs[0].x, gy: c.hs[0].gy, n: c.hs.length, hmax: Math.max(...c.hs.map(h => h.h)) }); else if (c.hs.some(h => h.up)) out.town++; else out.village++; } return out; },
   land: (tx, ty) => landSize(S.world.grid, S.world.W, S.world.H, tx, ty), isWorld: () => !!(S.map && S.map.world),
@@ -13054,7 +13085,7 @@ function onMsg(m) {
       if (placing) cancelPlacing(true);
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
-    case 'pubset': { try { pubSetTake(m); if (shopOpen) shopRender(); pubDevRender(); if (m.ch) ruleCover(); } catch (e) {} break; }   /* (v274: the public game's settings changed, or this device just arrived) */
+    case 'pubset': { try { pubSetIn(m); if (shopOpen) shopRender(); pubDevRender(); if (m.ch) ruleCover(); } catch (e) {} break; }   /* (v274: the public game's settings changed, or this device just arrived) */
     case 'age': ageFromServer(m); break;   /* (v283) */
     case 'ageno': ageNo(m); break;
     case 'kidok': kidAnswer(true); break;
@@ -13299,7 +13330,10 @@ function drawWarnSign(x, y, red) {
 /* ---------- day and night: the sky follows the map timer (sunrise first, night near the end) ---------- */
 /* A map's day: a hazy golden morning at the start, bright daylight for most of it, then a short sunset and night right at the end. */
 const DAY_END = 0.935, NIGHT_LEN = 0.045;   // night proper begins at DAY_END (about the last 10 minutes of a 3 hour map)
-const SKY = [[0, 255, 178, 120, 0.3], [0.06, 255, 198, 140, 0.24], [0.12, 255, 224, 176, 0.13], [0.2, 255, 245, 220, 0.04], [0.27, 255, 255, 255, 0], [0.86, 255, 255, 255, 0], [0.9, 255, 190, 120, 0.1], [0.92, 255, 140, 70, 0.2], [0.94, 80, 50, 120, 0.3], [0.97, 12, 18, 70, 0.46], [1, 8, 10, 50, 0.52]];
+const SKY = [[0, 8, 10, 50, 0.52], [0.03, 80, 50, 120, 0.4], [0.06, 255, 178, 120, 0.3], [0.1, 255, 198, 140, 0.24], [0.15, 255, 224, 176, 0.13], [0.22, 255, 245, 220, 0.04], [0.28, 255, 255, 255, 0], [0.86, 255, 255, 255, 0], [0.9, 255, 190, 120, 0.1], [0.92, 255, 140, 70, 0.2], [0.94, 80, 50, 120, 0.3], [0.97, 12, 18, 70, 0.46], [1, 8, 10, 50, 0.52]];
+/* (v303) the day goes round without a jump: it starts as the night ends (the same tint, the same dark sky) and a short dawn (DAWN) brings the golden morning in.
+   Before, the tint went from the night's to the morning's in one go, and the sky from night to day: a film over everything all at once */
+const DAWN = 0.06, nightOf = p => p > DAY_END ? clamp((p - DAY_END) / NIGHT_LEN, 0, 1) : p < DAWN ? 1 - p / DAWN : 0;
 function skyAt(p) {
   for (let i = 1; i < SKY.length; i++) if (p <= SKY[i][0]) { const a = SKY[i - 1], b = SKY[i], u = (p - a[0]) / (b[0] - a[0] || 1); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u, a[4] + (b[4] - a[4]) * u]; }
   const l = SKY[SKY.length - 1]; return [l[1], l[2], l[3], l[4]];
@@ -13379,7 +13413,7 @@ function skyLife(sw, sh, dt, fade, night, hN) {   // birds by day, fireflies by 
 }
 function cloudX(m, c, sw, cxw, sc, ext) { const wrapW0 = (m.W + 260) * TS * c.d, L0 = -(sw / 2 + ext) / sc, off = (c.x * TS - cxw) * c.d + S.t * c.sp * (0.5 + c.d * 2); return sw / 2 + (L0 + (((off - L0) % wrapW0) + wrapW0) % wrapW0) * sc; }
 function drawSky(sw, sh, camL, camT, p, dt, fade) {   // far away, so the sun and moon barely move sideways; height changes where they sit
-  const m = S.map, night = clamp((p - DAY_END) / NIGHT_LEN, 0, 1);
+  const m = S.map, night = nightOf(p);
   // the sky follows your height only slowly: a jump or a short fall barely shifts it, climbing or falling a long way does
   const sc0 = S.viewSc || 1, cy0 = camT + (sh / sc0) / 2;
   if (S.skyCy == null || S.skyMap !== S.idx) { S.skyCy = cy0; S.skyMap = S.idx; } else S.skyCy += (cy0 - S.skyCy) * (1 - Math.exp(-Math.min(0.1, dt || 0.016) * 0.7));
@@ -13546,15 +13580,27 @@ function inCave(tx, ty) {
 }
 function zoneCv(m) {   // (v264) a world's places as one small picture (a pixel for every 30 blocks), stretched smooth wherever it is drawn: no edges between places
   if (mbZ.cv && mbZ.m === m) return mbZ.cv; const k = 30, cw2 = Math.ceil(m.W / k), ch2 = Math.ceil(m.H / k); mbZ.cv = document.createElement('canvas'); mbZ.cv.width = cw2; mbZ.cv.height = ch2; mbZ.m = m; const zg = mbZ.cv.getContext('2d');
-  for (const q of m.zones) { zg.fillStyle = THEMES[q[4]].bg; zg.fillRect(q[0] / k, q[1] / k, (q[2] - q[0]) / k, (q[3] - q[1]) / k); } return mbZ.cv; }
+  for (const q of m.zones) { zg.fillStyle = THEMES[q[4]].bg; zg.fillRect(q[0] / k, q[1] / k, (q[2] - q[0]) / k, (q[3] - q[1]) / k); }
+  /* (v303) and the same by day: the night place high up (its sky was dark at noon) with a light high sky, so going up by day stays light; at night it turns dark with
+     everything else (drawZones lays the night picture over it as the night comes: nightK) */
+  mbZ.day = null; if (m.zones.some(q => THEMES[q[4]].id === 'night')) { const d = document.createElement('canvas'); d.width = cw2; d.height = ch2; const dg = d.getContext('2d');
+    for (const q of m.zones) { dg.fillStyle = THEMES[q[4]].id === 'night' ? NIGHT_DAY_BG : THEMES[q[4]].bg; dg.fillRect(q[0] / k, q[1] / k, (q[2] - q[0]) / k, (q[3] - q[1]) / k); } mbZ.day = d; }
+  return mbZ.cv; }
+const NIGHT_DAY_BG = '#86bde8';   /* (v303: the night place's sky by day: a high sky, a little deeper than the sky place's) */
+const ambAt = dph => dph > 0.86 ? clamp(skyAt(dph)[3] * 1.25, 0, 0.66) : dph < DAWN ? 0.65 * (1 - dph / DAWN) ** 2 : 0;   /* (how dark the night is, for the light layer) */
+const nightK = dph => dph > 0.86 ? clamp(skyAt(dph)[3] / 0.52, 0, 1) : dph < DAWN ? (1 - dph / DAWN) ** 2 : 0;   /* (0 by day, 1 at night, going over at dusk and dawn as the sky does) */
+const zoneBg = (th, nk) => th.id === 'night' ? (nk <= 0 ? NIGHT_DAY_BG : nk >= 1 ? th.bg : mixHex(NIGHT_DAY_BG, th.bg, nk)) : th.bg;
 function drawZones(camL, camT, vw, vh) {
+  const nk = nightK(dayPhase());
   if (S.map.world) { const zc = zoneCv(S.map), k = 30 * TS, sx = Math.max(0, camL / k - 1), sy = Math.max(0, camT / k - 1), sw = Math.min(zc.width - sx, vw / k + 2), sh = Math.min(zc.height - sy, vh / k + 2);
-    if (sw > 0 && sh > 0) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(zc, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); ctx.restore(); } return; }
+    if (sw > 0 && sh > 0) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; const dz = mbZ.day;
+      if (dz && nk < 1) { ctx.drawImage(dz, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); if (nk > 0.005) { ctx.globalAlpha = nk; ctx.drawImage(zc, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); } }
+      else ctx.drawImage(zc, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); ctx.restore(); } return; }
   const zs = S.map.zones;
   for (let i = 0; i < zs.length; i++) {
     const z = zs[i], x = z[0] * TS, y = z[1] * TS, w = (z[2] - z[0]) * TS, h = (z[3] - z[1]) * TS;
     if (x - 160 > camL + vw || x + w + 160 < camL || y - 160 > camT + vh || y + h + 160 < camT) continue;
-    ctx.fillStyle = THEMES[z[4]].bg;
+    ctx.fillStyle = zoneBg(THEMES[z[4]], nk);
     ctx.globalAlpha = 0.22; ctx.fillRect(x - 160, y - 160, w + 320, h + 320);   // soft edges so regions blend into each other
     ctx.globalAlpha = 0.35; ctx.fillRect(x - 80, y - 80, w + 160, h + 160);
     ctx.globalAlpha = 1; ctx.fillRect(x, y, w, h);
@@ -14289,14 +14335,14 @@ function ribbon(trail, e, bx, by, sp, fl, run, boosting) {
   while (trail.length && now - trail[0].t > 0.55) trail.shift();
   const L = Math.max(e.L, e.G * 0.9);
   if (L < 0.02 || trail.length < 3) return;
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const n = trail.length, col = e.G > 0.3 ? '255,226,120' : '255,255,255';
-  for (let i = 1; i < n; i++) {   // a few tapered pieces from the tail (thin, faint) to the ball (wide)
-    const a = trail[i - 1], c = trail[i], u = i / n, age = 1 - u;
-    ctx.strokeStyle = 'rgba(' + col + ',' + (L * 0.30 * u * u).toFixed(3) + ')'; ctx.lineWidth = R * (0.25 + 1.15 * u) * (0.7 + 0.3 * L);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
-  }
-  ctx.restore();
+  const pts = trail.slice(), col = e.G > 0.3 ? '255,226,120' : '255,255,255', paint = () => { ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; const n = pts.length;
+    for (let i = 1; i < n; i++) {   // a few tapered pieces from the tail (thin, faint) to the ball (wide)
+      const a = pts[i - 1], c = pts[i], u = i / n;
+      ctx.strokeStyle = 'rgba(' + col + ',' + (L * 0.30 * u * u).toFixed(3) + ')'; ctx.lineWidth = R * (0.25 + 1.15 * u) * (0.7 + 0.3 * L);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+    }
+    ctx.restore(); };
+  if (nightFx()) LGT.top.push([bx, by, paint]); else paint();   /* (v303: at night painted over the dark, like the other effects: it is light, it never darkens) */
 }
 /* (v302) everybody sees the effects of everybody else, as each sees their own: the ribbon behind a fast ball (golden while boosting), the sparks of a boost, a jetpack's flame
    and smoke while flying, and the moments: a boost going off, an extra tall jump, a spring, a splash, a parachute opening. Each device tells the server what it is doing
@@ -14319,79 +14365,46 @@ function otherFx(o, x, y, dt, nowT) {
     else if (e === 'sp') { sfxAt('splash', x, y); burst(x, y, ['#d6ecff', '#2e7be6', '#fff'], 12, 170, 300); }
     else if (e === 'ch') { sfxAt('swoosh', x, y); ring(x, y - 40, '#fff', 5, 60, 0.4); } }
 }
-/* ================= (v302) light and dark =================
-   Night is dark, and so are caves in the daytime: the map's own cave places (cave, crystal, mushroom, ice cave, volcano: the sky is already gone there) and anywhere
-   shut in by ground over it and round it (a tunnel, a pocket you dug into). Things give real light in a radius (players do not: only lights): lanterns hanging in caves, glowing mushrooms and crystals on cave floors, torches and campfires out in the open, lamp posts and lit
-   windows, lava, fireflies, portals, the finish flag. All of it on this device only: where the lanterns are comes from the map's seed
-   (the same for everybody), nothing is sent or saved.
-   How: a small picture of the dark over what is on the screen (LGT.cv, a quarter of the screen's size): the night's dark everywhere, plus each place's own dark from how
-   closed in it is (encAt: nine lines out from it over the top; a grid of 2 by 2 blocks worked out a few times a second, LGT.cav), and every light cuts a soft hole in
-   it. It is drawn over the world before the dark at the map's edges and before anything that points somewhere. Display, "Light and dark" (settings.lights) turns it off */
-const LGT = { cv: null, g: null, cav: null, cg: null, grid: null, gx0: 0, gy0: 0, gw: 0, gh: 0, gT: 0, gk: '', L: [], lamps: new Map(), lk: '', amb: 0, on: false, cf: 1, top: [] };
+/* ================= (v302, v303) light at night =================
+   By day nothing is darker than it always was. At night it is dark everywhere alike (the night's own dark, from the sky), and things give a steady light in a
+   radius: lanterns, glowing mushrooms and crystals in the map's cave places; torches, campfires and lanterns under overhangs out in the open; lamp posts and lit
+   windows, lava, portals, the finish flag. Nothing flickers, and nothing about the light changes when ground is built or dug: where the lamps are comes from the
+   map's own ground as it was made (S.world.g0) and the map's seed, the same for everybody; only a lamp whose own block is dug out, or that is buried, is not drawn.
+   (v302 also darkened caves and closed-in places by day, worked out from the ground round you: it looked odd and changed as ground was built and dug. v303 took it out.)
+   How: a small picture of the night's dark over the screen (LGT.cv, a quarter of the screen's size) with a soft hole for each light, and their colours added
+   (LGT.gcv, not in Low power). Players give no light, but are drawn again over the dark (LGT.top). Display, "Light and dark" (settings.lights) turns it off */
+const LGT = { cv: null, g: null, gcv: null, gg: null, L: [], lamps: new Map(), lk: '', amb: 0, on: false, top: [] };
 const lightOn = () => settings.lights !== false;
-/* (nine lines out from a place, from straight left over the top to straight right, as far as 14 blocks (12 straight up: about what the screen shows over you): how many end on ground. The ground under
-   you never counts (everybody stands on something), so only a place with ground over it and round it is closed in: a cave, a tunnel, a room deep in the ground.
-   Under a floating island with its sides open is not. A line that starts inside the ground first goes on through it: the ground of a hill out in the open is
-   as light as the air over it, the walls of a cave as dark as the cave) */
-const ENC_D = []; for (let k = 0; k <= 8; k++) { const a = Math.PI * k / 8; ENC_D.push(-Math.cos(a), -Math.sin(a)); }
-function encAt(w, tx, ty) {   /* how closed in a place is: 0 out in the open, 1 shut in */
-  const g = w.grid, W = w.W, H = w.H; let s = 0;
-  for (let k = 0; k < 18; k += 2) { const dx = ENC_D[k], dy = ENC_D[k + 1], n = k === 8 ? 6 : 7; let out = false, hit = false;
-    for (let st = 1; st <= n; st++) { const x = Math.round(tx + dx * st * 2), y = Math.round(ty + dy * st * 2); if (x < 0 || x >= W || y < 0 || y >= H) break; const t = g[y * W + x], sol = t && t !== 5 && t !== 9 && t !== 6;
-      if (sol) { if (out) { hit = true; break; } } else out = true; }
-    if (hit || !out) s++; }
-  return s / 9;
-}
-const caveOf = e => { const c = clamp((e - 0.66) / 0.3, 0, 1); return c * c * (3 - 2 * c) * 0.9; };
 const caveTh = (tx, ty) => {   /* (a place the map made a cave: crystal, mushroom, ice cave, volcano, cave; looked up in the map's places a block of 10 by 10 at a time, and kept) */
   const m = S.map; if (!m || !m.zones) return null; const bx = Math.floor(tx / 10), by = Math.floor(ty / 10), key = bx * 65536 + by, C = LGT.zc && LGT.zm === m ? LGT.zc : (LGT.zm = m, LGT.zc = new Map());
   let v = C.get(key); if (v === undefined) { v = null; const x = bx * 10 + 5, y = by * 10 + 5, zs = m.zones; for (let i = 0; i < zs.length; i++) { const z = zs[i]; if (x >= z[0] && x < z[2] && y >= z[1] && y < z[3]) { const th = THEMES[z[4]]; v = th && th.cave ? th.id : null; } } if (C.size > 20000) C.clear(); C.set(key, v); }
   return v; };
 const inWaterAt = (x, y) => { const w = S.world; if (!w) return false; const tx = Math.floor(x / TS), ty = Math.floor(y / TS); return tx >= 0 && ty >= 0 && tx < w.W && ty < w.H && w.grid[ty * w.W + tx] === 5; };
 function lightAdd(x, y, r, a, col) { if (LGT.on && LGT.L.length < 260) LGT.L.push(x, y, r, a, col || ''); }
-function darkAt(x, y) {   /* how dark it is here now (0 to 1), from the night and from being closed in */
-  let c = 0; const G = LGT.grid; if (G) { const cx = Math.floor(x / (2 * TS)) - LGT.gx0, cy = Math.floor(y / (2 * TS)) - LGT.gy0; if (cx >= 0 && cy >= 0 && cx < LGT.gw && cy < LGT.gh) c = G[cy * LGT.gw + cx] / 255 * LGT.cf; }
-  return 1 - (1 - LGT.amb) * (1 - c);
-}
-function caveGrid(camL, camT, vw, vh, nowT) {   /* the dark of closed-in places, round the screen, a few times a second (and at once when the view jumps) */
-  const w = S.world, gx0 = Math.floor(camL / (2 * TS)) - 3, gy0 = Math.floor(camT / (2 * TS)) - 3, gw = Math.ceil(vw / (2 * TS)) + 7, gh = Math.ceil(vh / (2 * TS)) + 7, key = S.idx + ':' + w.W;
-  const moved = Math.abs(gx0 - LGT.gx0) > 2 || Math.abs(gy0 - LGT.gy0) > 2 || gw > LGT.gw || gh > LGT.gh;
-  if (LGT.grid && key === LGT.gk && !moved && nowT - LGT.gT < (settings.low ? 900 : 450)) return;
-  LGT.gk = key; LGT.gT = nowT; LGT.gx0 = gx0; LGT.gy0 = gy0; LGT.gw = gw; LGT.gh = gh; const G = LGT.grid = new Uint8Array(gw * gh);
-  const N = gw * gh, raw = new Float32Array(N), open = new Uint8Array(N), gg = w.grid, airT = (x, y) => x < 0 || y < 0 || x >= w.W || y >= w.H || !gg[y * w.W + x] || gg[y * w.W + x] === 5 || gg[y * w.W + x] === 6 || gg[y * w.W + x] === 9;
-  for (let cy = 0; cy < gh; cy++) for (let cx = 0; cx < gw; cx++) { const tx = (gx0 + cx) * 2 + 1, ty = (gy0 + cy) * 2 + 1, i = cy * gw + cx;
-    raw[i] = Math.max(caveOf(tx < 0 || ty < 0 || tx >= w.W || ty >= w.H ? 0 : encAt(w, tx, ty)), caveTh(tx, ty) ? 0.55 : 0);   /* (a cave place is always somewhat dark; closed in, darker) */
-    open[i] = airT(tx - 1, ty - 1) || airT(tx, ty - 1) || airT(tx - 1, ty) || airT(tx, ty) ? 1 : 0; }
-  /* (ground is as dark as the open space it faces, the nearest within 6 blocks: a cave's walls as dark as the cave, a hillside in the sun as light as the sky. Then a soft blur, so a
-     small pocket is a shade, never a smudge, and one place fades into the next. Round the start of a map it is never dark by day: a lit clearing, 25 to 50 blocks out) */
-  const v1 = new Float32Array(N);
-  for (let cy = 0; cy < gh; cy++) for (let cx = 0; cx < gw; cx++) { const i = cy * gw + cx; if (open[i]) { v1[i] = raw[i]; continue; } let best = -1;
-    for (let r = 1; r <= 3 && best < 0; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= gw || y >= gh) continue; const j = y * gw + x; if (open[j] && raw[j] > best) best = raw[j]; }
-    v1[i] = best < 0 ? raw[i] : best; }
-  const st = S.map && S.map.start, sx = st ? st[0] / (2 * TS) : -1e9, sy = st ? st[1] / (2 * TS) : -1e9;
-  for (let cy = 0; cy < gh; cy++) for (let cx = 0; cx < gw; cx++) { let a = 0, k = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= gw || y >= gh) continue; const wt = (dx ? 1 : 2) * (dy ? 1 : 2); a += v1[y * gw + x] * wt; k += wt; }
-    const dS = Math.hypot(gx0 + cx + 0.5 - sx, gy0 + cy + 0.5 - sy) * 2, near = clamp((dS - 25) / 25, 0, 1);
-    G[cy * gw + cx] = Math.round(a / k * near * near * (3 - 2 * near) * 255); }
-  if (!LGT.cav) { LGT.cav = document.createElement('canvas'); LGT.cg = LGT.cav.getContext('2d'); }
-  if (LGT.cav.width !== gw || LGT.cav.height !== gh) { LGT.cav.width = gw; LGT.cav.height = gh; }
-  const im = LGT.cg.createImageData(gw, gh); for (let i = 0; i < G.length; i++) { const o = i * 4; im.data[o] = 10; im.data[o + 1] = 9; im.data[o + 2] = 20; im.data[o + 3] = G[i]; } LGT.cg.putImageData(im, 0, 0);
-}
-/* the lanterns, mushrooms, crystals, torches and campfires of a stretch of the map (24 by 16 blocks): the same for everybody, from the map's seed */
+function darkAt(x, y) { return LGT.amb; }   /* (how dark it is: the night's, the same everywhere) */
+const nightFx = () => LGT.on && LGT.amb > 0.01;   /* (v303: it is night with the lights on (as of the last picture): players and their effects are painted over the dark) */
+function lgtFlush() { LGT.nTop = LGT.top.length; for (const q of LGT.top) { try { q[2](); } catch (e) { LGT.topErr = String(e); } } LGT.top.length = 0; }
+/* the lamps of a stretch of the map (24 by 16 blocks): from the map's own ground and its seed, so the same for everybody and the same whatever is built.
+   (v303) Not spread evenly: a smooth patchwork over the map (lampPatch, about 120 by 80 blocks a patch) says how lit each part is. Over half of it has none
+   at all and is dark at night; here and there a part is full of them (a camp of torches and fires out in the open, a glowing cave), with everything in between */
+const lampPatch = (cx, cy) => { const sd = (S.seed | 0) % 100003, gx = cx / 5, gy = cy / 5, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, sm = t => t * t * (3 - 2 * t), v = (x, y) => hsh(x + sd, y - sd, 919);
+  const a = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * sm(fx), c = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * sm(fx); return a + (c - a) * sm(fy); };
 function lampCell(cx, cy) {
-  const w = S.world, g = w.grid, W = w.W, H = w.H, sd = (S.seed | 0) % 100003, out = [], solid = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return false; const t = g[y * W + x]; return t === 1 || t === 3 || t === 4; }, air = (x, y) => x >= 0 && x < W && y >= 0 && y < H && g[y * W + x] === 0;
-  const zc = caveTh(cx * 24 + 12, cy * 16 + 8), N = zc ? 7 : 4, MAX = zc ? 4 : 2;   /* (a cave place has more of them: you find your way by them) */
+  const w = S.world, g = w.g0 || w.grid, W = w.W, H = w.H, sd = (S.seed | 0) % 100003, out = [], solid = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return false; const t = g[y * W + x]; return t === 1 || t === 3 || t === 4; }, air = (x, y) => x >= 0 && x < W && y >= 0 && y < H && g[y * W + x] === 0;
+  const zc = caveTh(cx * 24 + 12, cy * 16 + 8), pv = lampPatch(cx, cy), ss = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }, dens0 = zc ? ss(0.38, 0.72, pv) : ss(0.5, 0.82, pv); let dens = dens0;
+  { const st = S.map && S.map.start; if (st && Math.abs(cx * 24 + 12 - st[0] / TS) < 70 && Math.abs(cy * 16 + 8 - st[1] / TS) < 40) dens = Math.max(dens, 0.75); }   /* (the start is always a lit camp at night) */
+  if (dens < 0.04) return out;   /* (a dark part) */
+  const N = Math.round((zc ? 10 : 8) * dens), MAX = Math.max(1, Math.round((zc ? 4 : 3) * dens));
   for (let k = 0; k < N && out.length < MAX; k++) {
     const tx = cx * 24 + Math.floor(hsh(cx + sd, cy, 811 + k) * 24), ty = cy * 16 + Math.floor(hsh(cx, cy + sd, 829 + k) * 16), r = hsh(cx * 3 + k, cy * 7 + sd, 853);
-    if (!air(tx, ty)) continue; const e = encAt(w, tx, ty), cth = caveTh(tx, ty);
-    if (e >= 0.7 || (cth && e >= 0.4)) {   /* closed in: a lantern from the ceiling, or something glowing on the floor */
-      if (r < (cth ? 0.42 : 0.5)) { let c = -1; for (let d = 1; d <= 7; d++) if (solid(tx, ty - d)) { c = ty - d; break; } if (c >= 0 && air(tx, c + 1) && air(tx, c + 2) && air(tx, c + 3)) { out.push(['lan', tx, c]); continue; } }
-      let f = -1; for (let d = 0; d <= 9; d++) if (solid(tx, ty + d)) { f = ty + d; break; }
-      if (f > 0 && air(tx, f - 1) && air(tx, f - 2) && air(tx, f - 3)) out.push(cth && r > 0.86 ? ['torch', tx, f] : [cth === 'crystal' || cth === 'icecave' ? (r < 0.75 ? 'crys' : 'mush') : r < 0.8 ? 'mush' : 'crys', tx, f]);
-    } else if (r < 0.3 && !out.length && hsh(tx, ty + sd, 877) < 0.5) {   /* out in the open: under an overhang a lantern hangs; on open ground now and then a torch, or a campfire on flat ground */
-      let c = -1; for (let d = 1; d <= 4; d++) if (solid(tx, ty - d)) { c = ty - d; break; } if (c >= 0 && air(tx, c + 1) && air(tx, c + 2) && air(tx, c + 3)) { out.push(['lan', tx, c]); continue; }
-      let f = -1; for (let d = 0; d <= 8; d++) if (solid(tx, ty + d)) { f = ty + d; break; }
-      if (f > 0 && air(tx, f - 1) && air(tx, f - 2) && air(tx, f - 3)) { const flat = solid(tx - 1, f) && solid(tx + 1, f) && air(tx - 1, f - 1) && air(tx + 1, f - 1); out.push([flat && r < 0.07 ? 'fire' : 'torch', tx, f]); }
-    }
+    if (!air(tx, ty)) continue; const cth = caveTh(tx, ty);
+    if (out.some(q => Math.abs(q[1] - tx) < 4)) continue;   /* (never two side by side) */
+    let c = -1; for (let d = 1; d <= (cth ? 7 : 4); d++) if (solid(tx, ty - d)) { c = ty - d; break; }   /* a lantern hangs from a ceiling close above */
+    if (c >= 0 && (!cth || r < 0.45) && air(tx, c + 1) && air(tx, c + 2) && air(tx, c + 3)) { out.push(['lan', tx, c]); continue; }
+    let f = -1; for (let d = 0; d <= 9; d++) if (solid(tx, ty + d)) { f = ty + d; break; }   /* or something stands on the floor below */
+    if (!(f > 0 && air(tx, f - 1) && air(tx, f - 2) && air(tx, f - 3))) continue;
+    if (cth) out.push(r > 0.86 ? ['torch', tx, f] : [cth === 'crystal' || cth === 'icecave' ? (r < 0.75 ? 'crys' : 'mush') : r < 0.8 ? 'mush' : 'crys', tx, f]);
+    else { const flat = solid(tx - 1, f) && solid(tx + 1, f) && air(tx - 1, f - 1) && air(tx + 1, f - 1); out.push([flat && r < 0.07 + 0.2 * dens ? 'fire' : 'torch', tx, f]); }   /* (a well-lit part out in the open is a camp: more fires) */
   }
   return out;
 }
@@ -14399,61 +14412,54 @@ function drawLamps(camL, camT, vw, vh, nowT) {
   if (!LGT.on || !S.map || !S.world) return; const w = S.world, k0 = S.idx + ':' + (S.seed | 0); if (LGT.lk !== k0) { LGT.lk = k0; LGT.lamps.clear(); }
   const cx0 = Math.floor(camL / (24 * TS)) - 1, cx1 = Math.floor((camL + vw) / (24 * TS)) + 1, cy0 = Math.floor(camT / (16 * TS)) - 1, cy1 = Math.floor((camT + vh) / (16 * TS)) + 1, t = S.t, g = w.grid, W = w.W;
   if (LGT.lamps.size > 400) LGT.lamps.clear();
-  const solid = (x, y) => { const q = g[y * W + x]; return q === 1 || q === 3 || q === 4; };
+  const solid = (x, y) => { const q = g[y * W + x]; return q === 1 || q === 3 || q === 4; };   /* (now: a lamp whose block is gone, or that is buried, is not drawn) */
   for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
     const key = cx + ',' + cy; let L = LGT.lamps.get(key); if (!L) { L = lampCell(cx, cy); LGT.lamps.set(key, L); }
     for (const q of L) { const [k, tx, ty] = q, x = (tx + 0.5) * TS; if (tx < 0 || tx >= W || ty < 0 || ty >= w.H) continue;
-      if (k === 'lan') { if (!solid(tx, ty)) continue; const top = (ty + 1) * TS, sw2 = Math.sin(t * 1.3 + tx) * 4, ly = top + 34;
-        ctx.save(); ctx.strokeStyle = '#3a3340'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + sw2, ly - 9); ctx.stroke();
-        ctx.fillStyle = '#3a3340'; ctx.fillRect(x + sw2 - 7, ly - 11, 14, 3); ctx.fillRect(x + sw2 - 6, ly + 8, 12, 3); const fl = 0.85 + 0.15 * Math.sin(t * 9 + tx * 2);
-        ctx.fillStyle = 'rgba(255,' + Math.round(196 * fl) + ',90,1)'; ctx.fillRect(x + sw2 - 5, ly - 8, 10, 16); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.strokeRect(x + sw2 - 5, ly - 8, 10, 16); ctx.restore();
-        lightAdd(x + sw2, ly, 230, 0.95 * fl, '255,190,100'); }
-      else if (k === 'mush' || k === 'crys') { if (!solid(tx, ty) || solid(tx, ty - 1)) continue; const y = ty * TS, pu = 0.75 + 0.25 * Math.sin(t * 2 + tx), col = k === 'crys' ? '120,235,255' : (tx & 1 ? '120,240,220' : '200,150,255');
+      if (k === 'lan') { if (!solid(tx, ty) || solid(tx, ty + 1)) continue; const top = (ty + 1) * TS, ly = top + 34;
+        ctx.save(); ctx.strokeStyle = '#3a3340'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, ly - 9); ctx.stroke();
+        ctx.fillStyle = '#3a3340'; ctx.fillRect(x - 7, ly - 11, 14, 3); ctx.fillRect(x - 6, ly + 8, 12, 3);
+        ctx.fillStyle = '#ffc45a'; ctx.fillRect(x - 5, ly - 8, 10, 16); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.strokeRect(x - 5, ly - 8, 10, 16); ctx.restore();
+        lightAdd(x, ly, 230, 0.95, '255,190,100'); }
+      else if (k === 'mush' || k === 'crys') { if (!solid(tx, ty) || solid(tx, ty - 1)) continue; const y = ty * TS, col = k === 'crys' ? '120,235,255' : (tx & 1 ? '120,240,220' : '200,150,255');
         ctx.save(); ctx.lineWidth = 1.4; ctx.strokeStyle = INK;
-        if (k === 'mush') for (let i = 0; i < 3; i++) { const ox = (i - 1) * 9 + (hsh(tx, i, 5) - 0.5) * 4, hh = 7 + hsh(tx, i, 7) * 8; ctx.fillStyle = '#e8e2d2'; ctx.fillRect(x + ox - 1.5, y - hh, 3, hh); ctx.fillStyle = 'rgba(' + col + ',' + pu.toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(x + ox, y - hh, 6 - (i & 1) * 2, 4, 0, Math.PI, 0); ctx.fill(); ctx.stroke(); }
-        else for (let i = 0; i < 3; i++) { const ox = (i - 1) * 8, hh = 12 + hsh(tx, i, 9) * 12; ctx.fillStyle = 'rgba(' + col + ',' + (0.6 + 0.4 * pu).toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(x + ox - 4, y); ctx.lineTo(x + ox, y - hh); ctx.lineTo(x + ox + 4, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-        ctx.restore(); lightAdd(x, y - 10, k === 'crys' ? 150 : 125, 0.8 * pu, col); }
-      else { if (!solid(tx, ty) || solid(tx, ty - 1)) continue; const y = ty * TS, fl = 0.8 + 0.2 * Math.sin(t * 13 + tx) * Math.sin(t * 7.3 + tx * 3);
+        if (k === 'mush') for (let i = 0; i < 3; i++) { const ox = (i - 1) * 9 + (hsh(tx, i, 5) - 0.5) * 4, hh = 7 + hsh(tx, i, 7) * 8; ctx.fillStyle = '#e8e2d2'; ctx.fillRect(x + ox - 1.5, y - hh, 3, hh); ctx.fillStyle = 'rgba(' + col + ',.92)'; ctx.beginPath(); ctx.ellipse(x + ox, y - hh, 6 - (i & 1) * 2, 4, 0, Math.PI, 0); ctx.fill(); ctx.stroke(); }
+        else for (let i = 0; i < 3; i++) { const ox = (i - 1) * 8, hh = 12 + hsh(tx, i, 9) * 12; ctx.fillStyle = 'rgba(' + col + ',.92)'; ctx.beginPath(); ctx.moveTo(x + ox - 4, y); ctx.lineTo(x + ox, y - hh); ctx.lineTo(x + ox + 4, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.restore(); lightAdd(x, y - 10, k === 'crys' ? 150 : 125, 0.75, col); }
+      else { if (!solid(tx, ty) || solid(tx, ty - 1)) continue; const y = ty * TS, wob = Math.sin(t * 6 + tx) * 1.5;   /* (the flame moves a little; its light does not) */
         ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-        if (k === 'torch') { ctx.fillStyle = '#6b4526'; ctx.fillRect(x - 2, y - 30, 4, 30); ctx.strokeRect(x - 2, y - 30, 4, 30); ctx.fillStyle = 'rgba(255,170,60,' + fl.toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(x - 5, y - 30); ctx.quadraticCurveTo(x, y - 46 - fl * 4, x + 5, y - 30); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,240,150,.9)'; ctx.beginPath(); ctx.arc(x, y - 33, 2.5, 0, TAU); ctx.fill(); ctx.restore(); lightAdd(x, y - 36, 210, 0.9 * fl, '255,170,80'); }
-        else { ctx.fillStyle = '#6b4526'; ctx.save(); ctx.translate(x, y - 4); ctx.rotate(0.3); ctx.fillRect(-14, -3, 28, 6); ctx.rotate(-0.6); ctx.fillRect(-14, -3, 28, 6); ctx.restore(); ctx.fillStyle = 'rgba(255,140,40,' + fl.toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(x - 11, y - 6); ctx.quadraticCurveTo(x - 6, y - 26 - fl * 6, x, y - 12); ctx.quadraticCurveTo(x + 5, y - 30 - fl * 6, x + 11, y - 6); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,230,120,.95)'; ctx.beginPath(); ctx.ellipse(x, y - 9, 5, 4, 0, 0, TAU); ctx.fill(); ctx.restore();
-          if (fxOn() && Math.random() < 0.04) fx.push({ k: 3, x: x + rnd(-4, 4), y: y - 28, vx: rnd(-10, 10), vy: -rnd(30, 60), life: 2, max: 2, r0: 4, r1: 18, c: '#9a9aa6' });
-          lightAdd(x, y - 14, 280, 0.95 * fl, '255,150,60'); } }
+        if (k === 'torch') { ctx.fillStyle = '#6b4526'; ctx.fillRect(x - 2, y - 30, 4, 30); ctx.strokeRect(x - 2, y - 30, 4, 30); ctx.fillStyle = 'rgba(255,170,60,.95)'; ctx.beginPath(); ctx.moveTo(x - 5, y - 30); ctx.quadraticCurveTo(x, y - 48 + wob, x + 5, y - 30); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,240,150,.9)'; ctx.beginPath(); ctx.arc(x, y - 33, 2.5, 0, TAU); ctx.fill(); ctx.restore(); lightAdd(x, y - 36, 210, 0.9, '255,170,80'); }
+        else { ctx.fillStyle = '#6b4526'; ctx.save(); ctx.translate(x, y - 4); ctx.rotate(0.3); ctx.fillRect(-14, -3, 28, 6); ctx.rotate(-0.6); ctx.fillRect(-14, -3, 28, 6); ctx.restore(); ctx.fillStyle = 'rgba(255,140,40,.95)'; ctx.beginPath(); ctx.moveTo(x - 11, y - 6); ctx.quadraticCurveTo(x - 6, y - 31 + wob, x, y - 12); ctx.quadraticCurveTo(x + 5, y - 35 - wob, x + 11, y - 6); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,230,120,.95)'; ctx.beginPath(); ctx.ellipse(x, y - 9, 5, 4, 0, 0, TAU); ctx.fill(); ctx.restore();
+          lightAdd(x, y - 14, 280, 0.95, '255,150,60'); } }
     } }
 }
 function drawLight(camL, camT, vw, vh, nowT, dph) {
-  LGT.on = lightOn(); if (!LGT.on || !S.world || edSess) { LGT.top.length = 0; return; }
-  const sk = skyAt(dph); LGT.amb = dph > 0.88 ? clamp(sk[3] * 1.25, 0, 0.66) : dph < 0.12 ? 0.55 * (1 - dph / 0.12) ** 2 : 0;   /* (the night's dark: deeper than the old tint, since lights now shine through it; it fades away through the dawn rather than all at once) */
-  LGT.cf = LGT.amb > 0.01 ? clamp((0.8 - LGT.amb) / ((1 - LGT.amb) * 0.55), 0.3, 1) : 1;   /* (a cave at night: about 0.8 dark, never black) */
-  caveGrid(camL, camT, vw, vh, nowT);
-  /* the lights of things drawn this frame without code of their own for it */
+  LGT.on = lightOn(); if (!LGT.on || !S.world || edSess) { lgtFlush(); LGT.amb = 0; return; }
+  LGT.amb = ambAt(dph);   /* (the night's dark: deeper than the old tint, since lights now shine through it; it fades away through the dawn) */
+  if (LGT.amb < 0.01) { LGT.amb = 0; lgtFlush(); return; }   /* (by day: nothing at all; anything already waiting to be painted over the dark is painted now) */
   { const w = S.world; for (const p of (w.portals || [])) if (!p.gone) { lightAdd(p.a.x, p.a.y, 130, 0.7, '150,200,255'); lightAdd(p.b.x, p.b.y, 130, 0.7, '150,200,255'); } }
   try { const f = S.map.fins && S.map.fins[S.fk | 0]; if (f) lightAdd((f[0] + 0.5) * TS, (f[1] - 1.5) * TS, 260, 0.9, '255,230,150'); } catch (e) {}
-  let any = LGT.amb > 0.01; if (!any && LGT.grid) { for (let i = 0; i < LGT.grid.length; i++) if (LGT.grid[i] > 6) { any = true; break; } } if (!any) { LGT.top.length = 0; return; }
   const lo = settings.low ? 0.18 : 0.25, cw = Math.max(16, Math.ceil(vw * S.viewSc * lo)), ch = Math.max(16, Math.ceil(vh * S.viewSc * lo));
   if (!LGT.cv) { LGT.cv = document.createElement('canvas'); LGT.g = LGT.cv.getContext('2d'); }
   if (LGT.cv.width !== cw || LGT.cv.height !== ch) { LGT.cv.width = cw; LGT.cv.height = ch; }
   const g = LGT.g, kx = cw / vw, ky = ch / vh; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cw, ch);
-  if (LGT.amb > 0.005) { g.fillStyle = 'rgba(8,10,32,' + LGT.amb.toFixed(3) + ')'; g.fillRect(0, 0, cw, ch); }
-  if (LGT.cav) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = LGT.cf; g.drawImage(LGT.cav, (LGT.gx0 * 2 * TS - camL) * kx, (LGT.gy0 * 2 * TS - camT) * ky, LGT.gw * 2 * TS * kx, LGT.gh * 2 * TS * ky); g.globalAlpha = 1; }
+  g.fillStyle = 'rgba(8,10,32,' + LGT.amb.toFixed(3) + ')'; g.fillRect(0, 0, cw, ch);
   g.globalCompositeOperation = 'destination-out'; const L = LGT.L;
   for (let i = 0; i < L.length; i += 5) { const x = (L[i] - camL) * kx, y = (L[i + 1] - camT) * ky, r = L[i + 2] * kx, a = L[i + 3]; if (x < -r || y < -r || x > cw + r || y > ch + r) continue;
     const gr = g.createRadialGradient(x, y, r * 0.08, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,' + a.toFixed(3) + ')'); gr.addColorStop(0.45, 'rgba(0,0,0,' + (a * 0.6).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   g.globalCompositeOperation = 'source-over';
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(LGT.cv, camL, camT, vw, vh);
-  /* (a warm or coloured glow where it is dark: lanterns and fires tint what they light. Drawn small like the dark and added over the screen in one go: one soft circle per light on the
-     whole screen cost a phone a quarter of its frames in a cave full of lanterns) */
-  if (!settings.low) {   /* (not in Low power: the lights still cut through the dark, without their colour) */
+  if (!settings.low) {   /* (the warm or coloured glow of each light, drawn small and added over the screen in one go. Not in Low power: the lights still cut through the dark, without their colour) */
   if (!LGT.gcv) { LGT.gcv = document.createElement('canvas'); LGT.gg = LGT.gcv.getContext('2d'); }
   if (LGT.gcv.width !== cw || LGT.gcv.height !== ch) { LGT.gcv.width = cw; LGT.gcv.height = ch; }
-  const g2 = LGT.gg; g2.globalCompositeOperation = 'source-over'; g2.clearRect(0, 0, cw, ch); g2.globalCompositeOperation = 'lighter'; let glow = 0;
-  for (let i = 0; i < L.length; i += 5) { if (!L[i + 4]) continue; const r = L[i + 2] * 0.8, x = (L[i] - camL) * kx, y = (L[i + 1] - camT) * ky, rr = r * kx; if (x < -rr || y < -rr || x > cw + rr || y > ch + rr) continue; const d = darkAt(L[i], L[i + 1]); if (d < 0.12) continue;
+  const g2 = LGT.gg; g2.globalCompositeOperation = 'source-over'; g2.clearRect(0, 0, cw, ch); g2.globalCompositeOperation = 'lighter'; let glow = 0; const d = LGT.amb;
+  for (let i = 0; i < L.length; i += 5) { if (!L[i + 4]) continue; const x = (L[i] - camL) * kx, y = (L[i + 1] - camT) * ky, rr = L[i + 2] * 0.8 * kx; if (x < -rr || y < -rr || x > cw + rr || y > ch + rr) continue;
     const gr = g2.createRadialGradient(x, y, 0.5, x, y, rr); gr.addColorStop(0, 'rgba(' + L[i + 4] + ',' + (0.2 * d * L[i + 3]).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + L[i + 4] + ',0)'); g2.fillStyle = gr; g2.beginPath(); g2.arc(x, y, rr, 0, TAU); g2.fill(); glow++; }
   if (glow) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(LGT.gcv, camL, camT, vw, vh); } }
   ctx.restore();
-  /* (the balls, yours with its name and meters, drawn again over the dark where it is dark: you can always see the players, but they light nothing round them. Not under water:
-     there the water's own colour covers them as always. Still under the dark at the map's edge, which is drawn after this) */
-  for (const q of LGT.top) if (darkAt(q[0], q[1]) > 0.12) { try { q[2](); } catch (e) {} } LGT.top.length = 0;
+  /* (the balls, yours with its name and meters, drawn again over the dark, and the ribbons behind them: you can always see the players, but they light nothing
+     round them. Not under water: there the water's own colour covers them as always. Still under the dark at the map's edge, which is drawn after this) */
+  lgtFlush();
 }
 /* (v282) What shows over your ball, in one order, so nothing lies on anything else: your crown and name right over the ball (they never move), then one row
    of small round meters, the same kind for everything: the boost as it charges (the original one), and one for each power-up you have going, running
@@ -14679,7 +14685,7 @@ function lifeCellRaw(cx, cy) {
 }
 function drawLife(dt, camL, camT, vw, vh) {
   if (!S.world) return;
-  const low = !!settings.low, t = S.t, night = (S.nightLv || 0) > 0.5, inV = (x, y, m) => x > camL - m && x < camL + vw + m && y > camT - m && y < camT + vh + m, B = S.b;
+  const low = !!settings.low, t = S.t, night = (S.nightLv || 0) > 0.5, nkL = nightK(dayPhase()), sleepy = nkL > 0.55, birdsAway = nkL > 0.3, inV = (x, y, m) => x > camL - m && x < camL + vw + m && y > camT - m && y < camT + vh + m, B = S.b;
   const near = (x, y, r) => B && Math.abs(B.x - x) < r && Math.abs(B.y - y) < r;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // seaweed and shells on the floor of the water, swaying
@@ -14748,6 +14754,7 @@ function drawLife(dt, camL, camT, vw, vh) {
   for (const q of airList) {
     if (!q.k || q.k === 'bub' || (q.hx !== undefined && drift(q.k))) continue; q.ph += dt; let nx = q.x, ny = q.y;
     if (q.k === 'note') { nx += Math.sin(q.ph * 4) * 12 * dt; ny -= 22 * dt; q.life -= dt; }   /* (v268: a bird's little song) */
+    else if (q.k === 'zz') { nx += Math.sin(q.ph * 2) * 8 * dt; ny -= 15 * dt; q.life -= dt; }   /* (v303: a sleeping animal's z) */
     else if (q.k === 'leaf') { nx += Math.sin(q.ph * 1.7) * 30 * dt + 12 * dt; ny += 26 * dt; q.life -= dt; }
     else if (q.k === 'snow') { nx += Math.sin(q.ph * 1.2) * 14 * dt; ny += 30 * dt; q.life -= dt; }
     else if (q.k === 'dust') { nx += (18 + Math.sin(q.ph) * 10) * dt; ny += Math.sin(q.ph * 0.7) * 8 * dt; q.life -= dt; }
@@ -14759,8 +14766,9 @@ function drawLife(dt, camL, camT, vw, vh) {
     if (!q.met && q.hx !== undefined && near(q.x, q.y, 26)) { q.met = true; if (q.k === 'fly') { try { achLife('fly'); } catch (e) {} } else if (q.k === 'ffly' || q.k === 'glow') { try { achLife('ffly'); } catch (e) {} } }
     if (!inV(q.x, q.y, 20)) continue;
     const fa = q.life !== undefined ? Math.min(1, q.life / 1.5) : 1;
+    if (q.k === 'zz') { ctx.save(); ctx.globalAlpha = Math.min(1, q.life / 0.8, (2.4 - q.life) * 3) * 0.9; ctx.font = 'bold ' + (10 + (2.4 - q.life) * 2.5).toFixed(1) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.fillStyle = '#e9eefc'; ctx.strokeText('z', q.x, q.y); ctx.fillText('z', q.x, q.y); ctx.restore(); continue; }
     if (q.k === 'note') { ctx.save(); ctx.globalAlpha = Math.min(1, q.life / 0.6); ctx.fillStyle = q.c; ctx.strokeStyle = q.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(q.x, q.y, 3, 2.3, -0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(q.x + 2.6, q.y - 0.5); ctx.lineTo(q.x + 2.6, q.y - 10); ctx.lineTo(q.x + 7, q.y - 8); ctx.stroke(); ctx.restore(); continue; }
-    if (q.k === 'ffly' || q.k === 'glow') { const a = 0.4 + 0.6 * Math.abs(Math.sin(q.ph * 2.2)), c = q.k === 'glow' ? '150,230,255' : '255,240,120'; lightAdd(q.x, q.y, 55, 0.55 * a, c); ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.35) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(' + c + ',' + a + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, TAU); ctx.fill(); continue; }
+    if (q.k === 'ffly' || q.k === 'glow') { const a = 0.4 + 0.6 * Math.abs(Math.sin(q.ph * 2.2)), c = q.k === 'glow' ? '150,230,255' : '255,240,120'; ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.35) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(' + c + ',' + a + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, TAU); ctx.fill(); continue; }
     if (q.k === 'leaf') { ctx.save(); ctx.globalAlpha = fa; ctx.translate(q.x, q.y); ctx.rotate(Math.sin(q.ph * 2) * 0.9); ctx.fillStyle = q.c; ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 0, 5, 2.6, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); continue; }
     if (q.k === 'snow') { ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * fa) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 2.4, 0, TAU); ctx.fill(); continue; }
     if (q.k === 'dust') { ctx.fillStyle = 'rgba(200,185,160,' + (0.45 * fa) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, 1.8, 0, TAU); ctx.fill(); continue; }
@@ -14774,7 +14782,7 @@ function drawLife(dt, camL, camT, vw, vh) {
   // on the ground (and crabs on the floor of the water): each on its own stretch, for good
   const Hh = []; for (const c of act) for (let i = c.an.length - 1; i >= 0; i--) { const h = c.an[i]; h.chk = (h.chk || 0) - dt;
     if (h.chk <= 0) { h.chk = 1; const med = h.wet ? 5 : 0; if (!h.fly && (lifeTile(h.x, h.gy + 4) === 0 || lifeTile(h.x, h.gy + 4) === 5 || lifeTile(h.x, h.gy - 4) !== med)) { c.an.splice(i, 1); continue; } }   // (its ground dug away or built over: gone)
-    if (!(night && h.day)) Hh.push(h); } LIFE.hop = Hh;
+    if (!(birdsAway && (h.k === 'bird' || h.k === 'parrot' || h.k === 'crow'))) Hh.push(h); } LIFE.hop = Hh;   /* (v303: at dusk the birds go away for the night; every other animal stays and sleeps) */
   for (const h of Hh) {
     const med = h.wet ? 5 : 0, flies = h.k === 'bird' || h.k === 'parrot' || h.k === 'crow', okAt = nx => nx > h.L && nx < h.R && (flies || h.wet || Math.abs(nx - h.h0) < 78) && lifeTile(nx, h.gy + 4) !== 0 && lifeTile(nx, h.gy - 4) === med;   /* (v269: an animal keeps within two blocks of its own spot, so neighbours never end up side by side) */
     if (flies) {   /* (v269) birds are only ever seen in the air: they keep out of sight in the trees and the grass, and when you pass close by they sometimes burst out (one to three of them), wheel about overhead and slip back down once you have gone */
@@ -14795,7 +14803,11 @@ function drawLife(dt, camL, camT, vw, vh) {
       if (h.fly && inV(h.x, h.y, 40)) lifeCreature(h);
       continue;
     }
-    {
+    h.sl = sleepy ? 1 : 0;
+    if (sleepy) {   /* (v303) asleep for the night: lying still where it was, eyes shut, a z rising now and then */
+      h.gone = 0; h.hop = 0; h.y = h.gy;
+      if (inV(h.x, h.y, 0) && Math.random() < dt * 0.3 && LIFE.fly.length < 30) LIFE.fly.push({ k: 'zz', x: h.x + h.d * 10, y: h.gy - 24, ph: Math.random() * 6, life: 2.4 });
+    } else {
       h.gone = 0; const pn = near(h.x, h.y, 64);   /* (v269: not terrified of you: only when you are right on top of it does it hop a little way off, at its own pace) */
       if (pn) { h.d = B.x < h.x ? 1 : -1; if (h.hop <= 0 && h.tm > 0.2) h.tm = 0.2; }
       h.tm -= dt; const MV = LIFE_MV[h.k], hopT = MV ? MV[2] : h.k === 'crab' || h.k === 'lizard' ? 0.6 : h.k === 'rabbit' || h.k === 'frog' ? 0.35 : 0.25;
@@ -14848,9 +14860,10 @@ function lifeHouse(q, night, t) {   // (v268) a little home: walls, a roof, a do
 }
 function lifeCreature(h) {   // (v268) kept very simple, like the rest of the drawing: one round shape or two, a dot for an eye. A bird in the air is just two curves that flap
   const d = h.d, t = S.t, fly = h.gone > 0;
-  ctx.save(); ctx.translate(h.x, h.y); ctx.scale(1.25 * d, 1.25); ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.save(); ctx.translate(h.x, h.y); ctx.scale(1.25 * d, 1.25 * (h.sl ? 0.84 : 1)); ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';   /* (v303: asleep it lies a little lower) */
   const blob = (cx, cy, rx, ry, c, rot) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot || 0, 0, TAU); ctx.fill(); ctx.stroke(); };
-  const dot = (cx, cy) => { ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(cx, cy, 1.25, 0, TAU); ctx.fill(); };
+  const dot = h.sl ? (cx, cy) => { ctx.save(); ctx.strokeStyle = '#16100c'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(cx - 1.7, cy - 0.3); ctx.quadraticCurveTo(cx, cy + 1.1, cx + 1.7, cy - 0.3); ctx.stroke(); ctx.restore(); }   /* (eyes shut) */
+    : (cx, cy) => { ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.arc(cx, cy, 1.25, 0, TAU); ctx.fill(); };
   if (h.k === 'bird' || h.k === 'parrot' || h.k === 'crow') {   // two curves that flap: one bird, or a few flying together
     const c = h.k === 'crow' ? '#3a3646' : h.c, n = h.n || 1; ctx.globalAlpha = h.fa === undefined ? 1 : Math.max(0, Math.min(1, h.fa));
     for (let i = 0; i < n; i++) { const ox = i === 0 ? 0 : (i === 1 ? -17 : 15), oy = i === 0 ? 0 : (i === 1 ? 9 : 12) + Math.sin(h.gone * 3 + i) * 3, f = Math.sin(h.gone * 16 + i * 1.7) * 5, sc = i === 0 ? 1 : 0.8;
@@ -15459,7 +15472,7 @@ function renderInner(dt, nowT) {
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = S.map.bg; ctx.fillRect(0, 0, sw, sh);
-  const dph = dayPhase(); S.night = clamp((dph - DAY_END) / NIGHT_LEN, 0, 1);
+  const dph = dayPhase(); S.night = nightOf(dph);
   ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -camL * dpr * sc, -camT * dpr * sc);
   drawZones(camL, camT, vw, vh);
   { // the sky fades in and out (never pops) as you go in and out of caves
@@ -15511,7 +15524,7 @@ function renderInner(dt, nowT) {
       safe('otherFx', () => otherFx(o, nx, ny, dt, nowT));   /* (v302: their ribbon, boost, jetpack flames and the rest, as they see it themselves) */
       if (o.chute) { if (o.chuteAt && nowT - o.chuteAt > 40000) o.chute = 0; else drawChute(nx, ny, o.color, o.color2, oid); }   /* (v274) */
       drawBall(nx, ny, o.rot, o.color, o.color2, o.pat, 0.88, false, sc2);
-      if (LGT.on && !inWaterAt(nx, ny)) { const rot = o.rot, nm = o.name, cr = o.crown, dv = o.dv, pin = pinShown(o.pub); LGT.top.push([nx, ny, () => { drawBall(nx, ny, rot, o.color, o.color2, o.pat, 0.88, false, sc2); if (!pin) drawLabel(nm, false, cr, nx, ny, true, 0, dv); }]); }   /* (v302) */
+      if (nightFx() && !inWaterAt(nx, ny)) { const rot = o.rot, nm = o.name, cr = o.crown, dv = o.dv, pin = pinShown(o.pub); LGT.top.push([nx, ny, () => { drawBall(nx, ny, rot, o.color, o.color2, o.pat, 0.88, false, sc2); if (!pin) drawLabel(nm, false, cr, nx, ny, true, 0, dv); }]); }   /* (v302) */
       if (o.jet && o.jetAt && nowT - o.jetAt > 660000) o.jet = 0;   /* (v279: somebody's jetpack is forgotten after eleven minutes with no word. v283: no picture of it on the ball any more; its flames and smoke while flying stay) */
       const pinned = pinShown(o.pub);
       const lt = pinned ? ny - R - 74 : drawLabel(o.name, false, o.crown, nx, ny, true, 0, o.dv); mgDots(oid, nx, lt);
@@ -15522,7 +15535,7 @@ function renderInner(dt, nowT) {
       if (edSess || bt.dead > 0 || bb.x < camL - m || bb.x > camL + vw + m || bb.y < camT - m * 2 || bb.y > camT + vh + m) continue;
       drawBall(bb.x, bb.y, bb.rot, bt.color, bt.color2, bt.pat, 0.88, false);
       const bc = settings.botCrowns ? bt.crown : 0; drawLabel(bt.name, true, bc, bb.x, bb.y);
-      if (LGT.on && !bb.water) { const x = bb.x, y = bb.y, rot = bb.rot; LGT.top.push([x, y, () => { drawBall(x, y, rot, bt.color, bt.color2, bt.pat, 0.88, false); drawLabel(bt.name, true, bc, x, y); }]); }   /* (v302) */
+      if (nightFx() && !bb.water) { const x = bb.x, y = bb.y, rot = bb.rot; LGT.top.push([x, y, () => { drawBall(x, y, rot, bt.color, bt.color2, bt.pat, 0.88, false); drawLabel(bt.name, true, bc, x, y); }]); }   /* (v302) */
       if (bt.emo) drawEmoBubble(bt.emo, bb.x, bb.y - R - (settings.tags && bt.name ? 38 : 22) - (bc && settings.crowns ? crownH(bc) : 0));
     }
     if (S.dead <= 0 && !S.away && !inHome) {    // you: always last = always on top (v272: never behind the main menu: you are not in that world)
@@ -15534,23 +15547,24 @@ function renderInner(dt, nowT) {
       mgDots(myId, b.x, S.lblTop - lift);
       drawSuper(b); powRings(b);
       drawMeters(b);
-      if (LGT.on && !b.water) { const nm = settings.myName ? censor(settings.name) : '', dv = settings.myName && devShown(), cr = S.crown, x = b.x, y = b.y, rot = b.rot; LGT.top.push([x, y, () => { drawBall(x, y, rot, settings.color, settings.color2, settings.pat, 1, true, s); drawLabel(nm, false, cr, x, y, false, 0, dv); drawSuper(b); powRings(b); drawMeters(b); }]); }   /* (v302: drawn again over the dark) */
+      if (nightFx() && !b.water) { const nm = settings.myName ? censor(settings.name) : '', dv = settings.myName && devShown(), cr = S.crown, x = b.x, y = b.y, rot = b.rot; LGT.top.push([x, y, () => { drawBall(x, y, rot, settings.color, settings.color2, settings.pat, 1, true, s); drawLabel(nm, false, cr, x, y, false, 0, dv); drawSuper(b); powRings(b); drawMeters(b); }]); }   /* (v302: drawn again over the dark) */
       { let up = lift; try { if (mgCrownOf(myId)) up += 34; if (mgC.G.length && mgIn(b.x, b.y)) up += 30; } catch (e) {} S.headTop = S.lblTop - up;   /* (v268: everything over your head is stacked: crown and name, then the boost meter, then a mini game's dots or crown, then what you say, then the warning sign on top. Nothing sits on anything else) */
         if (S.myEmo && S.t - S.myEmo.t < (S.myEmo.dur || 5) && S.t >= S.myEmo.t) { drawEmoBubble(S.myEmo, b.x, S.headTop - 16); S.headTop -= 52; } }
     }
   }
   safe('frontPlants', () => drawFrontPlants(camL, camT, vw, vh));   /* (v282: a few small plants in front of the players) */
   if (S.mode === 'play') safe('gameShots', drawGameShots);
-  drawFx();
+  const fxLate = nightFx(); if (!fxLate) drawFx();
   drawWater();
-  safe('light', () => drawLight(camL, camT, vw, vh, nowT, dph));   /* (v302: the dark of night and of closed-in places, with every light cutting through it) */
+  safe('light', () => drawLight(camL, camT, vw, vh, nowT, dph));
+  if (fxLate) drawFx();   /* (v303: at night the effects (jetpack fumes, sparks, rings, splashes) are painted over the dark: they are light of their own, they never darken) */   /* (v302: the dark of night and of closed-in places, with every light cutting through it) */
   safe('haze', () => edgeHaze(ctx, x => x * TS, y => y * TS, camL - 4, camT - 4, camL + vw + 4, camT + vh + 4));   /* (v302: after every effect and the water too: the dark at the edges hides everything in it, players, sparks, flames, rings and splashes; only what points somewhere (your waypoint, friends) and the screen's own parts are drawn over it. v293 drew it over the players but under the effects) */
   /* (v246) everything that points somewhere (the beacon's arrow, your waypoint, friends' pins and arrows) is drawn last, over every player, block and object: never hidden behind anything */
   if (S.beaconOn && beaconOK()) safe('beaconArrow', () => drawBeacon(camL, camT, vw, vh, sc, 'a'));
   safe('waypoint', () => drawWaypoint(camL, camT, vw, vh, sc));
   safe('track', () => drawTrack(camL, camT, vw, vh, sc));
   if (S.mode === 'play' && S.dead <= 0 && !S.away && settings.fallWarn && (S.fallWarn || S.lavaWarn || S.edgeWarn)) drawWarnSign(b.x, Math.min(b.y - R - 52, (S.headTop !== undefined ? S.headTop : b.y - R - 6) - 32), !!(S.fallWarn || S.lavaWarn));
-  { const sk = skyAt(dph); if (LGT.on && dph > 0.88) sk[3] *= 0.3;   /* (v302: the night's dark is the light layer's now; this only tints it) */ if (sk[3] > 0.005) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = 'rgba(' + (sk[0] | 0) + ',' + (sk[1] | 0) + ',' + (sk[2] | 0) + ',' + sk[3].toFixed(3) + ')'; ctx.fillRect(0, 0, sw, sh); } }
+  { const sk = skyAt(dph); if (LGT.on) sk[3] *= 1 - 0.7 * nightK(dph);   /* (v302: the night's dark is the light layer's now; this only tints it. v303: going over smoothly at dusk and dawn) */ if (sk[3] > 0.005) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = 'rgba(' + (sk[0] | 0) + ',' + (sk[1] | 0) + ',' + (sk[2] | 0) + ',' + sk[3].toFixed(3) + ')'; ctx.fillRect(0, 0, sw, sh); } }
   if (!settings.low && rq >= 1 && settings.vs !== 'smooth') { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.5; ctx.fillStyle = paperGrain(); ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalAlpha = 1; }
   if (S.mode === 'play' && S.dead <= 0 && !S.away) {   // air streaks: they only show when you have really been falling, start tiny, and grow with your speed
     const spd = Math.hypot(b.vx, b.vy), fl = clamp((spd - 560) / 1500, 0, 1) * clamp((b.fall - 0.25) / 0.6, 0, 1);
@@ -16094,7 +16108,8 @@ applyZoomRange(); syncUI(); applyTouchUI();
   }
 }
 if (params && params.get('test')) window.__d = { mgC, mgInp: inp, mgP: P, lists: () => ownLists(), myId: () => myId, NET, addGate, pk: { buriedAt, pkGone, allPowers, pickShared, pend: () => pickPend.size, wal: () => wallet.c, purse: () => [purseP.c, purseP.g, purseP.pre ? [purseP.pre.c, purseP.pre.g] : null, infOn() ? 1 : 0, ncOn() ? 1 : 0] }, ui: { start: () => startEdit(true), end: () => endEdit(), sel: (k, c) => uiSelect(k, c), size: v => uiResize(v), move: (k, x, y) => uiMoveBy(k, x, y), push: on => { settings.uiPush = on; relayUi(); }, rects: () => { const o = {}; for (const k in UIP) { const r = pieceRects(k)[0]; o[k] = r ? r.map(Math.round) : null; } o.feedTop = Math.round($("feed").getBoundingClientRect().top); o.lay = JSON.stringify(settings.uiL); return o; } }, mus: () => ({ moods: MUS.moods.map(m => [m.id, m.name, m.songs.length]), all: MUS.all.length, cur: MUS.cur && MUS.cur.f, name: MUS.cur && MUS.cur.n, src: MUS.el ? MUS.el.getAttribute('src') : '', paused: !MUS.el || MUS.el.paused, t: MUS.el ? MUS.el.currentTime : 0, pool: musPool().map(q => q.f), np: $('nowPlaying').textContent, sb: $('sbName').textContent, fails: MUS.fails, wired: !!MUS.node }), musSkip: d => musicSkip(d), musLoad: () => new Promise(r => { MUS.asking = 0; musicLoad(r); }), maps: { soloMk: () => soloMk(), curMk: () => curMk(), keys: () => Object.keys(solo2) }, bugLog: () => bugLog, bugWs: o => bugWs(o), netFlags: (l, o) => { lobbyOn = l; online = o; return [lobbyOn, online]; }, tBuy: id => buyItem(SHOP.find(i => i.id === id)), copySnap: () => copySnap(), sharesIn: l => sharesIn(l), notice: t => notice(t, ''), dmToast: (p, n, t) => dmToast(p, n, t), chatAdd: (n, t) => chatAdd(n, t, ''), chatLogNow: () => (chatSwitch(), chatLog.map(m => m.txt)), placingId: () => placing && placing.it ? placing.it.id : null, lvFix: () => S.lvFix, joinParty: (h, n) => joinParty(h, n), tFinish: () => finishPlacing(), myBase: () => myBase(), delTarget: (s) => delTarget(s), delThing: q => delThing(q), ws: () => ws, delThing, botsL: () => bots, localAsk, loadMap, startHosting, stopHosting, liveLinks, pinShown, ghostSpot, terrainSpot, saveWorld, respawn, addMisc, gateSpot: (s, h) => gateSpot(s, h), openPause, openLevels, openProfile, openInvites, askConfirm, openCode, openNameModal, toggleShop, toggleChat, placing: () => placing, finishPlacing, cancelPlacing, scUse: i => scUse(i), scList: () => scList().map(it => it && it.id), scCan: i => scCan(scList()[i]), canShop: () => canShop(), wallet, saveWallet, purseV, SHOP, buyItem, toggleShop, lks: () => lks, dvb: () => ({ others: [...others.values()].map(o => ({ name: o.name, dv: o.dv | 0, pub: o.pub, color: o.color, x: o.cx || o.x, y: o.cy || o.y })), devShow: !!settings.devShow, shown: devShown(), devOn: devOn(), pills: devPillN, me: S.b ? { x: S.b.x, y: S.b.y } : null }), openProfile: p => openProfile(p), mutes: () => mutes, found: a => { lpFound = a; }, lpRender, S, settings, bots, others, P, fx, tin, inp, room: () => room, sfx, SFX, AU, auWake, MUS, showWorldPop, hudTick, drawMinimap, dayPhase, toggleMmBig, party: () => party, solo2: () => solo2, online: () => online, mgCrownOf: id => mgCrownOf(id), shopIcon: id => shopIcon(id), shopName: id => (SHOP.find(i => i.id === id) || {}).name, code: v => { $('cdIn').value = v; submitCode(); return mgDevOn; }, mgDev: () => mgDevOn, bld: { buy: id => buyItem(SHOP.find(q => q.id === id)), put: (k, x, y) => placeProp(k, [x, y]), fin: () => finishPlacing(), cancel: () => cancelPlacing(true), placing: () => !!placing, ok: () => placing ? { ok: placing.ok, why: placing.bwhy || '' } : null, count: id => ownCount(SHOP.find(q => q.id === id)), lim: id => atLimit(SHOP.find(q => q.id === id)), tally: () => ownTally(), tag: () => myTag(), book: () => bookOut(), n: () => [S.bought.length, S.boughtGates.length, S.boughtMisc.length, S.boughtCps.length, S.dels.length] }, gfxWipe: () => { sprites.forEach(s => { s.width = s.width; }); return sprites.size; }, gfxN: () => sprites.size, oth: () => [...others.values()].map(o => ({ x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), n: o.name, seen: !!o.seen, dead: !!o.dead })), meB: () => ({ x: Math.round(S.b.x), y: Math.round(S.b.y), dead: S.dead, away: S.away, spawnT: S.spawnT, mode: S.mode, gate: !document.getElementById("netGate").classList.contains("hide"), paused }) };
-if (window.__d) window.__d.v302 = { dph: v => { S.dphForce = v; }, cth: (tx, ty) => caveTh(tx, ty), enc: (tx, ty) => encAt(S.world, tx, ty), dark: (x, y) => darkAt(x, y), lamps: () => { let n = 0; for (const L of LGT.lamps.values()) n += L.length; return n; }, lampList: () => { const o = []; for (const L of LGT.lamps.values()) for (const q of L) o.push(q); return o; }, nLights: () => LGT.L.length / 5, lightList: () => { const o = []; for (let i = 0; i < LGT.L.length; i += 5) o.push(LGT.L.slice(i, i + 5).map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v)); return o; }, view: () => S.view, bq: () => BQ.pend.length, rings: () => { if (!S.b) return 0; let n = 0; const keep = ctx.arc; ctx.arc = function () { n++; return keep.apply(this, arguments); }; try { powRings(S.b); } finally { ctx.arc = keep; } return n; }, fxDemo: (x, y) => { for (let i = 0; i < 6; i++) ring(x, y, '#ffffff', 10 + i * 6, 40 + i * 6, 4); burst(x, y, ['#ffffff'], 60, 40, 0); jetFume(x, y, 0, 0); }, haze: (x, y) => hazeAt(x, y), clouds: (sc1, sc2) => { const m = S.map, cl = cloudsFor(m), sw = 1200, cxw = S.view ? S.view.l + S.view.w / 2 : 0; let n = 0, bad = 0; for (const c of cl) { const ext = c.s * (1.5 + c.d * 3), a = cloudX(m, c, sw, cxw, sc1, ext), b = cloudX(m, c, sw, cxw, sc2, ext); const want = sw / 2 + (a - sw / 2) * sc2 / sc1, on = v => v >= -ext && v <= sw + ext; if (!on(a)) continue; n++; if ((on(want) || on(b)) && Math.abs(want - b) > 2) bad++; } return [n, bad]; }   /* (one that goes off the screen as you zoom may come round again far off it: only a jump you could see counts) */, ask: () => askConfirm('Another question', 'Something else asked first', 'OK', () => {}, { no: 'Not now' }), unl: () => unlimitedNow(), songs: () => GP.songN | 0, rides: elvRides, meters: () => S.b ? powMeters(S.b).map(q => q[0]).join('') : '', near: (x, y, r, k) => fx.filter(p => p.k === k && Math.hypot(p.x - x, p.y - y) < r).length, oth: () => [...others.values()].map(o => ({ n: o.name, x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), fx: o.fx | 0, jet: o.jet | 0, gold: o.fxs ? +o.fxs.e.G.toFixed(2) : 0, rib: o.fxs ? +o.fxs.e.L.toFixed(2) : 0, q: (o.fxq || []).length })) };   /* (v302 tests) */
+if (window.__d) window.__d.v302 = { dph: v => { S.dphForce = v; }, cth: (tx, ty) => caveTh(tx, ty), dark: (x, y) => darkAt(x, y), lamps: () => { let n = 0; for (const L of LGT.lamps.values()) n += L.length; return n; }, lampList: () => { const o = []; for (const L of LGT.lamps.values()) for (const q of L) o.push(q); return o; }, nLights: () => LGT.L.length / 5, lightList: () => { const o = []; for (let i = 0; i < LGT.L.length; i += 5) o.push(LGT.L.slice(i, i + 5).map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v)); return o; }, view: () => S.view, bq: () => BQ.pend.length, rings: () => { if (!S.b) return 0; let n = 0; const keep = ctx.arc; ctx.arc = function () { n++; return keep.apply(this, arguments); }; try { powRings(S.b); } finally { ctx.arc = keep; } return n; }, fxDemo: (x, y) => { for (let i = 0; i < 6; i++) ring(x, y, '#ffffff', 10 + i * 6, 40 + i * 6, 4); burst(x, y, ['#ffffff'], 60, 40, 0); jetFume(x, y, 0, 0); }, haze: (x, y) => hazeAt(x, y), clouds: (sc1, sc2) => { const m = S.map, cl = cloudsFor(m), sw = 1200, cxw = S.view ? S.view.l + S.view.w / 2 : 0; let n = 0, bad = 0; for (const c of cl) { const ext = c.s * (1.5 + c.d * 3), a = cloudX(m, c, sw, cxw, sc1, ext), b = cloudX(m, c, sw, cxw, sc2, ext); const want = sw / 2 + (a - sw / 2) * sc2 / sc1, on = v => v >= -ext && v <= sw + ext; if (!on(a)) continue; n++; if ((on(want) || on(b)) && Math.abs(want - b) > 2) bad++; } return [n, bad]; }   /* (one that goes off the screen as you zoom may come round again far off it: only a jump you could see counts) */, ask: () => askConfirm('Another question', 'Something else asked first', 'OK', () => {}, { no: 'Not now' }), unl: () => unlimitedNow(), songs: () => GP.songN | 0, rides: elvRides, meters: () => S.b ? powMeters(S.b).map(q => q[0]).join('') : '', near: (x, y, r, k) => fx.filter(p => p.k === k && Math.hypot(p.x - x, p.y - y) < r).length, oth: () => [...others.values()].map(o => ({ n: o.name, x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), fx: o.fx | 0, jet: o.jet | 0, gold: o.fxs ? +o.fxs.e.G.toFixed(2) : 0, rib: o.fxs ? +o.fxs.e.L.toFixed(2) : 0, q: (o.fxq || []).length })) };   /* (v302 tests) */
+if (window.__d) { window.__d.tset = () => toggleSettings(); window.__d.tShop = on => toggleShop(on); window.__d.v303 = { trades: () => { const o = {}; for (const id of ['coins', 'gems']) { const it = SHOP.find(q => q.id === id); o[id] = { name: it.name, info: it.info, c: it.c, g: it.g, give: it.give, giveG: it.giveG }; } return o; }, sent: () => Object.keys(rlSent), relamp: () => LGT.lamps.clear(), lgt: () => ({ on: LGT.on, amb: LGT.amb, n: LGT.nTop, err: LGT.topErr || '' }), lampsIn: (cx, cy) => lampCell(cx, cy).length, lampsAt: (cx, cy) => lampCell(cx, cy), nightK: d => nightK(d), dayLook: d => { const k = skyAt(d); return [k[0], k[1], k[2], k[3], nightOf(d), nightK(d), ambAt(d)]; }, zoneBg: (id, nk) => zoneBg(THEMES.find(t => t.id === id), nk) }; }   /* (v303 tests) */
 if (window.__d) window.__d.pad = { GP, gin, det: () => detected, placing: () => placing, pull: () => pullNow(), shop: () => shopOpen, paused: () => paused, map: () => mmBigOn, mb, set: () => settings, top: () => topWin(), home: () => inHome, kbSel: KB_SEL, kbCan, kbNav, menuBox, OSK, CP, mouse, mAim, kbLast: () => kbLast, keysNow: () => keysNow(), mouseOn: () => mouseOn(), ctl: () => ctlWhat(), warn: () => inputWarnText(), closeAll: () => closeAllMenus(), pick: v => ctlPick(v), five: () => fiveWorth() * coinWorth(), lv: () => ctlLv(), lvIs: v => ctlIs(v), guide: f => showIntro(f), GD, nudge: () => ctlNudge(), shopSel: () => shopSel, backTop: () => { const t = topWin(); if (t) backStep(); return t; } };   /* (v286: for tests of the controller and the menu keys) */
 setNet(settings.mp ? 'offline' : 'solo');
 nameUI(); setInterval(nameUI, 20000);
@@ -16217,6 +16232,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [303, 'Lights at night, light by day', [['spark', 'Lights only at night: lamps, torches and fires glow steady. Some places are bright, others dark.'], ['eye', 'By day nothing is dark, the sky up high stays light, and morning fades in slowly from the night.'], ['users', 'At night your effects stay bright, animals curl up and sleep, and the birds go away.'], ['gem', 'The trades in the build menu say plainly what you pay and what you get.'], ['dev', 'Dev tools switches stay as set, with players on too. Trades: you pick what is paid and what is got.']]],
   [302, 'Lights in the dark', [['spark', 'Lanterns, torches, campfires and glowing mushrooms light up the night. Caves stay dark in the day.'], ['users', 'Everybody sees your boost, jetpack flames, tall jumps, springs and splashes, as you see them.'], ['up', 'Display, Over your ball: power-up timers as a ring round your ball, and the jump meter up there too.'], ['check', 'What you build or delete is the same on every device and for everybody, also after a bad connection.'], ['dev', 'Birthday gift: unlimited money all day and power-ups. A birthday can change once a month.']]],
   [301, 'Trails across the sky', [['map', 'Lots of open air again, crossed by trails. Most jumps on them are hard, and a miss is a long way down.'], ['check', 'A few safer paths with easy hops, mostly near the start. They do not go everywhere.'], ['gem', 'Bold trails lead to treasure islands. Some just stop, and some islands float alone: build to them.'], ['spark', 'If the game cannot start, it says why in plain words. The error itself is under Error details.']]],
   [300, 'Room to breathe', [['map', 'Room to breathe: most of a world has space between its platforms, and you can fall a long way.'], ['spark', 'Every part is its own mix: packed places, airy ones, open sky, wet places, and places full of islands.'], ['up', 'Every world leans its own way. Some spots you can only reach by building to them.'], ['check', 'Maps you saved keep the world they were saved on.']]],

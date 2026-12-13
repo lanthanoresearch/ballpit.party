@@ -61,7 +61,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 302;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 303;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1513,7 +1513,7 @@ const cleanHol = o => { const r = { on: !o || o.on === undefined || o.on ? 1 : 0
     for (const k of ['bf', 'af']) if (Number.isFinite(+v[k]) && v[k] !== undefined && v[k] !== null) q[k] = Math.max(0, Math.min(14, Math.floor(+v[k]))); if (v.dm === 'g' || v.dm === 'u') q.dm = v.dm; if (Number.isFinite(+v.dc) && v.dc !== undefined && v.dc !== null) q.dc = Math.max(0, Math.min(1e7, Math.floor(+v.dc))); if (Number.isFinite(+v.dg) && v.dg !== undefined && v.dg !== null) q.dg = Math.max(0, Math.min(1e6, Math.floor(+v.dg)));   { const ic = P.icName(v.ic); if (ic) q.ic = ic; }   /* (v282: its picture, when the owner chose one) */ /* (v280: days before and after, and what the day itself gives) */
     if (Object.keys(q).length) r.h[h.id] = q; } return r; };
 const cleanPub = o => { o = o || {}; const r = { ns: o.ns ? 1 : 0, ul: o.ul ? 1 : 0, pr: {}, off: idMap(o.off, 150), on: idMap(o.on, 20), nu: o.nu ? 1 : 0, nc: o.nc ? 1 : 0, npc: o.npc ? 1 : 0, nmg: o.nmg ? 1 : 0, ncp: o.ncp ? 1 : 0, pmg: o.pmg ? 1 : 0, tod: ['morning', 'midday', 'night'].indexOf(o.tod) >= 0 ? o.tod : 'live' }; let n = 0; const pr = o.pr;
-  if (pr && typeof pr === 'object' && !Array.isArray(pr)) for (const k in pr) { const v = pr[k]; if (n >= 150) break; if (!/^[a-z0-9]{1,12}$/i.test(k) || !Array.isArray(v)) continue; const c = Math.floor(+v[0]), g = Math.floor(+v[1]); if (!(c >= 0 && c <= 1e7) || !(g >= 0 && g <= 1e6)) continue; r.pr[k] = [c, g]; n++; }
+  if (pr && typeof pr === 'object' && !Array.isArray(pr)) for (const k in pr) { const v = pr[k]; if (n >= 150) break; if (!/^[a-z0-9]{1,12}$/i.test(k) || !Array.isArray(v)) continue; const c = Math.floor(+v[0]), g = Math.floor(+v[1]); if (!(c >= 0 && c <= 1e7) || !(g >= 0 && g <= 1e6)) continue; r.pr[k] = [c, g]; { const x = Math.floor(+v[2]); if ((k === 'coins' && x >= 1 && x <= 1e7) || (k === 'gems' && x >= 1 && x <= 1e6)) r.pr[k].push(x); } n++; }   /* (v303: the two trades carry what you get: coins for diamonds, diamonds for coins) */
   const w = o.wel || {}; r.wel = { on: w.on ? 1 : 0, ti: cleanText(w.ti, 40), tx: cleanText(w.tx, 400), ev: w.ev ? 1 : 0, n: Math.max(0, Math.floor(+w.n) || 0) };
   { const q = o.st && typeof o.st === 'object' ? o.st : {}, n = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.st = { pc: n(q.pc, 1e7), pg: n(q.pg, 1e6), vc: n(q.vc, 1e7), vg: n(q.vg, 1e6) }; }   /* (v280: what everybody starts a public game with, and a new private game) */
   r.hol = cleanHol(o.hol); r.den = P.denOf(o); r.pm = P.pmObj(o); r.jk = P.jkOf(o);   /* (what lies around the public map) */
