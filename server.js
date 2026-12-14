@@ -70,7 +70,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 304;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 305;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -930,6 +930,10 @@ const server = http.createServer(ubWeb((req, res) => {
       out.push({ id: r.id, priv: r.priv ? 1 : 0, games: (w.games || []).map(g => [g.k, g.x0, g.y0, g.x1, g.y1, g.tx, g.ty, g.b ? 1 : 0]), st: r.mg.map(s => s.k === 'soc' ? { st: s.st, L: s.L, R: s.R, ball: s.d ? [Math.round(s.d.x), Math.round(s.d.y), s.d.gone ? 1 : 0] : null } : { sc: [...s.sc], pz: s.pz, shots: s.shots.length, item: s.item, st: s.st, h: s.h, bars: [...s.bars], lv: [...s.lives] }) }); }
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
   }
+  if (TEST_HOOKS && url === '/__t/dc') {   /* (tests only, v305: every world's decorations as the server has them, any of them in the owner book (there should be none), and its bases) */
+    const out = []; for (const r of rooms.values()) { const B = bstate(r); if (!B) continue; const bk = owBook(B) || {}; out.push({ id: r.id, priv: r.priv ? 1 : 0, recs: B.misc.filter(x => x[0] === 'dc'), w: r.world && r.world.dcs ? [...r.world.dcs.values()] : [], book: Object.keys(bk).filter(k => k.indexOf('m:dc,') === 0).length, bases: B.misc.filter(x => x[0] === 'base') }); }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
+  }
   if (TEST_HOOKS && url === '/__t/bud') { testBud = +(req.url.split('n=')[1] || 0) || 0; res.writeHead(200); return res.end('{}'); }
   if (TEST_HOOKS && url === '/__t/sw') {   // (tests only: every gate, button, plate, coin taken and ground spring, as the server has them)
     const out = []; for (const r of rooms.values()) if (r.world) { const w = r.world, B = bstate(r); out.push({ id: r.id, priv: r.priv ? 1 : 0, n: r.players.size, doors: w.doors.map(d => [d.uid >>> 0, d.x, d.y, d.h, d.open ? 1 : 0, d.gone ? 1 : 0]), btns: w.btns.map(q => [q.x, q.y, q.on ? 1 : 0, Math.round((q.left || 0) * 10) / 10, q.gone ? 1 : 0]), plates: w.plates.map(q => [q.x, q.y, q.on ? 1 : 0, q.gone ? 1 : 0]), sspr: [...(w.sspr || [])].filter(i => w.grid[i] === 6), misc: B ? B.misc.length : 0, gates: B ? B.gates.length : 0, tk: takenList(r).map(e => e[0]) }); }
@@ -1034,6 +1038,7 @@ function srvMisc(w, q) {
   else if (k === 'elv') P.addElv(w, q);   // (v255: an elevator, the same way)
   else if (k === 'pwr') P.addPwr(w, q);
   else if (k === 'pad') P.addPad(w, [q[1], q[2], q[3]]);
+  else if (k === 'dc') P.addDeco(w, q);   /* (v305: a decoration: only to look at, kept so the world knows it is there) */
 }
 function srvGate(w, q) { P.addBuiltGate(w, q); }   // (a gate and its plate, or its red button)
 // where the finish is this round: each public map has up to 4 spots and a new one is drawn every round; a private world uses the one its host chose
@@ -1449,12 +1454,13 @@ const mgDevOf = (p, r) => !!(p.mgDev || p.admin || (p.pub && mods.perk[p.pub] &&
 function mgLockAdd(r, B) {   // (v243) the first change to a world's mini games: from now on it keeps the layout it has (a record everybody gets, saved with what was built)
   if (P.mgLockOf(B) >= 0) return; const e = ['mg', P.MG_LOCK, P.MG_LOCK, r.gk | 0, 0]; B.misc.push(e); broadcast(r, { t: 'pobj', g: e, o: 0 });
 }
-const okMisc = q => Array.isArray(q) && q.length === 5 && q[0] === 'mg' && q.slice(1).every(Number.isFinite) && (P.MGK[q[3]] || (q[1] === P.MG_LOCK && q[2] === P.MG_LOCK && q[3] >= 0 && q[3] <= 27)) ? ['mg', Math.round(q[1]), Math.round(q[2]), q[3] | 0, q[4] >>> 0]   // (v238: a mini game somebody built, with its builder's number)
+const okMisc = q => Array.isArray(q) && q.length === 4 && q[0] === 'dc' && q.slice(1).every(Number.isFinite) && P.dcOk(Math.round(q[3])) ? ['dc', Math.round(q[1]), Math.round(q[2]), Math.round(q[3])]   /* (v305: a decoration) */
+  : Array.isArray(q) && q.length === 5 && q[0] === 'mg' && q.slice(1).every(Number.isFinite) && (P.MGK[q[3]] || (q[1] === P.MG_LOCK && q[2] === P.MG_LOCK && q[3] >= 0 && q[3] <= 27)) ? ['mg', Math.round(q[1]), Math.round(q[2]), q[3] | 0, q[4] >>> 0]   // (v238: a mini game somebody built, with its builder's number)
   : Array.isArray(q) && q.length === 4 && q[0] === 'base' && q.slice(1).every(Number.isFinite) ? ['base', Math.round(q[1]), Math.round(q[2]), q[3] >>> 0]   // (a base, with its owner's number: it must come with the world, or nobody but the host would see it)
   : Array.isArray(q) && q.length === 5 && q[0] === 'rope' && q.slice(1).every(Number.isFinite) ? ['rope', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])]
   : Array.isArray(q) && (q.length === 6 || q.length === 8) && q[0] === 'elv' && q.slice(1).every(Number.isFinite) ? q.map((v, i) => i ? Math.round(v) : v)   // (v255: an elevator: its column, the ledge's row, the ground's row, then where its one or two buttons are)
   : (Array.isArray(q) && q.length === 4 && (q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || q[0] === 'tl' || q[0] === 'pwr') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pwr' ? (q[3] === 3 ? 3 : q[3] === 2 ? 2 : q[3] ? 1 : 0) : Math.round(q[3])] : Array.isArray(q) && q.length === 4 && (q[0] === 'see' || q[0] === 'pad') && q.slice(1).every(Number.isFinite) ? [q[0], Math.round(q[1]), Math.round(q[2]), q[0] === 'pad' && Math.abs(q[3]) >= 2 ? (q[3] < 0 ? -2 : 2) /* (v290: a super floor booster stays one: it was kept as a normal one) */ : q[3] < 0 ? -1 : q[3] > 0 ? 1 : 0] : (Array.isArray(q) && (q.length === 5 || q.length === 6) && q[0] === 'por' && q.slice(1).every(Number.isFinite) ? ['por', Math.round(q[1]), Math.round(q[2]), Math.round(q[3]), Math.round(q[4])].concat(q.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(q[5])))] : []) : null));
-const okDel = q => (Array.isArray(q) && (((q[0] === 'b' || q[0] === 's' || q[0] === 'g' || q[0] === 'r' || q[0] === 'e') && q.length === 2 && Number.isFinite(q[1]) && q[1] >= 0 && q[1] < 4294967296) || ((q[0] === 'pad' || q[0] === 'por' || q[0] === 'c' || q[0] === 'base' || q[0] === 'pwr' || q[0] === 'mg') && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2]))) ? (q.length === 2 ? [q[0], Math.round(q[1])] : [q[0], Math.round(q[1]), Math.round(q[2])]) : null);   // something removed with the delete tool
+const okDel = q => (Array.isArray(q) && (((q[0] === 'b' || q[0] === 's' || q[0] === 'g' || q[0] === 'r' || q[0] === 'e') && q.length === 2 && Number.isFinite(q[1]) && q[1] >= 0 && q[1] < 4294967296) || ((q[0] === 'pad' || q[0] === 'por' || q[0] === 'c' || q[0] === 'base' || q[0] === 'pwr' || q[0] === 'mg' || q[0] === 'dc') && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2]))) ? (q.length === 2 ? [q[0], Math.round(q[1])] : [q[0], Math.round(q[1]), Math.round(q[2])]) : null);   // something removed with the delete tool
 const okCp = q => (Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) ? [Math.round(q[0]), Math.round(q[1])] : null);
 function send(p, obj) { if (p.ws.readyState === 1) p.ws.send(JSON.stringify(obj)); }
 function bcastFrom(room, from, obj) {   // something said by one player: to everyone else in the world, except anyone who blocked them (or whom they blocked)
@@ -2308,7 +2314,7 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'pobj') {   // a teeter-totter or a floor booster, built in a friend's world
       try { if (p.room) ocNote(p.room, p); } catch (x) {}   /* (v273: the builder's colours, for what they build) */
       if (noBuild(p)) { buildNo(p); return; }   // (an admin stopped this player building)
-      const r = p.room; if (!bstate(p.room) || !Array.isArray(m.g) || !((m.g.length === 5 && m.g[0] === 'mg') || (m.g.length === 4 && (m.g[0] === 'base' || m.g[0] === 'see' || m.g[0] === 'pad' || m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl' || m.g[0] === 'pwr')) || ((m.g.length === 6 || m.g.length === 8) && m.g[0] === 'elv') || (m.g.length === 5 && (m.g[0] === 'por' || m.g[0] === 'rope')) || (m.g.length === 6 && m.g[0] === 'por')) || !m.g.slice(1).every(Number.isFinite) || bstate(r).misc.length >= ROOM_MISC || ((m.g[0] === 'see' || m.g[0] === 'por' || m.g[0] === 'rope') && bstate(r).misc.filter(q => q[0] === m.g[0]).length >= 80) || (m.g[0] === 'rope' && !P.ropeOk(roomWorld(r), m.g)) || (m.g[0] === 'elv' && bstate(r).misc.filter(q => q[0] === 'elv').length >= 40)) return;
+      const r = p.room; if (!bstate(p.room) || !Array.isArray(m.g) || !((m.g.length === 5 && m.g[0] === 'mg') || (m.g.length === 4 && (m.g[0] === 'base' || m.g[0] === 'see' || m.g[0] === 'pad' || m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl' || m.g[0] === 'pwr' || m.g[0] === 'dc')) || ((m.g.length === 6 || m.g.length === 8) && m.g[0] === 'elv') || (m.g.length === 5 && (m.g[0] === 'por' || m.g[0] === 'rope')) || (m.g.length === 6 && m.g[0] === 'por')) || !m.g.slice(1).every(Number.isFinite) || bstate(r).misc.length >= ROOM_MISC || ((m.g[0] === 'see' || m.g[0] === 'por' || m.g[0] === 'rope') && bstate(r).misc.filter(q => q[0] === m.g[0]).length >= 80) || (m.g[0] === 'rope' && !P.ropeOk(roomWorld(r), m.g)) || (m.g[0] === 'elv' && bstate(r).misc.filter(q => q[0] === 'elv').length >= 40)) return;
       if (!addOk(p)) return;
       if (m.g[0] === 'mg') {   // (v238) a mini game: one of each kind for each player, on wide flat ground with room above, nothing in the way
         const B = bstate(r), w = roomWorld(r), k = Math.round(m.g[3]), e = ['mg', Math.round(m.g[1]), Math.round(m.g[2]), k, p.otag >>> 0];
@@ -2335,6 +2341,15 @@ wss.on('connection', (ws, req) => {
         if (g0 && r.bots && r.bots.length && (g0[2] === 1 || g0[2] === 3)) roomCtx(r).builds.push({ x: g0[0], y: g0[1] });
         return;
       }
+      if (m.g[0] === 'dc') {   /* (v305) a decoration: nobody's (not in the owner book, never counted against anybody), only to look at. Where it can stand, as on every device; one to a block */
+        const B = bstate(r), w = roomWorld(r), e = ['dc', Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])], T = P.TS, up = P.dcHang(e[3]) ? 0 : -1, cx = (e[1] + 0.5) * T, cy = (e[2] + up + 0.5) * T;
+        const old = B.misc.findIndex(x => x[0] === 'dc' && x[1] === e[1] && x[2] === e[2]);   /* (one there already: refused while it can still be seen; one whose ground is gone is replaced) */
+        const bad = !w || !P.dcOk(e[3]) || !P.dcStand(w, e[1], e[2], e[3]) || P.zoneP(P.zmap(w), cx, cy, 0, p.otag >>> 0) || P.dcInGame(w, e[1], e[2]) || bLock(w, cx, cy, p.otag)
+          || (old >= 0 && P.dcStand(w, e[1], e[2], B.misc[old][3])) || (old < 0 && (B.misc.length >= ROOM_MISC || B.misc.reduce((n, x) => n + (x[0] === 'dc' ? 1 : 0), 0) >= P.DC_MAX));
+        if (bad) { resyncSoon(p); return; }
+        if (old >= 0) B.misc.splice(old, 1);
+        owDiff(B, () => P.addCancel(B, 'dc', e[1], e[2])); B.misc.push(e); worldAdd.misc(r, e); broadcast(r, { t: 'pobj', g: e }, p); worldsDirty = true; return;
+      }
       const e = m.g[0] === 'elv' ? m.g.map((v, i) => i ? Math.round(v) : v) : m.g[0] === 'pwr' ? ['pwr', Math.round(m.g[1]), Math.round(m.g[2]), m.g[3] === 3 ? 3 : m.g[3] === 2 ? 2 : m.g[3] ? 1 : 0] : (m.g[0] === 'bnc' || m.g[0] === 'spr' || m.g[0] === 'sspr' || m.g[0] === 'lav' || m.g[0] === 'tl') ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])] : m.g[0] === 'por' || m.g[0] === 'rope' ? [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3]), Math.round(m.g[4])].concat(m.g[0] === 'por' && m.g.length === 6 ? [Math.max(0, Math.min(1073741823, Math.round(m.g[5])))] : []) : [m.g[0], Math.round(m.g[1]), Math.round(m.g[2]), m.g[0] === 'pad' && Math.abs(m.g[3]) >= 2 ? (m.g[3] < 0 ? -2 : 2) /* (v290: a super floor booster stays one) */ : m.g[3] < 0 ? -1 : m.g[3] > 0 ? 1 : 0];
       if (e[0] === 'elv') { const ww = roomWorld(r), why = !ww ? 'room' : !miscOkZ(ww, e) ? 'zone' : P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) ? 'base' : P.recInGames(ww, 'm', e) ? 'game' : !P.elvOk(ww, e, false, true) ? 'room' : ''; if (why) send(p, { t: 'elvno', why }); }   // (v256: a refused elevator: the builder is told why and gets it back)
       if (e[0] === 'elv' && (!roomWorld(r) || !P.elvOk(roomWorld(r), e, false, true) /* (v290: a crate or a spring pushed into its shaft while its buttons were being placed does not turn it away) */ || !miscOkZ(roomWorld(r), e) || P.elvBtnsOf(e).some(B => bLock(r.world, (B[0] + 0.5) * P.TS, B[1] * P.TS, p.otag)) || bLock(r.world, (e[1] + 1) * P.TS, e[2] * P.TS, p.otag) || P.recInGames(roomWorld(r), 'm', e))) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (v255: an elevator only where it really fits, as the server sees the world: if not, that device gets the world as it really is)
@@ -2342,16 +2357,15 @@ wss.on('connection', (ws, req) => {
       if (e[0] === 'base') { e[3] = p.otag >>> 0 || 0; }   // (a base is always the builder's own)
       if (e[0] === 'base' && (!p.otag || bstate(r).misc.some(x => x[0] === 'base' && (x[3] >>> 0) === (e[3] >>> 0)))) return;
       if (e[0] === 'base' && roomWorld(r)) {   // on dirt or ice, and nothing of anybody else's in the circle (it is not a clearing tool)
-        const w = r.world, B = bstate(r), mo = r.mown || new Map(), hostT = r.priv && r.priv.hostTag;
-        const mine = (k, q) => { if (q.mm) return false; if (k === 'b') return !q.brec ? false : (q.ownTag === undefined ? true : (q.ownTag >>> 0) === (p.otag >>> 0));
-          if (k === 'por' || k === 'r') {   // (a portal or a rope bridge: either end in the circle counts, and it has to be theirs: exactly what their device checks)
-            if (r.priv && hostT !== undefined && (hostT >>> 0) === (p.otag >>> 0)) return true;
-            const TS = P.TS, rec = B.misc.find(x => k === 'por' ? x[0] === 'por' && (x[1] + 1) * TS === q.a.x && x[2] * TS === q.a.y && (x[3] + 1) * TS === q.b.x && x[4] * TS === q.b.y : x[0] === 'rope' && Math.abs((P.ropeQ(x)[0] + 1) * TS - q.ax) < 1 && Math.abs(P.ropeQ(x)[1] * TS - q.ay) < 1);
-            if (!rec) return true; const rd = P.bookReader(owBook(B)); let t; for (const x of B.misc) { const u = rd('m', x); if (x === rec) { t = u; break; } }
-            return t === undefined ? true : (t >>> 0) === (p.otag >>> 0);
-          }
-          const key = k === 'c' ? 'c,' + q[0] + ',' + q[1] : k === 'e' ? 'elv,' + q.q[0] + ',' + q.q[1] : null; const t = key ? mo.get(key) : undefined; return t === undefined ? true : (t >>> 0) === (p.otag >>> 0); };
-        const why = !P.baseGround(w, e[1], e[2]) ? 'ground' : P.baseClear(w, e[1], e[2], mine, B.cps);
+        /* (v305) whose each thing in the circle is, from the owner book, for every kind of built thing (it used to know only crates, portals, rope bridges, flags and
+           elevators, and the last two only until a restart: anybody's gate, teeter-totter, floor booster or ground spring counted as yours). The map's own things
+           are nobody's but the map's: they keep a base out too. Decorations are nobody's and never count. In your own private game everything built is yours */
+        const w = r.world, B = bstate(r), hostT = r.priv && r.priv.hostTag, me = p.otag >>> 0, own = new Map(), rd = P.bookReader(owBook(B));
+        for (const n in P.BOOK_K) for (const q of (B[n] || [])) { if (!Array.isArray(q)) continue; const t = rd(P.BOOK_K[n], q); if (t !== undefined) own.set(q, t >>> 0); }
+        const hostMine = !!(r.priv && hostT !== undefined && (hostT >>> 0) === me);
+        const mine = (k, q) => { if (q.mm || (k === 'b' && !q.brec)) return false; if (k === 'spr' && !P.builtRecOf('spr', q, B)) return true;   /* (the map's own ground springs are part of its ground) */
+          if (hostMine) return true; const rec = P.builtRecOf(k, q, B); if (!rec) return false; let t = own.get(rec); if (t === undefined && k === 'b' && q.ownTag !== undefined) t = q.ownTag >>> 0; return t !== undefined && t === me; };
+        const why = !P.baseGround(w, e[1], e[2]) ? 'ground' : P.baseClear(w, e[1], e[2], mine, B.cps, B.misc);
         if (why) { send(p, { t: 'baseno', why }); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }
       }
       if (e[0] === 'pwr' && roomWorld(r) && (P.zoneP(r.world, (e[1] + 0.5) * P.TS, (e[2] + 0.5) * P.TS, 0) || (r.world.pwrs || []).some(q => !q.gone && Math.abs(q.tx - e[1]) < 2 && Math.abs(q.ty - e[2]) < 2))) return;   // (a power-up: not in the circles at the start or the finish, not on top of another)
@@ -2489,6 +2503,7 @@ wss.on('connection', (ws, req) => {
         if (i >= 0) { owDel(B, 'p', B.props[i], d.ownTag); B.props.splice(i, 1); d.brec = null; worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p); giveBack(r, d, p); return; }
       }
       if (P.coordDel(q) && owDiff(B, () => P.delCancel(B, q))) { worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p); worldsDirty = true; return; }   // (a built portal, booster or flag: simply off the list, so the same spot can be built on and deleted again)
+      if (q[0] === 'dc') { resyncSoon(p); return; }   /* (v305: a decoration that is not there: nothing to note, the map has none of its own) */
       if (B.dels.length >= ROOM_DELS) { resyncSoon(p); return; }
       if (B.dels.some(e => e.length === q.length && e.every((v, i) => v === q[i]))) return;
       B.dels.push(q); owAdd(B, 'd', q, p.otag >>> 0); worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p);

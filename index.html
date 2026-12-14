@@ -1424,7 +1424,7 @@ label:has(#setBotMark),label:has(#setBotMsg),label:has(#setBotChat),label:has(#s
 #lvSeedBar.lvcol{display:none!important}
 #btnInviteF{display:none!important}
 /* (v270) the main menu's four buttons, two by two; Resume is blue in a private game */
-#home .hbtns{display:grid;grid-template-columns:1fr 1fr}#home .hbtns .btn{min-width:0}.pcard #pResume.priv{background:#4f6fd0}
+#home .hbtns{display:grid;grid-template-columns:1fr 1fr}#home .hbtns .btn{min-width:0}#homeInstall.hide+#homeLeave{grid-column:1/-1}.pcard #pResume.priv{background:#4f6fd0}
 /* (v270) the picker's unique maps: their own colour, and the three kinds as rows that start a new one */
 #lvGrid [data-sec="uniq"]{--sc:#5fd6c9;--scb:rgba(95,214,201,.14)}
   /* (v272) the map picked, above the list */
@@ -1687,6 +1687,24 @@ button.ubrow{cursor:pointer}button.ubrow:hover,button.ubrow:focus-visible{backgr
 #ssUse .ubsec{margin:12px 0 14px}#ssUse .ubrow{grid-template-columns:96px minmax(0,1fr) 42px}#ssUse .ubprow{grid-template-columns:minmax(0,130px) minmax(0,1fr) 0}
 @media (max-width:520px){.ubrow{grid-template-columns:84px minmax(0,1fr) 40px;font-size:13px;padding:6px 7px}#ssUse .ubrow{grid-template-columns:78px minmax(0,1fr) 38px}.ubprow,#ssUse .ubprow{grid-template-columns:minmax(0,1fr) 0 0}.ubprow .ubdim{grid-column:1 / 4}.ubparts{grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px}.ubcard{height:calc(100dvh - 12px)}}
 @media (max-width:360px){.ubparts{grid-template-columns:1fr}}
+/* v305: the card that flips to the build shortcut you went to with next or previous (a controller's buttons, or the keyboard's), with the one before and after it */
+#scFlip{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:60;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .4s}
+#scFlip.hide{display:none}#scFlip.fade{opacity:0}
+#scFlip .sfrow{display:flex;align-items:center;gap:10px;perspective:640px}
+#scFlip .sfc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;background:rgba(30,26,48,.93);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 16px rgba(0,0,0,.45);color:#fff;text-align:center;box-sizing:border-box}
+#scFlip .sfc.mid{width:120px;height:112px;padding:6px}
+#scFlip .sfc.side{width:70px;height:72px;padding:4px;opacity:.55;transform:scale(.92);animation:sfSide .34s ease-out}
+#scFlip .sfi svg{width:52px;height:52px;display:block}#scFlip .sfc.side .sfi svg{width:32px;height:32px}
+#scFlip .sfc b{font-size:15px;line-height:1.1;font-weight:normal}#scFlip .sfc small{font-size:12px;opacity:.8;line-height:1.1}
+#scFlip .sfc.side b{font-size:11px}#scFlip .sfc.side small{display:none}
+#scFlip .sfc.cant{border-color:#ff7a6a}
+#scFlip .sfc.inr{animation:sfInR .36s cubic-bezier(.2,.8,.3,1)}#scFlip .sfc.inl{animation:sfInL .36s cubic-bezier(.2,.8,.3,1)}
+@keyframes sfInR{from{transform:rotateY(-88deg) translateX(50px);opacity:.15}to{transform:none;opacity:1}}
+@keyframes sfInL{from{transform:rotateY(88deg) translateX(-50px);opacity:.15}to{transform:none;opacity:1}}
+@keyframes sfSide{from{opacity:0}to{opacity:.55}}
+#scFlip .sfn{font-size:13px;color:#fff;background:rgba(0,0,0,.5);padding:2px 10px;border-radius:10px}
+#scFlip .sfdots{display:flex;gap:6px}#scFlip .sfdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}#scFlip .sfdots i.on{background:#ffd23d}
+.sckbnote{margin:2px 0 8px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -1700,7 +1718,7 @@ button.ubrow{cursor:pointer}button.ubrow:hover,button.ubrow:focus-visible{backgr
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 304; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 305; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -1889,10 +1907,12 @@ button.ubrow{cursor:pointer}button.ubrow:hover,button.ubrow:focus-visible{backgr
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1.500A3.500 3.500 0 0 0 7.500 11M17 6h3v1.500A3.500 3.500 0 0 1 16.500 11M12 14v4M8 21h8M9 18h6"/></symbol>
 <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><circle cx="8.500" cy="8.500" r="1.300" fill="currentColor"/><circle cx="15.500" cy="8.500" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="8.500" cy="15.500" r="1.300" fill="currentColor"/><circle cx="15.500" cy="15.500" r="1.300" fill="currentColor"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M18 4.500v15L5 12z" fill="currentColor" stroke-width="2.600"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="3.2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12.500 7.500L7 19.500z"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1.200-4.400L16.400 4.400a1.800 1.800 0 0 1 2.600 0l.6.6a1.800 1.800 0 0 1 0 2.600L8.400 18.800z M14.500 6.300l3.200 3.200"/></symbol><symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7V5zM18 5v14"/></symbol>
 <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M13 4H5v16h8M10 12h10M16 8l4 4-4 4"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.500 20c0-3.600 3-5.500 6.500-5.500s6.500 1.900 6.500 5.500M16 5a3.300 3.300 0 0 1 0 6.200M18 14.800c2.200.6 3.700 2.200 3.700 5.200"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 </defs></svg>
 <canvas id="cv"></canvas>
+<div id="scFlip" class="hide" aria-live="polite"><div class="sfrow"></div><div class="sfn"></div><div class="sfdots"></div></div>
 <div id="gest" class="hide"></div>
 <div id="dflash"></div>
 
@@ -2205,6 +2225,8 @@ button.ubrow{cursor:pointer}button.ubrow:hover,button.ubrow:focus-visible{backgr
       <label class="sw2 ic2"><span class="ti"><span data-ic="check"></span><span><b>Hold to keep building</b><small>Hold Place or Delete and it keeps going as you move</small></span></span><input type="checkbox" id="setHold"><i></i></label>
       <div class="dep sub" data-dep="scOn"><div>
         <div class="row scnrow"><span class="lbl"><span data-ic="bolt"></span>&nbsp;How many</span><div class="scnsel" id="scNSel" aria-label="How many build shortcuts"></div></div>
+        <div class="row scnrow"><span class="lbl"><span data-ic="key"></span>&nbsp;Keyboard</span><div class="scnsel" id="scKbSel" aria-label="Build shortcuts on the keyboard"></div></div>
+        <div class="small dim sckbnote" id="scKbNote"></div>
       </div></div>
       <div class="dep" data-dep="touch"><div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Build button with my controls</b><small>A second + button next to your other buttons. Move it with "Move buttons"</small></span></span><input type="checkbox" id="setShopBtn"><i></i></label>
@@ -2651,7 +2673,7 @@ button.ubrow{cursor:pointer}button.ubrow:hover,button.ubrow:focus-visible{backgr
       <button id="homePlay" class="hplay" type="button">Play</button>
       <div id="homeFg" class="hide" aria-live="polite"><div class="fgh"><span data-ic="lock"></span> Friends' private games</div><div id="homeFgList"></div></div>
       <div class="hbtns"><button class="btn" id="homeLook" type="button"><span data-ic="user"></span>Customize</button><button class="btn" id="homeFriends" type="button"><span data-ic="users"></span>Friends<span class="hbadge hide" id="homeFrN"></span></button><button class="btn" id="homeAch" type="button"><span data-ic="trophy"></span>Achievements</button><button class="btn" id="homeWn" type="button"><span data-ic="spark"></span>What's new</button><button class="btn hide" id="homeGoOn" type="button"><span data-ic="globe"></span>Go online</button></div>
-      <div class="hbtns"><button class="btn hide" id="homeInstall" type="button"><span data-ic="install"></span>Install the app</button></div>
+      <div class="hbtns"><button class="btn hide" id="homeInstall" type="button"><span data-ic="install"></span>Install the app</button><button class="btn" id="homeLeave" type="button"><span data-ic="exit"></span>Leave</button></div>
     </div>
     <div class="small dim" id="homeOnline"></div>
     <div class="hcredit" id="homeCredit">A game by <b>LanTHANZero</b></div>
@@ -3086,8 +3108,8 @@ button.ubrow{cursor:pointer}button.ubrow:hover,button.ubrow:focus-visible{backgr
   window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=304"></script>
-<script src="physics.js?v=304"></script>
+<script src="maps.js?v=305"></script>
+<script src="physics.js?v=305"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3126,17 +3148,17 @@ function fillIcons(root) {
 fillIcons();
 
 /* ================= settings (saved in this browser, restored exactly on return) ================= */
-const OPT_KEYS = ['mback', 'sc1', 'sc2', 'sc3', 'sc4', 'sc5'];   // (these may be left with no key at all)
+const OPT_KEYS = ['mback', 'sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'scprev', 'scnext'];   // (these may be left with no key at all)
 function defMKeys() { return { mup: ['ArrowUp', 'KeyW'], mdown: ['ArrowDown', 'KeyS'], mleft: ['ArrowLeft', 'KeyA'], mright: ['ArrowRight', 'KeyD'], mok: ['Enter', 'Space'], mback: ['Backspace'], tprev: ['KeyQ'], tnext: ['KeyE', 'Tab'], msc: ['KeyX'] }; }   /* (v286: msc puts what is lit in the build menu on a shortcut) */
 /* (v286) a controller: which button does what. The numbers are the buttons of the standard layout: 0 the bottom one of the four, 1 the right one, 2 the left one, 3 the top one, 4 and 5 the shoulders,
    6 and 7 the triggers, 8 and 9 the two small ones in the middle, 10 and 11 pressing the sticks, 12 to 15 the D-pad up, down, left, right. 100 to 103 are a D-pad that an unusual controller
    reports some other way, 110 and up its other axes. `ax` is where the sticks are ([axis, 1 or -1] for left stick across, left stick down, right stick across, right stick down), or null for the usual */
 function defPadB(raw) { const U = raw ? 100 : 12, D = raw ? 101 : 13, L = raw ? 102 : 14, Rt = raw ? 103 : 15; return { left: [L], right: [Rt], jump: [0], boost: [2, 7], power: [6], build: [3], scprev: [4], scnext: [5], mnext: [], mprev: [], chat: [11], info: [U], down: [D], map: [8], pause: [9], back: [10], place: [7], pcancel: [1], mup: [U], mdown: [D], mleft: [L], mright: [Rt], mok: [0], mback: [1], tprev: [4], tnext: [5], msc: [2] }; }
 function defPad() { return { dead: 0.25, rumble: true, hints: true, zoom: true, swap: false, upJump: false, names: 'auto', std: { b: defPadB(false), ax: null }, raw: { b: defPadB(true), ax: null } }; }
-function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['KeyX', 'ShiftLeft', 'ShiftRight'], power: ['KeyZ', 'KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], info: ['KeyI'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'] }; }
+function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['KeyX', 'ShiftLeft', 'ShiftRight'], power: ['KeyZ', 'KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], scprev: ['Comma', 'BracketLeft'], scnext: ['Period', 'BracketRight'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], info: ['KeyI'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'] }; }
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
-    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
+    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
     minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
@@ -3228,6 +3250,7 @@ function normalize() {
   settings.boost = true; settings.powerJump = true;   // (boost and the power jump are part of the game: always on. How you trigger them is still up to you)
   if (settings.boostBtn && settings.boostPull) settings.boostPull = false;   // (one way to boost by hand, not both)
   if (['off', 'hold', 'holdr', 'follow'].indexOf(settings.mouseMove) < 0) settings.mouseMove = 'off';
+  if (settings.scKb !== 'ring' && settings.scKb !== 'np') settings.scKb = 'ring';   /* (v305: the build key opens the shortcuts round your ball, or two keys go through them) */
   /* (v287) the mouse beside the keyboard: null = never chosen (it counts as off, and "Auto-detect" asks once), true, false. Anybody who had picked a way to move with the mouse was using it */
   if (settings.kbMouse !== true && settings.kbMouse !== false) settings.kbMouse = settings.mouseMove !== 'off' ? true : null;
   settings.msAim = settings.msAim !== false; settings.msPlace = settings.msPlace !== false; settings.kbHints = settings.kbHints !== false;
@@ -3959,14 +3982,13 @@ function loadMap(slot, next) {
   if (S.guest && party.priv) applyPartyProps(party.priv);
   else if (S.pendingBuild && S.pendingBuild.slot === slot) pubSync(S.pendingBuild.b);
   S.pendingBuild = null;
-  baseStart();
   S.started = false; S.finished = false; S.done = false; S.mode = 'play'; S.crown = false; S.away = false; S.dead = 0;
   if (S.myFin && S.myFin.slot === slot && online && !party) { S.crown = S.myFin.r; S.done = true; }   // (you finished this round before leaving and coming back: your crown is still yours)   // (done: you have finished this round. It stays that way until the next map, even if you fall and start again)
   if (S.crownSlot !== slot) others.forEach(o => { o.crown = false; }); S.crownSlot = slot;   // (crowns only go when the map changes; coming back to the same round keeps everybody's)
   bots.length = 0; botNextSpawn = rnd(1, 4); fx.length = 0;
   S.deathPos = null;
   try { const d = JSON.parse(localStorage.getItem('ballrun4_death') || 'null'); if (d && d.idx === m.idx) S.deathPos = { x: d.x, y: d.y }; } catch (e) {}
-  respawn(true);
+  respawn(true, false, true);   /* (v305: coming into a map you always start at its start; a fall or a restart after that takes you to your base) */
   S.camx = S.b.x; S.camy = S.b.y;
   $('finishbanner').classList.add('hide');
   $('fade').classList.remove('on');
@@ -3989,13 +4011,11 @@ function cpSpot(cp) {   // a checkpoint can have things built around it: if its 
   }
   return [bx, by - 7 * TS];
 }
-/* (v282) coming into a world where you already have a base: that is where you start (only while you still stand at the map's own start and have not moved) */
-function baseStart() { try { const m = S.map, b = S.b; if (!b || !m || !m.start || S.started || S.dead > 0 || S.mode !== 'play') return; if (Math.abs(b.x - m.start[0]) > 130 || Math.abs(b.y - m.start[1]) > 130) return; if (myBase()) respawn(true, false); } catch (e) {} }
-function respawn(quiet, useCp) {
+function respawn(quiet, useCp, atStart) {   /* (atStart, v305: the map's own start whatever you have built: when you come into a map) */
   const m = S.map, cp = useCp && S.cpArmed >= 0 && m.checkpoints ? m.checkpoints[S.cpArmed] : null;
   // a flag works for one fall or reset: it brings you back once, then goes grey until you touch a different flag
   const cs = cp ? cpSpot(cp) : null;
-  let bs = null; if (!cp) { try { bs = myBase(); } catch (e) {} }   /* (v282) your base, once you have built one, is where you start again: after a fall and when you restart. A checkpoint flag you touched still comes first, once, as always. Delete the base and it is the map's own start again */
+  let bs = null; if (!cp && !atStart) { try { bs = myBase(); } catch (e) {} }   /* (v282) your base, once you have built one, is where you start again: after a fall and when you restart. A checkpoint flag you touched still comes first, once, as always. Delete the base and it is the map's own start again */
   S.b = cp ? P.newBody(cs[0], cs[1]) : bs ? P.newBody(bs.cx, bs.cy) : P.newBody(m.start[0], m.start[1]);   // the community spawn point is exactly the same for everyone
   if (cp) { S.cpFlash = 1; notice('Back at your checkpoint', ''); }
   if (cp) { S.cpUsed = S.cpArmed; S.cpArmed = -1; }   // a flag works once: after you come back to it, it goes grey until you touch a different one
@@ -4846,7 +4866,7 @@ const porCols = p => p && p.rgb >= 0 ? [hexOf(p.rgb), hexOf(p.rgb)] : (PORC[(p &
 const myPorSlot = () => { const used = new Set((S.own && S.own.porC) || []); let c = 0; while (used.has(c) && c < 63) c++; return c; };   // (which of your pairs this is: the first free one)
 const myPorHex = c => (c % 2 === 0 ? settings.color : settings.color2) || '#ffd23d';   // your first pair in your main colour, your second in your second colour, and so on, taking turns
 const porCode = c => 4 + c + 64 * (parseInt(String(myPorHex(c)).slice(1), 16) || 0);
-const validMisc = q => Array.isArray(q) && ((q[0] === 'mg' && q.length === 5 && q.slice(1).every(Number.isFinite) && (!!P.MGK[q[3]] || (q[1] === P.MG_LOCK && q[2] === P.MG_LOCK && q[3] >= 0 && q[3] <= 27))) || (q[0] === 'base' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q[0] === 'pwr' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q.length >= 4 && (q[0] === 'see' || q[0] === 'pad' || q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || (q[0] === 'tl' && (q[3] === -1 || q[3] === 0 || q[3] === 1 || q[3] === 2 || q[3] === 3 || q[3] === 5 || q[3] === 7))) && q.slice(1, 4).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[1] + 1, q[2])) || (q.length >= 5 && (q[0] === 'por' || q[0] === 'rope') && q.slice(1, 5).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[3], q[4])) || (q[0] === 'elv' && (q.length === 6 || q.length === 8) && q.slice(1).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[1], q[3] - 1)));   // (v255: an elevator: not in the start or the finish zone at its top or its bottom)
+const validMisc = q => Array.isArray(q) && ((q[0] === 'dc' && q.length === 4 && q.slice(1).every(Number.isFinite) && P.dcOk(q[3])) /* (v305: a decoration) */ || (q[0] === 'mg' && q.length === 5 && q.slice(1).every(Number.isFinite) && (!!P.MGK[q[3]] || (q[1] === P.MG_LOCK && q[2] === P.MG_LOCK && q[3] >= 0 && q[3] <= 27))) || (q[0] === 'base' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q[0] === 'pwr' && q.length >= 4 && q.slice(1, 4).every(Number.isFinite)) || (q.length >= 4 && (q[0] === 'see' || q[0] === 'pad' || q[0] === 'bnc' || q[0] === 'spr' || q[0] === 'sspr' || q[0] === 'lav' || (q[0] === 'tl' && (q[3] === -1 || q[3] === 0 || q[3] === 1 || q[3] === 2 || q[3] === 3 || q[3] === 5 || q[3] === 7))) && q.slice(1, 4).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[1] + 1, q[2])) || (q.length >= 5 && (q[0] === 'por' || q[0] === 'rope') && q.slice(1, 5).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[3], q[4])) || (q[0] === 'elv' && (q.length === 6 || q.length === 8) && q.slice(1).every(Number.isFinite) && !mapTile(q[1], q[2]) && !mapTile(q[1], q[3] - 1)));   // (v255: an elevator: not in the start or the finish zone at its top or its bottom)
 function setBouncePad(w, tx, r, n, sup) { P.setPad(w, tx, r, n, sup); }
 function stepDrops(w, dt) {   // a ground spring set down over open air falls until it lands, then sits in the ground for good
   for (let i = w.drops.length - 1; i >= 0; i--) {
@@ -4900,9 +4920,10 @@ function addMisc(w, q, anim) {   // ['see', column, ground row, 0]: a teeter-tot
   else if (q[0] === 'rope') P.addRope(w, q);
   else if (q[0] === 'elv') { P.addElv(w, q); if (anim) { const x = (q[1] + 1) * TS; burst(x, q[3] * TS - 6, ['#ffd23d', '#9aa3b5', '#fff'], 14, 180, 120); } }   // (v255)
   else if (q[0] === 'mg') return;   // (v238: a mini game: the world takes it on when the lists are looked at again, see mgSync)
+  else if (q[0] === 'dc') { P.addDeco(w, q); if (anim && w === S.world) try { decoPop(q); } catch (e) {} }   /* (v305: a decoration: drawn by drawDecor, nothing else) */
   else P.addPad(w, [q[1], q[2], q[3]]);
 }
-const validDel = q => Array.isArray(q) && ((['b', 's', 'g', 'r', 'e'].includes(q[0]) && q.length === 2 && Number.isFinite(q[1])) || (['pad', 'por', 'c', 'base', 'pwr', 'mg'].includes(q[0]) && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2])));
+const validDel = q => Array.isArray(q) && ((['b', 's', 'g', 'r', 'e'].includes(q[0]) && q.length === 2 && Number.isFinite(q[1])) || (['pad', 'por', 'c', 'base', 'pwr', 'mg', 'dc'].includes(q[0]) && q.length === 3 && Number.isFinite(q[1]) && Number.isFinite(q[2])));
 function applyDelRec(q, anim) {   // something deleted (by you or anyone in this world): gone for good
   if (!validDel(q) || !S.world) return false;
   const w = S.world; let x = null, y = null;
@@ -4963,11 +4984,13 @@ function ownTally() {   // how many of each item you have built in this world (o
   L.cps.forEach(q => { if (mine(q)) add('flag'); }); L.dels.forEach(q => { if (mine(q)) add('dig'); });
   tallyK = k; tallyV = o; return o;
 }
-function addBook(k, x, y) { if (k !== 'por' && k !== 'pad' && k !== 'c' && k !== 'base' && k !== 'pwr') return; P.addCancel({ dels: S.dels }, k, x, y); if (S.pubKeys) S.pubKeys.delete(pkey('d', [k, x, y])); }   // (a new portal, booster or flag where one was deleted before: the old note goes, so it can never take the new one away)
+function dcDropRec(x, y) { const a = S.boughtMisc; if (!a) return; for (let i = a.length - 1; i >= 0; i--) if (a[i][0] === 'dc' && a[i][1] === x && a[i][2] === y) { if (S.pubKeys) S.pubKeys.delete(pkey('m', a[i])); a.splice(i, 1); } }   /* (v305: a decoration replaced on the same block: only the new one is kept, as on the server) */
+function addBook(k, x, y) { if (k !== 'por' && k !== 'pad' && k !== 'c' && k !== 'base' && k !== 'pwr' && k !== 'dc') return; P.addCancel({ dels: S.dels }, k, x, y); if (S.pubKeys) S.pubKeys.delete(pkey('d', [k, x, y])); }   // (a new portal, booster or flag where one was deleted before: the old note goes, so it can never take the new one away)
 function delBook(q, by) {   // keep the books after something was deleted: a built portal, booster or flag just comes off the list of built things; anything else is noted as deleted
   if (P.coordDel(q)) {
     const rec = q[0] === 'c' ? S.boughtCps.find(c => c[0] === q[1] && c[1] === q[2]) : S.boughtMisc.find(m => m[0] === q[0] && m[1] === q[1] && m[2] === q[2]);
     if (rec && P.delCancel({ misc: S.boughtMisc, cps: S.boughtCps }, q)) { if (S.pubKeys) { const k = q[0] === 'c' ? 'c' : 'm'; S.pubKeys.delete(pkey(k, rec)); S.pubKeys.delete(pkey(k, rec.slice(0, 5))); S.pubKeys.delete(pkey('d', q)); } return; }
+    if (q[0] === 'dc') return;   /* (v305: a decoration that is not on the list: nothing to note) */
   }
   if (q[0] === 'b' && S.world) { const d = S.world.dynBy.get(q[1] >>> 0), i = d && d.brec ? S.bought.indexOf(d.brec) : -1; if (i >= 0) { S.bought.splice(i, 1); d.brec = null; return; } }   // (a crate or ball somebody built: off the list, as if it had never been put down)
   S.dels.push(ownSet(q.slice(), by));
@@ -4994,6 +5017,7 @@ function delWhere(q) {   // where a deleted thing was (for the little puff)
   if (q[0] === 's') { const e = w.see.find(o => o.uid === u); return e ? [e.cx, e.cy] : null; }
   if (q[0] === 'pad') return [(q[1] + 1) * TS, q[2] * TS];
   if (q[0] === 'pwr') return [(q[1] + 0.5) * TS, (q[2] + 0.5) * TS];
+  if (q[0] === 'dc') { const e = w.dcs && w.dcs.get(q[1] + ',' + q[2]); return [(q[1] + 0.5) * TS, (q[2] + (e && P.dcHang(e[2]) ? 0.5 : -0.5)) * TS]; }   /* (v305: a decoration: the middle of the block it fills) */
   if (q[0] === 'r') { const r = (w.ropes || []).find(o => o.uid === u); return r ? [(r.ax + r.bx) / 2, (r.ay + r.by) / 2] : null; }
   if (q[0] === 'e') { const e = (w.elv || []).find(o => o.uid === u); return e ? [(e.x0 + e.x1) / 2, P.elvAt(w, e, w.clk || Date.now()).y] : null; }   // (v255)
   if (q[0] === 'por') return [(q[1] + 1) * TS, q[2] * TS];
@@ -5490,8 +5514,10 @@ addEventListener('keydown', e => {
       if (has('pause')) { escMenu(); eat(); return; }
     }
   }
-  if (settings.scOn && !e.repeat && S.mode === 'play' && !blocked() && typeof scUse === 'function') { for (let i = 0; i < scN(); i++) if (has('sc' + (i + 1))) { scUse(i); eat(); return; } }   // (a build shortcut's key: straight to building that, even while building something else)
+  if (settings.scOn && !e.repeat && S.mode === 'play' && !blocked() && typeof scUse === 'function') { for (let i = 0; i < scN(); i++) if (has('sc' + (i + 1))) { scUse(i); eat(); return; }   // (a build shortcut's key: straight to building that, even while building something else)
+    if (settings.scKb === 'np' && (has('scnext') || has('scprev'))) { scStep(has('scnext') ? 1 : -1); eat(); return; } }   /* (v305: Keyboard, Next and previous) */
   const bk = settings.keys.build || [], open = typeof shopOpen !== 'undefined' && shopOpen;
+  if (!open && bk.indexOf(e.code) >= 0 && !e.repeat && !blocked() && S.mode === 'play' && settings.scOn && settings.scKb !== 'np' && typeof scRingKb === 'function') { scRingKb(); eat(); return; }   /* (v305: Keyboard, Pop-up: your shortcuts round your ball, while building something too) */
   if (!open) { if (bk.indexOf(e.code) >= 0 && !e.repeat && !blocked() && S.mode === 'play' && !(typeof placing !== 'undefined' && placing)) { shopSel = 0; toggleShop(true); if (shopOpen) { shopKb(); e.preventDefault(); e.stopPropagation(); } } return; }
   const tabs = [...document.querySelectorAll('#shopTabs button')], ti = tabs.findIndex(b => b.classList.contains('on')), c = e.code;
   let used = true;
@@ -6222,11 +6248,7 @@ function padSong(d) {
 function padSc(d) {   /* (the build shortcuts, one after another: the same as their keys 1 to 5) */
   if (blocked() || S.mode !== 'play') return;
   if (!settings.scOn) { if (!GP.told.sc) { GP.told.sc = 1; notice('Those buttons go through your build shortcuts. Turn the shortcuts on in Settings, Controls', ''); } return; }
-  const L = scList(), n = scN(), have = []; for (let i = 0; i < n; i++) if (L[i]) have.push(i);
-  if (!have.length) { scUse(0); return; }   /* (none yet: this opens the build menu and says how to set one) */
-  const cur = placing && placing.it ? have.findIndex(i => L[i].id === placing.it.id) : -1;
-  let k = cur >= 0 ? cur + d : Math.min(GP.scK, have.length - 1) + (d < 0 ? -1 : 0);
-  k = (k % have.length + have.length) % have.length; GP.scK = k; scUse(have[k]);
+  scStep(d);   /* (v305: shared with the keyboard's next and previous keys, and shows the card flipping to it) */
 }
 /* ----- the line of buttons at the foot of the screen ----- */
 function padHintSet(key) {   /* (a controller's buttons, or with keys alone the keys: `key` ends in '@k' for those) */
@@ -6891,7 +6913,10 @@ function mmZSet(v) { settings.mmZ = Math.max(1, Math.min(3, Math.round(v * 10) /
 function mmZShow() { const z = mmZoomNow(); $('setMmZ').value = z; $('mmZVal').textContent = z <= 1.001 ? 'a big area' : z.toFixed(1) + ' times closer'; }
 $('setMmZ').oninput = () => mmZSet(+$('setMmZ').value); $('mmZOut').onclick = () => { mmZSet(mmZoomNow() - 0.2); sfx('ui'); }; $('mmZIn').onclick = () => { mmZSet(mmZoomNow() + 0.2); sfx('ui'); };
 var scNSel = makeSelect($('scNSel'), [2, 3, 4, 5].map(n => ({ v: n, label: n + ' shortcuts' })), v => { settings.scN = v; save(); sfx('ui'); scNShow(); buildKeys(); applyDeps(); });   // (v234: the game's own drop-down)
-scNShow();
+/* (v305) the build shortcuts on the keyboard: the build key opens them round your ball (pick one with the mouse, its number, or the arrows and Enter), or two keys go to the next and the previous one */
+const scKbNote = () => { const L = a => ((settings.keys || {})[a] || []).slice(0, 2).map(keyLabel).join(' or ') || 'no key'; $('scKbNote').textContent = settings.scKb === 'np' ? 'Previous shortcut: ' + L('scprev') + '. Next: ' + L('scnext') + '. A card shows which one you are building. ' + L('build') + ' opens the whole build menu' : L('build') + ' opens your shortcuts round your ball: pick one with the mouse, its number, or the arrows and Enter. ' + L('build') + ' again for the whole build menu'; };
+var scKbSel = makeSelect($('scKbSel'), [{ v: 'ring', label: 'Pop-up' }, { v: 'np', label: 'Next and previous' }], v => { settings.scKb = v; save(); sfx('ui'); scKbSel.set(v); scKbNote(); buildKeys(); });
+scNShow(); try { scKbSel.set(settings.scKb); scKbNote(); } catch (e) {}
 bindToggle('setOffOffer', 'offOffer', () => { try { gateRender(); } catch (e) {} }); bindToggle('setOffNote', 'offNote'); bindToggle('setOffHome', 'offHome', () => { try { offUI(); } catch (e) {} });   /* (v284: offline mode) */
 bindToggle('setScOn', 'scOn', () => { applyDeps(); buildKeys(); if (!settings.scOn && typeof scRingClose === 'function') scRingClose(); if (typeof shopOpen !== 'undefined' && shopOpen) shopRender(); }); bindToggle('setBaseBigAll', 'baseBigAll'); bindToggle('setMapNames', 'mapNames'); bindToggle('setBallTimers', 'ballTimers', () => applyDeps()); bindToggle('setBtnTimers', 'btnTimers', () => { S.tjq = S.tjjq = S.tbq = -1; }); bindToggle('setBarTimers', 'barTimers', () => { try { actSig = ''; actBar(); } catch (e) {} }); bindToggle('setChuteShow', 'chuteShow'); bindToggle('setJumpUp', 'jumpUp'); bindToggle('setRingTimers', 'ringTimers'); bindToggle('setLights', 'lights'); bindToggle('setLeavePriv', 'leaveAskPriv'); bindToggle('setLeavePub', 'leaveAskPub'); document.body.classList.toggle('nofeed', settings.feedOn === false); bindToggle('setPopMsgs', 'popMsgs', () => { if (!settings.popMsgs) { $('notice').className = ''; $('worldpop').classList.add('hide'); $('dmToast').classList.add('hide'); } }); bindToggle('setFeedOn', 'feedOn', () => document.body.classList.toggle('nofeed', settings.feedOn === false)); bindToggle('setMusicOn', 'musicOn', () => { applyDeps(); if (!AU.ctx) auInit(); musicStart(); auVol(); }); bindToggle('setBotChat', 'botChat'); bindToggle('setBotAnn', 'botAnnounce'); bindToggle('setBotCrown', 'botCrowns'); bindToggle('setMmBigP', 'mmBigP'); bindToggle('setMmBigB', 'mmBigB'); bindToggle('setBots', 'botsPriv', () => { applyDeps(); if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'bots', on: settings.botsPriv ? 1 : 0, fill: settings.botFill | 0 })); } catch (e) {} } });
 bindToggle('setBoost', 'boost', () => { applyTouchUI(); }); bindToggle('setBoostAuto', 'boostAuto', () => { applyTouchUI(); applyDeps(); }); bindToggle('setBoostBtn', 'boostBtn', () => { settings.boostPull = !settings.boostBtn; $('setBoostPull').checked = settings.boostPull; save(); applyTouchUI(); });   /* (a button, or pull farther: one or the other) */ bindToggle('setShopBtn', 'shopBtn', () => { applyTouchUI(); applyDeps(); }); bindToggle('setShopBoth', 'shopBoth', () => applyTouchUI()); bindToggle('setBoostPull', 'boostPull', () => { settings.boostBtn = !settings.boostPull; $('setBoostBtn').checked = settings.boostBtn; save(); applyTouchUI(); }); bindToggle('setSuperBtn', 'superBtn', () => { applyTouchUI(); applyDeps(); }); bindToggle('setJoy', 'joy', () => joyUpdate());
@@ -6927,8 +6952,8 @@ const MKEYACT = [['mup', 'up', 'Up'], ['mdown', 'down', 'Down'], ['mleft', 'left
 const KEYNAMES = { Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Enter: 'Enter', ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', Tab: 'Tab', Backspace: 'Backspace', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Backquote: '`', CapsLock: 'Caps' };
 const keyLabel = c => KEYNAMES[c] || (c.indexOf('Key') === 0 ? c.slice(3) : c.indexOf('Digit') === 0 ? c.slice(5) : c.indexOf('Numpad') === 0 ? 'Num ' + c.slice(6) : c);
 const RESERVED = ['Escape', 'Minus', 'Equal', 'NumpadAdd', 'NumpadSubtract', 'MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'ContextMenu'];
-const KEYGROUPS = [{ box: 'keyrows', acts: () => KEYACT.concat(settings.scOn ? [0, 1, 2, 3, 4].slice(0, Math.max(2, Math.min(5, settings.scN | 0 || 3))).map(i => { const id = Array.isArray(settings.sc) ? settings.sc[i] : null, it = typeof id === 'string' && typeof SHOP !== 'undefined' ? SHOP.find(q => q.id === id) : null; return ['sc' + (i + 1), 'plus', 'Shortcut ' + (i + 1) + (it ? ' (' + it.name + ')' : ' (empty)')]; }) : []), store: 'keys', def: () => defKeys() }, { box: 'mkeyrows', acts: () => MKEYACT, store: 'mkeys', def: () => defMKeys() }];
-function buildKeys() { KEYGROUPS.forEach(buildKeyGroup); }
+const KEYGROUPS = [{ box: 'keyrows', acts: () => KEYACT.concat(settings.scOn ? [0, 1, 2, 3, 4].slice(0, Math.max(2, Math.min(5, settings.scN | 0 || 3))).map(i => { const id = Array.isArray(settings.sc) ? settings.sc[i] : null, it = typeof id === 'string' && typeof SHOP !== 'undefined' ? SHOP.find(q => q.id === id) : null; return ['sc' + (i + 1), 'plus', 'Shortcut ' + (i + 1) + (it ? ' (' + it.name + ')' : ' (empty)')]; }).concat(settings.scKb === 'np' ? [['scprev', 'left', 'Previous shortcut'], ['scnext', 'right', 'Next shortcut']] : []) : []), store: 'keys', def: () => defKeys() }, { box: 'mkeyrows', acts: () => MKEYACT, store: 'mkeys', def: () => defMKeys() }];
+function buildKeys() { KEYGROUPS.forEach(buildKeyGroup); try { scKbNote(); } catch (e) {} }
 function buildKeyGroup(G) {
   const box = $(G.box); if (!box) return; box.innerHTML = ''; const K = settings[G.store] || (settings[G.store] = G.def());
   G.acts().forEach(ka => {
@@ -7106,16 +7131,14 @@ function acctNote() {   // after the game has started again: say what happened, 
 setTimeout(acctNote, 1800);
 const myTag = () => P.hash32('o:' + devId) & 0xffffff;   // (whose base is whose: the server works out the same number)
 function baseMine(k, q) {   // is this yours (for setting a base over it)? The map's own things never are. In your own private or offline world, everything built is yours; in a shared one, what you built (the server checks too)
-  if (q.mm) return false;
-  if (k === 'b') { if (!q.bought) return false; if (!shared() || (party && party.role === 'host')) return true; return q.ownTag === undefined ? true : (q.ownTag >>> 0) === myTag(); }
-  if (k === 'c') return !!S.boughtCps.find(c => c[0] === q[0] && c[1] === q[1]);
-  if (k === 'btn' || k === 'plate') return !q.mm;
-  if (k === 'por' || k === 'r') {   // (a portal, or a rope bridge: either end in the circle counts, and in a shared world it has to be yours)
-    if (!shared() || (party && party.role === 'host')) return true;
-    const rec = ownLists().misc.find(r => k === 'por' ? r[0] === 'por' && (r[1] + 1) * TS === q.a.x && r[2] * TS === q.a.y && (r[3] + 1) * TS === q.b.x && r[4] * TS === q.b.y : r[0] === 'rope' && P.ropeQ(r).length && Math.abs((P.ropeQ(r)[0] + 1) * TS - q.ax) < 1 && Math.abs(P.ropeQ(r)[1] * TS - q.ay) < 1);
-    const t = rec ? recOwn.get(rec) : undefined; return t === undefined ? true : t === myTag();
-  }
-  return true;
+  /* (v305) every kind of built thing, by its builder in the owner book (recOwn): it used to know only crates, portals and rope bridges, and took anybody's gate,
+     teeter-totter, floor booster, elevator or ground spring as yours. Decorations are nobody's and are never looked at */
+  if (q.mm || (k === 'b' && !q.bought)) return false;
+  const L = ownLists(); if (k === 'spr' && !P.builtRecOf('spr', q, L)) return true;   /* (the map's own ground springs are part of its ground) */
+  if (!shared() || (party && party.role === 'host')) return true;
+  const rec = P.builtRecOf(k, q, L); if (!rec) return false;
+  let t = recOwn.get(rec); if (t === undefined && k === 'b' && q.ownTag !== undefined) t = q.ownTag >>> 0;
+  return t !== undefined && (t >>> 0) === myTag();
 }
 const otherBase = (x, y) => !!(S.world && S.world.bases && S.world.bases.some(b => (b.o >>> 0) !== myTag() && (x - b.cx) * (x - b.cx) + (y - b.cy) * (y - b.cy) <= b.r * b.r));   // (inside somebody else's base: hands off)
 const myBase = () => S.world && S.world.bases ? S.world.bases.find(b => (b.o >>> 0) === myTag()) : null;
@@ -8031,7 +8054,29 @@ const SHOP = [
   { cat: 'terrain', id: 'ice', achN: 300, name: 'Ice', info: 'Turns ground into slippery ice.', c: 10, g: 0, misc: 'ter', ter: 'ice' },
   { cat: 'terrain', id: 'dirt', achN: 3000, name: 'Dirt', info: 'Adds ground next to other ground.', c: 0, g: 0, misc: 'ter', ter: 'dirt' },
   { cat: 'coins', id: 'dig', name: 'Delete', info: 'Removes what is in front of you. Free, as much as you like.', c: 0, g: 0, misc: 'ter', ter: 'dig' },
-  { cat: 'terrain', id: 'water', achN: 600, name: 'Water', info: 'Turns lava into rock, ice into water.', c: 10, g: 0, misc: 'ter', ter: 'water' }
+  { cat: 'terrain', id: 'water', achN: 600, name: 'Water', info: 'Turns lava into rock, ice into water.', c: 10, g: 0, misc: 'ter', ter: 'water' },
+  /* (v305) decorations: only to look at, and nobody's (anybody can take one away). Each suits the place it stands in (decoLook in src/p6.js): dc is its type (P.DC) */
+  { cat: 'deco', id: 'dcT1', dc: 1, card: 'Tree', sub: 'Small', name: 'Small tree', info: 'Suits the place: a cactus in the desert, a pine in the snow, kelp under water.', c: 5, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcT2', dc: 2, card: 'Tree', sub: 'Medium', name: 'Medium tree', info: 'Suits the place: a cactus in the desert, a pine in the snow, kelp under water.', c: 10, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcT3', dc: 3, card: 'Tree', sub: 'Big', name: 'Big tree', info: 'Suits the place: a cactus in the desert, a pine in the snow, kelp under water.', c: 20, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcT4', dc: 4, card: 'Tree', sub: 'Huge', name: 'Huge tree', info: 'Suits the place. Under water it is a towering kelp as tall as the water is deep.', c: 40, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcB1', dc: 5, card: 'Bush', sub: 'Small', name: 'Small bush', info: 'A bush that suits the place. Under water it is coral.', c: 3, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcB2', dc: 6, card: 'Bush', sub: 'Big', name: 'Big bush', info: 'A bush that suits the place. Under water it is coral.', c: 6, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcFl', dc: 7, name: 'Flower patch', info: 'Flowers that suit the place. Under water, sea anemones.', c: 3, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcGr', dc: 8, name: 'Tall grass', info: 'Grass that suits the place: reeds in a swamp, seaweed under water.', c: 2, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcR1', dc: 9, card: 'Rock', sub: 'Small', name: 'Small rock', info: 'Mossy in the woods, snowy in the cold, sandstone in the desert.', c: 3, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcR2', dc: 10, card: 'Rock', sub: 'Big', name: 'Big rock', info: 'Mossy in the woods, snowy in the cold, sandstone in the desert.', c: 6, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcFe', dc: 11, name: 'Fence', info: 'Wood, or stone among ruins. Only to look at: you roll right past it.', c: 4, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcMu', dc: 12, name: 'Mushrooms', info: 'Mushrooms that suit the place. Under water, sea sponges.', c: 3, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcLo', dc: 13, name: 'Log', info: 'A fallen log: mossy in the woods, snowy in the cold, bleached in the desert.', c: 4, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcVi', dc: 14, name: 'Vines', info: 'Hang from the ground above you: roots in a cave, icicles in the cold.', c: 4, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcSi', dc: 15, name: 'Sign', info: 'A wooden sign post.', c: 4, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcTo', dc: 20, name: 'Torch', info: 'Lights up the night. Not under water.', c: 8, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcFi', dc: 21, name: 'Campfire', info: 'A crackling fire that lights up the night. Not under water.', c: 12, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcLp', dc: 22, name: 'Lamp post', info: 'A tall street lamp that lights up the night.', c: 15, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcLn', dc: 23, name: 'Hanging lantern', info: 'Hangs from the ground above you and lights up the night.', c: 12, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcGm', dc: 24, card: 'Glowing', sub: 'Mushrooms', name: 'Glowing mushrooms', info: 'A soft glow at night.', c: 8, g: 0, minV: 305 },
+  { cat: 'deco', id: 'dcGc', dc: 25, card: 'Glowing', sub: 'Crystals', name: 'Glowing crystals', info: 'Crystals that glow at night.', c: 10, g: 0, minV: 305 }
 ];
 /* (v274) prices: each thing's own, unless the public game's owner set another one (in the public game only) */
 for (const it of SHOP) { const c0 = it.c | 0, g0 = it.g | 0; it.c0 = c0; it.g0 = g0;
@@ -8043,11 +8088,36 @@ for (const it of SHOP) { const c0 = it.c | 0, g0 = it.g | 0; it.c0 = c0; it.g0 =
 const mgDevNow = () => (mgDevOn && !pubSet.nc && !(pubSet.ncp && inPub())) || perkG || privMgBuild() || (inPub() && !!pubSet.pmg);   /* (v279: or the public game's rules let everybody build them) */   /* (v278: the games code is a cheat code: off when the game's rules switch cheats off) */
 const privMgBuild = () => !pubSet.nmg && !settings.mp && (party ? (party.role === 'host' ? !!settings.mgBuild : !!party.mb) : !!settings.mgBuild);   // (v246: your own game, or a private game whose maker turned on Build mini games)   // (v243: the games code on this device, or a game admin let this player build mini games)
 let mgDevOn = false; try { mgDevOn = localStorage.getItem('ballrun4_mgdev') === '1'; } catch (e) {}   // (v242: the games code was typed on this device: the Games tab shows, and mini games can be built and taken away)
-const SHOP_TABS = [['all', 'All'], ['blocks', 'Objects'], ['gadgets', 'Gadgets'], ['terrain', 'Terrain'], ['travel', 'Special'], ['power', 'Power-ups'], ['games', 'Games'], ['coins', 'More']];   /* (v240: the mini games have a tab of their own; v266: Objects, Power-ups, and All with everything in one list) */
+const SHOP_TABS = [['all', 'All'], ['blocks', 'Objects'], ['gadgets', 'Gadgets'], ['terrain', 'Terrain'], ['deco', 'Decorations'], ['travel', 'Special'], ['power', 'Power-ups'], ['games', 'Games'], ['coins', 'More']];   /* (v305: Decorations) */   /* (v240: the mini games have a tab of their own; v266: Objects, Power-ups, and All with everything in one list) */
 let shopTab = 'blocks', shopScr = {}, shopBusy = false;   // (v264: the page you were on and how far down it, kept until you go back to the main menu)
 for (const it of SHOP) if (it.pwr !== undefined || it.use !== undefined) { const k = it.pwr !== undefined ? it.pwr : it.use; Object.defineProperty(it, 'name', { get: () => powName(k), enumerable: true }); Object.defineProperty(it, 'card', { get: () => powName(k), enumerable: true }); }   // (v244: Sushi and Flowers, or Shroom and Coke with Party power-ups on)
 function powSvg(k) { const c = document.createElement('canvas'); c.width = c.height = 80; const g = c.getContext('2d'); try { drawPowerIcon(g, 40, 44, k, 46, 0); } catch (e) {} return '<img alt="" src="' + c.toDataURL() + '" style="width:100%;height:100%">'; }
+/* (v305) the decorations' pictures in the build menu (the one they show in a meadow; in the world each suits its place) */
+function dcIcon(id) {
+  const st = 'stroke="#16100c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"', sv = b => '<svg viewBox="0 0 40 40">' + b + '</svg>', f = n => (+n).toFixed(1), C = (x, y, r, c) => '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + c + '" ' + st + '/>';
+  const T = { dcT1: 0.62, dcT2: 0.76, dcT3: 0.88, dcT4: 1 }[id];
+  if (T) { const h = 35 * T, y0 = 37.5, tw = 1.8 + 2.6 * T, cy = y0 - h * 0.66, r = h * 0.3; return sv('<path d="M' + f(20 - tw) + ' ' + y0 + 'L' + f(20 - tw * 0.6) + ' ' + f(y0 - h * 0.55) + 'H' + f(20 + tw * 0.6) + 'L' + f(20 + tw) + ' ' + y0 + 'Z" fill="#6b4526" ' + st + '/>' + C(20 - r * 0.62, cy + r * 0.3, r * 0.72, '#2f8a36') + C(20 + r * 0.62, cy + r * 0.3, r * 0.72, '#2f8a36') + C(20, cy - r * 0.2, r * 0.86, '#4fb04a')); }
+  if (id === 'dcB1') return sv(C(14, 31, 5.5, '#2f8a36') + C(26, 31, 5.5, '#2f8a36') + C(20, 28, 7, '#4fb04a'));
+  if (id === 'dcB2') return sv(C(10, 28, 8, '#2f8a36') + C(30, 28, 8, '#2f8a36') + C(20, 22, 11, '#4fb04a') + C(15, 19, 1.8, '#ff7ab8') + C(25, 25, 1.8, '#ffd23d'));
+  if (id === 'dcFl') return sv('<path d="M10 36Q12 28 10 20M20 36Q18 26 20 14M30 36Q28 29 30 22" fill="none" stroke="#2f7a35" stroke-width="2.4" stroke-linecap="round"/>' + C(10, 19, 4.2, '#ff6fb5') + C(20, 13, 4.6, '#ffd23d') + C(30, 21, 4.2, '#b58bff') + '<path d="M4 37H36" ' + st + '/>');
+  if (id === 'dcGr') return sv('<path d="M20 37Q19 22 14 8M20 37Q21 20 27 6M20 37Q16 27 7 18M20 37Q24 26 34 17M20 37Q20 24 21 10" fill="none" stroke="#16100c" stroke-width="5" stroke-linecap="round"/><path d="M20 37Q19 22 14 8M20 37Q21 20 27 6M20 37Q16 27 7 18M20 37Q24 26 34 17M20 37Q20 24 21 10" fill="none" stroke="#6cc04a" stroke-width="2.6" stroke-linecap="round"/>');
+  if (id === 'dcR1') return sv('<path d="M11 36L13 28L20 24L27 27L29 36Z" fill="#8f8c98" ' + st + '/>');
+  if (id === 'dcR2') return sv('<path d="M4 37L7 24L16 15L27 16L34 25L36 37Z" fill="#8f8c98" ' + st + '/><path d="M16 15L18 23L27 16" fill="none" stroke="#16100c" stroke-width="1.6"/>');
+  if (id === 'dcFe') return sv('<rect x="6" y="14" width="5" height="23" fill="#b07a45" ' + st + '/><rect x="29" y="14" width="5" height="23" fill="#b07a45" ' + st + '/><rect x="3" y="18" width="34" height="4" fill="#d9a064" ' + st + '/><rect x="3" y="27" width="34" height="4" fill="#d9a064" ' + st + '/>');
+  if (id === 'dcMu') return sv('<rect x="10" y="26" width="4" height="11" fill="#efe6d4" ' + st + '/><rect x="24" y="22" width="5" height="15" fill="#efe6d4" ' + st + '/><path d="M4 27Q12 14 20 27Z" fill="#e8463a" ' + st + '/><path d="M16 23Q26.5 6 37 23Z" fill="#e8463a" ' + st + '/>' + '<circle cx="24" cy="16" r="1.8" fill="#fff"/><circle cx="30" cy="19" r="1.6" fill="#fff"/><circle cx="10" cy="23" r="1.4" fill="#fff"/>');
+  if (id === 'dcLo') return sv('<path d="M6 25H32V36H6Z" fill="#8a5a2b" ' + st + '/><ellipse cx="32" cy="30.5" rx="4" ry="5.5" fill="#d9a064" ' + st + '/><ellipse cx="32" cy="30.5" rx="1.6" ry="2.4" fill="none" stroke="#8a5a2b" stroke-width="1.4"/><path d="M11 29H22M14 33H26" stroke="#5a3a1a" stroke-width="1.6" stroke-linecap="round"/>');
+  if (id === 'dcVi') return sv('<rect x="2" y="2" width="36" height="7" fill="#8a6a46" ' + st + '/><path d="M10 9Q6 18 11 25Q15 31 10 37M22 9Q26 16 21 22Q17 27 22 32M31 9Q28 15 32 21" fill="none" stroke="#2f7a35" stroke-width="2.6" stroke-linecap="round"/>' + C(8, 16, 2.6, '#4fb04a') + C(13, 27, 2.6, '#4fb04a') + C(24, 18, 2.6, '#4fb04a') + C(19, 27, 2.6, '#4fb04a') + C(30, 18, 2.4, '#4fb04a'));
+  if (id === 'dcSi') return sv('<rect x="18" y="14" width="4" height="23" fill="#8a5a2b" ' + st + '/><path d="M6 6H34V20H6Z" fill="#d9a064" ' + st + '/><path d="M11 11H29M11 15H24" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round"/>');
+  if (id === 'dcTo') return sv('<rect x="18" y="15" width="4" height="22" fill="#6b4526" ' + st + '/><path d="M14 16Q20 -2 26 16Z" fill="#ffaa3c" ' + st + '/><circle cx="20" cy="12" r="2.6" fill="#fff09a"/>');
+  if (id === 'dcFi') return sv('<path d="M5 35L33 29M7 29L35 35" stroke="#16100c" stroke-width="7" stroke-linecap="round"/><path d="M5 35L33 29M7 29L35 35" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M10 30Q13 14 19 21Q20 6 25 20Q30 15 30 30Z" fill="#ff8c28" ' + st + '/><path d="M16 30Q18 22 20 26Q23 20 24 30Z" fill="#ffe27a"/>');
+  if (id === 'dcLp') return sv('<rect x="18.5" y="11" width="3" height="25" fill="#3a3340" ' + st + '/><rect x="14" y="34" width="12" height="3" fill="#3a3340" ' + st + '/><path d="M13 12H27L24 4H16Z" fill="#3a3340" ' + st + '/><circle cx="20" cy="13" r="7" fill="rgba(255,214,110,.35)"/><rect x="16" y="6" width="8" height="5" fill="#ffd66e"/>');
+  if (id === 'dcLn') return sv('<rect x="2" y="2" width="36" height="5" fill="#8a6a46" ' + st + '/><path d="M20 7V15" stroke="#3a3340" stroke-width="2"/><rect x="13" y="15" width="14" height="3" fill="#3a3340"/><rect x="14.5" y="18" width="11" height="15" fill="#ffc45a" ' + st + '/><rect x="13" y="33" width="14" height="3" fill="#3a3340"/>');
+  if (id === 'dcGm') return sv('<circle cx="20" cy="26" r="15" fill="rgba(120,240,220,.22)"/><rect x="11" y="25" width="3" height="12" fill="#e8e2d2"/><rect x="25" y="21" width="3" height="16" fill="#e8e2d2"/><rect x="18" y="28" width="3" height="9" fill="#e8e2d2"/><path d="M6 26Q12.5 16 19 26Z" fill="#78f0dc" ' + st + '/><path d="M20 22Q26.5 11 33 22Z" fill="#c896ff" ' + st + '/><path d="M15 29Q19.5 22 24 29Z" fill="#78f0dc" ' + st + '/>');
+  if (id === 'dcGc') return sv('<circle cx="20" cy="24" r="16" fill="rgba(120,235,255,.22)"/><path d="M7 37L11 20L15 37Z" fill="#78ebff" ' + st + '/><path d="M15 37L20 8L25 37Z" fill="#9ff3ff" ' + st + '/><path d="M25 37L29 18L33 37Z" fill="#78ebff" ' + st + '/>');
+  return sv(C(20, 24, 10, '#4fb04a'));
+}
 const shopIcon = id => {
+  if (/^dc/.test(id)) return dcIcon(id);   /* (v305) */
   if (id === 'pu0' || id === 'pu1') id = 'pw' + id[2]; if (id === 'pw2' || id === 'pu2') return powSvg(2);   /* (v274) */
   if (id === 'pu3' || id === 'pw3') return powSvg(3);   /* (v279: the one you set down too. It had no picture of its own and showed as a ball) */
   if (id === 'boxt') return '<svg viewBox="0 0 40 40"><rect x="13" y="19" width="14" height="14" rx="1.5" fill="#ffe2a0" stroke="#16100c" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.500 22.500L23.500 29.500M23.500 22.500L16.500 29.500" fill="none" stroke="#16100c" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -8097,6 +8167,7 @@ function shopRender() {
   { let n = $('shopMod'); if (!n) { n = el('div', 'amnote shopmod', 'A game admin turned off building for you.'); n.id = 'shopMod'; $('shopList').parentNode.insertBefore(n, $('shopList')); } n.classList.toggle('hide', modBuildOk()); }   // (an admin stopped this player building)
   const T = $('shopTabs'); T.innerHTML = '';
   if (shopTab === 'gates') shopTab = 'gadgets';
+  { let n = $('shopDcNote'); if (!n) { n = el('div', 'amnote shopmod', 'Only to look at, and anybody can take one away. Each one suits its place.'); n.id = 'shopDcNote'; $('shopList').parentNode.insertBefore(n, $('shopList')); } n.classList.toggle('hide', shopTab !== 'deco'); }   /* (v305) */
   if (shopTab === 'games' && !mgDevNow()) shopTab = 'blocks'; if (!SHOP_TABS.some(t => t[0] === shopTab)) shopTab = 'blocks';
   SHOP_TABS.filter(([id]) => id !== 'games' || mgDevNow()).forEach(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span class="stn"></span>'; b.lastChild.textContent = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === shopTab ? 'true' : 'false'); b.className = id === shopTab ? 'on' : '';   /* (v256: tabs say which is open to screen readers too) */ b.onclick = () => { shopTab = id; sfx('ui'); shopRender(); };   /* (v270: each page comes back as far down as you left it; it used to jump to its top) */ T.appendChild(b); });
   $('shopKeep').classList.remove('hide'); $('setKeep').checked = !!settings.terrKeep; $('setHold2').checked = !!settings.holdBuild;
@@ -8270,8 +8341,8 @@ function scLayout(cx, cy, s, n, bw, W, H) {   // where the shortcuts go around t
   for (let i = 0; i < n; i++) P.push([W / 2 + ((i % cols) - (cols - 1) / 2) * (bw + 10), H / 2 + Math.floor(i / cols) * (bw + 10)]);
   return P;
 }
-function scRingOpen(anchor) {
-  const r = anchor && anchor.getBoundingClientRect(); if (!r || !r.width) { toggleShop(true); return; }
+function scRingOpen(anchor, pt) {   /* (pt, v305: from the keyboard, round a point on the screen (your ball), with a button for the whole menu in the middle) */
+  const r = anchor ? anchor.getBoundingClientRect() : pt ? { left: pt.x - 26, top: pt.y - 26, width: 52, height: 52 } : null; if (!r || !r.width) { toggleShop(true); return; }
   scRingClose();
   const W = window.innerWidth, H = window.innerHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = Math.max(r.width, r.height), list = scList(), n = list.length, bw = n > 3 && Math.min(W, H) < 420 ? 50 : 54;
   const back = document.createElement('div'); back.id = 'scBack';
@@ -8282,10 +8353,14 @@ function scRingOpen(anchor) {
   list.forEach((it, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'scb' + (it ? '' : ' empty'); b.setAttribute('role', 'menuitem'); b.setAttribute('aria-label', it ? 'Build ' + it.name : 'Shortcut ' + (i + 1) + ' is empty'); b.dataset.i = i;
     b.innerHTML = it ? shopIcon(it.id) : ic('plus'); b.style.left = (P[i][0] - bw / 2) + 'px'; b.style.top = (P[i][1] - bw / 2) + 'px'; b.style.width = b.style.height = bw + 'px'; b.style.transitionDelay = (i * 0.025) + 's';
-    b.addEventListener('pointerdown', e => { eat(e); if (b.classList.contains('dim')) { sfx('warn'); return; } scUse(i); }); b.addEventListener('touchstart', eat, { passive: false }); b.addEventListener('click', eat);
+    const go = () => { if (b.classList.contains('dim')) { sfx('warn'); return; } scUse(i); };
+    b.addEventListener('pointerdown', e => { eat(e); go(); }); b.addEventListener('touchstart', eat, { passive: false }); b.addEventListener('click', e => { eat(e); if (e.detail === 0) go(); });   /* (v305: a click with no pointer is the keyboard's Enter on the lit one) */
     ring.appendChild(b);
   });
-  { const b = anchor.cloneNode(true); b.removeAttribute('id'); b.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); b.classList.add('scself'); b.setAttribute('aria-label', 'Whole build menu'); b.setAttribute('role', 'menuitem');   // (the + itself, looking just as it does, on top of the dimming: tap it again for the whole menu)
+  if (!anchor) { const b = document.createElement('button'); b.type = 'button'; b.className = 'scb all'; b.setAttribute('role', 'menuitem'); b.setAttribute('aria-label', 'Whole build menu'); b.innerHTML = ic('plus'); b.style.left = r.left + 'px'; b.style.top = r.top + 'px'; b.style.width = b.style.height = r.width + 'px';
+    const go = () => { scRingClose(); toggleShop(true); if (shopOpen) { try { shopSel = 0; shopKb(); } catch (e) {} } };
+    b.addEventListener('pointerdown', e => { eat(e); go(); }); b.addEventListener('touchstart', eat, { passive: false }); b.addEventListener('click', e => { eat(e); if (e.detail === 0) go(); }); ring.appendChild(b); }
+  else { const b = anchor.cloneNode(true); b.removeAttribute('id'); b.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); b.classList.add('scself'); b.setAttribute('aria-label', 'Whole build menu'); b.setAttribute('role', 'menuitem');   // (the + itself, looking just as it does, on top of the dimming: tap it again for the whole menu)
     anchor.classList.remove('on'); b.classList.remove('on', 'edit', 'sel', 'bad'); const cs = getComputedStyle(anchor);   // (its everyday look, never the flash of being pressed)
     { const tw = anchor.cloneNode(true); tw.classList.remove('on', 'edit', 'sel', 'bad'); tw.style.transition = 'none'; tw.querySelectorAll('*').forEach(e => { e.style.transition = 'none'; e.style.animation = 'none'; }); anchor.insertAdjacentElement('afterend', tw);   // (v231: a twin of the + with its own name, so every rule for it applies, never pressed or hovered: its exact everyday look, down to the icon, is copied onto the copy)
       const cp = (from, to) => { const c = getComputedStyle(from); let t = ''; for (let k = 0; k < c.length; k++) { const n = c[k]; if (n === 'transition' || n.indexOf('transition') === 0 || n.indexOf('animation') === 0) continue; t += n + ':' + c.getPropertyValue(n) + ';'; } to.style.cssText = t; };
@@ -8293,15 +8368,46 @@ function scRingOpen(anchor) {
       const c0 = getComputedStyle(tw), ow = anchor.offsetWidth || r.width, oh = anchor.offsetHeight || r.height, ks = r.width / ow;   // (the buttons may be drawn bigger than their own size (the UI size setting): the copy is made at its own size and drawn just as much bigger, so every part of it, the icon too, keeps its proportions)
       b.style.cssText = 'position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + ow + 'px;height:' + oh + 'px;transform-origin:0 0;opacity:' + (getComputedStyle(anchor.parentElement || anchor).opacity * c0.opacity) + ';pointer-events:auto;transform:scale(' + ks + ');box-sizing:border-box;border-radius:' + c0.borderRadius + ';background:' + c0.background + ';border:' + c0.borderWidth + ' ' + c0.borderStyle + ' ' + c0.borderColor + ';box-shadow:' + c0.boxShadow + ';color:' + c0.color + ';display:' + (c0.display === 'none' ? 'flex' : c0.display) + ';align-items:' + c0.alignItems + ';justify-content:' + c0.justifyContent + ';padding:' + c0.padding + ';font:' + c0.font + ';filter:' + c0.filter + ';backdrop-filter:' + (c0.backdropFilter || 'none') + ';transition:none;animation:none';
       tw.remove(); }
-    b.addEventListener('pointerdown', e => { eat(e); scRingClose(); toggleShop(true); }); b.addEventListener('touchstart', eat, { passive: false }); b.addEventListener('click', eat); ring.appendChild(b); }
+    b.addEventListener('pointerdown', e => { eat(e); scRingClose(); toggleShop(true); }); b.addEventListener('touchstart', eat, { passive: false }); b.addEventListener('click', e => { eat(e); if (e.detail === 0) { scRingClose(); toggleShop(true); } }); ring.appendChild(b); }
   document.body.appendChild(back); document.body.appendChild(ring); scRingOn = true; sfx('ui');
-  scAnchor = anchor; anchor.style.visibility = 'hidden';   // (the + itself steps aside while its exact copy sits on top: only ever one of them showing, so nothing flickers)
+  scAnchor = anchor || null; if (anchor) anchor.style.visibility = 'hidden';   // (the + itself steps aside while its exact copy sits on top: only ever one of them showing, so nothing flickers)
   requestAnimationFrame(() => ring.classList.add('show'));
   const tick = () => { if (!scRingOn) return; if (!canShop() || inHome || paused || shopOpen || !settings.scOn) { scRingClose(); return; }
     const L = scList(); ring.querySelectorAll('.scb[data-i]').forEach(b => b.classList.toggle('dim', !!L[+b.dataset.i] && !scCan(L[+b.dataset.i]))); scRaf = requestAnimationFrame(tick); };
   tick();
 }
 function scRingClose() { if (scRaf) cancelAnimationFrame(scRaf); scRaf = 0; scRingOn = false; if (scAnchor) { scAnchor.style.visibility = ''; scAnchor = null; } ['scBack', 'scRing'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); }
+/* (v305) the keyboard's build key with Settings, Controls, Building, Keyboard: Pop-up: your shortcuts open round your ball (the mouse, their numbers, or the arrows and
+   Enter pick one; the middle, or the build key again, is the whole build menu). With nothing on a shortcut yet it opens the build menu, as + does */
+function scRingKb() {
+  if (scRingOn) { scRingClose(); toggleShop(true); if (shopOpen) { try { shopSel = 0; shopKb(); } catch (e) {} } return; }
+  if (!(settings.scOn && canShop() && scList().slice(0, scN()).some(Boolean))) { if (placing || !canShop()) return; toggleShop(true); if (shopOpen) { try { shopSel = 0; shopKb(); } catch (e) {} } return; }
+  const v = S.view, c = $('cv') || document.querySelector('canvas'), r = c && c.getBoundingClientRect(); let x = innerWidth / 2, y = innerHeight / 2;
+  if (v && r && r.width && S.b) { x = r.left + (S.b.x - v.l) / Math.max(1, v.w) * r.width; y = r.top + (S.b.y - v.t) / Math.max(1, v.h) * r.height; }
+  scRingOpen(null, { x: clamp(x, 90, innerWidth - 90), y: clamp(y, 90, innerHeight - 90) });
+  const f = document.querySelector('#scRing .scb[data-i]:not(.empty)'); if (f) f.classList.add('kbf');   /* (the first one lit, ready for Enter) */
+}
+/* (v305) the next or the previous build shortcut (a controller's two buttons, or the keyboard's with Keyboard: Next and previous): the one after the one you are
+   building, or after the last one used. A card flips through to it (scFlipShow), with the ones before and after it beside it, so you can see what you are using */
+let scStepK = 0;
+function scStep(d) {
+  const L = scList(), n = scN(), have = []; for (let i = 0; i < n; i++) if (L[i]) have.push(i);
+  if (!have.length) { scUse(0); return; }   /* (none yet: this opens the build menu and says how to set one) */
+  const cur = placing && placing.it ? have.findIndex(i => L[i].id === placing.it.id) : -1;
+  let k = cur >= 0 ? cur + d : Math.min(scStepK, have.length - 1) + (d < 0 ? -1 : 0);
+  k = (k % have.length + have.length) % have.length; scStepK = k; scUse(have[k]); scFlipShow(have, k, d);
+}
+let scFlipT = 0;
+function scFlipShow(have, k, d) {
+  const box = $('scFlip'), L = scList(); if (!box || !have.length) return;
+  const it = L[have[k]], n = have.length, at = j => L[have[(j % n + n) % n]], cant = !(placing && placing.it && placing.it.id === it.id);
+  const card = (q, cls) => { const c = document.createElement('div'); c.className = 'sfc ' + cls; c.innerHTML = '<div class="sfi">' + shopIcon(q.id) + '</div><b></b><small></small>'; c.querySelector('b').textContent = q.card || q.name; c.querySelector('small').textContent = q.sub || ''; return c; };
+  const row = box.querySelector('.sfrow'); row.innerHTML = '';
+  if (n > 1) row.appendChild(card(at(k - 1), 'side')); const mid = card(it, 'mid' + (cant ? ' cant' : '') + (d ? (d > 0 ? ' inr' : ' inl') : '')); row.appendChild(mid); if (n > 2) row.appendChild(card(at(k + 1), 'side'));
+  box.querySelector('.sfn').textContent = 'Shortcut ' + (have[k] + 1) + ' of ' + scN();
+  const dots = box.querySelector('.sfdots'); dots.innerHTML = ''; for (let j = 0; j < n; j++) { const s2 = document.createElement('i'); if (j === k) s2.className = 'on'; dots.appendChild(s2); }
+  box.classList.remove('hide', 'fade'); clearTimeout(scFlipT); scFlipT = setTimeout(() => { box.classList.add('fade'); scFlipT = setTimeout(() => box.classList.add('hide'), 400); }, 1700);
+}
 addEventListener('resize', () => { if (scRingOn) scRingClose(); scAskClose(); });
 $('shopClose').onclick = () => toggleShop(false);
 $('chatClose').onclick = () => toggleChat(false);
@@ -8468,6 +8574,7 @@ function delTarget(side, pull) {
   { const mb = myBase(); if (mb) offer(mb.cx - 24, mb.cy - 40, mb.cx + 24, mb.cy + 26, ['base', mb.tx, mb.ty], 'base'); }
   if (mgDevNow()) for (const gm of (w.games || [])) offer(gm.x0 * TS, gm.y0 * TS, gm.x1 * TS, gm.y1 * TS, ['mg', gm.tx, gm.ty], ({ soc: 'soccer field', sht: 'shoot-out', tgt: 'target practice', gem: 'gem dash', tag: 'bomb tag' })[gm.k]);   // (v238: a mini game, by the marker in its middle: one of the map's, or your own)   // (only your own base: its glowing centre)
   for (const c of S.map.checkpoints) if (c[0] > -1000) offer((c[0] + 0.5) * TS - 22, c[1] * TS - 66, (c[0] + 0.5) * TS + 22, c[1] * TS, ['c', c[0], c[1]], 'flag');
+  decoNear(Math.floor(b.x / TS), 6, (e, bx) => offer(bx[0], bx[1], bx[2], bx[3], ['dc', e[0], e[1]], decoName(e)));   /* (v305) a decoration (one you can see) */
   { const fx = Math.floor((b.x + s * (R + 6)) / TS), rows = [Math.floor(b.y / TS), Math.floor((b.y + R + 4) / TS)];   // a ground spring set into the ground just ahead
     for (const r of rows) for (const tx of [fx, fx + s]) if (P.tile(w, tx, r) === 6) offer(tx * TS, r * TS, (tx + 1) * TS, (r + 1) * TS, null, 'ground spring', { tl: { tx, r } }); }
   return best;
@@ -8600,6 +8707,22 @@ function playerIn(x0, y0, x1, y1, notMe) {   // is anybody's ball on this box: y
   return hit;
 }
 const offMapNow = () => !!(S.b && S.world && (placing && placing.it.ter === 'dig' ? (S.b.x < 0 || S.b.x > S.world.W * TS || S.b.y < 0) : (S.b.x < 3 * TS || S.b.x > (S.world.W - 3) * TS || S.b.y < 2 * TS)));   /* (v265: Delete works right up to the edge, so the walls at a world's sides can be dug through; nothing is built out past them) */   // (out in the open air around the map)
+/* (v305) where a decoration goes: on the ground just in front of you (down a drop, or up a step of up to 4 blocks), or, a lantern and vines, hanging under the
+   ground just above you (up to 8 blocks up). The same rules as the server: P.dcStand, the circles, somebody else's base, a mini game, one to a block */
+function decoSpot(t, side) {
+  const w = S.world, b = S.b, s = side < 0 ? -1 : 1, tx = Math.floor((b.x + s * (R + TS * 0.55)) / TS), ty0 = Math.floor(b.y / TS), T = (x, y) => P.tile(w, x, y), sol = v => v === 1 || v === 3 || v === 4, open = v => v === 0 || v === 5, hang = P.dcHang(t);
+  let ty = -1;
+  if (hang) { for (let d = 0; d <= 8; d++) { const r = ty0 - d; if (!open(T(tx, r))) break; if (sol(T(tx, r - 1))) { ty = r; break; } } if (ty < 0) return { why: 'It hangs from the ground above. Stand under a ceiling at most 8 blocks up' }; }
+  else if (open(T(tx, ty0))) { for (let d = 1; d <= 30; d++) { const v = T(tx, ty0 + d); if (sol(v)) { ty = ty0 + d; break; } if (!open(v)) break; } if (ty < 0) return { why: 'No ground in front of you to stand it on' }; }
+  else { for (let d = 1; d <= 4; d++) if (open(T(tx, ty0 - d))) { if (sol(T(tx, ty0 - d + 1))) ty = ty0 - d + 1; break; } if (ty < 0) return { why: 'A wall is in the way. Turn around, or find a lower step' }; }
+  const out = { tx, ty }, cx = (tx + 0.5) * TS, cy = (ty + (hang ? 0.5 : -0.5)) * TS, e = w.dcs && w.dcs.get(tx + ',' + ty);
+  if (!P.dcStand(w, tx, ty, t)) out.why = P.dcFire(t) && T(tx, ty - 1) === 5 ? 'A fire cannot burn under water' : hang ? 'It needs two open blocks under the ground it hangs from' : 'It stands on dirt, ice or rock with open space above';
+  else if (otherBase(cx, cy)) out.why = 'That is somebody else\'s base';
+  else if (P.zoneP(P.zmap(w), cx, cy, 0, myTag()) || P.dcInGame(w, tx, ty)) out.why = 'Not in the circles at the start or the finish, or in a mini game';
+  else if (e && P.dcStand(w, tx, ty, e[2])) out.why = 'There is a decoration on that block already';
+  else if (!e && w.dcs && w.dcs.size >= P.DC_MAX) out.why = 'This world has as many decorations as it can hold';
+  return out;
+}
 function computeGhost() {
   const g = placing, b = S.b; if (!g || !b) return;
   if (gin.aimX) g.padAim = true;   /* (v286: a controller's aiming stick picks the side, and from then on rolling about does not turn it: the two sticks do one thing each) */
@@ -8631,11 +8754,17 @@ function computeGhost() {
     }
     g.ok = !g.bwhy; g.bz = !g.ok; return;
   }
+  if (g.it.dc) {   /* (v305) a decoration: on the ground just in front of you, or hanging under the ground just above you */
+    const sp = decoSpot(g.it.dc, g.side || 1); g.sb = false; g.pb = false; g.pc = false; g.bwhy = sp.why || ''; g.dsp = sp.tx !== undefined;
+    if (g.dsp) { g.dtx = sp.tx; g.dty = sp.ty; g.tx = (sp.tx + 0.5) * TS; g.ty = (sp.ty + (P.dcHang(g.it.dc) ? 0.5 : -0.5)) * TS; } else { g.tx = b.x + (g.side || 1) * (R + TS); g.ty = b.y; }
+    if (g.dx === undefined || Math.hypot(g.dx - g.tx, g.dy - g.ty) > 200) { g.dx = g.tx; g.dy = g.ty; }
+    g.ok = !g.bwhy; g.bz = !g.ok; return;
+  }
   if (g.it.base) {   // a base: right where you stand (on dirt or ice), you in the middle, and nothing of anybody else's in its circle
     g.btx = Math.floor(b.x / TS); g.bty = Math.floor(b.y / TS); g.sb = false; g.pb = false; g.pc = false; g.bwhy = '';
     if (!b.ground || !P.baseGround(S.world, g.btx, g.bty)) g.bwhy = 'Stand on dirt or ice to set your base';
     else if (!P.baseOk(S.world, g.btx, g.bty, myTag())) g.bwhy = myBase() ? limitNote(g.it) : 'It would overlap another no-build circle. Move away a little (touching is fine)';
-    else { const t = P.baseClear(S.world, g.btx, g.bty, baseMine, S.map.checkpoints); if (t) g.bwhy = 'Clear the land first: there is ' + t + ' that is not yours in the circle'; }
+    else { const t = P.baseClear(S.world, g.btx, g.bty, baseMine, S.map.checkpoints, S.boughtMisc); if (t) g.bwhy = 'Not here: there is ' + t + ' that is not yours in the circle'; }
     g.ok = !g.bwhy; g.bz = !g.ok; return;
   }
   if (tileIt(g.it)) {   // tile-based things
@@ -8696,6 +8825,10 @@ function drawGhost(dt, nowT) {
   const a = Math.min(1, dt * 20); g.dx += (g.tx - g.dx) * a; g.dy += (g.ty - g.dy) * a;
   refreshPlaceUI();
   if (tileIt(g.it)) { drawTileGhost(g, nowT); return; }
+  if (g.it.dc) {   /* (v305) the decoration itself, as it will look there; red where it cannot go */
+    ctx.save(); if (g.dsp) { ctx.globalAlpha = g.ok ? 0.6 + 0.15 * Math.sin(nowT / 170) : 0.35; try { decoOne(g.dtx, g.dty, g.it.dc, true); } catch (e) {} }
+    if (!g.ok) { ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.tx, g.ty, R * 1.4, 0, TAU); ctx.moveTo(g.tx - R, g.ty - R); ctx.lineTo(g.tx + R, g.ty + R); ctx.stroke(); }
+    ctx.restore(); return; }
   if (g.it.pwr !== undefined) { ctx.save(); ctx.globalAlpha = 0.55 + 0.15 * Math.sin(nowT / 170); if (!g.ok) { ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.tx, g.ty, R * 1.6, 0, TAU); ctx.stroke(); } drawPowerIcon(ctx, g.tx, g.ty, g.it.pwr, R * 1.15, S.t); ctx.restore(); return; }   // (a power-up: shown where it will float)
   const k = g.it.kind, q = P.propDims(k), x = g.dx, y = g.dy, bad = !g.ok, INKc = '#16100c';
   ctx.save(); ctx.globalAlpha = 0.55 + 0.15 * Math.sin(nowT / 170); ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
@@ -8837,7 +8970,7 @@ function refreshPlaceUI() {   // the little bar (and, on a phone, the round butt
   if (!on) return;
   $('placeName').textContent = g.it.misc === 'elv' ? 'Step ' + g.stage + ' of ' + (1 + (g.it.btnN || 1)) + ': ' + (g.stage === 1 ? 'the elevator' : g.it.btnN === 2 ? (g.stage === 2 ? 'the first button' : 'the second button') : 'its button') : g.it.gate ? (g.it.btn === 2 ? (g.stage === 1 ? 'Step 1 of 3: the gate' : g.stage === 2 ? 'Step 2 of 3: the first button' : 'Step 3 of 3: the second button') : g.stage === 2 ? (g.it.btn ? 'Step 2 of 2: the button' : 'Step 2 of 2: the trigger') : 'Step 1 of 2: the gate') : g.it.portal ? (g.stage === 2 ? 'Step 2 of 2: the blue portal' : 'Step 1 of 2: the yellow portal') : g.it.name; if (g.it.max && !capsOff()) $('placeName').textContent += ' · ' + ownCount(g.it) + ' of ' + g.it.max + ' placed'; $('placeBar').classList.toggle('bad', !g.ok); $('placeBar').classList.toggle('tch', touchActive());
   $('placeOk').disabled = !g.ok; $('tpl').classList.toggle('no', !g.ok); $('placeOk').textContent = ((g.it.gate || g.it.portal) && g.stage === 1) || (g.it.misc === 'elv' && g.stage <= (g.it.btnN || 1)) ? 'Next' : g.it.ter === 'dig' ? 'Delete' : 'Place'; $('tpl').setAttribute('aria-label', g.it.ter === 'dig' ? 'Delete' : 'Place');
-  $('placeHint').textContent = g.off ? g.bwhy : g.it.misc === 'elv' ? (g.stage > 1 ? (g.ok ? 'The button goes right where you stand. Within 20 blocks of the elevator' : g.bwhy) : g.ok ? 'It rides from the ground below up to this ledge and back. Turn around to use the other side' : g.bwhy || 'Go to the very edge of the dirt you are on') : g.it.mgk ? (g.ok ? 'It goes right here, with you in the middle of its floor' : g.bwhy) : g.it.base ? (g.ok ? 'Your base goes right here, with you in the middle' : g.bwhy) : g.pb ? 'Something is in the way. Move it first' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '. Turn around to use the other side' : 'Deletes the tile in front of you. Turn around to use the other side') : 'It goes on the tile in front of you. Turn around to use the other side') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted. Turn them into dirt first' : 'Nothing to delete. Walk up to something, or face dirt, ice or rock') : 'Nothing here to change. Face a spot where it can go') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'Anything that goes into one comes out of the other. Cancel goes back' : 'Move to slide it. Next, you place the blue one') : g.it.gate ? (g.stage === 2 ? 'The gate is open while something is on the trigger. Cancel goes back to the gate' : 'Move to slide it. Next, you place the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'You cannot build at the start or this close to the finish flag. Move further away' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space');
+  $('placeHint').textContent = g.off ? g.bwhy : g.it.dc ? (g.ok ? (P.dcHang(g.it.dc) ? 'It hangs from the ground just above you. Turn around to use the other side' : 'It goes on the ground just in front of you. Turn around to use the other side') : g.bwhy) : g.it.misc === 'elv' ? (g.stage > 1 ? (g.ok ? 'The button goes right where you stand. Within 20 blocks of the elevator' : g.bwhy) : g.ok ? 'It rides from the ground below up to this ledge and back. Turn around to use the other side' : g.bwhy || 'Go to the very edge of the dirt you are on') : g.it.mgk ? (g.ok ? 'It goes right here, with you in the middle of its floor' : g.bwhy) : g.it.base ? (g.ok ? 'Your base goes right here, with you in the middle' : g.bwhy) : g.pb ? 'Something is in the way. Move it first' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '. Turn around to use the other side' : 'Deletes the tile in front of you. Turn around to use the other side') : 'It goes on the tile in front of you. Turn around to use the other side') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted. Turn them into dirt first' : 'Nothing to delete. Walk up to something, or face dirt, ice or rock') : 'Nothing here to change. Face a spot where it can go') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'Anything that goes into one comes out of the other. Cancel goes back' : 'Move to slide it. Next, you place the blue one') : g.it.gate ? (g.stage === 2 ? 'The gate is open while something is on the trigger. Cancel goes back to the gate' : 'Move to slide it. Next, you place the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'You cannot build at the start or this close to the finish flag. Move further away' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space');
 }
 function startPlacing(it) {
   placing = { it, side: (S.b.hdir || 1) < 0 ? -1 : 1, ok: false, stage: 1 }; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui');
@@ -8894,6 +9027,8 @@ function finishPlacing() {
       wDirty = true;
     } else { addBook(q[0], q[1], q[2]); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; }
     if (q[0] !== 'tl') { burst((q[1] + 1) * TS, q[2] * TS - 10, ['#fff', '#ffd23d'], 12, 140, 60); ring((q[1] + 1) * TS, q[2] * TS - 6, '#fff', 4, 40, 0.4); }
+  } else if (it.dc) {   /* (v305) a decoration: nobody's, so not in the owner book; one whose ground had gone is replaced */
+    const q = ['dc', g.dtx, g.dty, it.dc]; dcDropRec(q[1], q[2]); addBook('dc', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(q); partyBuild({ t: 'pobj', g: q }); wDirty = true;
   } else if (it.mgk) {   // (v238) a mini game: its marker, in the middle just above the floor
     const q = ['mg', g.mtx, g.mty, P.MGK.indexOf(it.mgk), myTag()]; mgLockLocal(); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready'); mgSync(); mgC.pend = { at: Date.now(), c: it.c || 0, g: it.g || 0, name: it.name };   // (v242: kept until the server says yes or no)
     burst((g.mtx + 0.5) * TS, (g.mty + 0.5) * TS, [MGCOL[it.mgk], '#fff', '#ffd23d'], 30, 260, 80); notice(it.name + ' built. Delete the marker in its middle to take it away', '');
@@ -10184,6 +10319,7 @@ function askExit() {   // Back on the main menu: leave the game?
   askConfirm('Leave BALLPIT.PARTY?', isMobileUA ? 'Press Back again to leave.' : 'Press Back again, or close this tab, to leave.', 'Leave', exitGo, { no: 'Stay', yesClass: 'danger', k: 'exit', top: isUp('ageGate'), onNo: () => bpTop() });
   const k = bpOf(history.state); if (k > 0) { bpSelf++; clearTimeout(bpSelfT); bpSelfT = setTimeout(() => { bpSelf = 0; }, 1500); try { history.go(-k); } catch (e) { bpSelf = 0; } }   // (down to the first entry: the next Back leaves the game for real)
 }
+$('homeLeave').onclick = () => { sfx('ui'); exitGo(); };   /* (v305: Leave on the main menu: closes the app, or goes back to the page before the game; a browser tab that cannot be closed by a page says so) */
 function exitGo() {   // leave: back to the page before the game, or close the app
   bpLeaving = true; window.__noAsk = true;
   let n = Math.max(0, bpOf(history.state));
@@ -13182,7 +13318,7 @@ function onMsg(m) {
       else if (!m.priv && m.build && m.room !== S.pubRoom && S.pubKeys && S.pubKeys.size && S.slot === m.slot) { S.pubRoom = m.room; loadMap(m.slot, m.next); }   // (a different world than the one you were building in: start from its map)
       else if (m.priv && party && party.role === 'host' && S.slot >= SOLO_BASE && S.world && wireSlot(S.slot) === m.slot) {}   // (v235: your own game of one of your saved maps: the server knows it by its level, and it is the map you already have)
       else if ((m.slot !== S.slot && forced === null) || (!m.priv && m.slot === S.slot && ((m.fk | 0) !== S.fk || (m.gk | 0) !== S.gk || S.seed !== seedOfSlot(m.slot)))) { if (S.mode === 'fade') { S.pending = m.slot; S.pendingNext = m.next; } else loadMap(m.slot, m.next); }
-      if (!m.priv && m.build) { S.pubRoom = m.room; if (S.slot === m.slot && S.world && S.mode !== 'fade') pubSync(m.build); else S.pendingBuild = { slot: m.slot, b: m.build }; } if (!S.rejoinAt) baseStart();   /* (v282) */
+      if (!m.priv && m.build) { S.pubRoom = m.room; if (S.slot === m.slot && S.world && S.mode !== 'fade') pubSync(m.build); else S.pendingBuild = { slot: m.slot, b: m.build }; }   /* (v305: no longer moved to your base on arriving: everybody starts at the start, and a fall or a restart takes you to your base) */
       if (!m.priv && m.fresh) offerSnap(m.slot, m.room);
       if (!m.priv) pubMany = m.room > 1 || (m.full || []).length > 0;   // (only one public world: no numbers)
       if (m.priv) announceEntry({ slot: party && party.role === 'host' && S.slot >= SOLO_BASE ? S.slot : m.priv.idx, n: m.n }); else if ((m.full || []).length) showWorldPop(m.room, m.full); else announceEntry({ slot: m.slot, next: m.next, n: m.n });
@@ -13221,7 +13357,7 @@ function onMsg(m) {
     case 'hostaway': notice(who(m.name) + "'s connection dropped. Their game stays open while they come back", ''); break;
     case 'hostback': notice(who(m.name) + ' is back', ''); break;
     case 'rules': if (party) { if (m.sh !== undefined) party.sh = m.sh !== 0; if (m.dy !== undefined) party.dy = Array.isArray(m.dy) ? m.dy : null; const was = !!party.nc, wu = !!party.ul; if (m.jk !== undefined) party.jk = Number.isInteger(m.jk) ? m.jk : -1; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
-    case 'baseno': notice(m.why === 'ground' ? 'Your base has to stand on dirt or ice' : 'Clear the land first: there is ' + m.why + ' that is not yours in the circle', 'urgent'); break;
+    case 'baseno': notice(m.why === 'ground' ? 'Your base has to stand on dirt or ice' : 'Your base cannot go here: there is ' + m.why + ' that is not yours in its circle', 'urgent'); break;
     case 'gift': onGift(m); break;
     case 'giftok': giftOk(m); break;
     case 'giftno': giftNo(m); break;
@@ -13245,6 +13381,7 @@ function onMsg(m) {
       if (!S.world || !shared() || !validMisc(m.g) || (!party && m.g[0] !== 'tl' && !pubTake('m', m.g))) break;   // (a terrain change is absolute, so applying it twice does no harm)
       if (m.g[0] === 'tl' && m.g[3] === -1) { addMisc(S.world, m.g, true); dropTileRecords(m.g[1], m.g[2]); S.mine.delete(m.g[2] * S.world.W + m.g[1]); wDirty = true; break; }   // somebody put a tile back the way it was: nothing to remember
       if (m.g[0] === 'tl') { dropTileRecords(m.g[1], m.g[2]); S.mine.delete(m.g[2] * S.world.W + m.g[1]); }
+      if (m.g[0] === 'dc') dcDropRec(m.g[1], m.g[2]);   /* (v305: one whose ground had gone, replaced) */
       addBook(m.g[0], m.g[1], m.g[2]); addMisc(S.world, m.g, true); { S.boughtMisc.push(ownSet(m.g.slice(0, m.g[0] === 'elv' ? m.g.length : m.g[0] === 'por' ? 6 : m.g[0] === 'rope' || m.g[0] === 'mg' ? 5 : 4), m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } if (!m.bulk && !(m.g[0] === 'mg' && m.g[1] === P.MG_LOCK)) sfxAt('big', (m.g[1] + 1) * TS, m.g[2] * TS); break; }   // (v243: heard only nearby)
     case 'pdel': { if (!S.world || !shared() || !validDel(m.g) || (!party && !P.coordDel(m.g) && !pubTake('d', m.g))) break; S.buildAt = performance.now(); const dp = delPos(m.g); if (applyDelRec(m.g, !m.bulk && !m.lost) || m.lost) { delBook(m.g, m.o); wDirty = true; if (!m.bulk && dp) sfxAt('pop', dp[0], dp[1]); } break; }   // somebody deleted something here
     case 'pgate': { S.buildAt = performance.now(); if (!S.world || !shared() || !validGate(m.g) || (!party && !pubTake('g', m.g))) break; addGate(S.world, m.g); if (!m.bulk) try { const gd = S.world.doors[S.world.doors.length - 1]; if (gd && gd.x === m.g[0] && gd.y === m.g[1]) P.doorShut(S.world, gd, S.b && !S.away ? S.b : null); } catch (e) {}   /* (v290) */ { S.boughtGates.push(ownSet(P.gateRec(m.g), m.o)); if (!party || party.role === 'guest') S.rcvN++; wDirty = true; } if (!m.bulk) sfxAt('big', (m.g[0] + 0.5) * TS, m.g[1] * TS); break; }
@@ -14587,23 +14724,219 @@ function drawLamps(camL, camT, vw, vh, nowT) {
   const solid = (x, y) => { const q = g[y * W + x]; return q === 1 || q === 3 || q === 4; };   /* (now: a lamp whose block is gone, or that is buried, is not drawn) */
   for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
     const key = cx + ',' + cy; let L = LGT.lamps.get(key); if (!L) { L = lampCell(cx, cy); LGT.lamps.set(key, L); }
-    for (const q of L) { const [k, tx, ty] = q, x = (tx + 0.5) * TS; if (tx < 0 || tx >= W || ty < 0 || ty >= w.H) continue;
-      if (k === 'lan') { if (!solid(tx, ty) || solid(tx, ty + 1)) continue; const top = (ty + 1) * TS, ly = top + 34;
+    for (const q of L) { const [k, tx, ty] = q; if (tx < 0 || tx >= W || ty < 0 || ty >= w.H) continue;
+      if (k === 'lan' ? !solid(tx, ty) || solid(tx, ty + 1) : !solid(tx, ty) || solid(tx, ty - 1)) continue;
+      lampArt(k, tx, ty, t); }
+  }
+}
+/* (v305) one lamp and its light: the map's own (drawLamps) and the ones players put down (decorations). ty: the block it stands on, or a lantern's ceiling. out: a torch or fire under water, not lit */
+function lampArt(k, tx, ty, t, out) {
+  const x = (tx + 0.5) * TS;
+  if (k === 'lan') { const top = (ty + 1) * TS, ly = top + 34;
         ctx.save(); ctx.strokeStyle = '#3a3340'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, ly - 9); ctx.stroke();
         ctx.fillStyle = '#3a3340'; ctx.fillRect(x - 7, ly - 11, 14, 3); ctx.fillRect(x - 6, ly + 8, 12, 3);
         ctx.fillStyle = '#ffc45a'; ctx.fillRect(x - 5, ly - 8, 10, 16); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.strokeRect(x - 5, ly - 8, 10, 16); ctx.restore();
         lightAdd(x, ly, 230, 0.95, '255,190,100'); }
-      else if (k === 'mush' || k === 'crys') { if (!solid(tx, ty) || solid(tx, ty - 1)) continue; const y = ty * TS, col = k === 'crys' ? '120,235,255' : (tx & 1 ? '120,240,220' : '200,150,255');
+  else if (k === 'mush' || k === 'crys') { const y = ty * TS, col = k === 'crys' ? '120,235,255' : (tx & 1 ? '120,240,220' : '200,150,255');
         ctx.save(); ctx.lineWidth = 1.4; ctx.strokeStyle = INK;
         if (k === 'mush') for (let i = 0; i < 3; i++) { const ox = (i - 1) * 9 + (hsh(tx, i, 5) - 0.5) * 4, hh = 7 + hsh(tx, i, 7) * 8; ctx.fillStyle = '#e8e2d2'; ctx.fillRect(x + ox - 1.5, y - hh, 3, hh); ctx.fillStyle = 'rgba(' + col + ',.92)'; ctx.beginPath(); ctx.ellipse(x + ox, y - hh, 6 - (i & 1) * 2, 4, 0, Math.PI, 0); ctx.fill(); ctx.stroke(); }
         else for (let i = 0; i < 3; i++) { const ox = (i - 1) * 8, hh = 12 + hsh(tx, i, 9) * 12; ctx.fillStyle = 'rgba(' + col + ',.92)'; ctx.beginPath(); ctx.moveTo(x + ox - 4, y); ctx.lineTo(x + ox, y - hh); ctx.lineTo(x + ox + 4, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
         ctx.restore(); lightAdd(x, y - 10, k === 'crys' ? 150 : 125, 0.75, col); }
-      else { if (!solid(tx, ty) || solid(tx, ty - 1)) continue; const y = ty * TS, wob = Math.sin(t * 6 + tx) * 1.5;   /* (the flame moves a little; its light does not) */
+  else { const y = ty * TS, wob = Math.sin(t * 6 + tx) * 1.5;   /* (the flame moves a little; its light does not) */
         ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-        if (k === 'torch') { ctx.fillStyle = '#6b4526'; ctx.fillRect(x - 2, y - 30, 4, 30); ctx.strokeRect(x - 2, y - 30, 4, 30); ctx.fillStyle = 'rgba(255,170,60,.95)'; ctx.beginPath(); ctx.moveTo(x - 5, y - 30); ctx.quadraticCurveTo(x, y - 48 + wob, x + 5, y - 30); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,240,150,.9)'; ctx.beginPath(); ctx.arc(x, y - 33, 2.5, 0, TAU); ctx.fill(); ctx.restore(); lightAdd(x, y - 36, 210, 0.9, '255,170,80'); }
-        else { ctx.fillStyle = '#6b4526'; ctx.save(); ctx.translate(x, y - 4); ctx.rotate(0.3); ctx.fillRect(-14, -3, 28, 6); ctx.rotate(-0.6); ctx.fillRect(-14, -3, 28, 6); ctx.restore(); ctx.fillStyle = 'rgba(255,140,40,.95)'; ctx.beginPath(); ctx.moveTo(x - 11, y - 6); ctx.quadraticCurveTo(x - 6, y - 31 + wob, x, y - 12); ctx.quadraticCurveTo(x + 5, y - 35 - wob, x + 11, y - 6); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,230,120,.95)'; ctx.beginPath(); ctx.ellipse(x, y - 9, 5, 4, 0, 0, TAU); ctx.fill(); ctx.restore();
+        if (k === 'torch') { ctx.fillStyle = '#6b4526'; ctx.fillRect(x - 2, y - 30, 4, 30); ctx.strokeRect(x - 2, y - 30, 4, 30); if (out) { ctx.restore(); return; } ctx.fillStyle = 'rgba(255,170,60,.95)'; ctx.beginPath(); ctx.moveTo(x - 5, y - 30); ctx.quadraticCurveTo(x, y - 48 + wob, x + 5, y - 30); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,240,150,.9)'; ctx.beginPath(); ctx.arc(x, y - 33, 2.5, 0, TAU); ctx.fill(); ctx.restore(); lightAdd(x, y - 36, 210, 0.9, '255,170,80'); }
+        else { ctx.fillStyle = '#6b4526'; ctx.save(); ctx.translate(x, y - 4); ctx.rotate(0.3); ctx.fillRect(-14, -3, 28, 6); ctx.rotate(-0.6); ctx.fillRect(-14, -3, 28, 6); ctx.restore(); if (out) { ctx.restore(); return; } ctx.fillStyle = 'rgba(255,140,40,.95)'; ctx.beginPath(); ctx.moveTo(x - 11, y - 6); ctx.quadraticCurveTo(x - 6, y - 31 + wob, x, y - 12); ctx.quadraticCurveTo(x + 5, y - 35 - wob, x + 11, y - 6); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,230,120,.95)'; ctx.beginPath(); ctx.ellipse(x, y - 9, 5, 4, 0, 0, TAU); ctx.fill(); ctx.restore();
           lightAdd(x, y - 14, 280, 0.95, '255,150,60'); } }
-    } }
+}
+/* ================= (v305) decorations =================
+   What players put down only to look at (P.DC: trees, bushes, flowers, grass, rocks, fences, mushrooms, logs, vines, signs and lights), kept as w.dcs. Each suits the
+   place it stands in, worked out as it is drawn (decoLook): the kind of place of its block, and whether it is under water. Trees are drawn behind the ground (after
+   the giants, before the blocks), so the ground covers them as it covers the map's own trees; everything else right after the ground, in front of its own plants.
+   The water goes over the ones in it. One whose ground has gone is not drawn (dcSeen); it comes back with its ground. Index: column chunks of 8 blocks (DCX), made again whenever the world's decorations change (w.dcV) */
+const DCX = { w: null, v: -1, cols: new Map() };
+const DC_TREE = [3, 5, 8, 13], DC_KELP = [3, 7, 13, 30];   /* (how tall each size grows, in blocks: on land, and as kelp under water. Never taller than the room above it) */
+const DC_TREEK = { cave: 'shroom', volcano: 'dead', ashland: 'dead', ruins: 'leaf', sky: 'leaf', night: 'leaf' };   /* (a tree in a cave is a giant mushroom; by lava or ash a burnt tree) */
+const dcR = (tx, ty, k) => hsh(tx, ty, 700 + k);
+function dcIndex() {
+  const w = S.world; if (!w) return null;
+  if (DCX.w !== w || DCX.v !== (w.dcV | 0)) { DCX.w = w; DCX.v = w.dcV | 0; DCX.cols.clear(); if (w.dcs) for (const e of w.dcs.values()) { const c = e[0] >> 3; let a = DCX.cols.get(c); if (!a) DCX.cols.set(c, a = []); a.push(e); } }
+  return DCX.cols;
+}
+function dcSeen(w, tx, ty, t) { const sol = v => v === 1 || v === 3 || v === 4, open = v => v === 0 || v === 5; return P.dcHang(t) ? sol(P.tile(w, tx, ty - 1)) && open(P.tile(w, tx, ty)) : sol(P.tile(w, tx, ty)) && open(P.tile(w, tx, ty - 1)); }
+function decoLook(w, tx, ty, t) {   /* the kind of place (th, id) and whether it is under water (wet) */
+  const hang = P.dcHang(t), ay = hang ? ty : ty - 1, gy = hang ? ty - 1 : ty, W = w.W, tg = S.tg;
+  const th = (tg && (THEMES[tg[gy * W + tx]] || THEMES[tg[ay * W + tx]])) || THEMES[(S.map && S.map.theme) | 0] || THEMES[0];
+  return { th, id: th.id, wet: P.tile(w, tx, ay) === 5 };
+}
+function dcRoom(w, tx, ty, wet, max) { let n = 0; for (let d = 1; d <= max; d++) { const v = P.tile(w, tx, ty - d); if (wet ? v !== 5 : v !== 0) break; n++; } return n; }   /* (how many blocks are open above it; under water, how deep the water is) */
+function dcTreeH(w, tx, ty, t, L) { const sz = P.DC[t][1]; return L.wet ? Math.min(DC_KELP[sz], dcRoom(w, tx, ty, true, DC_KELP[sz])) : Math.min(DC_TREE[sz], dcRoom(w, tx, ty, false, DC_TREE[sz])); }   /* (under water: up to the top of the water, never out of it) */
+const DC_ART = {
+  tree(w, tx, ty, t, sz, x, y, L) {
+    const h = dcTreeH(w, tx, ty, t, L);
+    if (h < 2) { if (L.wet) DC_ART.grass(w, tx, ty, t, 0, x, y, L); else DC_ART.bush(w, tx, ty, t, 0, x, y, L); return; }   /* (no room to grow: a bush, or in shallow water a tuft of weed) */
+    if (L.wet) seaGiant(tx, ty, 100 + h);   /* (under water: kelp, a ribbon of weed or a tuft, as tall as the water lets it) */
+    else bigTree(L.th, tx, ty, h, DC_TREEK[L.id] || BIG_DECO[L.th.deco] || 'leaf');
+  },
+  bush(w, tx, ty, t, sz, x, y, L) {
+    if (L.wet) { const h = Math.min(sz ? 5 : 3, dcRoom(w, tx, ty, true, 5)); if (h >= 2) seaGiant(tx, ty, 200 + h); else DC_ART.flow(w, tx, ty, t, 0, x, y, L); return; }   /* (coral, as tall as the water lets it be; in shallow water anemones) */
+    const s = sz ? 1.6 : 1, id = L.id, r = dcR(tx, ty, 1);
+    if (id === 'desert' || id === 'dunes') {   /* sage scrub */
+      for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.32, l = (12 + dcR(tx, ty, 10 + i) * 8) * s; ctx.strokeStyle = '#7a6a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke(); }
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.8; for (let i = 0; i < 6; i++) circ(x + (i - 2.5) * 5 * s, y - (8 + (i & 1) * 6 + dcR(tx, ty, 20 + i) * 5) * s, 4.2 * s, i & 1 ? '#b8b878' : '#9aa36a'); return; }
+    if (id === 'wasteland' || id === 'ashland' || id === 'volcano') {   /* dry, dead brush */
+      ctx.strokeStyle = id === 'wasteland' ? '#5a4636' : '#2c2422'; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.34, l = (13 + dcR(tx, ty, 30 + i) * 9) * s, ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l; ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.moveTo(x + Math.cos(a) * l * 0.6, y + Math.sin(a) * l * 0.6); ctx.lineTo(ex + (i < 3 ? -5 : 5) * s, ey + 2); } ctx.stroke();
+      if (id !== 'wasteland') { ctx.fillStyle = 'rgba(255,110,40,' + (0.5 + 0.3 * Math.sin(S.t * 3 + tx)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x + 3 * s, y - 8 * s, 2, 0, TAU); ctx.arc(x - 6 * s, y - 13 * s, 1.6, 0, TAU); ctx.fill(); } return; }
+    if (id === 'jungle') {   /* a fern */
+      for (const [lw, c] of [[5.4, INK], [3, '#1f8a38']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + i * 7 * s, y - 20 * s, x + i * 13 * s, y - (10 + (2 - Math.abs(i)) * 6) * s); } ctx.stroke(); }
+      ctx.lineWidth = 1.4; ctx.strokeStyle = INK; for (let i = -2; i <= 2; i++) for (let j = 1; j <= 3; j++) { const f = j / 4, px = x + i * 13 * s * f, py = y - (14 * f + (2 - Math.abs(i)) * 5 * f) * s; ctx.beginPath(); ctx.ellipse(px, py, 4.2 * s, 2 * s, i * 0.4, 0, TAU); ctx.fillStyle = '#2fc156'; ctx.fill(); ctx.stroke(); } return; }
+    const P2 = { forest: ['#2e6e34', '#3f8a3a'], swamp: ['#4a6a2a', '#6a8a3a'], autumn: ['#c9481c', '#f0902a'], snow: ['#2e5e3a', '#3f7a46'], icecave: ['#6fa8c8', '#a8d8ee'], mushroom: ['#9a3a7a', '#c85aa0'], crystal: ['#5a4aa0', '#8a7ae0'], cave: ['#3a5a3a', '#4f7a4a'], ruins: ['#4a7a3a', '#6a9a4a'], night: ['#2a5a5a', '#3a7a7a'] }[id] || ['#3a9a3a', '#5cbc42'];
+    circ(x - 9 * s, y - 6 * s, 7.5 * s, P2[0]); circ(x + 9 * s, y - 6 * s, 7.5 * s, P2[0]); if (sz) circ(x - 3 * s, y - 15 * s, 7 * s, P2[0]); circ(x + (sz ? 3 : 0) * s, y - 12 * s, 9 * s, P2[1]);
+    if (id === 'snow' || id === 'icecave') { ctx.fillStyle = '#f6fbff'; ctx.beginPath(); ctx.ellipse(x + (sz ? 3 : 0) * s, y - 19 * s, 7 * s, 3 * s, 0, 0, TAU); ctx.ellipse(x - 9 * s, y - 12 * s, 5 * s, 2.2 * s, 0, 0, TAU); ctx.fill(); }
+    else if (id === 'crystal') { ctx.fillStyle = '#c8f4ff'; ctx.beginPath(); ctx.arc(x - 6 * s, y - 13 * s, 1.6, 0, TAU); ctx.arc(x + 5 * s, y - 8 * s, 1.4, 0, TAU); ctx.fill(); }
+    else if (id === 'meadow' || id === 'sky' || (id === 'forest' && r > 0.5)) { ctx.lineWidth = 1.2; const bc = r > 0.6 ? '#e8463a' : r > 0.3 ? '#ff7ab8' : '#ffd23d'; for (let i = 0; i < (sz ? 5 : 3); i++) circ(x + (dcR(tx, ty, 40 + i) - 0.5) * 22 * s, y - (6 + dcR(tx, ty, 50 + i) * 10) * s, 1.9, bc); }
+  },
+  flow(w, tx, ty, t, sz, x, y, L) {
+    const id = L.id;
+    if (L.wet) {   /* sea anemones */
+      const C = [['#ff7aa8', '#ffb3cc'], ['#ff9a4a', '#ffd08a'], ['#b07aff', '#d9c2ff']];
+      for (let i = 0; i < 3; i++) { const ax = x + (i - 1) * 11, c = C[(i + ((dcR(tx, ty, 2) * 3) | 0)) % 3], hh = 7 + dcR(tx, ty, 60 + i) * 5;
+        ctx.lineWidth = 2; ctx.strokeStyle = c[1]; ctx.beginPath(); for (let j = 0; j < 7; j++) { const a = -Math.PI / 2 + (j - 3) * 0.32 + Math.sin(S.t * 2 + i + j) * 0.12; ctx.moveTo(ax + (j - 3) * 1.2, y - hh); ctx.quadraticCurveTo(ax + Math.cos(a) * 6, y - hh + Math.sin(a) * 6, ax + Math.cos(a) * 10, y - hh + Math.sin(a) * 9); } ctx.stroke();
+        ctx.lineWidth = 1.8; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(ax - 5, y); ctx.lineTo(ax - 4, y - hh); ctx.lineTo(ax + 4, y - hh); ctx.lineTo(ax + 5, y); ctx.closePath(); ctx.fillStyle = c[0]; ctx.fill(); ctx.stroke(); }
+      return; }
+    const cols = id === 'snow' || id === 'icecave' ? ['#ffffff', '#eaf6ff', '#ffffff'] : id === 'desert' || id === 'dunes' ? ['#ffb02e', '#ff6a3d', '#ffd23d'] : id === 'wasteland' || id === 'ashland' || id === 'volcano' ? ['#a0523a', '#c9a06a', '#7a4a3a'] : id === 'cave' || id === 'crystal' || id === 'mushroom' ? ['#8fd8f0', '#b58bff', '#78f0dc'] : id === 'autumn' ? ['#ffd23d', '#ff8a3d', '#c9481c'] : FLOWER;
+    const stem = id === 'wasteland' || id === 'ashland' || id === 'volcano' ? '#7a6a4a' : id === 'desert' || id === 'dunes' ? '#6a8a3a' : '#2f7a35';
+    for (let i = 0; i < 5; i++) { const fx = x + (i - 2) * 7 + (dcR(tx, ty, 70 + i) - 0.5) * 3, fh = 9 + dcR(tx, ty, 80 + i) * 13, sw = Math.sin(S.t * 1.6 + tx + i) * 1.2;
+      ctx.lineWidth = 1.8; ctx.strokeStyle = stem; ctx.beginPath(); ctx.moveTo(fx, y); ctx.quadraticCurveTo(fx + 2, y - fh / 2, fx + sw, y - fh); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.3; const c = cols[(i + ((dcR(tx, ty, 3) * 5) | 0)) % cols.length];
+      for (let p = 0; p < 5; p++) { const a = p * TAU / 5 + i; circ(fx + sw + Math.cos(a) * 2.6, y - fh + Math.sin(a) * 2.6, 2.1, c); }
+      ctx.fillStyle = id === 'snow' || id === 'icecave' ? '#9fd36a' : '#ffd23d'; ctx.beginPath(); ctx.arc(fx + sw, y - fh, 1.5, 0, TAU); ctx.fill(); }
+  },
+  grass(w, tx, ty, t, sz, x, y, L) {
+    const id = L.id;
+    if (L.wet) {   /* seaweed: strands that sway */
+      const top = dcRoom(w, tx, ty, true, 2) * TS - 6;   /* (never out of the top of the water) */
+      for (let i = 0; i < 5; i++) { const ox = x + (i - 2) * 5, hs = Math.min(top, 22 + dcR(tx, ty, 90 + i) * 26), c = i & 1 ? '#3f9a52' : '#2f7d4a';
+        const pt = f => [ox + Math.sin(S.t * 1.3 + f * 4 + i) * (1 + f * 6), y - hs * f];
+        for (const [lw, cc] of [[5, 'rgba(16,24,20,.8)'], [3, c]]) { ctx.lineWidth = lw; ctx.strokeStyle = cc; ctx.beginPath(); for (let k = 0; k <= 8; k++) { const p = pt(k / 8); if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } ctx.stroke(); } }
+      return; }
+    if (id === 'swamp') {   /* reeds with cattails */
+      for (let i = 0; i < 4; i++) { const ox = x + (i - 1.5) * 7, hh = 30 + dcR(tx, ty, 100 + i) * 20, sw = Math.sin(S.t * 1.4 + i + tx) * 1.6;
+        for (const [lw, c] of [[4.4, INK], [2.4, '#4a6a2a']]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(ox, y); ctx.quadraticCurveTo(ox, y - hh * 0.6, ox + sw, y - hh); ctx.stroke(); }
+        if (i !== 2) { ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.beginPath(); ctx.ellipse(ox + sw * 0.85, y - hh * 0.82, 2.8, 6, 0, 0, TAU); ctx.fillStyle = '#6b4526'; ctx.fill(); ctx.stroke(); } }
+      return; }
+    const top = L.th.top, c = { desert: '#c9a55a', dunes: '#d9b86a', snow: '#cfe6f2', icecave: '#bfe6f6', autumn: '#d9a24a', wasteland: '#8a7a5a', ashland: '#6a5a4a', volcano: '#6a5a4a', cave: '#7a9a6a', ruins: '#7a9a6a', crystal: '#9a8ae0', mushroom: '#c85aa0', jungle: '#27b04a' }[id] || (top && top !== '#ffffff' ? top : '#6cc04a');
+    for (const [lw, cc] of [[4.6, INK], [2.6, c]]) { ctx.lineWidth = lw; ctx.strokeStyle = cc; ctx.beginPath();
+      for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.2, l = 20 + dcR(tx, ty, 110 + i) * 18, sw = Math.sin(S.t * 1.5 + tx + i * 0.7) * 2.2; ctx.moveTo(x + (i - 3) * 2.2, y); ctx.quadraticCurveTo(x + Math.cos(a) * l * 0.3, y - l * 0.55, x + Math.cos(a) * l * 0.75 + sw, y + Math.sin(a) * l); }
+      ctx.stroke(); }
+  },
+  rock(w, tx, ty, t, sz, x, y, L) {
+    const s = sz ? 1.9 : 1, id = L.id, j = k => (dcR(tx, ty, 120 + k) - 0.5) * 3 * s, pts = [[-13, 0], [-11, -9], [-3, -14], [6, -13], [12, -6], [13, 0]].map(([a, b], k) => [x + a * s + (k && k < 5 ? j(k) : 0), y + b * s + (k && k < 5 ? j(k + 9) : 0)]);
+    const path = () => { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
+    if (id === 'ruins' && !L.wet) { ctx.lineWidth = 2; rct(x - 12 * s, y - 16 * s, 24 * s, 16 * s, '#b9bcc4'); ctx.beginPath(); ctx.moveTo(x - 12 * s, y - 8 * s); ctx.lineTo(x + 12 * s, y - 8 * s); ctx.moveTo(x, y - 16 * s); ctx.lineTo(x, y - 8 * s); ctx.stroke(); return; }
+    const col = L.wet ? '#5f7a8a' : { snow: '#8d93a3', icecave: '#8aa6bc', desert: '#c9a066', dunes: '#d9b47a', volcano: '#2c2422', ashland: '#3a2e2c', crystal: '#5a4a8a', mushroom: '#6a5a7a', cave: '#6a6580', wasteland: '#7a6a5c' }[id] || '#8f8c98';
+    path(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.save(); path(); ctx.clip(); ctx.lineWidth = 1.6;
+    if (L.wet) { ctx.strokeStyle = INK; for (let k = 0; k < (sz ? 6 : 3); k++) circ(x + (dcR(tx, ty, 130 + k) - 0.5) * 18 * s, y - (2 + dcR(tx, ty, 140 + k) * 9) * s, 1.8, '#eef2f2'); }
+    else if (id === 'snow' || id === 'icecave') { ctx.fillStyle = '#f6fbff'; ctx.fillRect(x - 20 * s, y - 20 * s, 40 * s, 9 * s); }
+    else if (id === 'desert' || id === 'dunes') { ctx.strokeStyle = '#a87a46'; ctx.beginPath(); for (let k = 1; k <= 3; k++) { ctx.moveTo(x - 16 * s, y - k * 3.6 * s); ctx.lineTo(x + 16 * s, y - k * 3.6 * s + 1); } ctx.stroke(); }
+    else if (id === 'volcano' || id === 'ashland') { ctx.strokeStyle = 'rgba(255,110,40,' + (0.55 + 0.3 * Math.sin(S.t * 2.5 + tx)).toFixed(2) + ')'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x - 6 * s, y); ctx.lineTo(x - 2 * s, y - 7 * s); ctx.lineTo(x + 3 * s, y - 9 * s); ctx.stroke(); }
+    else if (id === 'meadow' || id === 'forest' || id === 'jungle' || id === 'swamp' || id === 'ruins' || id === 'autumn') { ctx.fillStyle = id === 'autumn' ? '#c9701c' : '#5a9a3a'; ctx.beginPath(); ctx.ellipse(x - 2 * s, y - 14 * s, 10 * s, 4.5 * s, -0.15, 0, TAU); ctx.fill(); }
+    ctx.restore(); ctx.lineWidth = 2.2; ctx.strokeStyle = INK; path(); ctx.stroke();
+    if (id === 'crystal' && !L.wet) { ctx.lineWidth = 1.6; tri(x + 2 * s, y - 11 * s, x + 6 * s, y - 24 * s, x + 9 * s, y - 9 * s, '#9ff3ff'); }
+    if (L.wet && sz) { ctx.lineWidth = 1.4; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k & 1 ? 2.6 : 6.4; ctx.lineTo(x + 7 + Math.cos(a) * rr, y - 18 + Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#ff8a4a'; ctx.fill(); ctx.stroke(); }
+  },
+  fence(w, tx, ty, t, sz, x, y, L) {
+    const id = L.id, stone = id === 'ruins', snowy = id === 'snow' || id === 'icecave', dry = id === 'desert' || id === 'dunes' || id === 'wasteland' || id === 'ashland' || id === 'volcano';
+    const post = stone ? '#b9bcc4' : L.wet ? '#5a4a3a' : dry ? '#a89070' : '#b07a45', rail = stone ? '#a0a3ab' : L.wet ? '#6a5a44' : dry ? '#c9b090' : '#d9a064', l = x - TS / 2, r0 = x + TS / 2;
+    ctx.lineWidth = 2;
+    if (stone) { rct(l, y - 12, TS, 12, rail); rct(x - 5, y - 30, 10, 30, post); ctx.fillStyle = '#d0d3da'; ctx.fillRect(x - 7, y - 33, 14, 4); ctx.strokeRect(x - 7, y - 33, 14, 4); return; }
+    rct(l, y - 24, TS, 5, rail); rct(l, y - 13, TS, 5, rail); rct(x - 3.5, y - 32, 7, 32, post); ctx.beginPath(); ctx.moveTo(x - 3.5, y - 32); ctx.lineTo(x, y - 36); ctx.lineTo(x + 3.5, y - 32); ctx.fillStyle = post; ctx.fill(); ctx.stroke();
+    if (snowy) { ctx.fillStyle = '#f6fbff'; ctx.beginPath(); ctx.ellipse(x, y - 36, 5, 2.6, 0, 0, TAU); ctx.fill(); ctx.fillRect(l, y - 27, TS, 3); }
+    if (L.wet) { ctx.strokeStyle = '#3f9a52'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.quadraticCurveTo(x + 11 + Math.sin(S.t * 1.3 + tx) * 2, y - 10, x + 7, y - 20); ctx.stroke(); }
+  },
+  shroom(w, tx, ty, t, sz, x, y, L) {
+    const id = L.id, M = [[-9, 10, 7], [2, 16, 9], [11, 8, 5]];
+    if (L.wet) { ctx.lineWidth = 1.8; for (let i = 0; i < 3; i++) { const [dx, hh] = M[i], c = i === 1 ? '#ff9a4a' : '#ffd23d', h2 = hh + 6; rct(x + dx - 4, y - h2, 8, h2, c); ctx.fillStyle = 'rgba(60,30,10,.75)'; ctx.beginPath(); ctx.ellipse(x + dx, y - h2, 3, 1.6, 0, 0, TAU); ctx.fill(); } return; }   /* (sea sponges) */
+    const cave = id === 'mushroom' || id === 'cave' || id === 'crystal' || id === 'icecave', brown = id === 'forest' || id === 'autumn' || id === 'swamp' || id === 'jungle';
+    for (let i = 0; i < 3; i++) { const [dx, hh, rr] = M[i], cx = x + dx, cap = cave ? (i === 1 ? '#c85aa0' : '#5ac8b0') : brown ? (i === 1 ? '#a0623a' : '#c08050') : '#e8463a';
+      ctx.lineWidth = 1.8; rct(cx - 2, y - hh, 4, hh, '#efe6d4'); ctx.beginPath(); ctx.moveTo(cx - rr, y - hh + 1); ctx.quadraticCurveTo(cx, y - hh - rr * 1.5, cx + rr, y - hh + 1); ctx.closePath(); ctx.fillStyle = cap; ctx.fill(); ctx.stroke();
+      if (!cave && !brown) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx - rr * 0.35, y - hh - rr * 0.35, 1.4, 0, TAU); ctx.arc(cx + rr * 0.3, y - hh - rr * 0.5, 1.2, 0, TAU); ctx.fill(); } }
+  },
+  log(w, tx, ty, t, sz, x, y, L) {
+    const id = L.id, bark = L.wet ? '#4a3a2a' : id === 'desert' || id === 'dunes' || id === 'wasteland' ? '#cbb89a' : id === 'volcano' || id === 'ashland' ? '#2c2422' : id === 'snow' || id === 'icecave' ? '#6b4526' : '#7a4e28', end = id === 'desert' || id === 'dunes' || id === 'wasteland' ? '#e8dcc4' : id === 'volcano' || id === 'ashland' ? '#4a3a34' : '#d9a064', fl = dcR(tx, ty, 4) < 0.5 ? -1 : 1;
+    ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x - 17 * fl, y); ctx.lineTo(x - 17 * fl, y - 13); ctx.lineTo(x + 15 * fl, y - 13); ctx.lineTo(x + 15 * fl, y); ctx.closePath(); ctx.fillStyle = bark; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x + 15 * fl, y - 6.5, 4.2, 6.5, 0, 0, TAU); ctx.fillStyle = end; ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x + 15 * fl, y - 6.5, 1.8, 3, 0, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(40,24,12,.6)'; ctx.beginPath(); ctx.moveTo(x - 11 * fl, y - 8); ctx.lineTo(x - 1 * fl, y - 8); ctx.moveTo(x - 6 * fl, y - 4); ctx.lineTo(x + 7 * fl, y - 4); ctx.stroke(); ctx.strokeStyle = INK;
+    if (id === 'snow' || id === 'icecave') { ctx.fillStyle = '#f6fbff'; ctx.beginPath(); ctx.ellipse(x - 1, y - 13, 16, 3, 0, Math.PI, 0); ctx.fill(); }
+    else if (id === 'volcano' || id === 'ashland') { ctx.fillStyle = 'rgba(255,110,40,' + (0.55 + 0.3 * Math.sin(S.t * 3 + tx)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x - 6, y - 9, 1.8, 0, TAU); ctx.arc(x + 4, y - 5, 1.5, 0, TAU); ctx.fill(); }
+    else if (!L.wet && (id === 'forest' || id === 'jungle' || id === 'swamp' || id === 'meadow')) { ctx.fillStyle = '#5a9a3a'; ctx.beginPath(); ctx.ellipse(x - 5 * fl, y - 13, 7, 2.6, 0, 0, TAU); ctx.fill(); }
+    if (L.wet) { ctx.strokeStyle = '#3f9a52'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x, y - 13); ctx.quadraticCurveTo(x + 3 + Math.sin(S.t * 1.3 + tx) * 3, y - 24, x - 1, y - 34); ctx.stroke(); }
+  },
+  vine(w, tx, ty, t, sz, x, y, L) {   /* (hanging from the ground above: y is the top of the open block under it) */
+    const id = L.id;
+    if (id === 'snow' || id === 'icecave' || (id === 'crystal' && !L.wet)) { ctx.lineWidth = 1.6; const c = id === 'crystal' ? ['#9ff3ff', '#c8a8ff'] : ['#cfeeff', '#a8dcf0']; for (let i = 0; i < 5; i++) { const ox = x + (i - 2) * 7, l = 12 + dcR(tx, ty, 150 + i) * 30; tri(ox - 3.5, y, ox, y + l, ox + 3.5, y, c[i & 1]); } return; }
+    const roots = !L.wet && (id === 'cave' || id === 'ruins' || id === 'volcano' || id === 'ashland' || id === 'wasteland' || id === 'desert' || id === 'dunes');
+    const col = L.wet ? '#3f9a52' : roots ? (id === 'desert' || id === 'dunes' ? '#b08a5a' : '#7a5a3a') : id === 'mushroom' ? '#9a5ac8' : '#2f7a35', leaf = id === 'autumn' ? '#f0902a' : id === 'mushroom' ? '#c896ff' : '#4fb04a';
+    for (let i = 0; i < 4; i++) { const ox = x + (i - 1.5) * 8, l = 40 + dcR(tx, ty, 160 + i) * 50, pt = f => [ox + Math.sin(S.t * 1.1 + i * 1.7 + f * 5) * (1 + f * 5) + Math.sin(f * 9 + i) * 3, y + l * f];
+      for (const [lw, c] of [[4.4, 'rgba(22,15,12,.8)'], [2.4, col]]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); for (let k = 0; k <= 8; k++) { const p = pt(k / 8); if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } ctx.stroke(); }
+      if (!roots) { ctx.strokeStyle = INK; ctx.lineWidth = 1.2; for (let k = 1; k <= 4; k++) { const f = k / 4.6, p = pt(f); ctx.beginPath(); ctx.ellipse(p[0] + (k & 1 ? 3 : -3), p[1], 3.6, 2, k & 1 ? 0.5 : -0.5, 0, TAU); ctx.fillStyle = L.wet ? '#5ab06a' : leaf; ctx.fill(); ctx.stroke(); }
+        if (id === 'jungle' && i === 1) { const p = pt(0.6); circ(p[0], p[1], 2.6, '#ff7ab8'); } if (id === 'mushroom') { const p = pt(1); ctx.fillStyle = 'rgba(200,150,255,.9)'; ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, TAU); ctx.fill(); } } }
+  },
+  sign(w, tx, ty, t, sz, x, y, L) {
+    const id = L.id, stone = id === 'ruins', board = stone ? '#b9bcc4' : L.wet ? '#8a9a6a' : id === 'desert' || id === 'dunes' || id === 'wasteland' ? '#e0caa0' : '#d9a064', postc = stone ? '#9a9da6' : '#8a5a2b';
+    ctx.lineWidth = 2; rct(x - 2.5, y - 34, 5, 34, postc); rct(x - 17, y - 48, 34, 18, board);
+    ctx.strokeStyle = stone ? 'rgba(60,60,70,.6)' : 'rgba(90,58,26,.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 11, y - 42.5); ctx.lineTo(x + 11, y - 42.5); ctx.moveTo(x - 11, y - 36); ctx.lineTo(x + 5, y - 36); ctx.stroke(); ctx.strokeStyle = INK;
+    if (id === 'snow' || id === 'icecave') { ctx.fillStyle = '#f6fbff'; ctx.beginPath(); ctx.ellipse(x, y - 48, 17, 3, 0, Math.PI, 0); ctx.fill(); }
+  },
+  torch(w, tx, ty, t, sz, x, y, L) { lampArt('torch', tx, ty, S.t, L.wet); },
+  fire(w, tx, ty, t, sz, x, y, L) { if (!L.wet) { ctx.fillStyle = 'rgba(70,60,56,.9)'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(x + i * 7, y - 2, 3.4, 0, TAU); ctx.fill(); ctx.stroke(); } } lampArt('fire', tx, ty, S.t, L.wet); },
+  post(w, tx, ty, t, sz, x, y, L) {
+    const night = LGT.amb > 0.05, glass = night ? '#ffd66e' : '#ffe9a8', iron = '#3a3340';
+    ctx.lineWidth = 1.8; rct(x - 7, y - 5, 14, 5, iron); rct(x - 2.5, y - 92, 5, 87, iron);
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 92); ctx.lineTo(x + 9, y - 92); ctx.lineTo(x + 6, y - 106); ctx.lineTo(x - 6, y - 106); ctx.closePath(); ctx.fillStyle = glass; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 10, y - 106); ctx.lineTo(x, y - 113); ctx.lineTo(x + 10, y - 106); ctx.closePath(); ctx.fillStyle = iron; ctx.fill(); ctx.stroke();
+    if (L.id === 'snow' || L.id === 'icecave') { ctx.fillStyle = '#f6fbff'; ctx.beginPath(); ctx.ellipse(x, y - 112, 8, 2.4, 0, 0, TAU); ctx.fill(); }
+    lightAdd(x, y - 99, 270, 0.95, '255,214,130');
+  },
+  lan(w, tx, ty, t, sz, x, y, L) { lampArt('lan', tx, ty - 1, S.t); },
+  gmush(w, tx, ty, t, sz, x, y, L) { lampArt('mush', tx, ty, S.t); },
+  gcrys(w, tx, ty, t, sz, x, y, L) { lampArt('crys', tx, ty, S.t); }
+};
+function decoOne(tx, ty, t, ghost) {   /* one decoration (ghost: the preview while placing it, which gives no light) */
+  const w = S.world, D = P.DC[t]; if (!w || !D) return; const L = decoLook(w, tx, ty, t), on = LGT.on;
+  if (ghost) LGT.on = false;
+  ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  try { (DC_ART[D[0]] || DC_ART.bush)(w, tx, ty, t, D[1], (tx + 0.5) * TS, ty * TS, L); } finally { ctx.restore(); LGT.on = on; }
+}
+function drawDecor(camL, camT, vw, vh, front) {   /* (two passes: the trees behind the ground, like the map's own giants; everything else after the ground, in front of the map's own plants and trees) */
+  const w = S.world; if (!w || !w.dcs || !w.dcs.size) return; const C = dcIndex(); if (!C) return;
+  const x0 = Math.floor(camL / TS) - 12, x1 = Math.floor((camL + vw) / TS) + 12, yT = camT - 2 * TS, yB = camT + vh + 2 * TS;
+  for (let c = x0 >> 3; c <= x1 >> 3; c++) { const a = C.get(c); if (!a) continue;
+    for (const e of a) { const tx = e[0], ty = e[1], t = e[2], y = ty * TS; if (tx < x0 || tx > x1 || (t <= 4) === !!front) continue;
+      if (P.dcHang(t) ? (y > yB || y + 4 * TS < yT) : (y < yT || y - 32 * TS > yB)) continue;
+      if (!dcSeen(w, tx, ty, t)) continue;
+      decoOne(tx, ty, t, false); } }
+}
+function decoBox(w, e) {   /* the box round a decoration that the delete tool picks */
+  const tx = e[0], ty = e[1], t = e[2], D = P.DC[t], k = D[0], x0 = tx * TS + 4, x1 = (tx + 1) * TS - 4, y = ty * TS;
+  if (P.dcHang(t)) return [x0, y, x1, y + (k === 'vine' ? 80 : 56)];
+  const hh = k === 'tree' ? Math.max(2, dcTreeH(w, tx, ty, t, decoLook(w, tx, ty, t))) * TS : ({ bush: D[1] ? 44 : 30, flow: 24, grass: 34, rock: D[1] ? 30 : 18, fence: 34, shroom: 24, log: 16, sign: 48, torch: 48, fire: 34, post: 112, gmush: 24, gcrys: 28 })[k] || 30;
+  return [k === 'log' || (k === 'bush' && D[1]) ? x0 - 10 : x0, y - hh, k === 'log' || (k === 'bush' && D[1]) ? x1 + 10 : x1, y];
+}
+function decoNear(tx0, span, fn) { const w = S.world, C = dcIndex(); if (!w || !C || !w.dcs || !w.dcs.size) return; for (let c = (tx0 - span) >> 3; c <= (tx0 + span) >> 3; c++) { const a = C.get(c); if (a) for (const e of a) if (Math.abs(e[0] - tx0) <= span && dcSeen(w, e[0], e[1], e[2])) fn(e, decoBox(w, e)); } }
+function decoName(e) {   /* what it looks like here, for "Deletes this ..." */
+  const w = S.world, t = e[2], D = P.DC[t]; if (!w || !D) return 'decoration'; const L = decoLook(w, e[0], e[1], t), k = D[0];
+  if (k === 'tree') { if (L.wet) return 'kelp'; const kd = DC_TREEK[L.id] || BIG_DECO[L.th.deco] || 'leaf'; return { cactus: 'cactus', pine: 'pine', palm: 'palm tree', shroom: 'giant mushroom', crystal: 'crystal tree', dead: 'burnt tree', willow: 'willow', obsidian: 'glass spire', stalag: 'stalagmite' }[kd] || 'tree'; }
+  if (L.wet) { const n = { bush: 'coral', flow: 'sea anemones', grass: 'seaweed', shroom: 'sea sponges', vine: 'weed' }[k]; if (n) return n; }
+  if (k === 'vine') return L.id === 'snow' || L.id === 'icecave' ? 'icicles' : L.id === 'crystal' ? 'crystals' : ['cave', 'ruins', 'volcano', 'ashland', 'wasteland', 'desert', 'dunes'].includes(L.id) ? 'roots' : 'vines';
+  if (k === 'grass' && L.id === 'swamp') return 'reeds';
+  return { bush: 'bush', flow: 'flower patch', grass: 'tall grass', rock: 'rock', fence: 'fence', shroom: 'mushrooms', log: 'log', sign: 'sign', torch: 'torch', fire: 'campfire', post: 'lamp post', lan: 'lantern', gmush: 'glowing mushrooms', gcrys: 'glowing crystals' }[k] || 'decoration';
+}
+function decoPop(q) {   /* a puff where a decoration was just put down */
+  const D = P.DC[q[3] | 0]; if (!D) return; const x = (q[1] + 0.5) * TS, y = (q[2] + (P.dcHang(q[3]) ? 1 : -0.4)) * TS, k = D[0];
+  const c = k === 'torch' || k === 'fire' || k === 'post' || k === 'lan' ? ['#ffd23d', '#fff', '#ff8a3d'] : k === 'gmush' || k === 'gcrys' ? ['#9ff3ff', '#fff', '#c896ff'] : k === 'rock' || k === 'fence' || k === 'sign' || k === 'log' ? ['#fff', '#c9a678', '#8f8c98'] : k === 'flow' ? ['#ff6fb5', '#ffd23d', '#fff'] : ['#7ad36a', '#fff', '#3a9a3a'];
+  burst(x, y, c, 12, 140, 60); ring(x, y, '#fff', 4, 34, 0.4);
 }
 function drawLight(camL, camT, vw, vh, nowT, dph) {
   LGT.on = lightOn(); if (!LGT.on || !S.world || edSess) { lgtFlush(); LGT.amb = 0; return; }
@@ -15671,9 +16004,10 @@ function renderInner(dt, nowT) {
     if (camT < -E) ctx.fillRect(camL - 10, camT - 10, vw + 20, -E - camT); }
   safe('gamesBack', () => drawGamesBack(camL, camT, vw, vh));
   safe('waterBack', () => drawWaterBack(camL, camT, vw, vh));   /* (v275) */
-  safe('backTrees', () => drawBackTrees(camL, camT, vw, vh)); safe('seaGiants', () => drawSeaGiants(camL, camT, vw, vh));   /* (v275: after the trees, which keep what is worked out about the land) */   /* (v274: the giant trees, behind everything on the ground) */
+  safe('backTrees', () => drawBackTrees(camL, camT, vw, vh)); safe('seaGiants', () => drawSeaGiants(camL, camT, vw, vh)); safe('decor', () => drawDecor(camL, camT, vw, vh, false));   /* (v305: the trees players put down, after the giants and before the ground) */   /* (v275: after the trees, which keep what is worked out about the land) */   /* (v274: the giant trees, behind everything on the ground) */
   safe('life', () => drawLife(dt, camL, camT, vw, vh));   /* (v265; v268: before the ground is drawn, so nothing alive is ever drawn on top of dirt: the ground, its plants and the water go over it) */
   drawTiles(camL, camT, vw, vh);
+  safe('decor2', () => drawDecor(camL, camT, vw, vh, true));   /* (v305: the rest of the decorations, in front of the ground's own plants) */
   safe('lamps', () => drawLamps(camL, camT, vw, vh, nowT));   /* (v302: lanterns, mushrooms, crystals, torches, campfires) */
   safe('treeLife', () => drawTreeLife(camL, camT, vw, vh));   /* (v274: what lives in the big trees) */
   drawSpawn(); drawCheckpoints(camL, camT, vw, vh); drawDeathMark(); drawFinishFlag(); drawGadgets(camL, camT, vw, vh, dt); drawCoins(camL, camT, vw, vh); safe('jk', () => drawJacks(camL, camT, vw, vh)); drawPowers(camL, camT, vw, vh); drawDyn(camL, camT, vw, vh); drawGhost(dt, nowT);
@@ -16282,6 +16616,17 @@ applyZoomRange(); syncUI(); applyTouchUI();
 if (params && params.get('test')) window.__d = { mgC, mgInp: inp, mgP: P, lists: () => ownLists(), myId: () => myId, NET, addGate, pk: { buriedAt, pkGone, allPowers, pickShared, pend: () => pickPend.size, wal: () => wallet.c, purse: () => [purseP.c, purseP.g, purseP.pre ? [purseP.pre.c, purseP.pre.g] : null, infOn() ? 1 : 0, ncOn() ? 1 : 0] }, ui: { start: () => startEdit(true), end: () => endEdit(), sel: (k, c) => uiSelect(k, c), size: v => uiResize(v), move: (k, x, y) => uiMoveBy(k, x, y), push: on => { settings.uiPush = on; relayUi(); }, rects: () => { const o = {}; for (const k in UIP) { const r = pieceRects(k)[0]; o[k] = r ? r.map(Math.round) : null; } o.feedTop = Math.round($("feed").getBoundingClientRect().top); o.lay = JSON.stringify(settings.uiL); return o; } }, mus: () => ({ moods: MUS.moods.map(m => [m.id, m.name, m.songs.length]), all: MUS.all.length, cur: MUS.cur && MUS.cur.f, name: MUS.cur && MUS.cur.n, src: MUS.el ? MUS.el.getAttribute('src') : '', paused: !MUS.el || MUS.el.paused, t: MUS.el ? MUS.el.currentTime : 0, pool: musPool().map(q => q.f), np: $('nowPlaying').textContent, sb: $('sbName').textContent, fails: MUS.fails, wired: !!MUS.node }), musSkip: d => musicSkip(d), musLoad: () => new Promise(r => { MUS.asking = 0; musicLoad(r); }), maps: { soloMk: () => soloMk(), curMk: () => curMk(), keys: () => Object.keys(solo2) }, bugLog: () => bugLog, bugWs: o => bugWs(o), netFlags: (l, o) => { lobbyOn = l; online = o; return [lobbyOn, online]; }, tBuy: id => buyItem(SHOP.find(i => i.id === id)), copySnap: () => copySnap(), sharesIn: l => sharesIn(l), notice: t => notice(t, ''), dmToast: (p, n, t) => dmToast(p, n, t), chatAdd: (n, t) => chatAdd(n, t, ''), chatLogNow: () => (chatSwitch(), chatLog.map(m => m.txt)), placingId: () => placing && placing.it ? placing.it.id : null, lvFix: () => S.lvFix, joinParty: (h, n) => joinParty(h, n), tFinish: () => finishPlacing(), myBase: () => myBase(), delTarget: (s) => delTarget(s), delThing: q => delThing(q), ws: () => ws, delThing, botsL: () => bots, localAsk, loadMap, startHosting, stopHosting, liveLinks, pinShown, ghostSpot, terrainSpot, saveWorld, respawn, addMisc, gateSpot: (s, h) => gateSpot(s, h), openPause, openLevels, openProfile, openInvites, askConfirm, openCode, openNameModal, toggleShop, toggleChat, placing: () => placing, finishPlacing, cancelPlacing, scUse: i => scUse(i), scList: () => scList().map(it => it && it.id), scCan: i => scCan(scList()[i]), canShop: () => canShop(), wallet, saveWallet, purseV, SHOP, buyItem, toggleShop, lks: () => lks, dvb: () => ({ others: [...others.values()].map(o => ({ name: o.name, dv: o.dv | 0, pub: o.pub, color: o.color, x: o.cx || o.x, y: o.cy || o.y })), devShow: !!settings.devShow, shown: devShown(), devOn: devOn(), pills: devPillN, me: S.b ? { x: S.b.x, y: S.b.y } : null }), openProfile: p => openProfile(p), mutes: () => mutes, found: a => { lpFound = a; }, lpRender, S, settings, bots, others, P, fx, tin, inp, room: () => room, sfx, SFX, AU, auWake, MUS, showWorldPop, hudTick, drawMinimap, dayPhase, toggleMmBig, party: () => party, solo2: () => solo2, online: () => online, mgCrownOf: id => mgCrownOf(id), shopIcon: id => shopIcon(id), shopName: id => (SHOP.find(i => i.id === id) || {}).name, code: v => { $('cdIn').value = v; submitCode(); return mgDevOn; }, mgDev: () => mgDevOn, bld: { buy: id => buyItem(SHOP.find(q => q.id === id)), put: (k, x, y) => placeProp(k, [x, y]), fin: () => finishPlacing(), cancel: () => cancelPlacing(true), placing: () => !!placing, ok: () => placing ? { ok: placing.ok, why: placing.bwhy || '' } : null, count: id => ownCount(SHOP.find(q => q.id === id)), lim: id => atLimit(SHOP.find(q => q.id === id)), tally: () => ownTally(), tag: () => myTag(), book: () => bookOut(), n: () => [S.bought.length, S.boughtGates.length, S.boughtMisc.length, S.boughtCps.length, S.dels.length] }, gfxWipe: () => { sprites.forEach(s => { s.width = s.width; }); return sprites.size; }, gfxN: () => sprites.size, oth: () => [...others.values()].map(o => ({ x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), n: o.name, seen: !!o.seen, dead: !!o.dead })), meB: () => ({ x: Math.round(S.b.x), y: Math.round(S.b.y), dead: S.dead, away: S.away, spawnT: S.spawnT, mode: S.mode, gate: !document.getElementById("netGate").classList.contains("hide"), paused }) };
 if (window.__d) window.__d.v302 = { dph: v => { S.dphForce = v; }, cth: (tx, ty) => caveTh(tx, ty), dark: (x, y) => darkAt(x, y), lamps: () => { let n = 0; for (const L of LGT.lamps.values()) n += L.length; return n; }, lampList: () => { const o = []; for (const L of LGT.lamps.values()) for (const q of L) o.push(q); return o; }, nLights: () => LGT.L.length / 5, lightList: () => { const o = []; for (let i = 0; i < LGT.L.length; i += 5) o.push(LGT.L.slice(i, i + 5).map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v)); return o; }, view: () => S.view, bq: () => BQ.pend.length, rings: () => { if (!S.b) return 0; let n = 0; const keep = ctx.arc; ctx.arc = function () { n++; return keep.apply(this, arguments); }; try { powRings(S.b); } finally { ctx.arc = keep; } return n; }, fxDemo: (x, y) => { for (let i = 0; i < 6; i++) ring(x, y, '#ffffff', 10 + i * 6, 40 + i * 6, 4); burst(x, y, ['#ffffff'], 60, 40, 0); jetFume(x, y, 0, 0); }, haze: (x, y) => hazeAt(x, y), clouds: (sc1, sc2) => { const m = S.map, cl = cloudsFor(m), sw = 1200, cxw = S.view ? S.view.l + S.view.w / 2 : 0; let n = 0, bad = 0; for (const c of cl) { const ext = c.s * (1.5 + c.d * 3), a = cloudX(m, c, sw, cxw, sc1, ext), b = cloudX(m, c, sw, cxw, sc2, ext); const want = sw / 2 + (a - sw / 2) * sc2 / sc1, on = v => v >= -ext && v <= sw + ext; if (!on(a)) continue; n++; if ((on(want) || on(b)) && Math.abs(want - b) > 2) bad++; } return [n, bad]; }   /* (one that goes off the screen as you zoom may come round again far off it: only a jump you could see counts) */, ask: () => askConfirm('Another question', 'Something else asked first', 'OK', () => {}, { no: 'Not now' }), unl: () => unlimitedNow(), songs: () => GP.songN | 0, rides: elvRides, meters: () => S.b ? powMeters(S.b).map(q => q[0]).join('') : '', near: (x, y, r, k) => fx.filter(p => p.k === k && Math.hypot(p.x - x, p.y - y) < r).length, oth: () => [...others.values()].map(o => ({ n: o.name, x: Math.round(o.cx || 0), y: Math.round(o.cy || 0), fx: o.fx | 0, jet: o.jet | 0, gold: o.fxs ? +o.fxs.e.G.toFixed(2) : 0, rib: o.fxs ? +o.fxs.e.L.toFixed(2) : 0, q: (o.fxq || []).length })) };   /* (v302 tests) */
 if (window.__d) { window.__d.tset = () => toggleSettings(); window.__d.tShop = on => toggleShop(on); window.__d.v303 = { trades: () => { const o = {}; for (const id of ['coins', 'gems']) { const it = SHOP.find(q => q.id === id); o[id] = { name: it.name, info: it.info, c: it.c, g: it.g, give: it.give, giveG: it.giveG }; } return o; }, sent: () => Object.keys(rlSent), relamp: () => LGT.lamps.clear(), lgt: () => ({ on: LGT.on, amb: LGT.amb, n: LGT.nTop, err: LGT.topErr || '' }), lampsIn: (cx, cy) => lampCell(cx, cy).length, lampsAt: (cx, cy) => lampCell(cx, cy), nightK: d => nightK(d), dayLook: d => { const k = skyAt(d); return [k[0], k[1], k[2], k[3], nightOf(d), nightK(d), ambAt(d)]; }, zoneBg: (id, nk) => zoneBg(THEMES.find(t => t.id === id), nk) }; }   /* (v303 tests) */
+if (window.__d) window.__d.v305 = {   /* (tests only) decorations, the base check, the flip card */
+  deco: (tx, ty, t) => { const q = ['dc', tx, ty, t]; dcDropRec(tx, ty); addBook('dc', tx, ty); addMisc(S.world, q, true); S.boughtMisc.push(q); partyBuild({ t: 'pobj', g: q }); wDirty = true; return true; },
+  spot: (t, side) => decoSpot(t, side), dcs: () => S.world && S.world.dcs ? [...S.world.dcs.values()] : [], seen: (tx, ty, t) => dcSeen(S.world, tx, ty, t),
+  look: (tx, ty, t) => { const L = decoLook(S.world, tx, ty, t); return { id: L.id, wet: L.wet }; }, name: (tx, ty) => { const e = S.world && S.world.dcs && S.world.dcs.get(tx + ',' + ty); return e ? decoName(e) : null; },
+  recs: () => S.boughtMisc.filter(q => q[0] === 'dc').map(q => q.slice()), stand: (tx, ty, t) => P.dcStand(S.world, tx, ty, t),
+  find: (id, wet, t, max) => { const w = S.world, W = w.W, H = w.H, tg = S.tg, b = S.b, out = []; for (let ty = 2; ty < H - 2; ty++) for (let tx = 4; tx < W - 4; tx++) { if (!P.dcStand(w, tx, ty, t)) continue; const L = decoLook(w, tx, ty, t); if ((id && L.id !== id) || L.wet !== !!wet) continue; if (P.zoneP(P.zmap(w), (tx + 0.5) * TS, (ty - 0.5) * TS, 0, myTag()) || P.dcInGame(w, tx, ty)) continue; out.push([tx, ty, Math.hypot(tx * TS - b.x, ty * TS - b.y)]); } out.sort((a, c) => a[2] - c[2]); return out.slice(0, max || 1); },
+  baseWhy: (tx, ty) => P.baseClear(S.world, tx, ty, baseMine, S.map.checkpoints, S.boughtMisc), baseMine: (k, x, y) => { const w = S.world; if (k === 'pad') { const q = w.pads.find(o => o.x === x && o.y === y); return q ? baseMine('pad', q) : null; } return null; },
+  flip: () => { const b = $('scFlip'); return { show: !b.classList.contains('hide') && !b.classList.contains('fade'), n: b.querySelector('.sfn').textContent, mid: (b.querySelector('.sfc.mid b') || {}).textContent || '', sides: b.querySelectorAll('.sfc.side').length, dots: b.querySelectorAll('.sfdots i').length }; },
+  ring: () => scRingOn, ringN: () => document.querySelectorAll('#scRing .scb').length, placingId: () => placing && placing.it ? placing.it.id : null, step: d => scStep(d), padSc: d => padSc(d),
+  myTag: () => myTag(), myBase: () => { const m = myBase(); return m ? { cx: m.cx, cy: m.cy, tx: m.tx, ty: m.ty } : null; }, buy: id => buyItem(SHOP.find(i => i.id === id)), cancel: () => cancelPlacing(true), compute: () => computeGhost(), finish: () => finishPlacing(),
+  del: q => delThing(q), rl: o => rlSend(o), back: () => backToStart(), die: k => die(k), tally: () => ownTally(), closeAll: () => { try { closeAllMenus(); } catch (e) {} }, save: () => save() };
 if (window.__d) window.__d.pad = { GP, gin, det: () => detected, placing: () => placing, pull: () => pullNow(), shop: () => shopOpen, paused: () => paused, map: () => mmBigOn, mb, set: () => settings, top: () => topWin(), home: () => inHome, kbSel: KB_SEL, kbCan, kbNav, menuBox, OSK, CP, mouse, mAim, kbLast: () => kbLast, keysNow: () => keysNow(), mouseOn: () => mouseOn(), ctl: () => ctlWhat(), warn: () => inputWarnText(), closeAll: () => closeAllMenus(), pick: v => ctlPick(v), five: () => fiveWorth() * coinWorth(), lv: () => ctlLv(), lvIs: v => ctlIs(v), guide: f => showIntro(f), GD, nudge: () => ctlNudge(), shopSel: () => shopSel, backTop: () => { const t = topWin(); if (t) backStep(); return t; } };   /* (v286: for tests of the controller and the menu keys) */
 setNet(settings.mp ? 'offline' : 'solo');
 nameUI(); setInterval(nameUI, 20000);
@@ -16404,6 +16749,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [305, 'Decorations', [['plus', 'Decorations in the build menu: trees in four sizes, bushes, flowers, rocks, logs, vines, signs and lights.'], ['spark', 'Each one suits its place: a cactus in the desert, a pine in the snow, tall kelp under water.'], ['flag', 'Every map starts you at its start; a fall takes you to your base. No base over things of other players.'], ['key', 'Build shortcuts on the keyboard as a pop-up or next and previous, and a Leave button on the main menu.']]],
   [304, 'A lighter server', [['bolt', 'Smoother in big worlds: less work for the server, and a new map opens more gently.'], ['dev', 'Server status: where the processor went in colours, the last 7 days, and every day and player.']]],
   [303, 'Lights at night, light by day', [['spark', 'Lights only at night: lamps, torches and fires glow steady. Some places are bright, others dark.'], ['eye', 'By day nothing is dark, the sky up high stays light, and morning fades in slowly from the night.'], ['users', 'At night your effects stay bright, animals curl up and sleep, and the birds go away.'], ['gem', 'The trades in the build menu say plainly what you pay and what you get.'], ['dev', 'Dev tools switches stay as set, with players on too. Trades: you pick what is paid and what is got.']]],
   [302, 'Lights in the dark', [['spark', 'Lanterns, torches, campfires and glowing mushrooms light up the night. Caves stay dark in the day.'], ['users', 'Everybody sees your boost, jetpack flames, tall jumps, springs and splashes, as you see them.'], ['up', 'Display, Over your ball: power-up timers as a ring round your ball, and the jump meter up there too.'], ['check', 'What you build or delete is the same on every device and for everybody, also after a bad connection.'], ['dev', 'Birthday gift: unlimited money all day and power-ups. A birthday can change once a month.']]],
