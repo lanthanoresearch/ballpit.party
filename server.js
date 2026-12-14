@@ -70,7 +70,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 305;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 306;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -379,7 +379,7 @@ function saveLinks(sync) {
   // keep only what is needed: people not seen for 30 days (and not tied to a friend link or a waiting request) are forgotten
   // (v235: everybody who has played or picked a name is remembered for a year after they were last here; somebody who only opened the page, for 30 days. Nobody that anybody has as a friend, or has a request waiting with, is ever forgotten)
   { const old = Date.now() - STALE_MS, yr = Date.now() - KEEP_MS, need = new Set(); links.forEach((v, k) => { if (v.size) { need.add(k); v.forEach(x => need.add(x)); } }); pend.forEach((v, k) => { const p2 = k.split('>'); need.add(p2[0]); need.add(p2[1]); }); news.forEach((v, k) => { need.add(k); v.forEach(x => need.add(x.p)); });
-    known.forEach((v, k) => { if (((v.played || v.name) ? v.last < yr : v.last < old) && !need.has(k) && !byPub.has(k)) { known.delete(k); pushSubs.delete(k); blocks.delete(k); gone.delete(k); claimsOf.delete(k); } }); }   // (and what was kept for them goes with them: their notifications, their block list)   // (not seen for a month: forgotten, unless somebody has them as a friend or is waiting on a request with them. Their friends keep them)   // (everybody who has really played is kept for good; somebody who only opened the page for a moment is forgotten after a day)
+    known.forEach((v, k) => { if (((v.played || v.name) ? v.last < yr : v.last < old) && !need.has(k) && !byPub.has(k)) { known.delete(k); pushSubs.delete(k); blocks.delete(k); gone.delete(k); claimsOf.delete(k); try { fs.unlink(acctFile(k), () => {}); } catch (e) {} } }); }   // (and what was kept for them goes with them: their notifications, their block list)   // (not seen for a month: forgotten, unless somebody has them as a friend or is waiting on a request with them. Their friends keep them)   // (everybody who has really played is kept for good; somebody who only opened the page for a moment is forgotten after a day)
   { let room = KNOWN_MAX; try { if (fs.statfsSync) { const st = fs.statfsSync(path.dirname(LINKS_FILE)); if (st.bavail * st.bsize < 150e6) room = Math.max(1000, Math.floor(known.size * 0.9)); } } catch (e) {}   // (out of room: the disk nearly full, or more players than the ceiling. Then the ones gone longest go first, never anybody's friend)
   if (known.size > room) { const need = new Set(); links.forEach((v, k) => { if (v.size) { need.add(k); v.forEach(x => need.add(x)); } }); [...known.entries()].filter(e => !need.has(e[0]) && !byPub.has(e[0])).sort((a, b) => a[1].last - b[1].last).slice(0, known.size - room).forEach(e => known.delete(e[0])); } }   // (a safety ceiling that never drops anybody's friend)
   const o = { links: {}, gone: {}, known: {}, pend: [...pend.entries()].map(e => [e[0], e[1].t]), news: [...news.entries()].filter(e => e[1].length), vapid: vapid ? { pub: vapid.pub, priv: vapid.priv } : undefined, push: Object.fromEntries(pushSubs) };
@@ -736,7 +736,7 @@ const peerInfo = (pub, viewer) => {   // what one player is told about another: 
     fr: sh.fr ? linkSet(pub).size : -1, first: sh.since ? k.first || 0 : 0, fe: k.firstEst ? 1 : 0, since: pr ? pr.s : 0, dm: pr ? pr.m : 0, dv: sh.on && on ? dvOf(q) : 0, pg: sh.on && on ? pgOf(pub) : 0, ach: k.ach || [], noch: noChatOf(pub) ? 1 : 0 };
 };
 function pgOf(pub) {   // (v234) the private game this player made, if it is open: [still getting it ready (in the menus): 1 or 0, how many people are in it, which level]
-  const hr = rooms.get(privKey(pub)); if (!hr || !hr.priv) return 0; let n = 0; for (const q of hr.players.values()) if (!q.bot) n++;
+  const hr = rooms.get(privKey(pub)); if (!hr || !hr.priv || hr.hf) return 0; let n = 0;   /* (v306: hidden from friends by its maker: not shown, and nobody can ask to join it) */ for (const q of hr.players.values()) if (!q.bot) n++;
   return [hr.priv.away ? 1 : 0, n, hr.priv.idx | 0];
 }
 function sendMe(p) {   // your own profile as others see it, what you share, and who you have blocked
@@ -934,6 +934,7 @@ const server = http.createServer(ubWeb((req, res) => {
     const out = []; for (const r of rooms.values()) { const B = bstate(r); if (!B) continue; const bk = owBook(B) || {}; out.push({ id: r.id, priv: r.priv ? 1 : 0, recs: B.misc.filter(x => x[0] === 'dc'), w: r.world && r.world.dcs ? [...r.world.dcs.values()] : [], book: Object.keys(bk).filter(k => k.indexOf('m:dc,') === 0).length, bases: B.misc.filter(x => x[0] === 'base') }); }
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
   }
+  if (TEST_HOOKS && url === '/__t/acsave') { acctSaveAll(); res.writeHead(200); return res.end('{}'); }   /* (tests only, v306: every account written to its file now) */
   if (TEST_HOOKS && url === '/__t/bud') { testBud = +(req.url.split('n=')[1] || 0) || 0; res.writeHead(200); return res.end('{}'); }
   if (TEST_HOOKS && url === '/__t/sw') {   // (tests only: every gate, button, plate, coin taken and ground spring, as the server has them)
     const out = []; for (const r of rooms.values()) if (r.world) { const w = r.world, B = bstate(r); out.push({ id: r.id, priv: r.priv ? 1 : 0, n: r.players.size, doors: w.doors.map(d => [d.uid >>> 0, d.x, d.y, d.h, d.open ? 1 : 0, d.gone ? 1 : 0]), btns: w.btns.map(q => [q.x, q.y, q.on ? 1 : 0, Math.round((q.left || 0) * 10) / 10, q.gone ? 1 : 0]), plates: w.plates.map(q => [q.x, q.y, q.on ? 1 : 0, q.gone ? 1 : 0]), sspr: [...(w.sspr || [])].filter(i => w.grid[i] === 6), misc: B ? B.misc.length : 0, gates: B ? B.gates.length : 0, tk: takenList(r).map(e => e[0]) }); }
@@ -1023,14 +1024,19 @@ function srvTerrain(w, tx, r, to) {
   if (tx < 0 || tx >= w.W || r < 0 || r >= w.H) return;
   const i = r * w.W + tx, cur = w.grid[i]; if (cur === 4 || cur === 9 || (cur === 6 && to !== 1)) return;   // (a ground spring can only be turned back into plain ground)
   w.grid[i] = to === 7 ? 1 : to;
+  { const g = P.dcGroundGone(w, tx, r); if (g) (w._dcGone || (w._dcGone = [])).push(...g); }   /* (v306: its decorations go with it; dcGoneSync takes them off the room's list) */
   if (w.grid[i] === 1 || w.grid[i] === 3) P.liftOut(w, tx, r); else P.wakeAround(w, tx * P.TS - 4, r * P.TS - 4, (tx + 1) * P.TS + 4, (r + 1) * P.TS + 4);   // (ground taken away: whatever rested on it falls, whether anybody is near or not)
 }
 function srvBounce(w, tx, r, n, sup) { P.setPad(w, tx, r, n, sup); }
+function dcGoneSync(r, w0) {   /* (v306) decorations whose ground went: off the room's list of what is built, so they never come back */
+  const w = w0 || (r && r.world); if (!w || !w._dcGone || !w._dcGone.length) return; const g = w._dcGone; w._dcGone = null; const B = bstate(r); if (!B) return;
+  for (const [x, y] of g) for (let i = B.misc.length - 1; i >= 0; i--) { const q = B.misc[i]; if (q[0] === 'dc' && q[1] === x && q[2] === y) { B.misc.splice(i, 1); worldsDirty = true; } }
+}
 function srvMisc(w, q) {
   const k = q[0], TS = P.TS;
   if (k === 'bnc' || k === 'spr' || k === 'sspr') srvBounce(w, q[1], q[2], k === 'bnc' ? 2 : 1, k === 'sspr');
   else if (k === 'tl') { if (q[3] === -1) { const i = q[2] * w.W + q[1]; if (q[1] >= 0 && q[1] < w.W && q[2] >= 0 && q[2] < w.H) srvTerrain(w, q[1], q[2], w.orig[i]); } else srvTerrain(w, q[1], q[2], q[3]); }
-  else if (k === 'lav') { const i = q[2] * w.W + q[1]; if (q[2] < w.H && q[1] >= 0 && q[1] < w.W && (w.grid[i] === 1 || w.grid[i] === 3)) { w.grid[i] = 2; P.wakeAround(w, q[1] * TS - 4, q[2] * TS - 4, (q[1] + 1) * TS + 4, (q[2] + 1) * TS + 4); } }   // (v261: whatever rested on that ground wakes and sinks into the lava, never left lying on it)
+  else if (k === 'lav') { const i = q[2] * w.W + q[1]; if (q[2] < w.H && q[1] >= 0 && q[1] < w.W && (w.grid[i] === 1 || w.grid[i] === 3)) { w.grid[i] = 2; { const g = P.dcGroundGone(w, q[1], q[2]); if (g) (w._dcGone || (w._dcGone = [])).push(...g); }   /* (v306: ground turned to lava takes its decorations too) */ P.wakeAround(w, q[1] * TS - 4, q[2] * TS - 4, (q[1] + 1) * TS + 4, (q[2] + 1) * TS + 4); } }   // (v261: whatever rested on that ground wakes and sinks into the lava, never left lying on it)
   else if (k === 'see') { const cx = (q[1] + 1) * TS, cy = q[2] * TS - 46; w.see.push({ cx, cy, hl: (q[3] === 1 ? 5 : 3) * TS, tilt: 0, ang: 0, av: 0, tq: 0, uid: P.hash32('s' + Math.round(cx) + ',' + Math.round(cy)) }); }
   else if (k === 'base') P.addBase(w, q);
   else if (k === 'por') P.addPortal(w, q);
@@ -1115,6 +1121,7 @@ function roomWorld0(room) {
   owDiff(B, () => { P.normBuild(B); if (B.props) for (let i = B.props.length - 1; i >= 0; i--) if (P.zoneP(m, B.props[i][1], B.props[i][2], P.TS * 0.6)) B.props.splice(i, 1); });   // (nothing built stands in the no-build circles: the same rule every device uses)
   (B.dels || []).forEach(q => { try { if (P.coordDel(q)) P.applyDel(w, q); } catch (e) {} });   // (the map's own portals and boosters that were deleted: before anything built goes in)
   (B.misc || []).forEach(q => { try { if (miscOkZ(w, q)) srvMisc(w, q); } catch (e) {} });
+  if (w._dcGone) dcGoneSync(room, w);   /* (v306: a decoration kept from before whose ground was dug out later: off the list now) */
   owDiff(B, () => { if (B.gates) for (let i = B.gates.length - 1; i >= 0; i--) if (!gateOkZ(w, B.gates[i])) B.gates.splice(i, 1); });
   (B.gates || []).forEach(q => { try { srvGate(w, q); } catch (e) {} });
   { const rd = P.bookReader(owBook(B)); (B.props || []).forEach(q => { try { const d = P.addProp(w, q[0], q[1], q[2]), t0 = rd('p', q); if (d) { d.brec = q; const t = t0 !== undefined ? t0 : B.po ? B.po[q.join(',')] : undefined; if (t !== undefined) d.ownTag = t >>> 0; else if (room.priv && room.priv.hostTag) d.ownTag = room.priv.hostTag >>> 0; } } catch (e) {} }); }
@@ -1137,7 +1144,7 @@ const worldAdd = {   // somebody built something: it goes into the shared world 
   prop: (r, q, replay) => { if (r.world) { const d = P.addProp(r.world, q[0], q[1], q[2]);
     if (replay) { const e = d.r || d.hw; for (let k = 0; k < 12 && r.world.dyn.some(o => o !== d && !(o.burn > 0) && Math.abs(o.x - d.x) < e + (o.r || o.hw) - 2 && Math.abs(o.y - d.y) < e + (o.r || o.hh) - 2); k++) d.y -= e * 2 + 1; }   /* (something built long ago, coming back where it was first put: if that spot is taken, it goes on top instead of inside, so nothing ever bursts apart) */
     d.ver = ++r.verN; (r.chg = r.chg || []).push(d); d.lx = d.x; d.ly = d.y; d.lr = d.rot; d.lb = false; d.brec = q; return d; } },
-  misc: (r, q) => { if (r.world) srvMisc(r.world, q); },
+  misc: (r, q) => { if (r.world) { srvMisc(r.world, q); dcGoneSync(r); } },
   gate: (r, q) => { if (r.world) srvGate(r.world, q); },
   del: (r, q) => { if (!r.world) return; const d = q[0] === 'b' ? r.world.dynBy.get(q[1] >>> 0) : null; if (P.applyDel(r.world, q) && d) { d.ver = ++r.verN; (r.chg = r.chg || []).push(d); } }
 };
@@ -1236,7 +1243,7 @@ function botOut(room, bt) {   // what a bot said, or a block it put down (or too
   for (const o of bt.out) {
     if (o.k === 'msg' && (o.a !== undefined ? o.a >= 0 && o.a < 11 && o.b >= 0 && o.b < 15 : o.i >= 0 && o.i < EMOJIS)) broadcast(room, o.a !== undefined ? { t: 'bsay', id: bt.id, a: o.a, b: o.b } : { t: 'bsay', id: bt.id, i: o.i });   // (the same messages a player can send, nothing else)
     else if (o.k === 'tl' && room.world) {   // (bot blocks belong to this world only while it is open: they are never saved into anybody's own world)
-      const q = ['tl', o.x, o.y, o.v === -1 ? -1 : 1]; srvMisc(room.world, q);
+      const q = ['tl', o.x, o.y, o.v === -1 ? -1 : 1]; srvMisc(room.world, q); dcGoneSync(room);
       const bt2 = room.botTl || (room.botTl = new Map()), key = o.x + ',' + o.y; if (o.v === -1) bt2.delete(key); else bt2.set(key, q);
       broadcast(room, { t: 'pobj', g: q, bot: 1 });
     }
@@ -1627,10 +1634,10 @@ const ADMIN_KEY = (() => {
      the next time they come if not, and that device then starts a new account. So an account is on one device, the one that claimed it last. The same install
      (a second tab, a reconnect) is not a claim: that is still the v273 rule (twin). */
 const RC_FILE = process.env.RC_FILE || path.join(path.dirname(LINKS_FILE), 'recover.json'), RC_CODE = /^\d{20}$/, SEAT = /^[a-f0-9]{16}$/;
-const rcs = new Map(), rcIdx = new Map(), seats = new Map(); let rcDirty = false;   // rcs: pub -> { h, e, at }; rcIdx: h -> pub; seats: pub -> { cur, old: [] }
+const rcs = new Map(), rcIdx = new Map(), seats = new Map(); let rcDirty = false;   // rcs: pub -> { h, e, at }; rcIdx: h -> pub; seats: pub -> { cur, old: [], all: [] } (v306: all, every install that has the account; old, the ones signed out)
 try { const o = JSON.parse(fs.readFileSync(RC_FILE, 'utf8'));
   for (const k in (o && o.rc) || {}) { const v = o.rc[k]; if (PUB.test(k) && v && /^[0-9a-f]{64}$/.test(v.h) && typeof v.e === 'string' && v.e.length < 400) { rcs.set(k, { h: v.h, e: v.e, at: +v.at || 0 }); rcIdx.set(v.h, k); } }
-  for (const k in (o && o.seats) || {}) { const v = o.seats[k]; if (PUB.test(k) && v && SEAT.test(v.cur)) seats.set(k, { cur: v.cur, old: (Array.isArray(v.old) ? v.old : []).filter(x => SEAT.test(x)).slice(-12) }); }
+  for (const k in (o && o.seats) || {}) { const v = o.seats[k]; if (PUB.test(k) && v && SEAT.test(v.cur)) seats.set(k, { cur: v.cur, old: (Array.isArray(v.old) ? v.old : []).filter(x => SEAT.test(x)).slice(-200), all: (Array.isArray(v.all) ? v.all : [v.cur]).filter(x => SEAT.test(x)).slice(-200) }); }
   console.log('Recovery: ' + rcs.size + ' codes, ' + seats.size + ' seats from ' + RC_FILE); } catch (e) {}
 function saveRc(sync) { if (!rcDirty) return; rcDirty = false; const s = JSON.stringify({ rc: Object.fromEntries(rcs), seats: Object.fromEntries(seats) }), tmp = RC_FILE + '.tmp';
   try { if (sync) { fs.writeFileSync(tmp, s, { mode: 0o600 }); fs.renameSync(tmp, RC_FILE); } else fs.writeFile(tmp, s, { mode: 0o600 }, er => { if (!er) fs.rename(tmp, RC_FILE, () => {}); }); } catch (e) {} }
@@ -1648,6 +1655,41 @@ function rcTry(code, ip) {   // { dev, pub }, 'bad' or 'wait'
   const g = f && now - f.at < 15 * 60000 ? f : { n: 0, at: now }; g.n++; g.at = now; if (!f && rcFails.size >= 20000) rcFails.delete(rcFails.keys().next().value); rcFails.set(ip, g); rcAll.n++; return 'bad';
 }
 setInterval(() => { const t = Date.now(); for (const [k, v] of rcFails) if (t - v.at > 15 * 60000) rcFails.delete(k); }, 60000).unref();
+/* ================= (v306) an account on several devices =================
+   An account can be on as many devices as its player likes: its account number (the recovery code) brings it to another one, and nobody is signed out. Only one
+   device is online with it at a time: a device that comes on sends the one that was on away (twin, other: 1), which can come back with Play here.
+   What the account has that lives on its devices (its look, public money and purses, achievements, maps beaten, history, the friends list, folders and saved maps)
+   is kept here too, part by part, so the next device carries on exactly where the last one stopped. A part is a string this server never reads into; each has a
+   version (the account's counter when it was written, or null for a part taken away). A device says which versions it has (acq) and is sent whatever is newer
+   (acd, in pieces), then sends what it changed (acp, in pieces), each on top of the version it had: if another device wrote it since, it is refused (acpno) and the
+   device takes the newer one first. Kept in accts/<public id>.json.gz, in memory while the account is on (and ten minutes after) */
+const ACCT_DIR = process.env.ACCT_DIR || path.join(path.dirname(LINKS_FILE), 'accts'), ACP_KEY = /^(look|wal|walv|walg|ach|achc|beat|hist|played|seedrec|links|mutes|fold|m:\d{1,7})$/, ACP_MAX = 3e6, ACCT_MAX = 16e6, ACP_CH = 48000, AC_FLUSH = 3500;
+try { fs.mkdirSync(ACCT_DIR, { recursive: true, mode: 0o700 }); } catch (e) {}
+const accts = new Map(), acctHold = new Map();   // accts: pub -> { v, p: { part: [version, string or null] }, ok, wq, used, dirty, busy, seen }; acctHold: pub -> { until, wait: [] }
+const acctFile = pub => path.join(ACCT_DIR, pub + '.json.gz');
+function acctGet(pub, cb) {
+  let a = accts.get(pub); if (a && a.ok) { a.seen = Date.now(); cb(a); return; } if (a) { a.wq.push(cb); return; }
+  a = { v: 0, p: {}, ok: false, wq: [cb], used: 0, dirty: false, busy: false, seen: Date.now() }; accts.set(pub, a);
+  const done = () => { a.ok = true; const q = a.wq; a.wq = []; for (const f of q) { try { f(a); } catch (x) { errLog('acct', x); } } };
+  fs.readFile(acctFile(pub), (er, buf) => { if (er || !buf) { done(); return; }
+    zlib.gunzip(buf, (e2, raw) => { if (!e2) { try { const o = JSON.parse(raw.toString('utf8')); if (o && typeof o === 'object') { a.v = Math.max(0, Math.floor(+o.v) || 0);
+      for (const k in o.p || {}) { const e = o.p[k]; if (ACP_KEY.test(k) && Array.isArray(e) && e[0] > 0 && (typeof e[1] === 'string' || e[1] === null)) { a.p[k] = [Math.floor(e[0]), e[1]]; a.used += e[1] ? e[1].length : 0; } } } } catch (x) { errLog('acct load', x); } } done(); }); });
+}
+function acctWrite(pub, a, sync) {
+  if (a.busy && !sync) return; a.dirty = false; const s = JSON.stringify({ v: a.v, p: a.p }), f = acctFile(pub), tmp = f + '.tmp';
+  if (sync) { try { fs.writeFileSync(tmp, zlib.gzipSync(s), { mode: 0o600 }); fs.renameSync(tmp, f); } catch (e) { errLog('acct save', e); } return; }
+  a.busy = true; zlib.gzip(s, (er, z) => { if (er) { a.busy = false; a.dirty = true; return; } fs.writeFile(tmp, z, { mode: 0o600 }, e2 => { if (e2) { a.busy = false; a.dirty = true; return; } fs.rename(tmp, f, () => { a.busy = false; }); }); });
+}
+function acctSaveAll() { for (const [pub, a] of accts) if (a.ok && a.dirty) acctWrite(pub, a, true); }
+setInterval(() => { const now = Date.now(); for (const [pub, a] of accts) { if (!a.ok) continue; if (a.dirty) { if (now - (a.wAt || 0) > 30000 || !byPub.has(pub)) { a.wAt = now; acctWrite(pub, a); } } else if (!a.busy && now - a.seen > 10 * 60000 && !byPub.has(pub)) accts.delete(pub); }
+  for (const [pub, h] of acctHold) if (now >= h.until) acctRelease(pub); }, 1000).unref();
+function acctRelease(pub) { const h = acctHold.get(pub); if (!h) return; acctHold.delete(pub); for (const f of h.wait) { try { f(); } catch (x) { errLog('acct', x); } } }
+function acctSend(p, a, keys) {   // the parts a device does not have yet, in pieces, then acdone
+  for (const k of keys) { const e = a.p[k]; if (!e) continue; const s = e[1];
+    if (s === null) { send(p, { t: 'acd', k, v: e[0], i: 0, n: 1, d: null }); continue; }
+    const n = Math.max(1, Math.ceil(s.length / ACP_CH)); for (let i = 0; i < n; i++) send(p, { t: 'acd', k, v: e[0], i, n, d: s.slice(i * ACP_CH, (i + 1) * ACP_CH) }); }
+  const st = seats.get(p.pub), vs = {}; for (const k in a.p) vs[k] = a.p[k][0]; send(p, { t: 'acdone', v: a.v, n: st && st.all ? st.all.length : 1, vs });   /* (vs: every part's version here, so a device can tell what this server is missing, after it lost a file, and send it again) */
+}
 const MODS_FILE = process.env.MODS_FILE || path.join(path.dirname(LINKS_FILE), 'mods.json');
 const BAN_HOURS = [1, 24, 168, -1];   // (one hour, a day, a week, for good)
 const PERMS = ['m', 'b', 'boot', 'ban', 'lock', 'bugv', 'buge', 'pg'];   /* (v274: pg, the public game's settings) */   // (v234: bugv see the bug reports, buge change them: mark done or not, stop someone sending them)   // money; building and codes; boot; ban; close the game
@@ -2005,7 +2047,7 @@ wss.on('connection', (ws, req) => {
   const wsOnMsg = TEST_LAG > 0 ? fn => { p.reMsg = fn; ws.on('message', (a, b) => setTimeout(() => fn(a, b), TEST_LAG)); } : fn => { p.reMsg = fn; ws.on('message', fn); };   /* (v263: p.reMsg: a message handled again a moment later, see mapWait) */   // (tests only: TEST_LAG holds back every message from a device that long, like a far-away player)
   wsOnMsg((raw, isBinary) => {
     useIn((raw && raw.length || 0) + 8);
-    if (p.twin) return;   /* (v273: this profile has moved to a newer connection: nothing more is taken from this one) */
+    if (p.twin && !(p.twinAt && Date.now() - p.twinAt < AC_FLUSH && !isBinary && raw && raw.length < 70000 && /^\{"t":"ac(p|flush)"/.test(raw.toString('utf8', 0, 20)))) return;   /* (v273: this profile has moved to a newer connection: nothing more is taken from this one. v306: but what another device of it changed in its last moments, for a few seconds) */
     p.lastMsg = Date.now(); p.bytes = (p.bytes || 0) + (raw && raw.length || 0);
     if (++p.msgs > 200 || p.bytes > 6e6) return;      // simple flood protection (positions alone can be 60 a second; a whole world sent back after a restart is a few MB). Far past that, the connection is closed
     if (isBinary) {                                   // a position update: [0x70][slot u16][x/2 u16][y u16 (65535 = dead)][vx/5 i8][vy/20 i8][time u15 | grounded<<15]
@@ -2038,19 +2080,23 @@ wss.on('connection', (ws, req) => {
       const lobby = m.lobby || capped ? 1 : 0, wasOn = p.lobby;   // lobby: the player is only on the main menu. Connected for friends, but not in any world and nobody sees them
       p.color = cleanColor(m.color, '#ff4d4d'); p.color2 = cleanColor(m.color2, '#ffffff'); p.pat = cleanPat(m.pat);
       if (typeof m.dev === 'string' && DEV.test(m.dev)) { p.pub = pubOf(m.dev); p.otag = P.hash32('o:' + m.dev) & 0xffffff; p.dev = m.dev; }
-      /* (v274) one device for each account: the install that claimed the account last has it (see "getting an account back") */
+      /* (v306) an account on as many devices as its player likes (each install has a seat of its own, all kept in all). Only one is online at a time (the twin rule
+         below). A device that was signed out from another one (Sign out other devices: its seat is in old) starts a new account. (v274 let an account be on one
+         device only: the install that claimed it last, and the one before was signed out) */
       p.seat = typeof m.seat === 'string' && SEAT.test(m.seat) ? m.seat : '';
-      if (p.pub && p.seat && !(TEST_HOOKS && m.side)) { let st = seats.get(p.pub);
-        if (!st) { seats.set(p.pub, st = { cur: p.seat, old: [] }); rcDirty = true; }
-        else if (st.cur !== p.seat) {
-          if (st.old.includes(p.seat)) { send(p, { t: 'out', why: 'taken' }); p.pub = ''; p.dev = ''; p.seat = ''; p.otag = 0; return; }   // (this install had the account and another has claimed it since: it starts a new one)
-          st.old.push(st.cur); if (st.old.length > 12) st.old.shift(); st.cur = p.seat; rcDirty = true;   // (a new install with the account's secret: a backup loaded, or a recovery code used. It has the account now)
-          const old = byPub.get(p.pub); if (old && old !== p && old.seat !== p.seat) { old.twin = true; try { send(old, { t: 'out', why: 'taken' }); } catch (x) {} try { leave(old); } catch (x) { errLog('out', x); } if (byPub.get(p.pub) === old) byPub.delete(p.pub); setTimeout(() => { try { old.ws.close(4005, 'out'); } catch (e) {} }, 400); }
-        } }
+      if (p.pub && p.seat && !(TEST_HOOKS && m.side)) { const o0 = byPub.get(p.pub);
+        if (m.ar && o0 && o0 !== p && !o0.twin && o0.seat && o0.seat !== p.seat && live(o0) && o0.ws && o0.ws.readyState === 1) {   /* (v306) a device that started again by itself (it had just taken in what its account had) never takes the account from another device of it that came on meanwhile: it is the one that stops */
+          p.twin = true; p.twinAt = 0; send(p, { t: 'twin', other: 1 }); setTimeout(() => { try { p.ws.close(4004, 'twin'); } catch (e) {} }, 250); return; }
+        let st = seats.get(p.pub);
+        if (!st) { seats.set(p.pub, st = { cur: p.seat, old: [], all: [p.seat] }); rcDirty = true; }
+        else if (st.old.includes(p.seat)) { send(p, { t: 'out', why: 'taken' }); p.pub = ''; p.dev = ''; p.seat = ''; p.otag = 0; return; }   // (signed out from another device of this account: it starts a new one)
+        else { if (!st.all) st.all = [st.cur]; if (!st.all.includes(p.seat)) { st.all.push(p.seat); if (st.all.length > 200) st.all.shift(); rcDirty = true; } if (st.cur !== p.seat) { st.cur = p.seat; rcDirty = true; } } }
       /* (v273) one profile plays in one place at a time. The same profile arriving on another connection (a backup loaded on a second device, a second tab) is the same
          person: the older connection is told and leaves at once, before anything else happens, so they are never in the game twice. (A device that only lost its
          connection and came back is the same thing: its old, dead connection goes.) */
-      if (p.pub && !(TEST_HOOKS && m.side)) {   /* (m.side: tests only, a helper connection speaking for a page that is open) */ const old = byPub.get(p.pub); if (old && old !== p && !old.twin) { old.twin = true; try { send(old, { t: 'twin' }); } catch (x) {} try { leave(old); } catch (x) { errLog('twin', x); } if (byPub.get(p.pub) === old) byPub.delete(p.pub); setTimeout(() => { try { old.ws.close(4004, 'twin'); } catch (e) {} }, 250); } }   // (otag: whose base is whose, the same number the player's device works out)
+      if (p.pub && !(TEST_HOOKS && m.side)) {   /* (m.side: tests only, a helper connection speaking for a page that is open) */ const old = byPub.get(p.pub); if (old && old !== p && !old.twin) { const other = !!(old.seat && p.seat && old.seat !== p.seat); old.twin = true; old.twinAt = Date.now(); try { send(old, { t: 'twin', other: other ? 1 : 0 }); } catch (x) {} try { leave(old); } catch (x) { errLog('twin', x); } if (byPub.get(p.pub) === old) byPub.delete(p.pub);
+          if (other) { acctRelease(p.pub); acctHold.set(p.pub, { until: Date.now() + AC_FLUSH, wait: [] }); }   /* (one still waiting for an earlier device is let go first: it has just been sent away itself) */   /* (v306: another device of this account: what it changed in its last moments comes in before this one is told what it has) */
+          setTimeout(() => { try { old.ws.close(4004, 'twin'); } catch (e) {} }, other ? AC_FLUSH : 250); } }   // (otag: whose base is whose, the same number the player's device works out)
       if (!p.keyOk && !p.akDone && typeof m.ak === 'string' && m.ak) { p.akDone = true; p.admSt = admCheck(m.ak, ip); p.keyOk = p.admSt === 'ok'; }   // (an owner's device sends its key with hello: it is let in even when the game is closed)
       p.showDev = m.dsh === 2 ? 2 : m.dsh ? 1 : 0; setRole(p); if (p.role || m.dv) p.admTell = true;   // (an owner or a dev; m.dv: this device thinks it is one, and must hear if that changed)
       if (p.pub) { lastIp.delete(p.pub); lastIp.set(p.pub, ip); if (lastIp.size > 20000) lastIp.delete(lastIp.keys().next().value); }
@@ -2063,13 +2109,13 @@ wss.on('connection', (ws, req) => {
         if (!p.pub) { send(p, { t: 'jno', why: 'nodev' }); return; }
         const key = privKey(p.pub), lv = maps.seedClamp(m.host.m | 0); genAhead(lv);   // (v263: its map, made on the side while what they built comes in)
         const hr0 = rooms.get(key);
-        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = false;   /* (v269: no bots anywhere any more) */ hr0.mk = Math.max(0, Math.min(2000100, m.host.mk | 0)); hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.sh = m.host.sh !== 0; hr0.dy = dyOf(m.host.dy); hr0.jk = jkOf(m.host.jk); if (Number.isFinite(+m.host.jks) && (+m.host.jks >>> 0) !== (hr0.jks >>> 0)) { hr0.jks = +m.host.jks >>> 0; hr0.jdr = null; } room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
+        if (hr0 && hr0.priv && hr0.priv.away && hr0.priv.hostPub === p.pub) { hr0.priv.owner = p.id; hr0.priv.away = 0; hr0.priv.back = 1; hr0.botsOn = false;   /* (v269: no bots anywhere any more) */ hr0.mk = Math.max(0, Math.min(2000100, m.host.mk | 0)); hr0.fill = fillOf(m.host.fill); hr0.noCheats = !!m.host.nc; hr0.unl = !!m.host.ul; hr0.mgb = !!m.host.mb; hr0.hf = !!m.host.hf; hr0.sh = m.host.sh !== 0; hr0.dy = dyOf(m.host.dy); hr0.jk = jkOf(m.host.jk); if (Number.isFinite(+m.host.jks) && (+m.host.jks >>> 0) !== (hr0.jks >>> 0)) { hr0.jks = +m.host.jks >>> 0; hr0.jdr = null; } room = hr0; p.room = room; fr = { full: [] }; broadcast(room, { t: 'hostback', name: p.name }); }   // the host is back after their connection dropped: their world was kept open for everyone in it
         else if (hr0) { send(p, { t: 'jno', why: 'busy' }); return; }
         else {
         if (privFull()) { send(p, { t: 'jno', why: 'load' }); return; }   // (too many private games for this server to run well: the public world and offline games are still there)
         const props = [], gates = [], misc = [], cps = [], dels = [];   // (what the host built arrives right after, in small pieces)
         if (m.host.fr && p.pub) { try { privTaken.delete(privKey(p.pub)); } catch (x) {} }   /* (v272: the host restarted the map: what was taken in the game before is forgotten) */
-        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min(3, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: false, mk: Math.max(0, Math.min(1000000 + maps.SEEDS, m.host.mk | 0)), fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, sh: m.host.sh !== 0, dy: dyOf(m.host.dy), jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + maps.seedClamp(lv), idx: maps.seedClamp(lv), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
+        room = { id: key, players: new Map(), finishers: [], fk: Math.max(0, Math.min(3, m.host.fk | 0)), gk: Math.max(0, Math.min(maps.GK_MAX, m.host.gk | 0)), botsOn: false, mk: Math.max(0, Math.min(1000000 + maps.SEEDS, m.host.mk | 0)), fill: fillOf(m.host.fill), noCheats: !!m.host.nc, unl: !!m.host.ul, mgb: !!m.host.mb, hf: !!m.host.hf, sh: m.host.sh !== 0, dy: dyOf(m.host.dy), jk: jkOf(m.host.jk), jks: (+m.host.jks >>> 0) || 0, priv: { hostTag: p.otag >>> 0, at: Date.now(), owner: p.id, hostPub: p.pub, slot: PRIV_BASE + maps.seedClamp(lv), idx: maps.seedClamp(lv), props, cps, gates, misc, dels, invited: new Set(), keep: new Set(), once: new Set() } };
         rooms.set(key, room); p.room = room; fr = { full: [] }; room.taken = privTakenGet(room);   // (coins taken here a moment ago, before the world closed, are still taken)
         }
       } else if (!lobby && typeof m.join === 'string' && PUB.test(m.join)) {   // go to a friend's world
@@ -2147,7 +2193,7 @@ wss.on('connection', (ws, req) => {
       }
       return;
     }
-    if (!p.room && !p.lobby) return;
+    if (!p.room && !p.lobby && !p.twin) return;   /* (v306: a connection sent away by another device of its account is in no world, but its last acp and acflush still count: see above) */
     if (m.bq !== undefined && BQ_T[m.t]) {   /* (v302) a numbered build, dig or delete: answered as soon as it is here, and taken only once (a device sends one again when the answer did not come) */
       if (typeof m.bq !== 'string' || m.bq.length > 32 || !p.room) return; const r = p.room, seen = r.bqSeen || (r.bqSeen = new Map()), key = (p.pub || p.dev || p.id) + '|' + m.bq;
       send(p, { t: 'bk', n: m.bq }); if (seen.has(key)) return; seen.set(key, Date.now()); if (seen.size > 6000) { let k = 0; for (const x of seen.keys()) { seen.delete(x); if (++k >= 1500) break; } } }
@@ -2161,10 +2207,37 @@ wss.on('connection', (ws, req) => {
       if (!(was && was.h === h)) { if (was) rcIdx.delete(was.h); rcs.set(p.pub, { h, e: rcSeal(p.dev, m.code, p.pub), at: now }); rcIdx.set(h, p.pub); rcDirty = true; saveRc(false); }
       send(p, { t: 'rcset', ok: 1 }); return;
     }
-    if (m.t === 'rcget') {   /* (v274) a recovery code typed on some device: the account it belongs to, handed to that device. Whoever has it now is signed out when this device comes in with it */
+    if (m.t === 'rcget') {   /* (v274) a recovery code (v306: the account number) typed on some device: the account it belongs to, handed to that device. (v306) Nobody is signed out: the account is on both, one online at a time */
       const r = rcTry(typeof m.code === 'string' ? m.code : '', ip); if (typeof r === 'string') { send(p, { t: 'rcno', why: r }); return; }
       const k = known.get(r.pub), w = walOf(r.pub);
       send(p, { t: 'rcgot', dev: r.dev, name: (k && k.name) || '', color: k && k.color, color2: k && k.color2, pat: k ? k.pat | 0 : 0, w: w ? [w.c, w.g] : null, on: byPub.has(r.pub) ? 1 : 0 }); return;
+    }
+    if (m.t === 'acq') {   /* (v306) a device that has just come on: which versions of its account's parts it has. It is sent everything newer (once another device of it has finished) */
+      if (!p.pub || !p.dev || p.twin || byPub.get(p.pub) !== p || p.acq) return; p.acq = 1; const h = m.h && typeof m.h === 'object' && !Array.isArray(m.h) ? m.h : {};
+      const go = () => { if (p.twin || byPub.get(p.pub) !== p) return; acctGet(p.pub, a => { if (p.twin || byPub.get(p.pub) !== p) return; const out = []; for (const k in a.p) if (a.p[k][0] > (Math.floor(+h[k]) || 0)) out.push(k); acctSend(p, a, out); }); };
+      const hd = acctHold.get(p.pub); if (hd && Date.now() < hd.until) hd.wait.push(go); else go(); return;
+    }
+    if (m.t === 'acget') {   /* (v306) one part again (a device's change was refused: another device wrote it since) */
+      if (!p.pub || !p.dev || p.twin || byPub.get(p.pub) !== p || typeof m.k !== 'string' || !ACP_KEY.test(m.k)) return; const now = Date.now(); p.agT = (p.agT || []).filter(t => now - t < 10000); if (p.agT.length >= 60) return; p.agT.push(now);
+      acctGet(p.pub, a => { if (a.p[m.k]) acctSend(p, a, [m.k]); }); return;
+    }
+    if (m.t === 'acp') {   /* (v306) a part of the account a device changed, in pieces, on top of the version it had */
+      if (!p.pub || !p.dev || !(byPub.get(p.pub) === p || (p.twin && p.twinAt && Date.now() - p.twinAt < AC_FLUSH))) return;
+      const k = m.k, n = m.n | 0, i = m.i | 0; if (typeof k !== 'string' || !ACP_KEY.test(k) || !(n >= 1 && n <= Math.ceil(ACP_MAX / ACP_CH) + 1 && i >= 0 && i < n) || !(m.d === null ? n === 1 : typeof m.d === 'string' && m.d.length <= ACP_CH)) return;
+      const up = p.acUp || (p.acUp = new Map()); let u = up.get(k); if (!u || i === 0) { if (!u && up.size >= 60) return; u = { b: Math.max(0, Math.floor(+m.b) || 0), n, parts: new Array(n), got: 0 }; up.set(k, u); }
+      if (u.n !== n || u.parts[i] !== undefined) return; u.parts[i] = m.d; if (++u.got < n) return; up.delete(k);
+      const str = u.parts[0] === null ? null : u.parts.join(''); if (str !== null && str.length > ACP_MAX) { send(p, { t: 'acpno', k, why: 'big' }); return; }
+      acctGet(p.pub, a => { const cur = a.p[k], cv = cur ? cur[0] : 0;
+        if (cv > u.b) { send(p, { t: 'acpno', k, why: 'old', v: cv }); return; }   // (another device wrote it since this one last had it: it takes that one first)
+        const used = a.used - (cur && cur[1] ? cur[1].length : 0) + (str ? str.length : 0); if (str !== null && used > ACCT_MAX) { send(p, { t: 'acpno', k, why: 'full' }); return; }
+        if (str === null && !cur) { send(p, { t: 'acpok', k, v: 0 }); return; }
+        a.used = used; a.v = Math.max(a.v + 1, Date.now()); a.p[k] = [a.v, str];   /* (by the clock: never a version used before, also after a restart that lost the last few seconds) */ a.dirty = true; a.seen = Date.now(); send(p, { t: 'acpok', k, v: a.v }); }); return;
+    }
+    if (m.t === 'acflush') { if (p.pub && p.twin) acctRelease(p.pub); return; }   /* (v306) a device sent away has sent all it had: the one that came on is told now */
+    if (m.t === 'acout') {   /* (v306) Sign out other devices: every other install of this account starts a new account when it next comes (and the account number was made new by this device) */
+      if (!p.pub || !p.dev || !p.seat || p.twin || byPub.get(p.pub) !== p) return; const st = seats.get(p.pub); if (!st) return;
+      const others = (st.all || []).filter(x => x !== p.seat); for (const x of others) if (!st.old.includes(x)) st.old.push(x); if (st.old.length > 400) st.old.splice(0, st.old.length - 400); st.all = [p.seat]; st.cur = p.seat; rcDirty = true; saveRc(false);
+      send(p, { t: 'acout', n: others.length }); return;
     }
     if (m.t === 'fx') { if (!p.room) return; const now = Date.now(); if (now - (p.fxW || 0) > 1000) { p.fxW = now; p.fxN = 0; } if (++p.fxN > 14) return; const s = (m.s | 0) & 7, e = typeof m.e === 'string' && /^(sj|bs|bn|sp)$/.test(m.e) ? m.e : ''; p.fxS = s; broadcast(p.room, e ? { t: 'fx', id: p.id, s, e } : { t: 'fx', id: p.id, s }, p); return; }   /* (v302: what a player is doing (boosting, a power-up going) and what just happened (an extra tall jump, a boost, a spring, a splash), for everybody else in the world to see on their ball; at most 14 a second) */
     if (m.t === 'jet') { if (!p.room) return; const on = m.on === 2 ? 2 : m.on ? 1 : 0, now = Date.now(); if (on === (p.jet | 0) || now - (p.jetAt || 0) < 150) return; p.jet = on; p.jetAt = now; broadcast(p.room, { t: 'jet', id: p.id, on }, p); return; }   /* (v279: a player has a jetpack (1), is flying with it (2), or it is over (0)) */
@@ -2262,6 +2335,7 @@ wss.on('connection', (ws, req) => {
       const now = Date.now(); if (now - (p.lastAsk || 0) < 3000) return; p.lastAsk = now;
       if (!p.pub || typeof m.to !== 'string' || !PUB.test(m.to) || !linkSet(p.pub).has(m.to) || blocked(p.pub, m.to)) return;
       const q = byPub.get(m.to), hr = rooms.get(privKey(m.to));
+      if ((hr && hr.priv && hr.hf) || (live(q) && q.room && q.room.priv && q.room.hf)) { send(p, { t: 'askno', pub: m.to }); return; }   /* (v306: a game hidden from friends: as if there were none. Invites still work) */
       if (live(q) && hr && hr.priv) {   // (v234: their own private game, even while they are still getting it ready in the menus: they are asked "let them in?")
         (hr.priv.asks || (hr.priv.asks = new Map())).set(p.pub, now); send(q, { t: 'ask', pub: p.pub, name: p.name, own: 1 }); send(p, { t: 'asksent', pub: m.to }); pushTo(m.to, 'j', [(p.name || 'A friend') + ' wants to join your game', 'Open ballpit.party to let them in'], 'ask-' + p.pub, p.pub); return; }
       if (!live(q) || !q.room || !q.room.priv) { send(p, { t: 'askno', pub: m.to }); return; }
@@ -2326,7 +2400,7 @@ wss.on('connection', (ws, req) => {
         const put = (tx, ty, to) => {
           if (r.world && bLock(r.world, (tx + 0.5) * P.TS, (ty + 0.5) * P.TS, p.otag)) return null;   // (somebody else's base)
           if (r.world && P.recInGames(r.world, 'm', ['tl', tx, ty, to])) return null;   // (v238: nothing changes inside a mini game)
-          const mb = bstate(r).misc; let had = false; const w0 = r.world, i0 = w0 && tx >= 0 && tx < w0.W && ty >= 0 && ty < w0.H ? ty * w0.W + tx : -1, fresh = i0 >= 0 && w0.grid[i0] === 1 && w0.orig && w0.orig[i0] === 1;   /* (fresh: the map's own dirt, never changed) */
+          const mb = bstate(r).misc; let had = false; const w0 = r.world, i0 = w0 && tx >= 0 && tx < w0.W && ty >= 0 && ty < w0.H ? ty * w0.W + tx : -1, fresh = i0 >= 0 && (w0.grid[i0] === 1 || w0.grid[i0] === 3) && w0.orig && w0.orig[i0] === w0.grid[i0];   /* (fresh: the map's own dirt, never changed; v306: or its own ice, which counts as dirt) */
           for (let k = mb.length - 1; k >= 0; k--) if (mb[k][0] === 'tl' && mb[k][1] === tx && mb[k][2] === ty) { owDel(bstate(r), 'm', mb[k]); mb.splice(k, 1); had = true; }
           if (to === -1) { worldAdd.misc(r, ['tl', tx, ty, -1]); return [tx, ty, -1]; }
           if (![0, 1, 2, 3, 5, 7].includes(to) || mb.length >= ROOM_MISC) return null;
@@ -2341,11 +2415,11 @@ wss.on('connection', (ws, req) => {
         if (g0 && r.bots && r.bots.length && (g0[2] === 1 || g0[2] === 3)) roomCtx(r).builds.push({ x: g0[0], y: g0[1] });
         return;
       }
-      if (m.g[0] === 'dc') {   /* (v305) a decoration: nobody's (not in the owner book, never counted against anybody), only to look at. Where it can stand, as on every device; one to a block */
+      if (m.g[0] === 'dc') {   /* (v305) a decoration: nobody's (not in the owner book, never counted against anybody), only to look at. Where it can stand, as on every device; one to a block. (v306) With room for it (P.dcStand): a device sends the size that fits (P.dcFit) */
         const B = bstate(r), w = roomWorld(r), e = ['dc', Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])], T = P.TS, up = P.dcHang(e[3]) ? 0 : -1, cx = (e[1] + 0.5) * T, cy = (e[2] + up + 0.5) * T;
         const old = B.misc.findIndex(x => x[0] === 'dc' && x[1] === e[1] && x[2] === e[2]);   /* (one there already: refused while it can still be seen; one whose ground is gone is replaced) */
         const bad = !w || !P.dcOk(e[3]) || !P.dcStand(w, e[1], e[2], e[3]) || P.zoneP(P.zmap(w), cx, cy, 0, p.otag >>> 0) || P.dcInGame(w, e[1], e[2]) || bLock(w, cx, cy, p.otag)
-          || (old >= 0 && P.dcStand(w, e[1], e[2], B.misc[old][3])) || (old < 0 && (B.misc.length >= ROOM_MISC || B.misc.reduce((n, x) => n + (x[0] === 'dc' ? 1 : 0), 0) >= P.DC_MAX));
+          || (old >= 0 && P.dcThere(w, e[1], e[2], B.misc[old][3])) || (old < 0 && (B.misc.length >= ROOM_MISC || B.misc.reduce((n, x) => n + (x[0] === 'dc' ? 1 : 0), 0) >= P.DC_MAX));
         if (bad) { resyncSoon(p); return; }
         if (old >= 0) B.misc.splice(old, 1);
         owDiff(B, () => P.addCancel(B, 'dc', e[1], e[2])); B.misc.push(e); worldAdd.misc(r, e); broadcast(r, { t: 'pobj', g: e }, p); worldsDirty = true; return;
@@ -2502,8 +2576,8 @@ wss.on('connection', (ws, req) => {
         const d = r.world.dynBy.get(q[1] >>> 0), i = d && d.brec ? B.props.indexOf(d.brec) : -1;
         if (i >= 0) { owDel(B, 'p', B.props[i], d.ownTag); B.props.splice(i, 1); d.brec = null; worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p); giveBack(r, d, p); return; }
       }
+      if (q[0] === 'dc') { resyncSoon(p); return; }   /* (v306: a decoration is never deleted: it goes only with its ground. An older device that tried is put right) */
       if (P.coordDel(q) && owDiff(B, () => P.delCancel(B, q))) { worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p); worldsDirty = true; return; }   // (a built portal, booster or flag: simply off the list, so the same spot can be built on and deleted again)
-      if (q[0] === 'dc') { resyncSoon(p); return; }   /* (v305: a decoration that is not there: nothing to note, the map has none of its own) */
       if (B.dels.length >= ROOM_DELS) { resyncSoon(p); return; }
       if (B.dels.some(e => e.length === q.length && e.every((v, i) => v === q[i]))) return;
       B.dels.push(q); owAdd(B, 'd', q, p.otag >>> 0); worldAdd.del(r, q); broadcast(r, { t: 'pdel', g: q, o: p.otag >>> 0 }, p);
@@ -2645,7 +2719,7 @@ wss.on('connection', (ws, req) => {
       r.botsOn = false; if (m.fill !== undefined) r.fill = fillOf(m.fill); r.botT = Math.min(r.botT || 0, 0.5);   // (the bots come or go to match at once)
     } else if (m.t === 'rules') {   // the host of a private world changes its game settings ("no cheats", unlimited coins): everyone there is told
       const r = p.room; if (!r || !r.priv || r.priv.owner !== p.id) return;
-      if (m.nc !== undefined) r.noCheats = !!m.nc; if (m.ul !== undefined) r.unl = !!m.ul; if (m.mb !== undefined) r.mgb = !!m.mb; if (m.sh !== undefined) r.sh = m.sh !== 0; if (m.dy !== undefined) r.dy = dyOf(m.dy); if (m.jk !== undefined) r.jk = jkOf(m.jk); broadcast(r, { t: 'rules', nc: r.noCheats ? 1 : 0, ul: r.unl ? 1 : 0, mb: r.mgb ? 1 : 0, sh: r.sh === false ? 0 : 1, dy: r.dy || undefined, jk: r.jk });
+      if (m.nc !== undefined) r.noCheats = !!m.nc; if (m.ul !== undefined) r.unl = !!m.ul; if (m.mb !== undefined) r.mgb = !!m.mb; if (m.sh !== undefined) r.sh = m.sh !== 0; if (m.hf !== undefined) r.hf = !!m.hf; if (m.dy !== undefined) r.dy = dyOf(m.dy); if (m.jk !== undefined) r.jk = jkOf(m.jk); broadcast(r, { t: 'rules', nc: r.noCheats ? 1 : 0, ul: r.unl ? 1 : 0, mb: r.mgb ? 1 : 0, sh: r.sh === false ? 0 : 1, dy: r.dy || undefined, jk: r.jk });
     } else if (m.t === 'gift') {   // coins and diamonds from one player to another in the same world (the giver's device takes them off first)
       const gid = typeof m.gid === 'string' && /^[a-z0-9]{6,16}$/.test(m.gid) ? m.gid : '', c = Math.max(0, Math.min(1e6, Math.floor(+m.c || 0))), g = Math.max(0, Math.min(1e4, Math.floor(+m.g || 0)));   // (never more than a million coins and ten thousand diamonds at once)
       const seen = p.pub ? (giftSeen.get(p.pub) || (giftSeen.set(p.pub, []), giftSeen.get(p.pub))) : [];
@@ -2940,7 +3014,7 @@ setInterval(() => {
   }
 }, 25000);
 
-function saveAll() { try { ubFlush(true); } catch (e) {} savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} try { rcDirty = true; saveRc(true); } catch (e) {} }
+function saveAll() { try { ubFlush(true); } catch (e) {} savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} try { rcDirty = true; saveRc(true); } catch (e) {} try { acctSaveAll(); } catch (e) {} }
 function shutdown() { saveAll(); process.exit(0); }
 /* (v304) saving files and web pages are timed for the usage book */
 function ubTimed(fn) { return function (...a) { const t0 = performance.now(); try { return fn.apply(this, a); } finally { cost.save += performance.now() - t0; } }; }

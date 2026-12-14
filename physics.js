@@ -419,7 +419,7 @@
       if (q.on) {   // pressed: it counts all the way down, whoever stands on it. Nobody can keep winding it up
         q.left = (q.left === undefined ? BTN_T : q.left) - (dt || 0);
         if (looked) q.held = !!on;   /* (v290: something rests on it, as far as anybody has looked) */
-        if (q.left <= 0) { q.left = 0; if (!w.follow) { if (on || (q.held && !looked)) { q.left = BTN_T; q.pT = Date.now(); q.rf = ((q.rf || 0) + 1) % 1000; }   /* (v290: a crate, ball or spring left on it keeps it down: its minute starts again. It used to pop up and throw the thing off) */ else { q.on = false; q.cool = 1.5; w.ev.push({ k: 'btnup', x: (q.x + 0.5) * TS, y: fy }); } } }   // (in the shared world the server says when it is up again)
+        if (q.left <= 0) { q.left = 0; if (!w.follow) { if (on || hit || (q.held && !looked)) /* (v306: a player sitting on it keeps it down too, like a crate) */ { q.left = BTN_T; q.pT = Date.now(); q.rf = ((q.rf || 0) + 1) % 1000; }   /* (v290: a crate, ball or spring left on it keeps it down: its minute starts again. It used to pop up and throw the thing off) */ else { q.on = false; q.cool = 1.5; w.ev.push({ k: 'btnup', x: (q.x + 0.5) * TS, y: fy }); } } }   // (in the shared world the server says when it is up again)
       } else if (q.cool > 0) q.cool -= (dt || 0);
       else if (hit || on) { q.on = true; q.t = 1; q.pT = Date.now(); q.left = BTN_T; q.rf = ((q.rf || 0) + 1) % 1000; w.ev.push({ k: 'btn', x: (q.x + 0.5) * TS, y: fy }); }
       q._was = q.on;
@@ -778,7 +778,8 @@
     if (!Array.isArray(q) || q.length !== 5 || !q.slice(1).every(Number.isFinite)) return false;
     const [a, ra, b, rb] = ropeQ(q), T = (x, y) => tile(w, x, y);
     if (b - a - 1 < 1 || b - a - 1 > ROPE_MAX || Math.abs(rb - ra) >= 6) return false;   /* (v264: ROPE_MAX, 40 blocks across) */
-    if (T(a, ra) !== 1 || T(a, ra - 1) !== 0 || T(a + 1, ra) !== 0 || T(b, rb) !== 1 || T(b, rb - 1) !== 0 || T(b - 1, rb) !== 0) return false;
+    const G = v => v === 1 || v === 3;   /* (v306: dirt or ice; the map's own rope bridges are only ever put between dirt, so they are as they were) */
+    if (!G(T(a, ra)) || T(a, ra - 1) !== 0 || T(a + 1, ra) !== 0 || !G(T(b, rb)) || T(b, rb - 1) !== 0 || T(b - 1, rb) !== 0) return false;
     const r = { ax: (a + 1) * TS, ay: ra * TS, bx: b * TS, by: rb * TS }; r.L = r.bx - r.ax; r.sag = Math.min(TS * 0.9, r.L * 0.05);
     for (let x = r.ax + 4; x <= r.bx - 4; x += 8) {
       const y = ropeRest(r, (x - r.ax) / r.L);
@@ -1544,17 +1545,51 @@
      and one that hangs are never on the same block. One to a block. How it looks comes from where it
      stands (game: decoDraw in src/p6.js): under water a tree is kelp, in a desert a cactus, in the snow a pine, and so on. Kept as w.dcs (column,row -> [x, y, type]) */
   const DC = { 1: ['tree', 0], 2: ['tree', 1], 3: ['tree', 2], 4: ['tree', 3], 5: ['bush', 0], 6: ['bush', 1], 7: ['flow', 0], 8: ['grass', 0], 9: ['rock', 0], 10: ['rock', 1], 11: ['fence', 0], 12: ['shroom', 0],
-    13: ['log', 0], 14: ['vine', 0], 15: ['sign', 0], 20: ['torch', 0], 21: ['fire', 0], 22: ['post', 0], 23: ['lan', 0], 24: ['gmush', 0], 25: ['gcrys', 0] };
-  const dcOk = t => Number.isInteger(t) && Object.prototype.hasOwnProperty.call(DC, t), dcHang = t => t === 23 || t === 14, dcFire = t => t === 20 || t === 21, DC_MAX = 30000;   /* (hanging: a lantern, vines. A fire never goes under water) */
-  function dcStand(w, tx, ty, t) {   // can a decoration of this type be here? (the same rule on the server and every device)
+    13: ['log', 0], 14: ['vine', 0], 15: ['sign', 0], 16: ['tree', 4], 20: ['torch', 0], 21: ['fire', 0], 22: ['post', 0], 23: ['lan', 0], 24: ['gmush', 0], 25: ['gcrys', 0],
+    30: ['house', 0], 31: ['house', 1], 32: ['house', 2], 33: ['house', 3], 34: ['tent', 0], 35: ['pillar', 0], 36: ['shell', 0] };
+  const dcOk = t => Number.isInteger(t) && Object.prototype.hasOwnProperty.call(DC, t), dcHang = t => t === 23 || t === 14, dcFire = t => t === 20 || t === 21, dcBig = t => t >= 30 && t <= 35, DC_MAX = 30000;   /* (hanging: a lantern, vines. A fire never goes under water) */
+  /* (v306) how much room each one needs, so none is ever drawn into the ground: [open blocks over its ground (hanging: under it), 1 when it also takes the
+     columns either side]. A tree's size is how tall it grows (on land, or as kelp under water); a giant needs at least DC_GIANT_MIN and grows as high as the room goes.
+     One too big for a spot is put down as the biggest smaller one of its kind that fits there (dcFit: a tree, a bush, a rock, a house), or not at all */
+  const DC_TREE_H = [3, 5, 8, 13, 60], DC_KELP_H = [3, 7, 13, 30, 90], DC_GIANT_MIN = [20, 40], DC_FAM = [[1, 2, 3, 4, 16], [5, 6], [9, 10], [30, 31, 32, 33]];
+  function dcNeed(t, wet) {
+    const D = DC[t]; if (!D) return [1, 0]; const k = D[0], sz = D[1];
+    if (k === 'tree') return [sz === 4 ? DC_GIANT_MIN[wet ? 1 : 0] : (wet ? DC_KELP_H : DC_TREE_H)[sz], 0];
+    if (k === 'house') return [[2, 3, 3, 4][sz] || 3, 1];   /* (small, big, two floors, a tower) */
+    if (k === 'tent') return [2, 1];
+    if (k === 'pillar' || k === 'post') return [3, 0];
+    if (k === 'sign' || k === 'vine' || k === 'lan') return [2, 0];
+    return [1, 0];
+  }
+  const dcFam = t => DC_FAM.find(a => a.includes(t)) || null;
+  const dcSol = v => v === 1 || v === 3 || v === 4, dcOpen = v => v === 0 || v === 5;
+  function dcRoomOk(w, tx, ty, t, ground) {   /* its room is open (ground: being put down, so also flat ground under its whole width) */
+    if (!DC[t]) return false;
+    if (dcHang(t)) { const A = tile(w, tx, ty); return dcOpen(A) && tile(w, tx, ty + 1) === A; }   /* (hanging: this block and the one under it open, both air or both water) */
+    const A = tile(w, tx, ty - 1); if (!dcOpen(A) || (dcFire(t) && A !== 0)) return false;
+    const [up, side] = dcNeed(t, A === 5), same = dcBig(t) || dcFire(t) || DC[t][0] === 'tree';   /* (a house, a tent, a pillar or a tree: all air or all water; a fire all air) */
+    for (let d = 2; d <= up; d++) { const v = tile(w, tx, ty - d); if (same ? v !== A : !dcOpen(v)) return false; }
+    if (side) for (const sx of [tx - 1, tx + 1]) { if (ground && !dcSol(tile(w, sx, ty))) return false; for (let d = 1; d <= up; d++) if (tile(w, sx, ty - d) !== A) return false; }
+    return true;
+  }
+  function dcThere(w, tx, ty, t) { return dcHang(t) ? dcSol(tile(w, tx, ty - 1)) && dcOpen(tile(w, tx, ty)) : dcSol(tile(w, tx, ty)) && dcOpen(tile(w, tx, ty - 1)); }   /* (one put down here still has its ground and something open over it, or under it) */
+  function dcStand(w, tx, ty, t) {   // can a decoration of this type be put down here? (the same rule on the server and every device)
     if (!dcOk(t) || tx < 3 || tx >= w.W - 3 || ty < 1 || ty >= w.H - 1) return false;
-    const T = tile(w, tx, ty), solid = T === 1 || T === 3 || T === 4, open = v => v === 0 || v === 5;
-    if (dcHang(t)) { const C = tile(w, tx, ty - 1), A = tile(w, tx, ty); return (C === 1 || C === 3 || C === 4) && open(A) && A === tile(w, tx, ty + 1); }   /* (hanging: the block above is ground, this one and the one under it open, both air or both water) */
-    return solid && (dcFire(t) ? tile(w, tx, ty - 1) === 0 : open(tile(w, tx, ty - 1)));
+    return (dcHang(t) ? dcSol(tile(w, tx, ty - 1)) : dcSol(tile(w, tx, ty))) && dcRoomOk(w, tx, ty, t, true);
+  }
+  function dcFit(w, tx, ty, t) {   /* (v306) the type that goes in here for this one: itself, or the biggest smaller one of its kind with room; 0 when none has */
+    if (dcStand(w, tx, ty, t)) return t; const f = dcFam(t); if (f) for (let i = f.indexOf(t) - 1; i >= 0; i--) if (dcStand(w, tx, ty, f[i])) return f[i]; return 0;
   }
   function dcInGame(w, tx, ty) { for (const g of gamesOf(w)) if (tx >= g.x0 - 1 && tx <= g.x1 && ty >= g.y0 - 1 && ty <= g.y1 + 2) return true; return false; }
   function addDeco(w, q) { if (!w.dcs) w.dcs = new Map(); const tx = q[1] | 0, ty = q[2] | 0, t = q[3] | 0; if (!dcOk(t)) return false; w.dcs.set(tx + ',' + ty, [tx, ty, t]); w.dcV = (w.dcV | 0) + 1; return true; }
   function delDeco(w, tx, ty) { if (!w.dcs || !w.dcs.delete((tx | 0) + ',' + (ty | 0))) return false; w.dcV = (w.dcV | 0) + 1; return true; }
+  /* (v306) a decoration goes only with its ground: when the block it stands on (or hangs from) is no longer ground, it is gone for good, on the server and every
+     device alike (the delete tool never picks one). Gives the blocks [column, row] of the ones that went, or null */
+  function dcGroundGone(w, tx, r) {
+    if (!w.dcs || !w.dcs.size) return null; const v = tile(w, tx, r); if (v === 1 || v === 3 || v === 4) return null; let out = null;
+    for (const [x, y, hg] of [[tx, r, false], [tx, r + 1, true]]) { const e = w.dcs.get(x + ',' + y); if (e && !!dcHang(e[2]) === hg) { w.dcs.delete(x + ',' + y); (out || (out = [])).push([x, y]); } }
+    if (out) w.dcV = (w.dcV | 0) + 1; return out;
+  }
   /* (v305) the record a thing in the world was built from (L: a world's lists of built things), so its builder can be looked up in the owner book; null for
      the map's own things and anything not built. Used when a base goes down: everything in its circle has to be yours */
   function builtRecOf(k, q, L) {
@@ -2333,7 +2368,7 @@
   const BOT_TILES = 24;
   function tileFree(w, x, y, ctx) {
     if (x < 1 || y < 1 || x >= w.W - 1 || y >= w.H - 1 || tile(w, x, y) !== 0 || gadgetTile(w, x, y)) return false;
-    if (!(tile(w, x, y + 1) === 1 || tile(w, x, y - 1) === 1 || tile(w, x - 1, y) === 1 || tile(w, x + 1, y) === 1)) return false;   // (the same rule as for a player: dirt only grows out of dirt, side to side)
+    { const G = v => v === 1 || v === 3; if (!(G(tile(w, x, y + 1)) || G(tile(w, x, y - 1)) || G(tile(w, x - 1, y)) || G(tile(w, x + 1, y)))) return false; }   // (the same rule as for a player: dirt only grows out of dirt or ice (v306), side to side)
     if (zoneT(w, x, y)) return false;
     const cx = (x + 0.5) * TS, cy = (y + 0.5) * TS;
     for (const p of ctx.balls) if (Math.abs(p.x - cx) < TS / 2 + R + 3 && Math.abs(p.y - cy) < TS / 2 + R + 3) return false;
@@ -2893,7 +2928,7 @@
   const mapLenOf = v => { v = Math.round(+v); return v === -1 ? -1 : v >= 5 && v <= 1440 ? v : 0; };
   function limOf(o) { const r = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { if (n >= 150) break; const v = Math.floor(+o[k]); if (!/^[a-z0-9]{1,12}$/i.test(k) || !(v >= 0 && v <= 100000)) continue; r[k] = v; n++; } return r; }
   const icName = v => typeof v === 'string' && /^[a-z0-9]{1,16}$/.test(v) ? v : '';   /* (the name of a picture from the game's own set, for a holiday or an achievement) */
-  const api = { DC, dcOk, dcHang, dcFire, DC_MAX, dcStand, dcInGame, addDeco, delDeco, builtRecOf, znOf, znSet, zmap, baseR, _burn: burnZone, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 305, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvThings, elvBtnHeld, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { DC, dcOk, dcHang, dcFire, dcBig, DC_MAX, dcStand, dcFit, dcFam, dcNeed, dcRoomOk, dcThere, DC_TREE_H, DC_KELP_H, DC_GIANT_MIN, dcInGame, addDeco, delDeco, dcGroundGone, builtRecOf, znOf, znSet, zmap, baseR, _burn: burnZone, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 306, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvThings, elvBtnHeld, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
