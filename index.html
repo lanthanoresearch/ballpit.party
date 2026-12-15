@@ -238,10 +238,10 @@ try{if(sessionStorage.getItem("bp_h0")===null)sessionStorage.setItem("bp_h0",Str
   #scAsk{z-index:80;background:rgba(10,8,16,.6)}
   .scaskcard{width:min(360px,94vw)}
   /* v266: which kind? (the kinds of one thing in the build menu) */
-  #varAsk{z-index:80;background:rgba(10,8,16,.6)}.varcard{width:min(440px,94vw);max-height:88vh;display:flex;flex-direction:column;gap:8px}
+  #varAsk{z-index:80;background:rgba(10,8,16,.6)}.shopsay{margin:0 0 8px;padding:7px 12px;border-radius:12px;background:rgba(232,70,58,.16);border:2px solid rgba(232,70,58,.55);color:#ffd9d4;font-size:15px;text-align:center;flex:none}.shopsay.hide{display:none}.varcard{width:min(440px,94vw);max-height:88vh;display:flex;flex-direction:column;gap:8px}
   .varlist{display:flex;flex-direction:column;gap:8px;overflow-y:auto}
   .varrow{display:grid;grid-template-columns:22px 48px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
-  .varrow:hover:not([disabled]),.varrow:focus-visible{border-color:var(--accent,#ffd23d);background:rgba(255,255,255,.1)}.varrow[disabled]{opacity:.55;cursor:default}
+  .varrow:hover:not([disabled]):not(.cant),.varrow:focus-visible{border-color:var(--accent,#ffd23d);background:rgba(255,255,255,.1)}.varrow[disabled],.varrow.cant{opacity:.55;cursor:default}
   .varrow .vk{font-weight:800;opacity:.6;text-align:center}.varrow .sico{width:48px;height:48px}.varrow .sico svg,.varrow .sico img{width:100%;height:100%}
   .varrow .vtx{display:flex;flex-direction:column;min-width:0}.varrow .vtx b{font-size:16px}.varrow .vtx small{opacity:.75;line-height:1.25}
   .varrow .vpr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-weight:800}.varrow .pr.short{color:#ff6a5a}.varrow .vsc{display:flex;align-items:center;gap:2px;font-size:12px;opacity:.8}.varrow .vsc svg{width:14px;height:14px}
@@ -1280,7 +1280,7 @@ button.danger{margin-top:0}   /* (.danger is also the striped Reset zone box: it
 .shopitem .sbuy{font-variant-numeric:tabular-nums;transition:background .15s}
 .shopitem .sbuy.prim{background:#2f9e61;color:#fff}
 @media (hover:hover){.shopitem .sbuy.prim:hover{background:#38b872}}
-.shopitem .sbuy:disabled{opacity:1;background:#1d1830;color:rgba(243,234,214,.5);border-color:rgba(232,220,192,.25)}
+.shopitem .sbuy:disabled,.shopitem .sbuy.cant{opacity:1;background:#1d1830;color:rgba(243,234,214,.5);border-color:rgba(232,220,192,.25)}
 .shopitem .sbuy .pr.short{color:#ff8f80}
 .shopitem.cant .sico,.shopitem.full .sico{opacity:.5;filter:saturate(.5)}
 .shopitem.full{border-style:dashed}
@@ -1658,6 +1658,10 @@ body.padmode #shopKeys{display:none}
 @media (max-width:380px){.gparts button{font-size:12.5px;gap:4px;padding:6px 2px}.gparts button i{width:17px;height:17px;font-size:11px}.gnav .btn{font-size:14px;padding:8px 4px}#gStepT{font-size:18px}#intro .ghead h1{font-size:23px}}
 @media (max-height:540px){.gparts{margin:4px 0 6px}.gparts button{padding:4px 6px;font-size:14px}#gStepT{font-size:19px;margin:0 0 4px}.gpic{width:150px}#gStep p{font-size:14.5px;margin:4px 0}#intro .ifoot{padding-top:5px;margin-top:5px}.gnav .btn{padding:5px 12px;font-size:15px}#gStep .gctl{gap:5px}#gStep .gctl div{font-size:14.5px}}
 .lvsub{margin-left:18px}
+/* (v308) the map picked, above the list: a saved map's card there is not indented as it is in the list (the indent pushed its right edge past the window, where it was cut off);
+   on a phone held sideways the name comes first: its kind, a saved map's line and the Current tag (the heading already says it) make way for it */
+#lvlModal .lvpicked .lvb{margin-left:0;width:100%}
+@media (max-height:520px) and (orientation:landscape){#lvlModal .lvpicked .lvb .dots,#lvlModal .lvpicked .lvb .lsm,#lvlModal .lvpicked .lvtag.cur{display:none}}
 /* v304: the usage book (Server status: where the processor went and who played, the last 7 days; the big window with every day and every player) */
 #ubModal{z-index:32;background:rgba(8,6,16,.84)}
 .ubcard{width:min(980px,100%);height:min(calc(100dvh - 24px),920px);display:flex;flex-direction:column;text-align:left;overflow:hidden}
@@ -1749,7 +1753,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 306; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 308; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. A gap one block wide, a wall, the start, a finish or a base keeps you safe.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2363,11 +2367,12 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <button class="msrow" id="autoInvRow" type="button"><span class="msic" data-ic="users"></span><span class="mst"><b>Game options for friends</b><small id="fgOptSum"></small></span><span class="mschev" data-ic="right"></span></button>
       <label class="sw2 ic2" id="noCheatRow"><span class="ti"><span data-ic="lock"></span><span><b>No cheats</b><small>Cheat codes do nothing in your private game, for everyone</small></span></span><input type="checkbox" id="setNoCheats"><i></i></label>
       <label class="sw2 ic2" id="shroudRow"><span class="ti"><span data-ic="map"></span><span><b>Shroud the map</b><small>The map starts dark and you uncover it as you explore</small></span></span><input type="checkbox" id="setShroud"><i></i></label>
+      <label class="sw2 ic2" id="monRow"><span class="ti"><span data-ic="skull"></span><span><b>Monsters</b><small id="monSub">Ghosts at night, and sea serpents in big water</small></span></span><input type="checkbox" id="setMon"><i></i></label>
       <label class="sw2 ic2" id="mgBuildRow"><span class="ti"><span data-ic="dice"></span><span><b>Build mini games</b><small>Everyone in your private game can build mini games and take them away</small></span></span><input type="checkbox" id="setMgBuild"><i></i></label>
       <div class="lvmode">
         <div class="row todrow"><span data-ic="clock"></span><div id="selTod"></div></div>
         <div class="small dim" id="todDesc"></div>
-        <div id="todCycBox" class="dsrow hide"><label class="dnrow"><span>A whole day and night lasts</span><span class="numbox"><input id="todLen" type="number" min="1" max="1440" step="1" inputmode="numeric" aria-label="Minutes in a whole day and night"><i>minutes</i></span></label><div class="dsplit" id="todSplit"></div><div class="small dstx" id="todSplitTx"></div><label class="sw2 dsreal"><span class="ti"><span><b>A realistic day</b><small>Morning, day and night as long as they really are</small></span></span><input type="checkbox" id="todReal"><i></i></label></div>
+        <div id="todCycBox" class="dsrow hide"><label class="dnrow"><span>A whole day and night lasts</span><span class="numbox"><input id="todLen" type="number" min="2" max="1440" step="1" inputmode="numeric" aria-label="Minutes in a whole day and night"><i>minutes</i></span></label><div class="small dim">At least 2 minutes. Morning, day and night take the same shares of it as in the public game:</div><div class="small dstx" id="todSplitTx"></div></div>
         <div class="row todrow hide"><span data-ic="flag"></span><div id="selFin"></div><label class="sw2 finroll" id="lvRollRow" title="Draw a new finish spot every time a game starts"><span>New each game</span><input type="checkbox" id="lvRoll"><i></i></label></div>
         <div class="row todrow hide"><span data-ic="dice"></span><div id="selMgn"></div></div>
         <div class="row todrow hide"><span data-ic="map"></span><div id="selMgs"></div><label class="sw2 finroll" id="mgRollRow" title="Draw the random mini games again every time a game starts"><span>New each game</span><input type="checkbox" id="mgRoll"><i></i></label></div>
@@ -2450,6 +2455,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         <button class="msrow devrow kingonly g-all" type="button" data-dev="how"><span class="msic" data-ic="spark"></span><span class="mst"><b>How coins, diamonds and power-ups work</b><small id="devSub_how">What each is worth, when it comes back, how long each power-up lasts, what jackpots hold</small></span><span class="mschev" data-ic="right"></span></button>
         <button class="msrow devrow kingonly g-all" type="button" id="pgPrices"><span class="msic" data-ic="gcoin"></span><span class="mst"><b>Things and prices</b><small id="pgPriceN">Turn anything off for every game, and set its price in the public game</small></span><span class="mschev" data-ic="right"></span></button>
         <button class="msrow devrow kingonly g-all" type="button" data-dev="zn"><span class="msic" data-ic="flag"></span><span class="mst"><b>No-build circles</b><small id="devSub_zn">How big they are round the start, the finish and a base, on every map</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow kingonly g-all" type="button" data-dev="mon"><span class="msic" data-ic="skull"></span><span class="mst"><b>Monsters</b><small id="devSub_mon">Ghosts at night and sea serpents in big water: how many for each player, how fast, how far they sense you, when</small></span><span class="mschev" data-ic="right"></span></button>
         <button class="msrow devrow kingonly g-all" type="button" data-dev="cheat"><span class="msic" data-ic="key"></span><span class="mst"><b>Cheat codes</b><small id="devSub_cheat">Where codes work: everywhere, the public game, private games</small></span><span class="mschev" data-ic="right"></span></button>
         <button class="msrow devrow kingonly g-all" type="button" data-dev="ach"><span class="msic" data-ic="trophy"></span><span class="mst"><b>Achievements</b><small id="devSub_ach">Make your own: for saying something, or for what players call themselves</small></span><span class="mschev" data-ic="right"></span></button>
         <div class="devgrp g-pub kingonly"><b>The public game only</b><small>Nothing here changes a private game</small></div>
@@ -2536,6 +2542,22 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>A base's owner builds inside it</b><small>On: only its owner builds in a base. Off: nobody builds in a base, its owner neither</small></span></span><input type="checkbox" id="znOwn"><i></i></label>
           <div class="small dim" id="znNote">This is for every map: the public game and private games. Nothing is built in a circle. What already stands where a circle grows stays. In the public game anything left lying in the start's or the finish's circle burns up; in a private game that only ever happens inside the usual size, so nobody loses what they have in their own maps.</div>
           <div class="rlbtns"><button class="btn" id="znDef" type="button"><span data-ic="reset"></span>The usual sizes</button><button class="btn prim" id="znSave" type="button"><span data-ic="check"></span>Save</button></div>
+        </div>
+        <div class="devsec" data-sec="mon" id="devMonBox">
+          <div class="devscope g-all"><span data-ic="skull"></span><span><b>Every game.</b> The public game has them as set here. A private game too, but its maker can turn them off (or on) for their own game. Each player brings their own, so the more players, the more monsters; nobody ever sees one come or go.</span></div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="skull"></span><span><b>Monsters</b><small>Off: none anywhere, unless a private game's maker turns them on</small></span></span><input type="checkbox" id="monOn"><i></i></label>
+          <div class="row"><span class="lbl"><span data-ic="clock"></span> When they are out</span><div id="monWhen"></div></div>
+          <h4><span data-ic="skull"></span> Ghosts</h4>
+          <div class="small dim">Black smoke with glowing eyes. They float, but are too big for gaps of one block and go through nothing, and never into the start's, a finish's or a base's circle. A touch kills.</div>
+          <div class="row"><span class="lbl">For each player <span id="monGV" class="dim"></span></span><input type="range" id="monG" min="0" max="8" step="1" aria-label="How many ghosts for each player"></div>
+          <div class="row"><span class="lbl">Speed <span id="monGsV" class="dim"></span></span><input type="range" id="monGs" min="40" max="200" step="5" aria-label="How fast ghosts float, in percent"></div>
+          <div class="row"><span class="lbl">They smell you from <span id="monGrV" class="dim"></span></span><input type="range" id="monGr" min="8" max="120" step="1" aria-label="How far away a ghost smells a player, in blocks"></div>
+          <h4><span data-ic="skull"></span> Sea serpents</h4>
+          <div class="small dim">The same black smoke as a ghost, as a giant snake. Only in big water, never in pools; they hunt swimmers at night, faster than anybody swims, and lunge when close.</div>
+          <div class="row"><span class="lbl">For each player near big water <span id="monSV" class="dim"></span></span><input type="range" id="monS" min="0" max="6" step="1" aria-label="How many sea serpents for each player near big water"></div>
+          <div class="row"><span class="lbl">Speed <span id="monSsV" class="dim"></span></span><input type="range" id="monSs" min="40" max="200" step="5" aria-label="How fast sea serpents swim, in percent"></div>
+          <div class="row"><span class="lbl">They sense you from <span id="monSrV" class="dim"></span></span><input type="range" id="monSr" min="8" max="120" step="1" aria-label="How far away a sea serpent senses a swimmer, in blocks"></div>
+          <div class="rlbtns"><button class="btn" id="monDef" type="button"><span data-ic="reset"></span>The usual</button><button class="btn prim" id="monSave" type="button"><span data-ic="check"></span>Save</button></div>
         </div>
         <div class="devsec" data-sec="cheat" id="devCheatBox">
           <div class="devscope g-all"><span data-ic="key"></span><span><b>Every game.</b> Where cheat codes work.</span></div>
@@ -3149,8 +3171,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=306"></script>
-<script src="physics.js?v=306"></script>
+<script src="maps.js?v=308"></script>
+<script src="physics.js?v=308"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3202,7 +3224,7 @@ function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight',
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
     tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
-    minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
+    minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', monP: null, dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
     beacon: true, fallWarn: true, sfx: true, amb: true, ambVol: 0.7, sfxVol: 0.7, music: 'random', musicVol: 0.5,
@@ -3326,7 +3348,7 @@ function normalize() {
   if (!(/^\d+$/.test(String(settings.soloMap)) && +settings.soloMap < 1000000 + BallMaps.SEEDS)) settings.soloMap = '0';   /* (v263: keys of seeds go up to 2,000,000) */ settings.soloMap = String(settings.soloMap);   // (v235: a saved map's key too: level + count x n. soloMk() falls back to its level if that map is gone)
   settings.finArrow = settings.finArrow !== false; delete settings.finMode;
   if (['live', 'morning', 'midday', 'night', 'cycle'].indexOf(settings.tod) < 0) settings.tod = 'live';
-  settings.dayLen = Math.max(1, Math.min(1440, Math.round(+settings.dayLen) || 20)); { const s = settings.daySp, a = Array.isArray(s) ? +s[0] : NaN, b = Array.isArray(s) ? +s[1] : NaN; settings.daySp = a >= 0.02 && b <= 0.98 && b >= a + 0.02 ? [a, b] : [0.1333, 0.4917]; } settings.dayReal = settings.dayReal !== false;   /* (v284: a private game's own day and night) */
+  settings.dayLen = Math.max(2, Math.min(1440, Math.round(+settings.dayLen) || 20)); settings.monP = settings.monP === true || settings.monP === false ? settings.monP : null;   /* (v308: a private game's Monsters switch: null as the public game has them) */ { const s = settings.daySp, a = Array.isArray(s) ? +s[0] : NaN, b = Array.isArray(s) ? +s[1] : NaN; settings.daySp = a >= 0.02 && b <= 0.98 && b >= a + 0.02 ? [a, b] : [0.1333, 0.4917]; } settings.dayReal = settings.dayReal !== false;   /* (v284: a private game's own day and night) */
   settings.botFill = Math.max(2, Math.min(20, Math.round(+settings.botFill) || 12));   // (how full the host wants their private world: players and bots together)
   settings.scN = Math.max(2, Math.min(5, Math.round(+settings.scN) || 3)); settings.sc = [0, 1, 2, 3, 4].map(i => { const v = Array.isArray(settings.sc) ? settings.sc[i] : null; return typeof v === 'string' && v.length < 16 ? v : null; });   // (the three build shortcuts: which item each holds)
   settings.jkN = Number.isInteger(settings.jkN) && settings.jkN >= 0 && settings.jkN <= 5 ? settings.jkN : -1; delete settings.jkL;   // (v248: jackpots on your levels, 0 to 5, or -1: 1 to 5 by the map)
@@ -3641,9 +3663,12 @@ function noise(dur, vol, f1, f2, type, t0, dest) {
   s.connect(fl); fl.connect(g); g.connect(dest || AU.sfx); s.start(t0, Math.random()); s.stop(t0 + dur + 0.05);
 }
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-const SFXGAP = { jet: 250, shot: 70, hit2: 60, launch2: 60, goal: 300, boom: 120, pass: 120, pass2: 120, ready: 400, boost: 300, push: 140, thud: 80, land: 90, coin: 25, creak: 400, tick: 200, ui: 30 };
+const SFXGAP = { ghost: 1600, ghostIn: 4000, serp: 700, jet: 250, shot: 70, hit2: 60, launch2: 60, goal: 300, boom: 120, pass: 120, pass2: 120, ready: 400, boost: 300, push: 140, thud: 80, land: 90, coin: 25, creak: 400, tick: 200, ui: 30 };
 const SFXLAST = {};
 const SFX = {
+  ghost: () => { const t = AU.ctx.currentTime; tone(110, 1.3, 'sine', 0.13, 78, t); tone(166, 1.0, 'triangle', 0.05, 118, t + 0.12); noise(1.0, 0.07, 420, 140, 'lowpass', t); },   /* (v308: a ghost comes at you) */
+  ghostIn: () => { const t = AU.ctx.currentTime; noise(1.6, 0.06, 900, 220, 'bandpass', t); tone(196, 1.6, 'sine', 0.05, 185, t + 0.2); tone(233, 1.4, 'sine', 0.035, 220, t + 0.5); },   /* (v308: night falls and the ghosts come) */
+  serp: () => { const t = AU.ctx.currentTime; noise(0.45, 0.26, 1100, 180, 'bandpass', t); tone(72, 0.6, 'sawtooth', 0.09, 38, t + 0.05); },   /* (v308: a sea serpent lunges) */
   jump: () => { tone(300, 0.14, 'square', 0.07, 620); },
   land: () => { noise(0.1, 0.22, 600, 120); tone(120, 0.1, 'sine', 0.22, 60); },
   boost: () => { noise(0.5, 0.28, 500, 4200, 'bandpass'); tone(180, 0.4, 'sawtooth', 0.06, 760); },
@@ -4073,6 +4098,8 @@ function die(why) {
   burst(b.x, b.y, [settings.color, settings.color2, '#222', '#ff4a1c'], why === 'splat' ? 60 : 30, why === 'splat' ? 460 : 340);
   ring(b.x, b.y, '#ff5b4a', 6, why === 'splat' ? 110 : 60, 0.5);
   if (why === 'splat') { ring(b.x, b.y, '#fff', 4, 160, 0.45); S.splatMsg = 1.6; notice('Splat! That was a very long fall.', 'urgent'); }
+  if (why === 'ghost') notice('A ghost got you. They cannot get through a gap one block wide', 'urgent');   /* (v308) */
+  if (why === 'serpent') notice('A sea serpent dragged you down. A wall keeps it out', 'urgent');
   if (fxOn()) { const f = $('dflash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
   if (settings.deathMark) {
     S.deathPos = { x: b.x, y: b.y };
@@ -4218,6 +4245,12 @@ const finKOf = slot => slot >= SOLO_BASE && !(party && party.role === 'guest') ?
 let netSeed = null;   // ([slot, seed]: the public round's seed as the server said it; it is worked out from the slot the same way anyway)
 /* (v282) the public round as the server has it (pubSet.ck): a map can be given more time, and which map comes next is the owner's to choose, so none of it is
    worked out from the clock alone any more. Without the server's word (not connected yet) the clock and the game's own draw are used, as before */
+/* (v308) monsters: the public game's settings (the owner's), and whether this game has them: a private game as its maker set it (party.mo, or your own
+   settings.monP), otherwise as the public game. Offline, as your own setting says */
+const monPubCfg = () => { try { return pubSet.mon || P.monCfg(null); } catch (e) { return P.monCfg(null); } };
+function monMineOn() { return settings.monP === true || settings.monP === false ? settings.monP : !!monPubCfg().on; }
+function monMineRule() { return settings.monP === true ? 1 : settings.monP === false ? 0 : null; }
+function monCfgNow() { const c = monPubCfg(); if (!privWorld() && !offlineOn()) return c; let on = c.on; if (party && party.role === 'guest') { if (party.mo === 0 || party.mo === 1) on = party.mo; } else if (settings.monP === true || settings.monP === false) on = settings.monP ? 1 : 0; return Object.assign({}, c, { on }); }
 const pubCkRaw = () => { try { return pubSet.ck; } catch (e) { return null; } }, pubMixNow = () => { try { return pubSet.mix; } catch (e) { return null; } };
 const pubCk = () => { const c = pubCkRaw(); return c && nowMs() < c[1] + 4000 ? c : null; };
 const pubSlotNow = () => { const c = pubCk(); return c && nowMs() < c[1] ? c[0] : c ? c[3] : BallMaps.slotOf(nowMs()); };
@@ -4237,7 +4270,7 @@ function mapPre(seed, cb) {
     const fin = () => { if (e.done) return; e.done = true; clearTimeout(e.tm); MAPPRE.delete(seed); try { e.w && e.w.terminate(); } catch (x) {} const l = e.cbs.splice(0); for (const f of l) { try { f(); } catch (x) { console.error(x); } } };
     e.tm = setTimeout(fin, 25000);
     try {
-      const url = new URL('maps.js?v=' + GAME_V, location.href).href, src = 'importScripts(' + JSON.stringify(url) + '); onmessage = function (e) { postMessage(self.BallMaps.generate(e.data)); };';
+      const url = new URL('maps.js?v=' + GAME_V, location.href).href, pu = new URL('physics.js?v=' + GAME_V, location.href).href, src = 'importScripts(' + JSON.stringify(url) + '); var PH = null; try { importScripts(' + JSON.stringify(pu) + '); PH = self.BallPhysics; } catch (x) {} onmessage = function (e) { var m = self.BallMaps.generate(e.data); try { if (PH && PH.monSea) m.monSea = PH.monSea(m); } catch (x) {} postMessage(m); };';   /* (v308: and where the map's big water is, for the sea serpents, worked out there too: it takes a moment on a big map) */
       e.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
       e.w.onmessage = ev => { try { BallMaps.put(seed, ev.data); } catch (x) {} fin(); }; e.w.onerror = () => fin(); e.w.postMessage(seed);
     } catch (x) { setTimeout(fin, 0); }
@@ -4341,6 +4374,7 @@ function update(dt) {
   w.clk = Date.now() + (online || party ? clockOff || 0 : 0);   // (v255: the server's clock, which moves the elevators the same on every screen)
   if (!still) P.stepDyn(w, dt);
   if (w.drops && w.drops.length) stepDrops(w, dt);
+  try { monUpdate(dt); } catch (e) {}   /* (v308: the monsters: offline they move here; where each is drawn) */
   if (S.spawnT > 0) S.spawnT -= dt;
   if (S.dead > 0) { S.dead -= dt; if (S.dead <= 0) respawn(false, true); return; }
   if (S.away) return;
@@ -4388,6 +4422,7 @@ function update(dt) {
   if (ev.crush) { die('crush'); return; }   // (v255: under an elevator as it came down)
   if (ev.lava) { die('lava'); return; }
   if (outOfBounds(b)) { die('void'); return; }
+  { let mk = ''; try { mk = monTouch(b); } catch (e) {} if (mk) { die(mk); return; } }   /* (v308: a ghost or a sea serpent got you) */
   S.edgeWarn = settings.edge && nearEdge(b);
   let wetBelow = false;   // landing in water is always safe, so no warning when the first thing under you is a pool
   if (!b.ground && b.vy > 300) { const tx0 = Math.floor(b.x / TS), ty0 = Math.floor(b.y / TS); for (let dy = 1; dy <= 120; dy++) { const t = P.tile(w, tx0, ty0 + dy); if (t) { wetBelow = t === 5; break; } } }
@@ -4423,7 +4458,7 @@ const pubSetOf = o => { o = o && typeof o === 'object' ? o : {}; const ids = q =
     hn: hn ? { id: hn.id, y: hn.y | 0, nm: String(hn.nm || '').slice(0, 40), c: Math.max(0, Math.floor(+hn.c) || 0), g: Math.max(0, Math.floor(+hn.g) || 0), ul: hn.ul ? 1 : 0, ud: hn.ud ? 1 : 0, to: hn.to | 0, ic: P.icName(hn.ic) } : null,
     /* (v282) day: the public game's day; mix: which maps it draws from; lim: how many of each thing a player may build; q: maps in line; ck: the round as the server has it
        [its number, when it ends, its map, the round after it, that one's map, when it began]; mt: closed for maintenance [from, until], when one is set */
-    day: P.dayOf(o.day, o.tod), mix: BallMaps.mixOf(o.mix), lim: P.limOf(o.lim), zn: P.znOf(o.zn), len: P.mapLenOf(o.len), xm: o.xm ? 1 : 0, bday: (() => { const b = o.bday && typeof o.bday === 'object' ? o.bday : {}, n = (v, df) => v === undefined ? df : Math.max(0, Math.floor(+v) || 0); return { on: b.on === undefined ? 1 : b.on ? 1 : 0, c: n(b.c, 2000), g: n(b.g, 100), ul: b.ul ? 1 : 0, pw: Math.min(15, n(b.pw, 0)) }; })(),   /* (v283: the birthday gift) */ q: (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0).slice(0, 20),
+    day: P.dayOf(o.day, o.tod), mix: BallMaps.mixOf(o.mix), lim: P.limOf(o.lim), zn: P.znOf(o.zn), mon: P.monCfg(o.mon), len: P.mapLenOf(o.len), xm: o.xm ? 1 : 0, bday: (() => { const b = o.bday && typeof o.bday === 'object' ? o.bday : {}, n = (v, df) => v === undefined ? df : Math.max(0, Math.floor(+v) || 0); return { on: b.on === undefined ? 1 : b.on ? 1 : 0, c: n(b.c, 2000), g: n(b.g, 100), ul: b.ul ? 1 : 0, pw: Math.min(15, n(b.pw, 0)) }; })(),   /* (v283: the birthday gift) */ q: (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0).slice(0, 20),
     ck: Array.isArray(o.ck) && o.ck.length >= 5 && o.ck.every(Number.isFinite) ? o.ck.slice(0, 6).map(Math.floor) : null, mt: Array.isArray(o.mt) && o.mt[1] > o.mt[0] ? [Math.floor(+o.mt[0]), Math.floor(+o.mt[1])] : null }; };
 let pubSet = pubSetOf(null); try { pubSet = pubSetOf(JSON.parse(localStorage.getItem('ballrun4_pubset') || 'null')); } catch (e) {}
 const itemOff = id => P.itemOff(pubSet, id);   // (a thing nobody can buy or build right now)
@@ -5232,17 +5267,24 @@ addEventListener('pagehide', () => saveWorld(true)); document.addEventListener('
 
 /* leaving the screen = you are gone; coming back = fresh start at the spawn */
 /* (v255) elevators: rolling over one of its buttons sends it to the other end (v257: one trip per press). Online the server decides; this screen starts it at once and the server's word follows */
+function elvPendSend() {   /* (v308) the elevator press waiting to go: sent with where you are, once the connection is there (at most 4 s late) */
+  const q = S.elvPendP; if (!q) return; if (performance.now() - q.at > 4000) { S.elvPendP = null; return; } if (netDown() || !(ws && ws.readyState === 1)) return;
+  try { sendPos(true); } catch (er) {} wsSend({ t: 'elvp', u: q.u, s: q.s, t0: q.t0, x: q.x, y: q.y }); S.elvPendP = null;
+}
 function elvTick(w, b) {
+  if (S.elvPendP) elvPendSend();
   if (w._elvV !== elvStV || w._elvN !== w.elv.length) elvStApply();
   if (b._elvOn) { S.elvDeckU = b._elvOn; S.elvDeckAt = performance.now(); }   /* (v306: which elevator you were last on, and when) */
   let on = '';
   if (!(S.dead > 0) && !S.away) for (const e of w.elv) { if (e.gone) continue; const k = P.elvBtnAt(e, b); if (k < 0) continue; on = e.uid + ':' + k; const at = P.elvBtnEnd(e, k);   // (a button nearer the top calls it up; one nearer the ground calls it down)
     const nowB = performance.now(), fresh = S.elvBtn !== on; if (fresh) S.elvBtn0 = nowB;
     const dk = P.elvAt(w, e, w.clk), deck = b.x > e.x0 - R * 0.6 && b.x < e.x1 + R * 0.6 && Math.abs(b.y + R - dk.y) < 14;   /* (over its deck right now) */
-    const off = deck || (S.elvDeckU === e.uid && nowB - (S.elvDeckAt || 0) < 1500);   /* (v306) on this elevator's deck, or just off it: its edge touching the button, or rolling off over the button, is not a press (it used to send it off again with you on it, or empty) */
+    const off = deck || (S.elvDeckU === e.uid && nowB - (S.elvDeckAt || 0) < 350);   /* (v308: a third of a second, just the moment of rolling off its edge; it was 1.5 s, and a press right after getting off did nothing) */   /* (v306) on this elevator's deck, or just off it: its edge touching the button, or rolling off over the button, is not a press (it used to send it off again with you on it, or empty) */
     const again = !fresh && !deck && b.ground && Math.abs(b.vx) < 40 && nowB - (S.elvBtn0 || 0) > 2000 && P.elvAt(w, e, w.clk).st >= 4 && nowB - (S.elvAgain || 0) > 1000;   /* (v306) sitting on it (two seconds and more) once the elevator has come to rest: pressed again, the same as a crate left on it */
     if (again) S.elvAgain = nowB;
-    if ((fresh && !off) || again) { const r = P.elvPress(w, e, at, w.clk); if (r) { elvSt.set(e.uid >>> 0, r); sfx('ui'); } if ((shared() || netNeed()) && !netDown()) { try { sendPos(true); } catch (er) {} wsSend({ t: 'elvp', u: e.uid >>> 0, s: k, t0: Math.round(w.clk) }); } }   // (v257: one press, one trip; on its way already, a press does nothing. Online the server has the last word either way)
+    if (off && !again) { on = ''; break; }   /* (v308: not counted as on the button yet: once you are wholly on it, and a moment off the deck, it is a fresh press. Before, touching it first from the deck's edge used the press up, and standing there never pressed it) */
+    if ((fresh && !off) || again) { const r = P.elvPress(w, e, at, w.clk); if (r) elvSt.set(e.uid >>> 0, r); sfx('ui');   /* (v308: a press always clicks, whatever the elevator then does) */
+      if (shared() || netNeed()) { S.elvPendP = { u: e.uid >>> 0, s: k, t0: Math.round(w.clk), x: Math.round(b.x), y: Math.round(b.y), at: nowB }; elvPendSend(); } }   // (v257: one press, one trip; on its way already, a press does nothing. Online the server has the last word either way. v308: a press made while the connection is down or unsure is sent as soon as it is back, if that is within 4 s)
     break; }
   S.elvBtn = on;
   if (!shared() && !netNeed()) { const nowE = performance.now(); if (nowE - (S.elvThT || 0) > 400) { S.elvThT = nowE; try { for (const r of P.elvThings(w, w.clk)) elvSt.set(r[0] >>> 0, r.slice(1)); } catch (er) {} } }   /* (v290: playing with no server, a thing left on a button presses it here) */
@@ -6846,17 +6888,17 @@ function applyUi() { const k = Math.round(uiScaleNow() * 100) / 100, st = docume
 addEventListener('resize', applyUi);
 const selMouse = makeSelect($('selMouse'), Object.keys(MOUSE).map(k => ({ v: k, label: MOUSE[k][0] })), v => { settings.mouseMove = v; save(); $('mouseDesc').textContent = MOUSE[v][1]; });
 const selVs = makeSelect($('selVs'), Object.keys(VSS).map(k => ({ v: k, label: VSS[k][0] })), v => { settings.vs = v; save(); applyVs(); $('vsDesc').textContent = VSS[v][1]; });
-const TODS = { live: 'Follows the real clock, like the public world.', morning: 'It is always morning in your private world.', midday: 'It is always midday in your private world.', night: 'It is always night in your private world.', cycle: 'Your own day and night, as long as you like, in the shape you like. Friends in your game see the same sky.' };
+const TODS = { live: 'Follows the real clock, like the public world.', morning: 'It is always morning in your private world.', midday: 'It is always midday in your private world.', night: 'It is always night in your private world.', cycle: 'Your own day and night, as long as you like. Friends in your game see the same sky.' };
 /* (v284) a private game's own day: how long a whole day and night lasts, and its shape (the two-handle bar: morning, day, night), or a realistic day's shape.
    The maker's choice is a rule of the game (dy, sent like the others), so guests see the same sky; todRender / todSend come once the page's later code is there */
-let todSp = null;
-function todRender() { try { const cyc = settings.tod === 'cycle'; $('todCycBox').classList.toggle('hide', !cyc); if (!cyc) return; if (!todSp) todSp = makeSplit($('todSplit'), (a, b, done) => { settings.dayReal = false; $('todReal').checked = false; settings.daySp = [a, b]; splitTx($('todSplitTx'), a, b, settings.dayLen); if (done) { save(); todSend(); } });
-  const sp = settings.dayReal ? P.SPLIT_REAL : settings.daySp; if (document.activeElement !== $('todLen')) $('todLen').value = String(settings.dayLen); $('todReal').checked = !!settings.dayReal; todSp.set(sp[0], sp[1]); splitTx($('todSplitTx'), sp[0], sp[1], settings.dayLen); } catch (e) {} }
+/* (v308) its shape is no longer its own: morning, day and night take the same shares of it as in the public game, as the owner shaped it (pubDaySp), and a day lasts 2 minutes at least */
+const pubDaySp = () => { try { const d = pubSet.day; return d && d.m === 'cyc' && Array.isArray(d.sp) ? d.sp : P.SPLIT_REAL; } catch (e) { return P.SPLIT_REAL; } };
+function todRender() { try { const cyc = settings.tod === 'cycle'; $('todCycBox').classList.toggle('hide', !cyc); if (!cyc) return;
+  const sp = pubDaySp(); if (document.activeElement !== $('todLen')) $('todLen').value = String(settings.dayLen); splitTx($('todSplitTx'), sp[0], sp[1], settings.dayLen); } catch (e) {} }
 function todSend() { try { rulesSend(); } catch (e) {} }
 const selTod = makeSelect($('selTod'), [{ v: 'live', label: 'Time of day: Live' }, { v: 'morning', label: 'Time of day: Morning' }, { v: 'midday', label: 'Time of day: Midday' }, { v: 'night', label: 'Time of day: Night' }, { v: 'cycle', label: 'Time of day: My own day and night' }],
   v => { settings.tod = v; save(); $('todDesc').textContent = TODS[v]; todRender(); todSend(); });
-$('todLen').addEventListener('change', () => { settings.dayLen = Math.max(1, Math.min(1440, Math.round(+$('todLen').value) || 20)); $('todLen').value = String(settings.dayLen); save(); todRender(); todSend(); });
-$('todReal').addEventListener('change', () => { settings.dayReal = $('todReal').checked; if (!settings.dayReal && todSp) settings.daySp = todSp.get(); save(); todRender(); todSend(); });
+$('todLen').addEventListener('change', () => { settings.dayLen = Math.max(2, Math.min(1440, Math.round(+$('todLen').value) || 20)); $('todLen').value = String(settings.dayLen); save(); todRender(); todSend(); });
 /* (v278) music: Random (every song), or only the moods you pick. The moods are whatever folders the game's music has: nothing is listed here by hand */
 const selMusic = makeSelect($('selMusic'), [{ v: 'random', label: 'Random: every song' }, { v: 'moods', label: 'Only the moods I pick' }],
   v => { settings.music = v; save(); musicUI(); if (!AU.ctx) auInit(); musicStart(); auVol(); });
@@ -8242,10 +8284,10 @@ function shopRender() {
       sb.innerHTML = ic('bolt') + (at >= 0 ? '<b>' + (at + 1) + '</b>' : ''); sb.setAttribute('aria-label', at >= 0 ? it.name + ' is on shortcut ' + (at + 1) + ': change' : 'Put ' + it.name + ' on a shortcut');
       sb.onclick = e => { e.stopPropagation(); e.preventDefault(); sfx('ui'); scAsk(it); };
     }
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sbuy' + (ok && modBuildOk() ? ' prim' : ''); b.disabled = !ok || !modBuildOk();
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sbuy' + (ok && modBuildOk() ? ' prim' : ''); b.disabled = !modBuildOk(); if (!ok) b.classList.add('cant');   /* (v306: greyed, but a tap still says why: not enough coins, or as many as you can build. Building turned off by a game admin: the note above says so) */
     b.innerHTML = (it.c ? '<span class="pr' + (wallet.c < it.c ? ' short' : '') + '">' + ico('gcoin') + fmtW(it.c) + '</span>' : '') + (it.g ? '<span class="pr' + (wallet.g < it.g ? ' short' : '') + '">' + ico('gem') + fmtW(it.g) + '</span>' : '') + (!it.c && !it.g ? '<span class="pr">Free</span>' : '');   // (the part you are short of is red; v265: Delete costs nothing)
     b.setAttribute('aria-label', (full ? it.name + ': you have the most you can build' : 'Buy ' + (dcc ? ttl : it.name) + (sub ? ', ' + sub : '')) + (it.c ? ', ' + it.c + ' coins' : '') + (it.g ? ', ' + it.g + ' diamonds' : ''));
-    b.onclick = () => buyItem(it);
+    b.onclick = () => { if (full) { shopSay(limitNote(it)); return; } buyItem(it); };
     if (sb) { const br = document.createElement('div'); br.className = 'sbuyrow'; br.appendChild(b); br.appendChild(sb); row.appendChild(br); } else row.appendChild(b);   // (the card stays the same size: the bolt sits beside the buy button)
     L.appendChild(row);
   });
@@ -8263,9 +8305,8 @@ function shopGroupCard(ent) {
   const at = scList().findIndex(q => q && vs.some(v => v.id === q.id));
   let sb = null; if (settings.scOn) { sb = document.createElement('button'); sb.type = 'button'; sb.className = 'scset' + (at >= 0 ? ' on' : ''); sb.innerHTML = ic('bolt') + (at >= 0 ? '<b>' + (at + 1) + '</b>' : ''); sb.setAttribute('aria-label', 'Put a kind of ' + ttl + ' on a shortcut'); sb.onclick = e => { e.stopPropagation(); e.preventDefault(); sfx('ui'); varAsk(ent, 'sc'); }; }
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sbuy' + (anyOk && modBuildOk() ? ' prim' : ''); b.disabled = !modBuildOk();
-  const same = vs.every(v => v.c === vs[0].c && v.g === vs[0].g);   /* (v306: kinds that all cost the same show that price: the decorations, a coin each) */
-  b.innerHTML = same ? (vs[0].c ? '<span class="pr' + (wallet.c < vs[0].c ? ' short' : '') + '">' + ico('gcoin') + fmtW(vs[0].c) + '</span>' : '') + (vs[0].g ? '<span class="pr' + (wallet.g < vs[0].g ? ' short' : '') + '">' + ico('gem') + fmtW(vs[0].g) + '</span>' : '') + (!vs[0].c && !vs[0].g ? '<span class="pr">Free</span>' : '') : '<span class="pr sel">Select</span>';   /* (v267: a card for several kinds says Select: the prices are on the kinds) */
-  b.setAttribute('aria-label', 'Choose a kind of ' + ttl + (same && vs[0].c ? ', ' + vs[0].c + (vs[0].c === 1 ? ' coin each' : ' coins each') : '')); b.onclick = () => { sfx('ui'); varAsk(ent, 'buy'); };
+  b.innerHTML = '<span class="pr sel">Select</span>';   /* (v267: a card for several kinds says Select: the prices are on the kinds. v306: always, the decorations too) */
+  b.setAttribute('aria-label', 'Choose a kind of ' + ttl); b.onclick = () => { sfx('ui'); varAsk(ent, 'buy'); };
   if (sb) { const br = document.createElement('div'); br.className = 'sbuyrow'; br.appendChild(b); br.appendChild(sb); row.appendChild(br); } else row.appendChild(b);
   return row;
 }
@@ -8320,14 +8361,14 @@ function varAsk(ent, mode) {   // "which kind?": every kind with its picture, wh
   { const pow = ent.vs.some(v => v.use !== undefined), dg = ent.vs[0].gk, sz = dg === 'tree' || dg === 'bush' || dg === 'rock', T = ent.title || ent.grp; ov.querySelector('h3').textContent = pow || dg ? T : 'Which ' + T.toLowerCase() + '?'; ov.querySelector('.small').textContent = (mode === 'sc' ? 'Pick the ' + (sz ? 'size' : 'kind') + ' to put on a shortcut' : pow ? 'Use one yourself right now, or set one down on the map for whoever finds it' : 'Pick the ' + (sz ? 'size' : 'kind') + ' to build') + (dg ? '. Each suits the place it stands in' : ''); }   /* (v306: the decorations' groups say their own name, and size or kind) */
   const box = ov.querySelector('.varlist');
   ent.vs.forEach((v, i) => { const full = atLimit(v), have = v.use !== undefined && powActive(v.use), ok = mode === 'sc' || (wallet.c >= v.c && wallet.g >= v.g && !full && !have && modBuildOk()), sc = scList().findIndex(q => q && q.id === v.id);
-    const r = document.createElement('button'); r.type = 'button'; r.className = 'varrow' + (ok ? '' : ' cant'); r.disabled = !ok && mode !== 'sc';
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'varrow' + (ok ? '' : ' cant');   /* (v306: greyed, and a tap says why) */
     r.innerHTML = '<span class="vk">' + (i + 1) + '</span><span class="sico">' + shopIcon(v.id) + '</span><span class="vtx"><b></b><small></small></span><span class="vpr">' + (v.c ? '<span class="pr' + (wallet.c < v.c ? ' short' : '') + '">' + ico('gcoin') + fmtW(v.c) + '</span>' : '') + (v.g ? '<span class="pr' + (wallet.g < v.g ? ' short' : '') + '">' + ico('gem') + fmtW(v.g) + '</span>' : '') + (!v.c && !v.g ? '<span class="pr">Free</span>' : '') + (sc >= 0 ? '<span class="vsc">' + ic('bolt') + (sc + 1) + '</span>' : '') + '</span>';
     r.querySelector('b').textContent = v.sub || v.name; r.querySelector('small').textContent = have && mode !== 'sc' ? (v.use === 2 ? 'You have one already. It is yours until a long fall uses it.' : 'Yours is still going. You can get another when it runs out.') : v.info; r.setAttribute('aria-label', v.name + (v.c ? ', ' + v.c + ' coins' : '') + (v.g ? ', ' + v.g + ' diamonds' : ''));
-    r.onclick = () => { shopVar[ent.grp] = v.id; try { localStorage.setItem(shopVarK, JSON.stringify(shopVar)); } catch (e) {} varAskClose(); if (mode === 'sc') scAsk(v); else buyItem(v); };
+    r.onclick = () => { if (!ok && mode !== 'sc') { if (full) shopSay(limitNote(v)); else buyItem(v); return; } shopVar[ent.grp] = v.id; try { localStorage.setItem(shopVarK, JSON.stringify(shopVar)); } catch (e) {} varAskClose(); if (mode === 'sc') scAsk(v); else buyItem(v); };
     box.appendChild(r); });
   ov.querySelector('.varx').onclick = () => { sfx('ui'); varAskClose(); };
   ov.addEventListener('pointerdown', e => { if (e.target === ov) varAskClose(); });
-  document.body.appendChild(ov); const f = box.querySelector('.varrow:not([disabled])'); if (f && matchMedia('(hover: hover)').matches) f.focus();
+  document.body.appendChild(ov); const f = box.querySelector('.varrow:not(.cant)'); if (f && matchMedia('(hover: hover)').matches) f.focus();
 }
 function varAskClose() { const e = document.getElementById('varAsk'); if (e) e.remove(); }
 function toggleShop(on) {
@@ -8373,7 +8414,7 @@ function scAskClose() { const e = document.getElementById('scAsk'); if (e) e.rem
 function scUse(i) {
   scRingClose(); const it = scList()[i]; if (!canShop()) return;
   if (!it) { toggleShop(true); notice('Shortcut ' + (i + 1) + ' is empty: tap the bolt on anything here to put it there', ''); return; }
-  if (!modBuildOk()) { notice('A game admin turned off building for you', 'urgent'); return; }
+  if (!modBuildOk()) { shopSay('A game admin turned off building for you'); return; }
   if (atLimit(it)) { sfx('warn'); notice(limitNote(it), 'urgent'); return; }
   if (wallet.c < it.c || wallet.g < it.g) { sfx('warn'); notice('Not enough yet for ' + it.name, 'urgent'); return; }
   if (placing && placing.it && placing.it.id === it.id && placing.stage === 1) return;   // (the very thing you are building already: it carries on where it is)
@@ -9145,14 +9186,22 @@ function placeFlagAt(tx, found) {   // on the ground where the ghost stood: it i
   notice('Checkpoint placed. Your next fall or reset brings you back here', '');
   return true;
 }
+/* (v306) a reason said where you are looking: inside "which kind?" or the build menu while one is open (the pop-up messages sit under them), else as a pop-up */
+function shopSay(text) {
+  const va = document.getElementById('varAsk'), host = va ? va.querySelector('.varcard') : shopOpen ? $('shopList').parentNode : null; sfx('warn');
+  if (!host) { notice(text, 'urgent'); return; }
+  let m = host.querySelector('.shopsay'); if (!m) { m = el('div', 'shopsay'); m.setAttribute('role', 'alert'); if (va) host.insertBefore(m, host.querySelector('.varlist')); else host.insertBefore(m, $('shopList')); }
+  m.textContent = text; m.classList.remove('hide'); clearTimeout(shopSay.t); shopSay.t = setTimeout(() => { m.classList.add('hide'); }, 5000);
+}
 function buyItem(it) {
   if (!canShop() || !it) return;
   if (!modBuildOk()) { notice('A game admin turned off building for you', 'urgent'); return; }   // (the server would turn it away anyway)
-  if (itemOff(it.id)) { sfx('warn'); notice((it.name || it.card || 'This') + ' is switched off right now', 'urgent'); shopRender(); return; }   /* (v278) */
-  if (it.minV && (shared() || party) && srvGameV && srvGameV < it.minV) { sfx('warn'); notice('The game server is still updating to the newest version. Try again in a minute', 'urgent'); return; }   // (v256: something new that an older server does not know yet would only be on this screen, and go)
-  if (wallet.c < it.c || wallet.g < it.g) { notice('Not enough yet', 'urgent'); shopRender(); return; }
+  if (itemOff(it.id)) { shopSay((it.name || it.card || 'This') + ' is switched off right now'); return; }   /* (v278) */
+  if (it.minV && (shared() || party) && srvGameV && srvGameV < it.minV) { shopSay('The game server is still updating to the newest version. Try again in a minute'); return; }   // (v256: something new that an older server does not know yet would only be on this screen, and go)
+  if (wallet.c < it.c || wallet.g < it.g) { const own = S.slot >= SOLO_BASE && (!party || party.role === 'host');   /* (v306: what is missing, and in your own game where Unlimited coins is) */
+    shopSay(wallet.c < it.c ? 'Not enough coins: it costs ' + fmtW(it.c) + ', you have ' + fmtW(wallet.c) + '.' + (own ? ' In your own game you can turn on Unlimited coins (Game settings, where you pick a map), or pick up coins first' : ' Pick up coins first') : 'Not enough diamonds: it costs ' + fmtW(it.g) + ', you have ' + fmtW(wallet.g)); return; }
   if (it.use !== undefined) {   /* (v274) a power-up used now: it starts at once and nothing is put down. One at a time: while it lasts (or, a parachute, while you still have it) there is no buying another */
-    if (powActive(it.use)) { sfx('warn'); notice(it.use === 3 ? 'Your jetpack is still going. You can get another when it runs out' : it.use === 2 ? 'You already have a parachute. It is yours until a long fall uses it' : 'Your ' + it.name.toLowerCase() + ' is still going. You can get another when it runs out', ''); shopRender(); return; }
+    if (powActive(it.use)) { shopSay(it.use === 3 ? 'Your jetpack is still going. You can get another when it runs out' : it.use === 2 ? 'You already have a parachute. It is yours until a long fall uses it' : 'Your ' + it.name.toLowerCase() + ' is still going. You can get another when it runs out'); return; }
     wallet.c -= it.c; wallet.g -= it.g; saveWallet(); powGive(it.use); sfx('ready'); toggleShop(false);
     if (S.b) { burst(S.b.x, S.b.y, it.use === 3 ? ['#ff8a3d', '#ffd23d', '#fff', '#9aa3b2'] : it.use === 2 ? ['#ffd23d', '#fff', '#ff8a3d'] : it.use === 0 ? ['#ff8a6a', '#fff', '#3a2a20'] : ['#ff7ab8', '#fff', '#7ad36a', '#ffd23d'], 22, 240, 60); ring(S.b.x, S.b.y, '#fff', 6, 60, 0.5); }
     notice(it.name + '! ' + POW_INFO[it.use][1], ''); try { achGet('pow_buy'); } catch (e) {} return; }
@@ -10519,7 +10568,7 @@ function pubDevRender() {
   const box = $('devPubBox'); if (!box) return; const ok = king(); box.classList.toggle('hide', !ok); if (!ok) { $('priceModal').classList.add('hide'); return; }
   $('pgShroud').checked = !pubSet.ns; $('pgUnl').checked = !!pubSet.ul; $('pgCheat').checked = !pubSet.ncp && !pubSet.nc; $('pgCheat').disabled = !!pubSet.nc; $('pgMg').checked = !!pubSet.pmg; const n = Object.keys(pubSet.pr).length, off = SHOP.filter(it => itemOff(it.id)).length;
   $('pgPriceN').textContent = [off ? off + ' off' : '', n ? n + ' price' + (n === 1 ? '' : 's') + ' changed' : ''].filter(Boolean).join(' · ') || 'Turn anything off for every game, and set its price in the public game';
-  try { rulesRender(); } catch (e) {} try { dvDepSync(); } catch (e) {} try { znRender(); } catch (e) {}
+  try { rulesRender(); } catch (e) {} try { dvDepSync(); } catch (e) {} try { znRender(); } catch (e) {} try { monDevRender(); } catch (e) {}
 }
 /* (v288; v289: every map, in a section of its own) the no-build circles: how big they are round the start, the finish and a player's base, and whether a base's owner builds inside it (P.znOf says what is allowed).
    Nothing is sent until Save, so the sliders can be tried; what is on screen is not written over while it waits to be saved */
@@ -10532,6 +10581,17 @@ $('znSm').onchange = () => { znDirty = true; sfx($('znSm').checked ? 'on' : 'off
 $('znDef').onclick = () => { sfx('ui'); znDirty = true; znPut(ZN_USUAL); };
 $('znSave').onclick = () => { if (!king()) return; sfx('on'); const sm = $('znSm').checked ? 1 : 0, z = { s: +$('znS').value, f: +$('znF').value, b: sm ? Math.min(25, +$('znS').value) : +$('znB').value, own: $('znOwn').checked ? 1 : 0, sm }; znDirty = false; rlSend({ zn: z }); rlN = 0;
   okPop('Saved', 'Start ' + z.s + ', finish ' + z.f + ', a base ' + z.b + ' blocks' + (z.own ? '' : '. Nobody builds in a base')); };
+/* (v308) Monsters: the owner's settings for every game (P.monCfg says what is allowed). Like the circles, nothing is sent until Save */
+const MON_USUAL = P.monCfg(null); let monDirty = false, monWhenV = 'dusk';
+const monWhenSel = makeSelect($('monWhen'), [{ v: 'dusk', label: 'From dusk to dawn' }, { v: 'eve', label: 'All evening and night' }, { v: 'deep', label: 'Only in the dead of night' }, { v: 'all', label: 'All the time, day and night' }], v => { monWhenV = v; monDirty = true; });
+function monLabels() { const pc = v => v + '%' + (+v === 100 ? ' (the usual)' : ''), bl = (v, u) => v + ' blocks' + (+v === u ? ' (the usual)' : ''); $('monGV').textContent = $('monG').value === '0' ? 'none' : $('monG').value; $('monGsV').textContent = pc($('monGs').value); $('monGrV').textContent = bl($('monGr').value, MON_USUAL.gr); $('monSV').textContent = $('monS').value === '0' ? 'none' : $('monS').value; $('monSsV').textContent = pc($('monSs').value); $('monSrV').textContent = bl($('monSr').value, MON_USUAL.sr); }
+function monPut(c) { $('monOn').checked = !!c.on; $('monG').value = c.g; $('monGs').value = c.gs; $('monGr').value = c.gr; $('monS').value = c.s; $('monSs').value = c.ss; $('monSr').value = c.sr; monWhenV = c.wh; monWhenSel.set(c.wh); monLabels(); }
+function monDevRender() { if (monDirty) return; monPut(monPubCfg()); }
+for (const id of ['monG', 'monGs', 'monGr', 'monS', 'monSs', 'monSr']) $(id).oninput = () => { monDirty = true; monLabels(); };
+$('monOn').onchange = () => { monDirty = true; sfx($('monOn').checked ? 'on' : 'off'); };
+$('monDef').onclick = () => { sfx('ui'); monDirty = true; monPut(MON_USUAL); };
+$('monSave').onclick = () => { if (!king()) return; sfx('on'); const c = P.monCfg({ on: $('monOn').checked ? 1 : 0, g: +$('monG').value, gs: +$('monGs').value, gr: +$('monGr').value, s: +$('monS').value, ss: +$('monSs').value, sr: +$('monSr').value, wh: monWhenV }); monDirty = false; rlSend({ mon: c }); rlN = 0;
+  okPop('Saved', c.on ? 'Ghosts: ' + (c.g || 'none') + ' for each player. Sea serpents: ' + (c.s || 'none') + ' for each player near big water' : 'Monsters are off'); };
 $('pgShroud').onchange = () => { const on = $('pgShroud').checked; $('pgShroud').checked = !pubSet.ns; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ ns: on ? 0 : 1 }); };
 $('pgCheat').onchange = () => { const on = $('pgCheat').checked; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ ncp: on ? 0 : 1 }); };   /* (v279: the public game's own options, like a private game's) */
 $('pgMg').onchange = () => { const on = $('pgMg').checked; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ pmg: on ? 1 : 0 }); };
@@ -10566,7 +10626,7 @@ $('prClose').onclick = () => { sfx('ui'); priceClose(); };
 $('prReset').onclick = () => { sfx('ui'); prDraft = {}; prOff = {}; prLim = {}; for (const id in P.DEF_OFF) prOff[id] = 1; priceRender(); };
 $('prSave').onclick = () => { if (!king() || !prDraft) return; sfx('on'); const off = {}, on = {}; for (const it of SHOP) { if (P.DEF_OFF[it.id]) { if (!prOff[it.id]) on[it.id] = 1; } else if (prOff[it.id]) off[it.id] = 1; } rlSend({ pr: prDraft, off, on, lim: prLim || {} }); priceClose(); rlN = 0; rlFlush(); okPop('Saved', 'What is switched off, every price and every limit is kept'); };
 /* (v278) Dev tools is a menu: each row opens its part in a window of its own (#devWin). The parts live in #devSecs and are moved into the window while it is open, so every switch keeps its id */
-const DEV_SECS = { team: 'Dev team', pub: 'The public game', zn: 'No-build circles', den: 'What lies around every map', how: 'How coins, diamonds and power-ups work', cheat: 'Cheat codes', ach: 'Achievements', maps: 'Public maps and the day', priv: 'Private games', wel: 'Welcome message', hol: 'Holiday events', lock: 'Opening and closing', bugs: 'Bug reports', ntf: 'Notifications', srv: 'Server', scr: 'On my screen' };
+const DEV_SECS = { team: 'Dev team', pub: 'The public game', zn: 'No-build circles', mon: 'Monsters', den: 'What lies around every map', how: 'How coins, diamonds and power-ups work', cheat: 'Cheat codes', ach: 'Achievements', maps: 'Public maps and the day', priv: 'Private games', wel: 'Welcome message', hol: 'Holiday events', lock: 'Opening and closing', bugs: 'Bug reports', ntf: 'Notifications', srv: 'Server', scr: 'On my screen' };
 let devWinSec = '';
 function devWinClose(quiet) { const n = $('devWinB').firstElementChild, was = devWinSec; if (was === 'wel' && rlDirty) { try { if (!welSaveNow(true)) notice('The welcome message is off: it had no words', 'warn'); } catch (e) {} } if (n) $('devSecs').appendChild(n); devWinSec = ''; $('devWin').classList.add('hide'); try { $('holOne').classList.add('hide'); $('achEd').classList.add('hide'); picPickClose(); } catch (e) {} if (was && !quiet) try { rlClosed(); } catch (e) {} }   /* (v280: closing says that what was changed is kept) */
 function devWinOpen(sec) { if (!DEV_SECS[sec] || !devOn()) return; devWinClose(true); rlN = 0; const n = document.querySelector('#devSecs .devsec[data-sec="' + sec + '"]'); if (!n) return; devWinSec = sec; $('devWinT').textContent = DEV_SECS[sec]; $('devWinB').appendChild(n);
@@ -10685,7 +10745,7 @@ let rlQ = null, rlQT = 0, rlSeq = 0, rlAck = 0, rlN = 0, rlLast = 0;
    earlier change when two switches were set quickly one after the other (the second was built on the old settings and undid the first). Not now
    puts it back as it was; no answer in 9 s, it goes back and says so (and why, when the server is still on an older version) */
 let pubRaw = null, rlWarnT = 0; const rlSent = {};
-const RL_KEYS = ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'wel', 'den', 'pm', 'jk', 'st', 'day', 'mix', 'lim', 'bday', 'len', 'zn'];
+const RL_KEYS = ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'wel', 'den', 'pm', 'jk', 'st', 'day', 'mix', 'lim', 'bday', 'len', 'zn', 'mon'];
 function rlOverlay(m) { const o = Object.assign({}, m), put = (k, v) => { if ((k === 'hol' || k === 'wel') && v && typeof v === 'object') o[k] = Object.assign({}, m[k], v); else o[k] = v; if (k === 'day') o.tod = 'live'; };
   for (const k in rlSent) put(k, rlSent[k].v); if (rlQ && !rlQ.reset) for (const k of RL_KEYS) if (rlQ[k] !== undefined) put(k, rlQ[k]); return o; }
 function pubSetIn(m) { pubRaw = m; pubSetTake(rlOverlay(m)); }   /* (the server's word about the public game's rules, with what is still on its way laid over it. Not pubTake: that name is the shared world's own) */
@@ -12031,7 +12091,7 @@ $('lvUnl').onchange = () => {   // unlimited coins and diamonds: a game setting,
   settings.unl = on; save(); sfx(on ? 'on' : 'off'); $('lvMoney').textContent = lvMoneyText(optIdx()); rulesSend();
   lastCoinShown = lastGemShown = -1; homeWalletRender.k = ''; if (shopOpen) shopRender();
 };
-function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0, mb: settings.mgBuild ? 1 : 0, hf: settings.pgHide ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, dy: dyMine(), jk: jkLv(soloLevel()) })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
+function rulesSend() { if (party && party.role === 'host' && ws && ws.readyState === 1) { try { ws.send(JSON.stringify({ t: 'rules', nc: settings.noCheats ? 1 : 0, ul: settings.unl ? 1 : 0, mb: settings.mgBuild ? 1 : 0, hf: settings.pgHide ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, dy: dyMine(), mo: monMineRule(), jk: jkLv(soloLevel()) })); } catch (e) {} } }   // (your friends in your game play by your game settings: they are told at once, and again whenever the game opens)
 /* where the finish is: spot 1 to 4, or Random (a spot drawn for each level and kept, or drawn again every game). A game setting too: the same on every level */
 let finChg = false;
 const selFin = makeSelect($('selFin'), [{ v: 's0', label: 'Finish: Spot 1' }, { v: 's1', label: 'Finish: Spot 2' }, { v: 's2', label: 'Finish: Spot 3' }, { v: 's3', label: 'Finish: Spot 4' }, { v: 'r', label: 'Finish: Random' }], v => {
@@ -12076,6 +12136,7 @@ function autoInvite() {   // (v234) every friend who is online gets an invite (a
   for (const f of fl) { done.add(f.pub); setTimeout(() => { if (party && party.role === 'host') wsSend({ t: 'inv', to: f.pub, keep: false }); }, 300 + 800 * k++); }
   if (fl.length) notice('Invited ' + fl.length + (fl.length === 1 ? ' friend' : ' friends') + ' who ' + (fl.length === 1 ? 'is' : 'are') + ' online', '');
 }
+$('setMon').onchange = () => { if (party && party.role === 'guest') { $('setMon').checked = monMineOn(); return; } settings.monP = $('setMon').checked; save(); sfx(settings.monP ? 'on' : 'off'); rulesSend(); lvOptRender(); };   /* (v308: your private games' monsters; until you set it, as the public game has them) */
 $('setShroud').onchange = () => { if (party && party.role === 'guest') { $('setShroud').checked = settings.shroud !== false; return; } settings.shroud = $('setShroud').checked; save(); sfx(settings.shroud ? 'on' : 'off'); rulesSend(); };   // (v262: your private games have the shroud unless you turn it off; your guests follow you)
 $('setMgBuild').onchange = () => { if (party && party.role === 'guest') { $('setMgBuild').checked = !!settings.mgBuild; return; } settings.mgBuild = $('setMgBuild').checked; save(); sfx(settings.mgBuild ? 'on' : 'off'); rulesSend(); try { shopRender(); } catch (e) {} };   // (v246: mini games anyone in your private game can build)
 $('setNoCheats').onchange = () => { if (party && party.role === 'guest') { $('setNoCheats').checked = !!settings.noCheats; return; } settings.noCheats = $('setNoCheats').checked; save(); sfx(settings.noCheats ? 'on' : 'off'); rulesSend(); lvOptRender.k = ''; lvOptRender(); homeWalletRender.k = ''; try { homeWalletRender(); } catch (e) {} };
@@ -12142,7 +12203,7 @@ $('lvSaveNow').onclick = () => { if (curMk() === msIdx) snapNow(undefined, true)
 $('pSnap').onclick = () => snapNow(undefined, true);
 $('btnSaveNow').onclick = () => snapNow(undefined, true);
 function lvOptRender() {   // the game settings, wherever they are showing (the Mode page, or under the level you picked). The same on every level
-  const i = optIdx(), g = !!(party && party.role === 'guest'); $('lvOptBox').classList.toggle('hide', g); $('noCheatRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setNoCheats').checked = !!settings.noCheats; $('mgBuildRow').classList.toggle('hide', g || !!settings.mp); $('setMgBuild').checked = !!settings.mgBuild; $('shroudRow').classList.toggle('hide', g || !!settings.mp); $('setShroud').checked = settings.shroud !== false; $('autoInvRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setAutoInv').checked = !!settings.autoInv; $('setPgHide').checked = !!settings.pgHide; fgOptSum(); if (g) return;
+  const i = optIdx(), g = !!(party && party.role === 'guest'); $('lvOptBox').classList.toggle('hide', g); $('noCheatRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setNoCheats').checked = !!settings.noCheats; $('mgBuildRow').classList.toggle('hide', g || !!settings.mp); $('setMgBuild').checked = !!settings.mgBuild; $('shroudRow').classList.toggle('hide', g || !!settings.mp); $('setShroud').checked = settings.shroud !== false; $('monRow').classList.toggle('hide', g || !!settings.mp); $('setMon').checked = monMineOn(); $('monSub').textContent = 'Ghosts at night, and sea serpents in big water' + (settings.monP === null ? '. As the public game has them: ' + (monPubCfg().on ? 'on' : 'off') : ''); $('autoInvRow').classList.toggle('hide', g || offlineOn() || !!settings.mp); $('setAutoInv').checked = !!settings.autoInv; $('setPgHide').checked = !!settings.pgHide; fgOptSum(); if (g) return;
   const q = purseV[i], f = finG(), k = i + '|' + (q ? q.c + ',' + q.g : '') + '|' + settings.unl + '|' + f.k + '|' + f.roll; if (lvOptRender.k === k) return; lvOptRender.k = k;
   $('lvUnl').checked = unlimitedSet(); $('lvMoney').textContent = lvMoneyText(i); finRow();
 }
@@ -13216,7 +13277,7 @@ const helloMsg = lobby => {
   const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, seat: seatId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), bs: beatSplit(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
   try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infOn() ? 1 : 0, ncOn() ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = dshWant(); }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
-  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, hf: settings.pgHide ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, dy: dyMine(), jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()), fr: typeof hostFresh === 'number' && Date.now() - hostFresh < 20000 ? 1 : 0 /* (v272: a restart: nothing taken in the game before counts) */ }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
+  if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, hf: settings.pgHide ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, dy: dyMine(), mo: monMineRule(), jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()), fr: typeof hostFresh === 'number' && Date.now() - hostFresh < 20000 ? 1 : 0 /* (v272: a restart: nothing taken in the game before counts) */ }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
   if (AC_AUTO && !acAutoSaid++) o.ar = 1;   /* (v306: the server never lets such a restart take the account from another device that came on meanwhile) */
   o.nochat = chatOk() ? 0 : 1;   // (v249: no player chat for this device: the server sends none and takes none)
   try { const v = chatSee(); o.cm = v.cm; o.mu = v.mu; chatSeeSig = JSON.stringify(v); } catch (e) {}   // (v254: what this device does not show, for chat achievements)
@@ -13478,6 +13539,7 @@ function onMsg(m) {
   switch (m.t) {
     case 'dr': applyDoors(m); return;
     case 'mg': if (m.g !== undefined && !mgSigOk(m.g)) return; safe('mgEvents', () => mgEvents(m.e)); return;   // (v238: the mini games. v246: only when this screen has the very same games, in the same order)
+    case 'mon': monTake(m.a, m.n); return;   /* (v308: the monsters near you) */
     case 'mgsnap': if (m.g !== undefined && Array.isArray(m.s) && mgSigOk(m.g)) { mgC.snap = m.s; mgC.snapAt = Date.now(); mgC.v = -3; } return;
     case 'mgdev': if (!m.ok && !m.q) notice('The server did not take the games code', 'warn'); return;
     case 'mgno': { const pd = mgC.pend; mgC.pend = null; if (pd && Date.now() - pd.at < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); wDirty = true; }   // (v242: the server said no: what it cost comes back, and why)
@@ -13519,7 +13581,7 @@ function onMsg(m) {
       if (Number.isFinite(m.v) && m.v > GAME_V && !m.lobby) { try { forceUpdate(); } catch (e) {} }   // (v255: the server already runs a newer version: this page must be that one too, or the physics would not match)
       if (m.priv && !party) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a friend's world we are no longer going to)
       if (party && !m.priv) { partyOver(''); return; }
-      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.sh = m.priv.sh !== 0; party.dy = Array.isArray(m.priv.dy) ? m.priv.dy : null; { const mk0 = party.mk; party.mk = m.priv.mk | 0; if (party.role === 'guest' && (mk0 === undefined || mk0 !== party.mk)) party.purseNew = 1; } party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } if (party.role === 'host') ppSend();   /* (v272) */ S.seedRows = null; if (party.role === 'host') { try { if (settings.autoInv) wsSend({ t: 'lkq' }); } catch (e) {} setTimeout(autoInvite, 1500); } }   /* (v302: the friends list fresh first) */   // (v234: from here on the server has this world, and it moves again)
+      if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.sh = m.priv.sh !== 0; party.dy = Array.isArray(m.priv.dy) ? m.priv.dy : null; party.mo = m.priv.mo === 0 || m.priv.mo === 1 ? m.priv.mo : null; { const mk0 = party.mk; party.mk = m.priv.mk | 0; if (party.role === 'guest' && (mk0 === undefined || mk0 !== party.mk)) party.purseNew = 1; } party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } if (party.role === 'host') ppSend();   /* (v272) */ S.seedRows = null; if (party.role === 'host') { try { if (settings.autoInv) wsSend({ t: 'lkq' }); } catch (e) {} setTimeout(autoInvite, 1500); } }   /* (v302: the friends list fresh first) */   // (v234: from here on the server has this world, and it moves again)
       net.online = m.online; net.peak = m.peak;
       myCode = m.code || myCode; try { if (m.code) localStorage.setItem('ballrun4_code', m.code); } catch (e) {} showMyCode(); nameServer(m.name, m.nameLeft | 0, false);
       lastSent = infoMsg();
@@ -13573,7 +13635,7 @@ function onMsg(m) {
     case 'newlead': if (party) { party.name = m.name; if (typeof m.pub === 'string') party.host = m.pub; }   /* (reconnecting goes to the game where it now is) */ notice(who(m.was) + ' left. ' + who(m.name) + ' leads this game now', ''); break;
     case 'hostaway': notice(who(m.name) + "'s connection dropped. Their game stays open while they come back", ''); break;
     case 'hostback': notice(who(m.name) + ' is back', ''); break;
-    case 'rules': if (party) { if (m.sh !== undefined) party.sh = m.sh !== 0; if (m.dy !== undefined) party.dy = Array.isArray(m.dy) ? m.dy : null; const was = !!party.nc, wu = !!party.ul; if (m.jk !== undefined) party.jk = Number.isInteger(m.jk) ? m.jk : -1; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
+    case 'rules': if (party) { party.mo = m.mo === 0 || m.mo === 1 ? m.mo : null; if (m.sh !== undefined) party.sh = m.sh !== 0; if (m.dy !== undefined) party.dy = Array.isArray(m.dy) ? m.dy : null; const was = !!party.nc, wu = !!party.ul; if (m.jk !== undefined) party.jk = Number.isInteger(m.jk) ? m.jk : -1; party.nc = !!m.nc; if (m.ul !== undefined) party.ul = !!m.ul; if (m.mb !== undefined) { const wm = !!party.mb; party.mb = !!m.mb; if (party.role !== 'host' && wm !== party.mb) { notice(party.mb ? 'The maker turned on Build mini games: see the Games tab' : 'The maker turned off Build mini games', ''); try { shopRender(); } catch (e) {} } } if (party.role !== 'host') { if (was !== party.nc) notice(party.nc ? 'The maker turned on No cheats: codes do nothing in this game' : 'The maker turned off No cheats', ''); if (wu !== !!party.ul) { notice(party.ul ? 'The maker turned on unlimited coins and diamonds for this game' : 'The maker turned off unlimited coins and diamonds', ''); lastCoinShown = lastGemShown = -1; try { if (shopOpen) shopRender(); } catch (e) {} } } } break;
     case 'baseno': notice(m.why === 'ground' ? 'Your base has to stand on dirt or ice' : 'Your base cannot go here: there is ' + m.why + ' that is not yours in its circle', 'urgent'); break;
     case 'gift': onGift(m); break;
     case 'giftok': giftOk(m); break;
@@ -13611,7 +13673,7 @@ function onMsg(m) {
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
     case 'ub': { try { ubGot(m); } catch (e) {} break; }   /* (v304: an answer from the usage book) */
-    case 'pubset': { try { pubSetIn(m); if (shopOpen) shopRender(); pubDevRender(); if (m.ch) ruleCover(); } catch (e) {} break; }   /* (v274: the public game's settings changed, or this device just arrived) */
+    case 'pubset': { try { const sp0 = JSON.stringify(pubDaySp()); pubSetIn(m); if (shopOpen) shopRender(); pubDevRender(); if (m.ch) ruleCover(); if (sp0 !== JSON.stringify(pubDaySp())) { todRender(); if (party && party.role === 'host') rulesSend(); } lvOptRender(); } catch (e) {} break; }   /* (v308: a private game's day follows the public day's shape: a host tells its game when that changes) */   /* (v274: the public game's settings changed, or this device just arrived) */
     case 'age': ageFromServer(m); break;   /* (v283) */
     case 'ageno': ageNo(m); break;
     case 'kidok': kidAnswer(true); break;
@@ -13866,7 +13928,7 @@ function skyAt(p) {
 }
 const TOD_PH = { morning: 0.1, midday: 0.55, night: 0.985 };
 /* (v284) this device's own choice for a private game's day, as a rule: [0 the clock's, 1 morning, 2 midday, 3 night, 4 its own day and night, minutes, morning's end, day's end (parts of 1000)] */
-const dyMine = () => { const sp = settings.dayReal !== false ? P.SPLIT_REAL : settings.daySp || P.SPLIT_REAL; return [Math.max(0, ['live', 'morning', 'midday', 'night', 'cycle'].indexOf(settings.tod)), settings.dayLen | 0 || 20, Math.round(sp[0] * 1000), Math.round(sp[1] * 1000)]; };
+const dyMine = () => { const sp = pubDaySp(); return [Math.max(0, ['live', 'morning', 'midday', 'night', 'cycle'].indexOf(settings.tod)), settings.dayLen | 0 || 20, Math.round(sp[0] * 1000), Math.round(sp[1] * 1000)]; };
 function dayPhase() {
   if (S.dphForce !== undefined) return S.dphForce;   /* (tests only: __d.v302.dph) */
   if (privWorld()) {   /* your private world can stay at one time of day, or have a day and night of its own (v284); a guest sees the sky its maker set (party.dy) */
@@ -16354,12 +16416,14 @@ function renderInner(dt, nowT) {
   safe('backTrees', () => drawBackTrees(camL, camT, vw, vh)); safe('seaGiants', () => drawSeaGiants(camL, camT, vw, vh)); safe('decor', () => drawDecor(camL, camT, vw, vh, false));   /* (v305: the trees players put down, after the giants and before the ground) */   /* (v275: after the trees, which keep what is worked out about the land) */   /* (v274: the giant trees, behind everything on the ground) */
   safe('life', () => drawLife(dt, camL, camT, vw, vh));   /* (v265; v268: before the ground is drawn, so nothing alive is ever drawn on top of dirt: the ground, its plants and the water go over it) */
   drawTiles(camL, camT, vw, vh);
+  safe('monSlime', () => drawMonSlime());   /* (v308: the slime ghosts leave on the ground) */
   safe('decor2', () => drawDecor(camL, camT, vw, vh, true));   /* (v305: the rest of the decorations, in front of the ground's own plants) */
   safe('lamps', () => drawLamps(camL, camT, vw, vh, nowT));   /* (v302: lanterns, mushrooms, crystals, torches, campfires) */
   safe('treeLife', () => drawTreeLife(camL, camT, vw, vh));   /* (v274: what lives in the big trees) */
   drawSpawn(); drawCheckpoints(camL, camT, vw, vh); drawDeathMark(); drawFinishFlag(); drawGadgets(camL, camT, vw, vh, dt); drawCoins(camL, camT, vw, vh); safe('jk', () => drawJacks(camL, camT, vw, vh)); drawPowers(camL, camT, vw, vh); drawDyn(camL, camT, vw, vh); drawGhost(dt, nowT);
   if (S.beaconOn && beaconOK()) safe('beacon', () => drawBeacon(camL, camT, vw, vh, sc, 'w'));   // (the beacon's light, behind everybody)
   safe('gamesFront', () => drawGamesFront(camL, camT, vw, vh, nowT));
+  if (S.mode === 'play') safe('monsters', () => drawMonsters(camL, camT, vw, vh, nowT, dt));   /* (v308) */
   S.view = { l: camL, t: camT, w: vw, h: vh };
 
   if (S.mode === 'play') {
@@ -16409,6 +16473,7 @@ function renderInner(dt, nowT) {
   if (S.mode === 'play') safe('gameShots', drawGameShots);
   const fxLate = nightFx(); if (!fxLate) drawFx();
   drawWater();
+  safe('monLate', drawMonLate);   /* (v308: the monsters by day, after the water) */
   safe('light', () => drawLight(camL, camT, vw, vh, nowT, dph));
   if (fxLate) drawFx();   /* (v303: at night the effects (jetpack fumes, sparks, rings, splashes) are painted over the dark: they are light of their own, they never darken) */   /* (v302: the dark of night and of closed-in places, with every light cutting through it) */
   safe('haze', () => edgeHaze(ctx, x => x * TS, y => y * TS, camL - 4, camT - 4, camL + vw + 4, camT + vh + 4));   /* (v302: after every effect and the water too: the dark at the edges hides everything in it, players, sparks, flames, rings and splashes; only what points somewhere (your waypoint, friends) and the screen's own parts are drawn over it. v293 drew it over the players but under the effects) */
@@ -16440,6 +16505,147 @@ function renderInner(dt, nowT) {
   // (the water is translucent and drawn last, so swimming balls look submerged)
 }
 
+/* ================= (v308) monsters: ghosts on land at night, and sea serpents in big water =================
+   The server runs them (P.monStep in physics.js) and says where the ones near you are ten times a second ({t:'mon'}: monTake); they are drawn a little
+   in the past (MON_LAG: the server says ten times a second), sliding between what it said, and what you see is what gets you: touching one as it is drawn here kills you (monTouch). Offline
+   this device runs them itself (monUpdate). Nothing about them is saved. Drawn: the slime ghosts leave on the ground (after the ground), then the ghosts
+   (black oily smoke, two glowing eyes, dripping, smoking as they fly, looking as if they walk when near the ground) and the serpents (the same smoke as a
+   giant snake slithering after its head, the same eyes, a murky trail in the water, jaws open as it lunges), after the water so they show plainly in it.
+   At night they are painted over the dark, with their eyes giving a little light */
+const MON_LAG = 140, MON_LAG_LOC = 110;
+const MONS = { list: new Map(), st: null, acc: 0, mk: null, lastMsg: 0, night: false, wasNight: false, grab: null, drip: [], slime: [], smoke: [], murk: [], late: null };
+function monClear() { MONS.list.clear(); MONS.st = null; MONS.grab = null; MONS.drip.length = 0; MONS.slime.length = 0; MONS.smoke.length = 0; MONS.murk.length = 0; }
+function monTake(a, n) {   // the server's word: where every monster near you is (an empty list: none)
+  if (!Array.isArray(a) || offlineOn()) return; const t = performance.now(), seen = new Set();
+  for (const e of a) {
+    if (!Array.isArray(e) || e.length < 7 || !Number.isFinite(+e[2]) || !Number.isFinite(+e[3])) continue; const id = e[0] | 0; seen.add(id); let m = MONS.list.get(id);
+    if (!m) { m = { id, k: e[1] === 1 ? 1 : 0, h: [], tr: [], s: 0, a: 0, f: 1, dx: +e[2], dy: +e[3], vx: 0, vy: 0, ph: Math.random() * 10, fxT: 0, s0: -1 }; MONS.list.set(id, m); }
+    m.s = e[4] | 0; m.a = clamp((e[5] | 0) / 100, 0, 1); m.f = e[6] < 0 ? -1 : 1; m.h.push([t, +e[2], +e[3]]); if (m.h.length > 8) m.h.shift();
+  }
+  for (const id of [...MONS.list.keys()]) if (!seen.has(id)) MONS.list.delete(id);
+  MONS.night = !!n; MONS.lastMsg = t;
+}
+function monPos(m, t) {   // where to draw it now: a little in the past, between two of the server's words (or carried on a moment past the last)
+  const h = m.h, rt = t - (m.loc ? MON_LAG_LOC : MON_LAG); if (!h.length) return [m.dx, m.dy]; if (rt <= h[0][0]) return [h[0][1], h[0][2]];
+  for (let i = h.length - 1; i > 0; i--) { const a = h[i - 1], b = h[i]; if (rt >= a[0] && rt <= b[0]) { const u = (rt - a[0]) / Math.max(1, b[0] - a[0]); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; } }
+  const L = h[h.length - 1]; if (h.length > 1) { const Q = h[h.length - 2], d = Math.max(1, L[0] - Q[0]), ex = Math.min(150, rt - L[0]); if (Math.hypot(L[1] - Q[1], L[2] - Q[2]) < 200) return [L[1] + (L[1] - Q[1]) / d * ex, L[2] + (L[2] - Q[2]) / d * ex]; } return [L[1], L[2]];
+}
+function monUpdate(dt) {   // every step of the game: offline the monsters move here; everywhere, where each is drawn now
+  if (MONS.mk !== S.map) { MONS.mk = S.map; monClear(); }
+  if (!S.world || inHome || S.mode !== 'play') return; const t = performance.now();
+  if (offlineOn()) {
+    MONS.acc += dt; if (MONS.acc >= 0.05) { const d = Math.min(0.25, MONS.acc); MONS.acc = 0; const cfg = monCfgNow(), st = MONS.st || (MONS.st = P.monNew()), night = P.monNight(cfg, dayPhase()), pls = S.away ? [] : [{ id: 0, x: S.b.x, y: S.b.y, dead: S.dead > 0 }];
+      MONS.night = night; P.monStep(S.world, st, pls, d, cfg, night); const seen = new Set();
+      for (const q of st.m) { seen.add(q.id); let m = MONS.list.get(q.id); if (!m) { m = { id: q.id, k: q.k, h: [], tr: [], s: 0, a: 0, f: 1, dx: q.x, dy: q.y, vx: 0, vy: 0, ph: Math.random() * 10, fxT: 0, s0: -1, loc: true }; MONS.list.set(q.id, m); } m.s = q.s; m.a = q.a; m.f = q.k === 0 ? q.f : (q.vx < 0 ? -1 : 1); m.h.push([t, q.x, q.y]); if (m.h.length > 8) m.h.shift(); }
+      for (const id of [...MONS.list.keys()]) if (!seen.has(id)) MONS.list.delete(id); }
+  } else if (MONS.list.size && t - MONS.lastMsg > 2500) MONS.list.clear();   /* (the server has said nothing for a while: what it said last is too old to draw) */
+  for (const m of MONS.list.values()) { const p = monPos(m, t), k = Math.min(1, dt * 12); m.vx += ((p[0] - m.dx) / Math.max(dt, 1e-3) - m.vx) * k; m.vy += ((p[1] - m.dy) / Math.max(dt, 1e-3) - m.vy) * k; m.dx = p[0]; m.dy = p[1]; }
+  /* the sounds: night falls with ghosts about, a ghost sprinting at you, a serpent lunging */
+  let anyG = false; for (const m of MONS.list.values()) { if (m.k === 0 && m.a > 0) anyG = true; if (m.s !== m.s0) { if (m.k === 0 && m.s === 2) sfxAt('ghost', m.dx, m.dy); if (m.k === 1 && m.s === 2) sfxAt('serp', m.dx, m.dy); m.s0 = m.s; } }
+  if (anyG && !MONS.wasNight) sfx('ghostIn'); MONS.wasNight = anyG;
+}
+function monTouch(b) {   // is your ball touching a monster as it is drawn? 'ghost' or 'serpent' if so (one still fading in or out does nothing)
+  if (!MONS.list.size || S.dead > 0 || S.away || inHome || (S.spawnT || 0) > 0.3) return '';
+  let zs = null;
+  for (const m of MONS.list.values()) {
+    if (m.a < 0.5) continue; const r = (m.k === 0 ? P.MON_KILL_G : P.MON_KILL_S) + R * 0.7, dx = b.x - m.dx, dy = b.y - m.dy; if (dx * dx + dy * dy >= r * r) continue;
+    if (!zs) zs = P.noBuild(S.world); if (m.k === 0 && P.monSafe(zs, b.x, b.y, 0)) continue;   /* (in a safe circle nothing gets you) */
+    if (m.k === 1) { MONS.grab = { id: m.id, t: performance.now(), x: b.x, y: b.y }; try { if (offlineOn()) { if (MONS.st) P.monGrab(MONS.st, m.id); } else if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'mgrab', i: m.id })); } catch (e) {} }
+    else burst(b.x, b.y, ['#000000', '#140d1c', '#2a1c38', '#0a0610'], 34, 260);
+    return m.k === 0 ? 'ghost' : 'serpent';
+  }
+  return '';
+}
+const monGround = (x, y) => { const w = S.world, tx = Math.floor(x / TS); for (let k = 0; k < 4; k++) { const ty = Math.floor(y / TS) + 1 + k, t = P.tile(w, tx, ty); if (t === 1 || t === 3 || t === 4) return ty * TS; if (t === 5 || t === 2) return null; } return null; };   /* (the top of the ground just under a ghost, if it is that close) */
+/* (v308) their smoke: a great deal of it, so you see something is there long before you make it out. Soft puffs from one small picture each (monPuffImg), some
+   behind the body and some over it (f), a ghost giving off dark fumes all over (more as it moves) and dripping black, a serpent leaving a cloud of murk all
+   along its body; Low power makes about a third as much */
+const MON_PUFF = {};
+function monPuffImg(k) { if (MON_PUFF[k]) return MON_PUFF[k]; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), col = k === 'm' ? '6,16,15' : '12,7,18', r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(' + col + ',1)'); r.addColorStop(0.45, 'rgba(' + col + ',0.7)'); r.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (MON_PUFF[k] = c); }
+function monFx(dt) {   // its drips, slime and smoke, and a serpent's murk: made all the time, gone in a second or two
+  const q0 = settings.low ? 0.35 : 1, capS = Math.round(520 * q0), capD = Math.round(160 * q0), capM = Math.round(520 * q0), R1 = () => Math.random();
+  for (const m of MONS.list.values()) {
+    if (m.a < 0.15) continue; const sp = Math.hypot(m.vx, m.vy), bx = m.vx * 0.35, by = m.vy * 0.35;
+    if (m.k === 0) {
+      const gy = monGround(m.dx, m.dy + 34);
+      m.sAcc = (m.sAcc || 0) + dt * (44 + Math.min(30, sp * 0.1)) * q0 * m.a;   /* (fumes all the time, all over it, more as it moves: it goes about wrapped in them) */
+      while (m.sAcc >= 1 && MONS.smoke.length < capS) { m.sAcc -= 1; const a = R1() * Math.PI * 2, rr = 6 + R1() * 34; MONS.smoke.push({ x: m.dx + Math.cos(a) * rr, y: m.dy - 10 + Math.sin(a) * rr * 1.25, vx: m.vx * 0.55 + (R1() - 0.5) * 36, vy: m.vy * 0.55 - 14 - R1() * 30, r: 15 + R1() * 18, g: 20 + R1() * 26, t: 0, L: 1.1 + R1() * 1.1, f: R1() < 0.5, k: 's' }); }
+      if (m.sAcc > 1) m.sAcc = 1;
+      m.dAcc = (m.dAcc || 0) + dt * 18 * q0 * m.a;   /* (it drips black all the time) */
+      while (m.dAcc >= 1 && MONS.drip.length < capD) { m.dAcc -= 1; MONS.drip.push({ x: m.dx + (R1() - 0.5) * 50, y: m.dy + 14 + R1() * 18, vy: 10 + R1() * 50, s: 1.6 + R1() * 2.4, t: 0 }); }
+      if (m.dAcc > 1) m.dAcc = 1;
+      m.lAcc = (m.lAcc || 0) + dt * 5 * q0; if (gy !== null && gy - m.dy < 80 && m.lAcc >= 1 && MONS.slime.length < 90) { m.lAcc = 0; MONS.slime.push({ x: m.dx + (R1() - 0.5) * 30, y: gy, w: 12 + R1() * 20, t: 0, L: 7 + R1() * 4 }); } if (m.lAcc > 1) m.lAcc = 1;
+    } else {
+      const tr = m.tr; m.sAcc = (m.sAcc || 0) + dt * (70 + Math.min(30, sp * 0.1)) * q0 * m.a;   /* (a thick cloud of murk all along its body, thickest at its head, lasting a second or two) */
+      while (m.sAcc >= 1 && MONS.murk.length < capM) { m.sAcc -= 1; const q = tr.length > 3 ? tr[Math.floor(Math.pow(R1(), 1.6) * tr.length)] : [m.dx, m.dy]; MONS.murk.push({ x: q[0] + (R1() - 0.5) * 34, y: q[1] + (R1() - 0.5) * 34, vx: (R1() - 0.5) * 26, vy: (R1() - 0.6) * 18, r: 22 + R1() * 20, g: 20 + R1() * 20, t: 0, L: 1 + R1() * 1, f: R1() < 0.45, k: 'm' }); }
+      if (m.sAcc > 1) m.sAcc = 1;
+    }
+  }
+  const w = S.world, solid = t => t === 1 || t === 3 || t === 4;
+  for (let i = MONS.drip.length - 1; i >= 0; i--) { const d = MONS.drip[i]; d.t += dt; d.vy += 900 * dt; d.y += d.vy * dt; const t = P.tile(w, Math.floor(d.x / TS), Math.floor(d.y / TS)); if (d.t > 1.6 || solid(t) || t === 5 || t === 2) { if (solid(t) && MONS.slime.length < 90 && R1() < 0.25) MONS.slime.push({ x: d.x, y: Math.floor(d.y / TS) * TS, w: 4 + R1() * 6, t: 0, L: 4 + R1() * 3 }); MONS.drip.splice(i, 1); } }   /* (where a drop lands, a little spot of slime) */
+  for (const L of [MONS.smoke, MONS.murk]) for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - dt * 0.8; q.vy *= 1 - dt * 0.5; q.r += dt * q.g; if (q.t > q.L) L.splice(i, 1); }
+  for (let i = MONS.slime.length - 1; i >= 0; i--) { const q = MONS.slime[i], g = P.tile(w, Math.floor(q.x / TS), Math.floor((q.y + 4) / TS)); q.t += dt; if (q.t > q.L || !solid(g)) MONS.slime.splice(i, 1); }   /* (gone when its time is up, or with the ground under it) */
+}
+function monPuffs(front) {   // the smoke and the murk, behind the bodies or over them
+  const sm = monPuffImg('s'), mu = monPuffImg('m'); ctx.save();
+  for (const L of [MONS.murk, MONS.smoke]) for (const q of L) { if (!!q.f !== front) continue; const u = q.t / q.L, a = (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85) * (q.k === 'm' ? 0.62 : 0.62) * (front ? 0.55 : 1); if (a <= 0.01) continue; ctx.globalAlpha = a; ctx.drawImage(q.k === 'm' ? mu : sm, q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); }
+  ctx.restore();
+}
+function drawMonSlime() { if (!MONS.slime.length) return; ctx.save(); for (const q of MONS.slime) { const a = Math.min(1, (q.L - q.t) / 2) * 0.85; ctx.fillStyle = 'rgba(8,6,12,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 1, q.w, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(90,140,90,' + (a * 0.25).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(q.x - q.w * 0.3, q.y, q.w * 0.35, 1.2, 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); }
+function ghostEyes(x, y, f, red, a) {   // two glowing eyes
+  for (const s of [-1, 1]) { const ex = x + s * 9 + f * 3, ey = y; const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, 11); g.addColorStop(0, red ? 'rgba(255,240,220,' + a + ')' : 'rgba(255,252,220,' + a + ')'); g.addColorStop(0.35, red ? 'rgba(255,60,40,' + a + ')' : 'rgba(255,210,70,' + a + ')'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, 11, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,240,' + a + ')'; ctx.beginPath(); ctx.ellipse(ex, ey, 3.2, 2.2, s * 0.25, 0, Math.PI * 2); ctx.fill(); }
+}
+function drawGhostMon(m, t) {
+  const a = m.a; if (a <= 0.01) return; const x = m.dx, y0 = m.dy, bob = Math.sin(t * 2.3 + m.ph) * 4, y = y0 + bob, f = m.f || 1, gy = monGround(x, y0 + 34), walk = gy !== null && gy - y0 < 64, sp = Math.hypot(m.vx, m.vy);
+  ctx.save(); ctx.globalAlpha = a;
+  { const pf = monPuffImg('s'); ctx.globalAlpha = a * 0.75; ctx.drawImage(pf, x - 80, y - 90, 160, 170); ctx.globalAlpha = a; }   /* (a haze of smoke round it) */
+  /* the body: a hood of thick black smoke, wide at the top, falling to tattered strands that sway (and step, near the ground, as if it walks) */
+  const lean = clamp(m.vx / 400, -0.35, 0.35), st = walk ? (x / 26) : t * 3 + m.ph;
+  ctx.beginPath(); ctx.moveTo(x - 30, y + 6); ctx.bezierCurveTo(x - 34 + lean * 20, y - 30, x - 14, y - 44, x + lean * 26, y - 44); ctx.bezierCurveTo(x + 14, y - 44, x + 34 + lean * 20, y - 30, x + 30, y + 6);
+  for (let i = 4; i >= 0; i--) { const u = i / 4, bx = x - 30 + u * 60, sw = Math.sin(st * (walk ? Math.PI : 1) + i * 1.7) * (walk ? 7 : 5), len = 26 + (i % 2 ? 6 : 0) + (walk ? Math.max(0, Math.sin(st * Math.PI + i * Math.PI / 2)) * 6 : 0); ctx.lineTo(bx + sw - lean * 18, y + len); if (i > 0) ctx.lineTo(bx - 6 + sw * 0.5, y + 16); }
+  ctx.closePath();
+  const g = ctx.createRadialGradient(x - 8, y - 24, 4, x, y - 6, 52); g.addColorStop(0, '#2a2036'); g.addColorStop(0.45, '#0d0912'); g.addColorStop(1, '#030205'); ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(70,50,95,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();   /* (a faint violet edge, so it shows against the dark) */
+  ctx.strokeStyle = 'rgba(150,120,190,0.22)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x - 8 + lean * 10, y - 22, 16, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();   /* (the oily sheen) */
+  ghostEyes(x + lean * 8, y - 20, f, m.s === 2, Math.min(1, a * 1.2));
+  if (sp > 260 || m.s === 2) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(x - m.vx * 0.04 * k, y - 10 - m.vy * 0.04 * k, 26 - k * 4, 30 - k * 4, 0, 0, Math.PI * 2); ctx.fill(); } }   /* (smeared behind it as it rushes) */
+  ctx.restore();
+  if (LGT.on) lightAdd(x, y - 20, 60, 0.35 * a, '255,200,110');
+}
+function drawSerpent(m, t) {   // the same black oily smoke as a ghost, as a giant snake: its body follows where its head has been, slithering, thinning to its tail
+  const hx = m.dx, hy = m.dy, a = m.a; if (a <= 0.01) return;
+  const tr = m.tr; if (!tr.length || Math.hypot(tr[0][0] - hx, tr[0][1] - hy) > 5) tr.unshift([hx, hy]); if (tr.length > 1 && Math.hypot(tr[0][0] - tr[1][0], tr[0][1] - tr[1][1]) > 200) tr.length = 1;
+  { let L = 0; for (let i = 1; i < tr.length; i++) { L += Math.hypot(tr[i][0] - tr[i - 1][0], tr[i][1] - tr[i - 1][1]); if (L > 300) { tr.length = i + 1; break; } } }
+  if (tr.length < 12) { const dx = -(m.f || 1); while (tr.length < 12) { const q = tr[tr.length - 1]; tr.push([q[0] + dx * 22, q[1] + Math.sin(tr.length) * 4]); } }   /* (new to the screen: laid out straight behind it) */
+  ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const n = tr.length, pt = i => { const u = i / Math.max(1, n - 1), q = tr[i], q2 = tr[Math.min(n - 1, i + 1)], dx = q2[0] - q[0], dy = q2[1] - q[1], d = Math.hypot(dx, dy) || 1, wv = Math.sin(t * 7 - i * 0.55) * 7 * u; return [q[0] - dy / d * wv, q[1] + dx / d * wv]; };   /* (it slithers: a wave runs down its body) */
+  { const pf = monPuffImg('s'); for (let i = 0; i < n; i += 2) { const q = pt(i), r = 46 - 22 * i / Math.max(1, n - 1); ctx.globalAlpha = a * 0.4; ctx.drawImage(pf, q[0] - r, q[1] - r, r * 2, r * 2); } ctx.globalAlpha = a; }   /* (a haze of smoke all round it, like a ghost's) */
+  for (let i = n - 1; i > 0; i--) { const u = i / Math.max(1, n - 1), q0 = pt(i), q1 = pt(i - 1); ctx.strokeStyle = u > 0.5 ? '#07040a' : '#0d0912'; ctx.lineWidth = 34 - 26 * u; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(70,50,95,0.55)'; ctx.lineWidth = 1.5; for (const sd of [-1, 1]) { ctx.beginPath(); for (let i = 0; i < n; i++) { const u = i / Math.max(1, n - 1), q = pt(i), q2 = pt(Math.min(n - 1, i + 1)), dx = q2[0] - q[0], dy = q2[1] - q[1], d = Math.hypot(dx, dy) || 1, r = (34 - 26 * u) / 2; const x = q[0] - dy / d * r * sd, y = q[1] + dx / d * r * sd; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }   /* (the same faint violet edge) */
+  ctx.strokeStyle = 'rgba(150,120,190,0.22)'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 1; i < n - 2; i++) { const u = i / Math.max(1, n - 1), q = pt(i), off = -(17 - 13 * u) * 0.5; if (i === 1) ctx.moveTo(q[0], q[1] + off); else ctx.lineTo(q[0], q[1] + off); } ctx.stroke();   /* (the oily sheen along its back) */
+  ctx.fillStyle = '#050307'; for (let i = 4; i < n - 3; i += 4) { const q = pt(i), q2 = pt(i + 1), dx = q2[0] - q[0], dy = q2[1] - q[1], d = Math.hypot(dx, dy) || 1, u = i / n, r = (34 - 26 * u) / 2, side = dx > 0 ? -1 : 1; ctx.beginPath(); ctx.moveTo(q[0] - dy / d * r * side, q[1] + dx / d * r * side); ctx.lineTo(q[0] - dy / d * (r + 10 - 6 * u) * side - dx / d * 3, q[1] + dx / d * (r + 10 - 6 * u) * side - dy / d * 3); ctx.lineTo(q[0] + dx / d * 8 - dy / d * r * side, q[1] + dy / d * 8 + dx / d * r * side); ctx.fill(); }   /* (smoky tatters along its back, like a ghost's strands) */
+  const nx = tr.length > 2 ? tr[0][0] - tr[2][0] : (m.f || 1), ny = tr.length > 2 ? tr[0][1] - tr[2][1] : 0, ang = Math.atan2(ny, nx), open = m.s === 2 ? 0.5 + Math.sin(t * 20) * 0.08 : 0.1;
+  ctx.translate(hx, hy); ctx.rotate(ang);
+  const g = ctx.createRadialGradient(4, -6, 3, 6, 0, 34); g.addColorStop(0, '#2a2036'); g.addColorStop(0.5, '#0d0912'); g.addColorStop(1, '#030205');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-16, -17); ctx.quadraticCurveTo(16, -22, 34, -4 - open * 16); ctx.lineTo(6, 0); ctx.lineTo(34, 4 + open * 16); ctx.quadraticCurveTo(16, 22, -16, 17); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(70,50,95,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (open > 0.2) { ctx.fillStyle = 'rgba(235,230,210,0.9)'; for (let k = 0; k < 4; k++) { const tx = 10 + k * 5; ctx.beginPath(); ctx.moveTo(tx, -2 - open * 7 - k * 1.5); ctx.lineTo(tx + 2, 2 - open * 2 - k * 1.5); ctx.lineTo(tx + 4, -2 - open * 7 - k * 1.5); ctx.fill(); ctx.beginPath(); ctx.moveTo(tx, 2 + open * 7 + k * 1.5); ctx.lineTo(tx + 2, -2 + open * 2 + k * 1.5); ctx.lineTo(tx + 4, 2 + open * 7 + k * 1.5); ctx.fill(); } }
+  ctx.rotate(-ang); ghostEyes(Math.cos(ang) * 12, Math.sin(ang) * 12 - 9, 0, m.s === 2, Math.min(1, a * 1.2));   /* (the same two glowing eyes) */
+  ctx.restore(); if (LGT.on) lightAdd(hx, hy - 9, 60, 0.35 * a, '255,200,110');
+}
+function drawMonsters(camL, camT, vw, vh, nowT, dt) {   // their trails, then each one near the screen. Painted after the water, so a serpent shows plainly in it, and at night over the dark, like the players
+  MONS.late = null; if (!S.world || inHome || (!MONS.list.size && !MONS.drip.length && !MONS.smoke.length && !MONS.murk.length)) return; const t = S.t || 0, m0 = 360;
+  monFx(Math.min(0.1, dt || 0.016));
+  const vis = m => !(m.dx < camL - m0 || m.dx > camL + vw + m0 || m.dy < camT - m0 || m.dy > camT + vh + m0);
+  const paint = () => {
+    monPuffs(false);
+    ctx.save(); ctx.fillStyle = '#050307'; for (const d of MONS.drip) { ctx.beginPath(); ctx.ellipse(d.x, d.y, d.s || 2.2, (d.s || 2.2) + Math.min(7, d.vy / 100), 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore();   /* (drops, drawn long as they fall) */
+    for (const m of MONS.list.values()) if (vis(m)) { if (m.k === 1) drawSerpent(m, t); else drawGhostMon(m, t); }
+    monPuffs(true);
+    if (MONS.grab) { const g = MONS.grab, u = (performance.now() - g.t) / 1000, sm = MONS.list.get(g.id); if (u > 1.4 || !sm) MONS.grab = null; else { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u / 1.4); drawBall(sm.dx, sm.dy, u * 6, settings.color, settings.color2, settings.pat, 0.8, false, Math.max(0.3, 1 - u * 0.5)); ctx.restore(); } }   /* (you, in its jaws, dragged down) */
+  };
+  if (nightFx()) LGT.top.push([camL, camT, paint]); else MONS.late = paint;   /* (by day, after the water: drawLate) */
+}
+function drawMonLate() { const f = MONS.late; MONS.late = null; if (f) f(); }
 /* ================= (v262) the shroud: each player's map starts dark, and everywhere they go a wide area around them is uncovered for good =================
    The public world always has it; a private game has it unless its maker turned it off (settings.shroud, a rule its guests follow: party.sh).
    One cell is FOG_C x FOG_C tiles; the grid reaches past the map's sides, above it and far below it, so the lava under a level can be uncovered too.
@@ -16975,6 +17181,10 @@ if (window.__d) window.__d.v305 = {   /* (tests only) decorations, the base chec
   ring: () => scRingOn, ringN: () => document.querySelectorAll('#scRing .scb').length, placingId: () => placing && placing.it ? placing.it.id : null, step: d => scStep(d), padSc: d => padSc(d),
   myTag: () => myTag(), myBase: () => { const m = myBase(); return m ? { cx: m.cx, cy: m.cy, tx: m.tx, ty: m.ty } : null; }, buy: id => buyItem(SHOP.find(i => i.id === id)), cancel: () => cancelPlacing(true), compute: () => computeGhost(), finish: () => finishPlacing(),
   del: q => delThing(q), rl: o => rlSend(o), back: () => backToStart(), die: k => die(k), tally: () => ownTally(), closeAll: () => { try { closeAllMenus(); } catch (e) {} }, save: () => save() };
+if (window.__d) window.__d.v308 = {   /* (tests only) the monsters as this device has them */
+  mon: () => [...MONS.list.values()].map(m => ({ id: m.id, k: m.k, x: Math.round(m.dx), y: Math.round(m.dy), s: m.s, a: m.a, tr: m.tr.length })), cfg: () => monCfgNow(),
+  fx: () => ({ drip: MONS.drip.length, slime: MONS.slime.length, smoke: MONS.smoke.length, murk: MONS.murk.length }), sea: () => P.monSea(S.map).length, seaNear: r => P.monSeaNear(S.map, S.b.x, S.b.y, r).sort((a, b) => Math.hypot(a[0] - S.b.x, a[1] - S.b.y) - Math.hypot(b[0] - S.b.x, b[1] - S.b.y)).slice(0, 40), seen: (x, y) => P.monSeen([{ x: S.b.x, y: S.b.y }], x, y), night: () => MONS.night, grab: () => !!MONS.grab, mineOn: () => monMineOn(), rule: () => monMineRule(), partyMo: () => (party ? party.mo : undefined),
+  put: (x, y) => { S.b.x = x; S.b.y = y; S.b.vx = 0; S.b.vy = 0; }, spDay: () => pubDaySp() };
 if (window.__d) window.__d.v306 = {   /* (tests only) the decorations' cards as they look where you stand */
   here: () => { const L = dcHere(); return { id: L.id, wet: L.wet, sea: L.sea }; }, card: (t, id, wet) => { const th = THEMES.find(q => q.id === id) || THEMES[0]; return dcCard(t, { th, id: th.id, wet: !!wet, sea: !!wet }); },
   icon: (t, id, wet, sea) => { const th = THEMES.find(q => q.id === id) || THEMES[0]; return dcIconUrl(t, { th, id: th.id, wet: !!wet, sea: !!(sea || wet) }); }, tab: k => { shopTab = k; shopRender(); },
@@ -17112,6 +17322,8 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [308, 'Monsters at night', [['skull', 'Monsters at night: ghosts on land, serpents in big water. One touch kills. Starts, finishes and bases are safe'], ['warn', 'Ghosts are slower than you but sprint when they see you. They cannot fit through a gap one block wide'], ['eye', 'Sea serpents hunt anybody in big water at night, faster than you swim. Build a wall to stay safe'], ['clock', 'In your own game: Monsters on or off, and a day as short as 2 minutes. The map picker fits again'], ['dev', 'Dev tools, Monsters: how many, how fast, how far they sense you, and when they are out']]],
+  [307, 'Clearer build menu', [['plus', 'Build menu: a card with sizes or kinds always says Select. Pick one, then it shows its price'], ['coin', 'Tap something you cannot afford and it says why, and how many coins you have']]],
   [306, 'Decorations everywhere, one account on all your devices', [['plus', 'Decorations, a coin each, suit where you stand: giant trees, houses and more. Too big? It shrinks to fit'], ['spark', 'Decorations go only with their ground. Ice counts as dirt. Sitting on a button keeps it pressed'], ['users', 'Play your account on all your devices, one at a time, with your account number (Settings, More)'], ['map', 'Friends private games on the main menu, Every map in your history, and distances in real blocks']]],
   [305, 'Decorations', [['plus', 'Decorations in the build menu: trees in four sizes, bushes, flowers, rocks, logs, vines, signs and lights.'], ['spark', 'Each one suits its place: a cactus in the desert, a pine in the snow, tall kelp under water.'], ['flag', 'Every map starts you at its start; a fall takes you to your base. No base over things of other players.'], ['key', 'Build shortcuts on the keyboard as a pop-up or next and previous, and a Leave button on the main menu.']]],
   [304, 'A lighter server', [['bolt', 'Smoother in big worlds: less work for the server, and a new map opens more gently.'], ['dev', 'Server status: where the processor went in colours, the last 7 days, and every day and player.']]],
