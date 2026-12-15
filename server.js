@@ -1754,6 +1754,7 @@ const cleanPub = o => { o = o || {}; const r = { ns: o.ns ? 1 : 0, ul: o.ul ? 1 
   { const b = o.bday && typeof o.bday === 'object' ? o.bday : {}, n = (v, hi, df) => v === undefined ? df : Math.max(0, Math.min(hi, Math.floor(+v) || 0)); r.bday = { on: b.on === undefined ? 1 : b.on ? 1 : 0, c: n(b.c, 1e7, 2000), g: n(b.g, 1e6, 100), ul: b.ul ? 1 : 0, pw: n(b.pw, 15, 0) }; }   /* (v302: ul unlimited money all their birthday in the public game; pw the power-ups given at the start of each game, 1 sushi, 2 flowers, 4 a parachute, 8 a jetpack) */   /* (v283: the birthday gift: every public game on your birthday, as the owner sets it) */   /* (v282: the public game's day, which maps it draws from, and how many of each thing a player may build) */
   r.q = (Array.isArray(o.q) ? o.q : []).map(x => Math.floor(+x)).filter(x => x >= 0 && x < maps.UEND).slice(0, 20);   /* (maps in line to be played next) */
   const pair = v => Array.isArray(v) && Number.isFinite(+v[0]) && Number.isFinite(+v[1]) && +v[1] >= 0 ? [Math.floor(+v[0]), Math.floor(+v[1])] : null; r.ext = pair(o.ext); if (r.ext && o.ext[2]) r.ext.push(1); r.cs = pair(o.cs); r.run = pair(o.run); r.len = P.mapLenOf(o.len);   /* (v283: how long a map lasts, and when the one that is on began) */ return r; };
+let mixPend = null;   /* (v309, later) the public game's mix of maps changed during the map being played: { was, slot } (it comes in with the next map) */
 const HOL_TZ = process.env.HOL_TZ || 'America/Chicago';   // (whose calendar the holidays go by)
 function todayYMD() {   /* (today by the holidays' calendar: [year, month, day]. TEST_DATE=2026-12-25 pretends it is that day, tests only) */
   let y, m, d; const td = /^(\d{4})-(\d\d)-(\d\d)$/.exec(process.env.TEST_DATE || '');
@@ -1917,6 +1918,24 @@ function admMsg(p, m, ip) {
   }
   if (!p.role) return;   // (everything else is only ever for owners and devs)
   const no = () => send(p, { t: 'admok', what: 'noperm' });
+  if (m.t === 'admpend') {   /* (v309, later) what owners and devs changed that is still waiting to take effect: money set and codes turned off for players who are away (until they next play),
+                                the public game's new mix of maps (from the next map), maps in line, maintenance set for later. x: call one off while it still waits */
+    if (now - (p.pendAt || 0) < 150) return; p.pendAt = now; const nm = pub => { const k = known.get(pub); return (k && k.name) || codeFor(pub); };
+    if (m.x && typeof m.x === 'object') { const x = m.x; let ch = false, rules = false;
+      if (x.k === 'money' && can(p, 'm') && typeof x.pub === 'string' && mods.pend[x.pub]) { delete mods.pend[x.pub]; ch = true; }
+      else if (x.k === 'unch' && (can(p, 'm') || can(p, 'b')) && typeof x.pub === 'string' && mods.unch[x.pub]) { delete mods.unch[x.pub]; ch = true; }
+      else if (x.k === 'maint' && can(p, 'lock') && mods.maint && now < mods.maint.a) { mods.maint = null; ch = rules = true; }
+      else if (x.k === 'mix' && p.role === 'owner' && mixPend && mixPend.slot === curSlot) { mods.pub = cleanPub(Object.assign({}, mods.pub, { mix: mixPend.was })); mixPend = null; ch = rules = true; }
+      else if (x.k === 'q' && p.role === 'owner' && mods.pub && Array.isArray(mods.pub.q) && Number.isInteger(x.i) && x.i >= 0 && x.i < mods.pub.q.length) { mods.pub = cleanPub(Object.assign({}, mods.pub, { q: mods.pub.q.filter((v, i) => i !== x.i) })); ch = rules = true; }
+      if (ch) { modsChanged(); saveMods(false); noteEv('a change waiting to take effect was called off'); } if (rules) { const ps = pubSetMsg(); for (const q of allConns()) send(q, ps); } }
+    const l = [];
+    if (can(p, 'm')) for (const pub in mods.pend) l.push({ k: 'money', pub, n: nm(pub), c: mods.pend[pub].c, g: mods.pend[pub].g });
+    if (can(p, 'm') || can(p, 'b')) for (const pub in mods.unch) l.push({ k: 'unch', pub, n: nm(pub), w: Object.keys(mods.unch[pub]) });
+    if (mods.maint && now < mods.maint.a) l.push({ k: 'maint', a: mods.maint.a, b: mods.maint.b });
+    if (mixPend && mixPend.slot === curSlot) l.push({ k: 'mix' }); else mixPend = null;
+    ((mods.pub && mods.pub.q) || []).forEach((sd, i) => l.push({ k: 'q', i, sd }));
+    send(p, { t: 'admpend', l: l.slice(0, 200) }); return;
+  }
   if (m.t === 'admsnap') {   // after a restart with nothing remembered: an owner's device hands back the bans, the dev team and the switches it last saw
     if (p.role !== 'owner' || !modsFresh || !m.snap || typeof m.snap !== 'object') return;
     mods = cleanMods(m.snap); try { achImport(); achxTell(); } catch (e) {} modsChanged(); saveMods(false);
@@ -1958,6 +1977,7 @@ function admMsg(p, m, ip) {
     if (!m.reset && m.hol && typeof m.hol === 'object' && m.hol.my === undefined) nx.hol = Object.assign({}, m.hol, { my: (cur.hol && cur.hol.my) || [] });   /* (v280: the owner's own holidays stay unless the message says otherwise) */
     if (!m.reset && m.wel && typeof m.wel === 'object') { const w = Object.assign({}, cur.wel, m.wel), t0 = cleanText(cur.wel.ti, 40) + '|' + cleanText(cur.wel.tx, 400), t1 = cleanText(w.ti, 40) + '|' + cleanText(w.tx, 400); w.n = t0 !== t1 || m.wel.again ? (cur.wel.n | 0) + 1 : (cur.wel.n | 0); nx.wel = w; }   /* (new words, or "show it again": everybody sees it once more) */
     mods.pub = cleanPub(nx);
+    if (m.reset || m.mix !== undefined) { const was = mixPend && mixPend.slot === curSlot ? mixPend.was : cur.mix; mixPend = JSON.stringify(was) === JSON.stringify(mods.pub.mix) ? null : { was, slot: curSlot }; }   /* (v309, later: a new mix of maps comes in with the next map: it waits, and can be called off until then) */
     { const q = mods.pub, e = q.ext && q.ext[0] === curSlot ? q.ext : null, lenCh = P.mapLenOf(cur.len) !== q.len, back = !m.reset && Number.isFinite(+m.extend) && !Math.floor(+m.extend); if (back || ((lenCh || m.reset) && !(e && !e[2]))) runFit(q, false); }   /* (v283: the map that is on ends by the rule: when the rule changes, or when time that was added is taken back. Time added by hand stays) */
     modsChanged(); saveMods(false); noteEv(m.reset ? 'the game\'s rules were all put back' : 'the game\'s rules were changed');
     const ps = pubSetMsg(), psCh = light ? ps : Object.assign({}, ps, { ch: 1 }); for (const q of allConns()) send(q, q === p ? ps : psCh);

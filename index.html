@@ -1742,6 +1742,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 #homeFg:not(.hide){animation:fgIn .3s ease-out}
 @media (max-width:699px) and (max-aspect-ratio:1/1){.shopitem .sinfo b.ln{font-size:14.5px}}
 @media (max-height:520px) and (min-aspect-ratio:1/1){.shopitem .sinfo b{font-size:14.5px}.shopitem .sinfo b.ln{font-size:12.5px}}
+  /* (v309, later) Dev tools: changes waiting to take effect */
+  .devpend{margin:0 0 10px}.devpend .g-pend{border-left-color:#f0b429}.pendrow{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:rgba(240,180,41,.08)}.pendrow .pt{flex:1;min-width:0;font-size:14px;line-height:1.3}.pendrow .pt small{display:block;opacity:.7}.pendrow .btn{flex:none;padding:6px 10px;min-height:0}
 </style>
 </head>
 <body>
@@ -1755,7 +1757,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 309; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Ghosts float through the ground, but light keeps them away. A wall keeps a serpent out.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 309; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2436,6 +2438,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         <div class="dkbox"><code id="dkCode" class="hide" aria-live="off"></code><button class="btn" id="dkShow" type="button"><span data-ic="key"></span><span>Show the code</span></button><button class="btn hide" id="dkCopy" type="button"><span>Copy</span></button></div></div>
       <div class="dep sub off" id="devKDep"><div><label class="sw2 ic2"><span class="ti"><span data-ic="key"></span><span><b>Show me as Dev K <span class="devpill dk">Dev K</span></b><small>Only for you, who has the key: a gold badge instead of the purple one</small></span></span><input type="checkbox" id="setDevK"><i></i></label></div></div>
       <div class="devmenu" id="devMenu">
+        <div id="devPend" class="devpend hide"><div class="devgrp g-pend"><b>Waiting to take effect</b><small>Everything else you change is in the game at once. These wait: call any of them off until it happens</small></div><div id="devPendL"></div></div>
         <div class="devgrp g-all kingonly"><b>Every game</b><small>Public and private games alike</small></div>
         <button class="msrow devrow kingonly g-all" type="button" data-dev="den"><span class="msic" data-ic="map"></span><span class="mst"><b>What lies around every map</b><small id="devSub_den">How many coins, diamonds, power-ups and jackpots a map has, above and under the ground</small></span><span class="mschev" data-ic="right"></span></button>
         <button class="msrow devrow kingonly g-all" type="button" data-dev="how"><span class="msic" data-ic="spark"></span><span class="mst"><b>How coins, diamonds and power-ups work</b><small id="devSub_how">What each is worth, when it comes back, how long each power-up lasts, what jackpots hold</small></span><span class="mschev" data-ic="right"></span></button>
@@ -2474,7 +2477,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Everybody can build mini games</b><small>And take them away, without the games code</small></span></span><input type="checkbox" id="pgMg"><i></i></label>
           <div class="amsubh">Everybody starts each public game with</div>
           <div class="holall"><label><span data-ic="gcoin"></span><input id="stPC" type="number" min="0" max="10000000" step="1" inputmode="numeric" aria-label="Coins"></label><label><span data-ic="gem"></span><input id="stPG" type="number" min="0" max="1000000" step="1" inputmode="numeric" aria-label="Diamonds"></label></div>
-          <div class="small dim">From the next public game on. A holiday gift comes on top.</div>
+          <div class="small dim">At once: everybody in the public game gets the difference now, and every public game after starts with it. A holiday gift comes on top.</div>
           <div class="rlbtns"><button class="btn prim" id="stPSave" type="button"><span data-ic="check"></span>Save</button></div>
         
       </div></div>
@@ -2492,10 +2495,11 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="rlbtns"><button class="btn prim" id="pmAdd" type="button"><span data-ic="plus"></span>Put it in line</button><button class="btn" id="pmClr" type="button">Empty the line</button></div>
           <div id="pmQ" class="nflist hollist"></div>
           <div class="amsubh">Which maps come up</div>
+          <div class="small dim">From the next map on: the map being played stays as it is. Until then it waits under Waiting to take effect, where you can call it off.</div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="dice"></span><span><b>Every map has the same chance</b><small id="pmEqNote">Off: each kind comes up as often as you set below</small></span></span><input type="checkbox" id="pmEq"><i></i></label>
           <div id="pmMix"></div>
           <div class="amsubh">Kinds of world</div>
-          <div class="small dim">A kind switched off never comes up.</div>
+          <div class="small dim">A kind switched off never comes up, from the next map on.</div>
           <div id="pmKinds" class="pmkinds"></div>
           <div class="rlbtns"><button class="btn" id="pmMixBack" type="button"><span data-ic="back"></span>As the game came</button></div>
           <div class="amsubh">How long a map lasts</div>
@@ -2533,8 +2537,12 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="devscope g-all"><span data-ic="skull"></span><span><b>Every game.</b> The public game has them as set here. A private game too, but its maker can turn them off (or on) for their own game. They belong to nobody: how many come goes by the players, and they kill anybody. Nobody ever sees one come or go.</span></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="skull"></span><span><b>Monsters</b><small>Off: none anywhere, unless a private game's maker turns them on</small></span></span><input type="checkbox" id="monOn"><i></i></label>
           <div class="row"><span class="lbl"><span data-ic="clock"></span> When they are out</span><div id="monWhen"></div></div>
+          <div class="row"><span class="lbl"><span data-ic="eye"></span> How often you meet them <span id="monEfV" class="dim"></span></span><input type="range" id="monEf" min="0" max="100" step="5" aria-label="How often you meet monsters, from rare to common"></div>
+          <div class="row"><span class="lbl"><span data-ic="skull"></span> When you do <span id="monEdV" class="dim"></span></span><input type="range" id="monEd" min="0" max="100" step="5" aria-label="When you meet monsters, from measly to an instant kill"></div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Glowing eyes</b><small>Off: two dark hollows instead</small></span></span><input type="checkbox" id="monEy"><i></i></label>
+          <div class="row"><span class="lbl">Smoke <span id="monSkV" class="dim"></span></span><input type="range" id="monSk" min="0" max="200" step="10" aria-label="How much smoke ghosts and sea serpents give off, in percent"></div>
           <h4><span data-ic="skull"></span> Ghosts</h4>
-          <div class="small dim">Small apparitions of black smoke with glowing eyes. Only light stops them: they float through ground and anything built (slower, and they would rather not), never into a lamp's, a torch's, a fire's or a lit house's light, and never near the start's, a finish's or a base's circle. They warp about and wait outside the light. A touch kills.</div>
+          <div class="small dim">Small apparitions of black smoke with glowing eyes. Only light stops them: they float through ground and anything built (slower, and they would rather not), never into a lamp's, a torch's, a fire's or a lit house's light, and never near the start's, a finish's or a base's circle. They warp right in front of you (never onto you), come at you from both sides, and glide round the light, waiting, or drift off as if they gave up. A touch kills.</div>
           <div class="row"><span class="lbl">How many</span><div id="monGm"></div></div>
           <div class="row" id="monGpRow"><span class="lbl">For each player <span id="monGV" class="dim"></span></span><input type="range" id="monG" min="0" max="8" step="1" aria-label="How many ghosts for each player"></div>
           <div class="row hide" id="monGnRow"><span class="lbl">In all <span id="monGnV" class="dim"></span></span><input type="range" id="monGn" min="0" max="40" step="1" aria-label="How many ghosts in all"></div>
@@ -2545,11 +2553,14 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="row"><span class="lbl">Size <span id="monGzV" class="dim"></span></span><input type="range" id="monGz" min="50" max="150" step="5" aria-label="How big ghosts are, in percent"></div>
           <div class="row"><span class="lbl">A warp goes up to <span id="monGwV" class="dim"></span></span><input type="range" id="monGw" min="0" max="40" step="1" aria-label="How far a ghost warps, in blocks; none: they never warp"></div>
           <div class="row"><span class="lbl">Between warps <span id="monGwcV" class="dim"></span></span><input type="range" id="monGwc" min="2" max="30" step="1" aria-label="Seconds between a ghost's warps"></div>
+          <div class="row"><span class="lbl">They warp in front of you at <span id="monGaV" class="dim"></span></span><input type="range" id="monGa" min="6" max="20" step="1" aria-label="How far in front of you a ghost warps, in blocks"></div>
+          <div class="row"><span class="lbl">How often they cut you off <span id="monGcV" class="dim"></span></span><input type="range" id="monGc" min="0" max="100" step="5" aria-label="How often ghosts try to cut you off or corner you, in percent"></div>
+          <div class="row"><span class="lbl">How many come at you at once <span id="monGxV" class="dim"></span></span><input type="range" id="monGx" min="1" max="3" step="1" aria-label="How many ghosts come at one player at once"></div>
           <div class="row"><span class="lbl">They wait by the light for <span id="monGpV" class="dim"></span></span><input type="range" id="monGp" min="10" max="600" step="10" aria-label="How long ghosts wait outside the light for a player, in seconds"></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Light keeps them out</b><small>Off: no light stops a ghost</small></span></span><input type="checkbox" id="monGl"><i></i></label>
           <label class="sw2 ic2"><span class="ti"><span data-ic="down"></span><span><b>Through the ground</b><small>Off: ground, gates and things stop ghosts, and a gap one block wide keeps you safe</small></span></span><input type="checkbox" id="monGt"><i></i></label>
           <h4><span data-ic="skull"></span> Sea serpents</h4>
-          <div class="small dim">The same black smoke as a ghost, as a giant snake. Only in big water, never in pools. Light does not bother them, but ground stops them: a wall keeps you safe. Far faster than anybody swims, they dash and lunge, and wait about near somebody they cannot reach before they give up.</div>
+          <div class="small dim">The same black smoke as a ghost, as a giant snake. Only in big water, never in pools. Light keeps them away and ground stops them: a wall, or a light under water, keeps you safe. They never warp and never stop moving. Far faster than anybody swims, they swim on past you as if they had not seen you, then dash and lunge; they leap out of the water at anybody a few blocks from it, and circle near somebody they cannot reach before they give up.</div>
           <div class="row"><span class="lbl">How many</span><div id="monSm"></div></div>
           <div class="row" id="monSpRow"><span class="lbl">For each player near big water <span id="monSV" class="dim"></span></span><input type="range" id="monS" min="0" max="6" step="1" aria-label="How many sea serpents for each player near big water"></div>
           <div class="row hide" id="monSnRow"><span class="lbl">In all <span id="monSnV" class="dim"></span></span><input type="range" id="monSn" min="0" max="30" step="1" aria-label="How many sea serpents in all, while somebody is near big water"></div>
@@ -2559,7 +2570,9 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="row"><span class="lbl">They sense you from <span id="monSrV" class="dim"></span></span><input type="range" id="monSr" min="8" max="120" step="1" aria-label="How far away a sea serpent senses a swimmer, in blocks"></div>
           <div class="row"><span class="lbl">Size <span id="monSzV" class="dim"></span></span><input type="range" id="monSz" min="50" max="150" step="5" aria-label="How big sea serpents are, in percent"></div>
           <div class="row"><span class="lbl">They lunge from <span id="monSbV" class="dim"></span></span><input type="range" id="monSb" min="3" max="20" step="1" aria-label="How far away a sea serpent lunges at you, in blocks"></div>
+          <div class="row"><span class="lbl">How many come at you at once <span id="monSxV" class="dim"></span></span><input type="range" id="monSx" min="1" max="2" step="1" aria-label="How many sea serpents come at one swimmer at once"></div>
           <div class="row"><span class="lbl">They wait near you for <span id="monSpV" class="dim"></span></span><input type="range" id="monSp" min="10" max="600" step="10" aria-label="How long a sea serpent waits near somebody it cannot reach, in seconds"></div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Light keeps them out</b><small>Off: no light stops a sea serpent</small></span></span><input type="checkbox" id="monSl"><i></i></label>
           <div class="rlbtns"><button class="btn" id="monDef" type="button"><span data-ic="reset"></span>The usual</button><button class="btn prim" id="monSave" type="button"><span data-ic="check"></span>Save</button></div>
         </div>
         <div class="devsec" data-sec="cheat" id="devCheatBox">
@@ -4134,7 +4147,7 @@ function die(why) {
   ring(b.x, b.y, '#ff5b4a', 6, why === 'splat' ? 110 : 60, 0.5);
   if (why === 'splat') { ring(b.x, b.y, '#fff', 4, 160, 0.45); S.splatMsg = 1.6; notice('Splat! That was a very long fall.', 'urgent'); }
   if (why === 'ghost') notice('A ghost got you. Light keeps them away: stay by a lamp, a torch or a fire', 'urgent');   /* (v309: ghosts go through the ground now) */
-  if (why === 'serpent') notice('A sea serpent dragged you down. A wall keeps it out', 'urgent');
+  if (why === 'serpent') notice('A sea serpent dragged you down. A wall or a light under water keeps it out', 'urgent');
   if (fxOn()) { const f = $('dflash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
   if (settings.deathMark) {
     S.deathPos = { x: b.x, y: b.y };
@@ -4282,7 +4295,7 @@ let netSeed = null;   // ([slot, seed]: the public round's seed as the server sa
    worked out from the clock alone any more. Without the server's word (not connected yet) the clock and the game's own draw are used, as before */
 /* (v308) monsters: the public game's settings (the owner's), and whether this game has them: a private game as its maker set it (party.mo, or your own
    settings.monP), otherwise as the public game. Offline, as your own setting says */
-const monPubCfg = () => { try { return pubSet.mon || P.monCfg(null); } catch (e) { return P.monCfg(null); } };
+let monPubC = [undefined, null]; const monPubCfg = () => { try { const m = pubSet.mon; if (monPubC[0] !== m || !monPubC[1]) monPubC = [m, P.monCfg(m || null)]; return monPubC[1]; } catch (e) { return P.monCfg(null); } };   /* (v309: made whole here too, so a setting the server does not know yet has its usual value) */
 function monMineOn() { return settings.monP === true || settings.monP === false ? settings.monP : !!monPubCfg().on; }
 function monMineRule() { return settings.monP === true ? 1 : settings.monP === false ? 0 : null; }
 function monCfgNow() { const c = monPubCfg(); if (!privWorld() && !offlineOn()) return c; let on = c.on; if (party && party.role === 'guest') { if (party.mo === 0 || party.mo === 1) on = party.mo; } else if (settings.monP === true || settings.monP === false) on = settings.monP ? 1 : 0; return Object.assign({}, c, { on }); }
@@ -4428,6 +4441,7 @@ function update(dt) {
   b.sjSep = !!settings.superBtn;   // a separate power-jump button: the normal jump never uses the full meter
   { const now = Date.now(); b.pSpeed = Math.max(0, ((S.pwSpeed || 0) - now) / 1000); b.pJump = Math.max(0, ((S.pwJump || 0) - now) / 1000); b.pJet = Math.max(0, ((S.pwJet || 0) - now) / 1000); }   // (power-ups go by the clock: a fall or a reset does not take them away)
   b.chute = chuteHave;   /* (v274) */
+  { const wk = windK(b.y); if (wk > 0 && !b.water) { const f = windAt(S.t) * wk; b.vx += f * dt * (b.ground ? 0.35 : 1); S.wind = f; } else S.wind = 0; }   /* (v309: up high the wind blows, in gusts side to side: a little, never much. Only your own ball) */
   const ev = P.step(b, w, ax, jheld, dt);
   if (ev.chuteOpen) { sfx('swoosh'); chuteTell(1); ring(b.x, b.y - 40, '#fff', 5, 60, 0.4); }
   if (ev.chuteUsed) { chuteSet(false); chuteTell(0); notice('Your parachute set you down safely. It is used up', ''); try { achGet('chute_land'); } catch (e) {} }
@@ -4526,7 +4540,7 @@ const wallet = {
 };
 const fmtW = v => v >= 1e9 ? '\u221e' : fmtN(v);   // (unlimited shows as the infinity sign)
 function loadPurses() {
-  try { const o = JSON.parse(localStorage.getItem(WALKEY) || 'null'); if (o) { purseP.c = Math.max(0, o.c | 0); purseP.g = Math.max(0, o.g | 0); if (Number.isFinite(o.sl)) purseP.sl = o.sl; if (o.pre) purseP.pre = { c: Math.max(0, o.pre.c | 0), g: Math.max(0, o.pre.g | 0) }; for (const k of ['hg', 'hu', 'bg']) if (typeof o[k] === 'string' && o[k].length < 90) purseP[k] = o[k];   /* (v283: which gift this public game already gave you (a holiday's, unlimited money's, your birthday's). They were saved but never read back, so every time the game was opened again the holiday gift came again) */ walletFresh = false; } } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem(WALKEY) || 'null'); if (o) { purseP.c = Math.max(0, o.c | 0); purseP.g = Math.max(0, o.g | 0); if (Number.isFinite(o.sl)) purseP.sl = o.sl; if (o.pre) purseP.pre = { c: Math.max(0, o.pre.c | 0), g: Math.max(0, o.pre.g | 0) }; for (const k of ['hg', 'hu', 'bg']) if (typeof o[k] === 'string' && o[k].length < 90) purseP[k] = o[k]; if (Array.isArray(o.st) && o.st.length === 2) purseP.st = [Math.max(0, o.st[0] | 0), Math.max(0, o.st[1] | 0)];   /* (v283: which gift this public game already gave you (a holiday's, unlimited money's, your birthday's). They were saved but never read back, so every time the game was opened again the holiday gift came again) */ walletFresh = false; } } catch (e) {}
   for (const k in purseV) delete purseV[k];
   try { const o = JSON.parse(localStorage.getItem(walPrivKey()) || 'null'); if (o && typeof o === 'object') for (const k in o) { const q = o[k]; if (q && /^\d+$/.test(k) && +k < BallMaps.SEEDS) { purseV[k] = { c: Math.max(0, q.c | 0), g: Math.max(0, q.g | 0), u: q.u ? 1 : 0 }; if (q.pre) purseV[k].pre = { c: Math.max(0, q.pre.c | 0), g: Math.max(0, q.pre.g | 0) }; } } } catch (e) {}
 }
@@ -4570,7 +4584,10 @@ const guestPurseKey = () => party && party.role === 'guest' && party.host && (pa
 function guestPurseKeep() { const k = guestPurseKey(); if (!k || !S.map) return; try { const o = guestPurses(), q = purseOf(S.idx); o[k] = { c: Math.max(0, q.c | 0), g: Math.max(0, q.g | 0), t: Date.now() }; const ks = Object.keys(o); if (ks.length > 80) for (const x of ks.sort((a, b) => (o[a].t || 0) - (o[b].t || 0)).slice(0, ks.length - 80)) delete o[x]; localStorage.setItem(GPK, JSON.stringify(o)); } catch (e) {} }
 function purseStartOwn() { if (settings.mp) return; const mk = soloMk(), o = !isStd(mk) ? solo2[mk] : null, q = purseOf(lvOfK(mk)); q.c = o ? Math.max(0, o.pc | 0) : pubSet.st.vc; q.g = o ? Math.max(0, o.pg | 0) : pubSet.st.vg; /* (v280: a new game starts with what the game's rules say; a saved map with what it had) */ delete q.pre; saveWallet(); }
 function purseStartGuest() { if (!S.map) return; const q = purseOf(S.idx), k = guestPurseKey(), pu = party && party.priv && Array.isArray(party.priv.pur) ? party.priv.pur : null, st = k && guestPurses()[k] ? guestPurses()[k] : pu ? { c: pu[0], g: pu[1] } : null;   /* (v272: nothing of your own kept for this map: what you had when its owner saved it) */ q.c = st ? Math.max(0, st.c | 0) : 0; q.g = st ? Math.max(0, st.g | 0) : 0; delete q.pre; saveWallet(); }
-function pubPurse(slot) { if (!Number.isFinite(slot) || purseP.sl === slot) return; if (purseP.sl === undefined && typeof params !== 'undefined' && params && params.get('test')) { purseP.sl = slot; return; }   /* (tests only: a purse a test put there is left as it is for the first world) */ try { resetCheats(); } catch (e) {}   /* (v290: a new public map is what ends the public game's cheats, whether you were in it or away) */ purseP.c = pubSet.st.pc; purseP.g = pubSet.st.pg; /* (v280: or what the game's rules give everybody at the start) */ delete purseP.pre; purseP.sl = slot; saveWallet(); }
+function pubPurse(slot) { if (!Number.isFinite(slot) || purseP.sl === slot) return; if (purseP.sl === undefined && typeof params !== 'undefined' && params && params.get('test')) { purseP.sl = slot; return; }   /* (tests only: a purse a test put there is left as it is for the first world) */ try { resetCheats(); } catch (e) {}   /* (v290: a new public map is what ends the public game's cheats, whether you were in it or away) */ purseP.c = pubSet.st.pc; purseP.g = pubSet.st.pg; /* (v280: or what the game's rules give everybody at the start) */ purseP.st = [pubSet.st.pc | 0, pubSet.st.pg | 0]; delete purseP.pre; purseP.sl = slot; saveWallet(); }
+function pubStartFix() {   /* (v309, later) the owner changed what everybody starts a public game with while one is on: whoever has money from this public game gets the difference now (taken away when it went down, never below nothing), not at the next one */
+  if (purseP.sl === undefined || !pubSet || !pubSet.st) return; const c = pubSet.st.pc | 0, g = pubSet.st.pg | 0; if (!Array.isArray(purseP.st)) { purseP.st = [c, g]; saveWallet(); return; }
+  const dc = c - purseP.st[0], dg = g - purseP.st[1]; if (!dc && !dg) return; purseP.c = Math.max(0, purseP.c + dc); purseP.g = Math.max(0, purseP.g + dg); if (purseP.pre) { purseP.pre.c = Math.max(0, purseP.pre.c + dc); purseP.pre.g = Math.max(0, purseP.pre.g + dg); } purseP.st = [c, g]; saveWallet(); }
 const isBeaten = idx => { try { return !!JSON.parse(localStorage.getItem(BEATKEY) || '{}')[idx]; } catch (e) { return false; } };
 const beatCount = () => { try { return Object.keys(JSON.parse(localStorage.getItem(BEATKEY) || '{}')).length; } catch (e) { return 0; } };
 /* (v273) what you have beaten, by kind: [classic maps (of 50), unique maps, worlds]. A world beaten on an older layout and on today's counts once */
@@ -10629,24 +10646,26 @@ const monWhenSel = makeSelect($('monWhen'), [{ v: 'dusk', label: 'From dusk to d
 /* (v309) how many: for each player (serpents: each player near big water), a set number, or a random number drawn each night */
 const MON_MODES_UI = [{ v: 'p', label: 'For each player' }, { v: 'n', label: 'A set number' }, { v: 'r', label: 'A random number each night' }];
 const monGmSel = makeSelect($('monGm'), MON_MODES_UI, v => { monGmV = v; monDirty = true; monLabels(); }), monSmSel = makeSelect($('monSm'), MON_MODES_UI, v => { monSmV = v; monDirty = true; monLabels(); });
-const MON_RANGES = ['monG', 'monGn', 'monG0', 'monG1', 'monGs', 'monGr', 'monGz', 'monGw', 'monGwc', 'monGp', 'monS', 'monSn', 'monS0', 'monS1', 'monSs', 'monSr', 'monSz', 'monSb', 'monSp'];
+const MON_RANGES = ['monEf', 'monEd', 'monSk', 'monGa', 'monGc', 'monGx', 'monSx', 'monG', 'monGn', 'monG0', 'monG1', 'monGs', 'monGr', 'monGz', 'monGw', 'monGwc', 'monGp', 'monS', 'monSn', 'monS0', 'monS1', 'monSs', 'monSr', 'monSz', 'monSb', 'monSp'];
 function monLabels() {
   const v = id => +$(id).value, pc = (id, u) => v(id) + '%' + (v(id) === u ? ' (the usual)' : ''), bl = (id, u) => v(id) + (v(id) === 1 ? ' block' : ' blocks') + (v(id) === u ? ' (the usual)' : ''), n = id => v(id) === 0 ? 'none' : String(v(id)), sec = (id, u) => { const x = v(id); return (x >= 60 ? Math.floor(x / 60) + ' min' + (x % 60 ? ' ' + (x % 60) + ' s' : '') : x + ' s') + (x === u ? ' (the usual)' : ''); }, U = MON_USUAL;
+  { const e = v('monEf'), d = v('monEd'); $('monEfV').textContent = (e < 15 ? 'very rarely' : e < 35 ? 'rarely' : e < 50 ? 'now and then' : e < 70 ? 'fairly often' : e < 90 ? 'often' : 'all the time') + (e === MON_USUAL.ef ? ' (the usual)' : ''); $('monEdV').textContent = (d < 15 ? 'measly' : d < 35 ? 'a little scary' : d < 55 ? 'scary' : d < 75 ? 'deadly' : d < 95 ? 'very deadly' : 'an instant kill') + (d === MON_USUAL.ed ? ' (the usual)' : '');
+    $('monSkV').textContent = v('monSk') === 0 ? 'none' : pc('monSk', 100); $('monGaV').textContent = bl('monGa', MON_USUAL.ga); $('monGcV').textContent = pc('monGc', MON_USUAL.gc); $('monGxV').textContent = v('monGx') + (v('monGx') === MON_USUAL.gx ? ' (the usual)' : ''); $('monSxV').textContent = v('monSx') + (v('monSx') === MON_USUAL.sx ? ' (the usual)' : ''); }   /* (v309: the two that set everything else's pace) */
   $('monGV').textContent = n('monG'); $('monGnV').textContent = n('monGn'); $('monG0V').textContent = n('monG0'); $('monG1V').textContent = n('monG1');
   $('monGsV').textContent = pc('monGs', 100); $('monGrV').textContent = bl('monGr', U.gr); $('monGzV').textContent = pc('monGz', 100); $('monGwV').textContent = v('monGw') === 0 ? 'never: they do not warp' : bl('monGw', U.gw); $('monGwcV').textContent = sec('monGwc', U.gwc); $('monGpV').textContent = sec('monGp', U.gp);
   $('monSV').textContent = n('monS'); $('monSnV').textContent = n('monSn'); $('monS0V').textContent = n('monS0'); $('monS1V').textContent = n('monS1');
-  $('monSsV').textContent = pc('monSs', 100); $('monSrV').textContent = bl('monSr', U.sr); $('monSzV').textContent = pc('monSz', 100); $('monSbV').textContent = bl('monSb', U.sb); $('monSpV').textContent = sec('monSp', U.sp);
+  $('monSsV').textContent = pc('monSs', U.ss); $('monSrV').textContent = bl('monSr', U.sr); $('monSzV').textContent = pc('monSz', 100); $('monSbV').textContent = bl('monSb', U.sb); $('monSpV').textContent = sec('monSp', U.sp);
   $('monGpRow').classList.toggle('hide', monGmV !== 'p'); $('monGnRow').classList.toggle('hide', monGmV !== 'n'); $('monGrRow').classList.toggle('hide', monGmV !== 'r'); $('monGrRow2').classList.toggle('hide', monGmV !== 'r');
   $('monSpRow').classList.toggle('hide', monSmV !== 'p'); $('monSnRow').classList.toggle('hide', monSmV !== 'n'); $('monSrRow').classList.toggle('hide', monSmV !== 'r'); $('monSrRow2').classList.toggle('hide', monSmV !== 'r');
   $('monGwc').disabled = v('monGw') === 0;
 }
 function monPut(c) { c = P.monCfg(c); $('monOn').checked = !!c.on; const map = { monG: 'g', monGn: 'gn', monG0: 'g0', monG1: 'g1', monGs: 'gs', monGr: 'gr', monGz: 'gz', monGw: 'gw', monGwc: 'gwc', monGp: 'gp', monS: 's', monSn: 'sn', monS0: 's0', monS1: 's1', monSs: 'ss', monSr: 'sr', monSz: 'sz', monSb: 'sb', monSp: 'sp' };
-  for (const id in map) $(id).value = c[map[id]]; $('monGl').checked = !!c.gl; $('monGt').checked = !!c.gt; monWhenV = c.wh; monWhenSel.set(c.wh); monGmV = c.gm; monGmSel.set(c.gm); monSmV = c.sm; monSmSel.set(c.sm); monLabels(); }
+  for (const id in map) $(id).value = c[map[id]]; $('monEf').value = c.ef; $('monEd').value = c.ed; $('monSk').value = c.sk; $('monEy').checked = !!c.ey; $('monGa').value = c.ga; $('monGc').value = c.gc; $('monGx').value = c.gx; $('monSx').value = c.sx; $('monSl').checked = !!c.sl; $('monGl').checked = !!c.gl; $('monGt').checked = !!c.gt; monWhenV = c.wh; monWhenSel.set(c.wh); monGmV = c.gm; monGmSel.set(c.gm); monSmV = c.sm; monSmSel.set(c.sm); monLabels(); }
 function monDevRender() { if (monDirty) return; monPut(monPubCfg()); }
 function monFromUi() { const v = id => +$(id).value; return P.monCfg({ on: $('monOn').checked ? 1 : 0, wh: monWhenV, gm: monGmV, g: v('monG'), gn: v('monGn'), g0: Math.min(v('monG0'), v('monG1')), g1: Math.max(v('monG0'), v('monG1')), gs: v('monGs'), gr: v('monGr'), gz: v('monGz'), gw: v('monGw'), gwc: v('monGwc'), gl: $('monGl').checked ? 1 : 0, gt: $('monGt').checked ? 1 : 0, gp: v('monGp'),
-  sm: monSmV, s: v('monS'), sn: v('monSn'), s0: Math.min(v('monS0'), v('monS1')), s1: Math.max(v('monS0'), v('monS1')), ss: v('monSs'), sr: v('monSr'), sz: v('monSz'), sb: v('monSb'), sp: v('monSp') }); }
+  sm: monSmV, s: v('monS'), sn: v('monSn'), s0: Math.min(v('monS0'), v('monS1')), s1: Math.max(v('monS0'), v('monS1')), ss: v('monSs'), sr: v('monSr'), sz: v('monSz'), sb: v('monSb'), sp: v('monSp'), sl: $('monSl').checked ? 1 : 0, ef: v('monEf'), ed: v('monEd'), ga: v('monGa'), gc: v('monGc'), gx: v('monGx'), sx: v('monSx'), ey: $('monEy').checked ? 1 : 0, sk: v('monSk') }); }
 for (const id of MON_RANGES) $(id).oninput = () => { monDirty = true; monLabels(); };
-for (const id of ['monOn', 'monGl', 'monGt']) $(id).onchange = () => { monDirty = true; sfx($(id).checked ? 'on' : 'off'); };
+for (const id of ['monOn', 'monGl', 'monGt', 'monSl', 'monEy']) $(id).onchange = () => { monDirty = true; sfx($(id).checked ? 'on' : 'off'); };
 $('monDef').onclick = () => { sfx('ui'); monDirty = true; monPut(MON_USUAL); };
 $('monSave').onclick = () => { if (!king()) return; sfx('on'); const c = monFromUi(); monDirty = false; rlSend({ mon: c }); rlN = 0;
   const how = (m, per, nn, lo, hi, what) => m === 'n' ? (nn || 'no') + ' ' + what + ' in all' : m === 'r' ? lo + ' to ' + hi + ' ' + what + ', drawn each night' : (per || 'no') + ' ' + what + ' for each player';
@@ -10906,7 +10925,7 @@ $('rlHolOn').onchange = () => { const on = $('rlHolOn').checked; rulesRender(); 
 const holNum = (id, max, min) => clamp(Math.floor(+$(id).value) || 0, min || 0, max);
 /* (v280) what a game starts you with: every public game, and a new private game */
 const stDirty = {}; for (const id of ['stPC', 'stPG', 'stVC', 'stVG']) $(id).addEventListener('input', () => { stDirty[id] = 1; });
-$('stPSave').onclick = () => { if (!king()) return; sfx('on'); const pc = holNum('stPC', 1e7), pg = holNum('stPG', 1e6); delete stDirty.stPC; delete stDirty.stPG; rlSend({ st: Object.assign({}, pubSet.st, rlQ && rlQ.st, { pc, pg }) }); rlN = 0; okPop('Saved', pc || pg ? 'Every public game starts with ' + fmtN(pc) + ' coins and ' + fmtN(pg) + ' diamonds' : 'Every public game starts with nothing'); };
+$('stPSave').onclick = () => { if (!king()) return; sfx('on'); const pc = holNum('stPC', 1e7), pg = holNum('stPG', 1e6); delete stDirty.stPC; delete stDirty.stPG; rlSend({ st: Object.assign({}, pubSet.st, rlQ && rlQ.st, { pc, pg }) }); rlN = 0; okPop('Saved', (pc || pg ? 'Every public game starts with ' + fmtN(pc) + ' coins and ' + fmtN(pg) + ' diamonds' : 'Every public game starts with nothing') + '. Everybody in this one has the difference now'); };
 $('stVSave').onclick = () => { if (!king()) return; sfx('on'); const vc = holNum('stVC', 1e7), vg = holNum('stVG', 1e6); delete stDirty.stVC; delete stDirty.stVG; rlSend({ st: Object.assign({}, pubSet.st, rlQ && rlQ.st, { vc, vg }) }); rlN = 0; okPop('Saved', vc || vg ? 'A new private game starts with ' + fmtN(vc) + ' coins and ' + fmtN(vg) + ' diamonds' : 'A new private game starts with nothing'); };
 let bdLocalT = 0;
 const bdPwNow = () => [0, 1, 2, 3].reduce((a, ty) => a | ($('bdPw' + ty).checked ? 1 << ty : 0), 0);
@@ -11029,12 +11048,12 @@ $('rlReset').onclick = () => { if (!king()) return; sfx('warn');
   askConfirm('Reset the game\'s rules?', 'Every rule of the game goes back as it came: what lies around the maps and how it works, the public game\'s shroud and money, every price, everything you turned off or on, what private games may do, cheat codes, the welcome message and the holidays (the ones you made are deleted). Players, bans and the dev team are not touched.', 'Reset', () => setTimeout(() =>
     askConfirm('Are you sure?', 'This cannot be undone. Every rule you set is lost.', 'Yes, reset everything', () => { rlSend({ reset: 1 }); rlN = 0; rlDirty = false; okPop('Reset', 'The game\'s rules are back as they came'); }, { no: 'Keep my rules', yesClass: 'danger' }), 120), { no: 'Cancel', yesClass: 'danger' }); };
 /* (v278) the welcome message, for everybody: when the main menu is up with nothing over it. Once per message (ballrun4_welseen), or every time the game is opened */
-let welLoad = false, welPrev = false;
+let welLoad = -1, welPrev = false;   /* (v309, later: which message this page has dealt with. A new one from the owner shows the next time the main menu is up, with no need to open the game again) */
 function welShow(ti, tx, prev) { welPrev = !!prev; $('welMsgT').textContent = ti || 'Welcome!'; $('welMsgX').textContent = tx; $('welMsg').classList.remove('hide'); }
-function welClose() { $('welMsg').classList.add('hide'); if (!welPrev) { welLoad = true; try { localStorage.setItem('ballrun4_welseen', String(pubSet.wel.n | 0)); } catch (e) {} } welPrev = false; }
+function welClose() { $('welMsg').classList.add('hide'); if (!welPrev) { welLoad = pubSet.wel.n | 0; try { localStorage.setItem('ballrun4_welseen', String(pubSet.wel.n | 0)); } catch (e) {} } welPrev = false; }
 $('welMsgOk').onclick = () => { sfx('ui'); welClose(); }; $('welMsg').addEventListener('pointerdown', e => { if (e.target === $('welMsg')) welClose(); });
-setInterval(() => { try { const w = pubSet.wel; if (!w || !w.on || !w.tx || welLoad || !inHome || !online && !lobbyOn) return; if ($('home').classList.contains('hide') || document.body.classList.contains('booting') || shownEl('homeGate') || topWin()) return; if (!lsGet('ballrun4_age18')) return;
-  if (!w.ev && lsGet('ballrun4_welseen') === String(w.n | 0)) { welLoad = true; return; } welShow(w.ti, w.tx); sfx('notice'); } catch (e) {} }, 1200);
+setInterval(() => { try { const w = pubSet.wel; if (!w || !w.on || !w.tx || welLoad === (w.n | 0) || !inHome || !online && !lobbyOn) return; if ($('home').classList.contains('hide') || document.body.classList.contains('booting') || shownEl('homeGate') || topWin()) return; if (!lsGet('ballrun4_age18')) return;
+  if (!w.ev && lsGet('ballrun4_welseen') === String(w.n | 0)) { welLoad = w.n | 0; return; } welShow(w.ti, w.tx); sfx('notice'); } catch (e) {} }, 1200);
 /* (v278) a holiday's gift: in the public game, once for each public game you play while the event is on (the public purse starts from nothing with every new public map) */
 /* (v279) a holiday's gift or unlimited money comes with a big pop-up saying what it is and what for: the holiday's name, what you got, who gets it and for how
    much longer. It waits until no other window is open, so it never lands on top of something you are doing. */
@@ -11078,7 +11097,25 @@ setInterval(() => { try { if (inHome || !inPub() || !S.worldReady || S.mode !== 
 function admOpen() { if (!isAdmin()) return; if (shownEl('admModal')) return; admView = 'list'; admOne = null; $('admModal').classList.remove('hide'); admShow(); admListRender(); admAsk(); clearInterval(admTimer); admTimer = setInterval(() => { if (!shownEl('admModal') || !isAdmin()) { clearInterval(admTimer); admTimer = 0; return; } admAsk(); if (admView === 'one' && admOne) wsSend({ t: 'admp', pub: admOne.pub }); }, 3000); }
 function admClose() { clearInterval(admTimer); admTimer = 0; $('admModal').classList.add('hide'); $('admOne').classList.add('hide'); admOne = null; admView = 'list'; }
 function admBackStep() { sfx('ui'); if (admView === 'one') { admView = 'list'; admOne = null; admShow(); admListRender(); } else admClose(); }
-const admAsk = () => wsSend({ t: 'admls', q: admTab === 'all' ? $('amFind').value.trim().slice(0, 40) : '' });   /* (v278: under All, what is typed is looked for among everybody the server knows) */
+const admAsk = () => { wsSend({ t: 'admls', q: admTab === 'all' ? $('amFind').value.trim().slice(0, 40) : '' }); devPendAsk(); };
+/* (v309, later) changes that wait to take effect (the owner: show them, and let them be called off before they happen). Everything else is in the game at once.
+   Money set and codes turned off for a player who is away (until they next play), the public game's new mix of maps (the next map), maps in line, maintenance set
+   for later. Asked for when Dev tools opens and every 4 s while it is open; Call off sends admpend with x */
+let devPendL = [];
+const devPendAsk = () => { if (isAdmin()) wsSend({ t: 'admpend' }); };
+const CH_NAME = { inf: 'unlimited coins and diamonds', nc: 'no building limits', mon: 'money a code set' };
+function devPendRender() { const box = $('devPend'), L = $('devPendL'); if (!box || !L) return; L.textContent = '';
+  for (const e of devPendL) { let tx = '', sub = '';
+    if (e.k === 'money') { tx = (e.n || 'A player') + ': money set to ' + fmtN(e.c | 0) + ' coins and ' + fmtN(e.g | 0) + ' diamonds'; sub = 'When they next play'; }
+    else if (e.k === 'unch') { tx = (e.n || 'A player') + ': ' + (e.w || []).map(k => CH_NAME[k] || k).join(', ') + ' turned off'; sub = 'When they next play'; }
+    else if (e.k === 'maint') { const f = t => new Date(t).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }); tx = 'Closed for maintenance, ' + f(e.a) + ' to ' + f(e.b); sub = 'At the time set'; }
+    else if (e.k === 'mix') { tx = 'Your new mix of maps for the public game'; sub = 'From the next map on'; }
+    else if (e.k === 'q') { let nm = ''; try { nm = BallMaps.nameOf(e.sd) + ' (' + seedLabel(e.sd) + ')'; } catch (er) { nm = 'Map ' + e.sd; } tx = (e.i === 0 ? 'Next map: ' : 'In line: ') + nm; sub = e.i === 0 ? 'When the map being played ends' : 'After the ones before it'; }
+    else continue;
+    const r = el('div', 'pendrow'), t = el('div', 'pt', tx); t.appendChild(el('small', '', sub)); r.appendChild(t); const b = el('button', 'btn', 'Call off'); b.type = 'button';
+    b.onclick = () => { sfx('off'); wsSend({ t: 'admpend', x: { k: e.k, pub: e.pub, i: e.i } }); b.disabled = true; }; r.appendChild(b); L.appendChild(r); }
+  box.classList.toggle('hide', !L.children.length); }
+setInterval(() => { try { if (isAdmin() && typeof curTab !== 'undefined' && curTab === 'dev' && shownEl('settings')) devPendAsk(); } catch (e) {} }, 4000);   /* (v278: under All, what is typed is looked for among everybody the server knows) */
 $('amBack').onclick = admBackStep;
 { const v = $('amOneView'); $('amOneSlot').appendChild(v); v.classList.remove('hide'); }   /* (v278: a player opens in a window of their own, over the list) */
 $('amOneX').onclick = admBackStep; $('admOne').addEventListener('pointerdown', e => { if (e.target === $('admOne')) admBackStep(); });
@@ -11285,7 +11322,8 @@ function admIn(m) {   // messages for the admin tools, and the ones an admin sen
       admOneRender(); return true;
     case 'admw': if (admOne && m.pub === admOne.pub) { admOne.wl = { c: Math.max(0, +m.c || 0), g: Math.max(0, +m.g || 0), inf: m.inf ? 1 : 0, at: Date.now(), ch: Array.isArray(m.ch) ? m.ch : null, pre: Array.isArray(m.pre) ? m.pre : null }; if (Array.isArray(m.ch)) admOne.chOff = {}; admMoneyRender(); } return true;
     case 'admpubask': rlAsked(m); break;   /* (v284) */
-    case 'admok': { if (m.what === 'pub') rlHeld = null;
+    case 'admpend': devPendL = Array.isArray(m.l) ? m.l : []; devPendRender(); return true;   /* (v309, later) */
+    case 'admok': { if (m.what === 'pub') rlHeld = null; setTimeout(devPendAsk, 300);   /* (v309, later: what waits may have changed) */
       if (m.what === 'pub') { rlAcked(m.n | 0); break; }
       if (m.what === 'maint' || m.what === 'maintoff') { okPop(m.what === 'maint' ? 'Set' : 'Called off', m.what === 'maint' ? 'The game closes for maintenance as you set it' : 'No maintenance: the game stays open'); try { mtRender(); } catch (e) {} return true; }   /* (v280: a rule change was taken: the window says Saved; no message for every slider) */
       const t = { pub: 'The public game is set', money: 'Their money is set', moneyme: 'Your money is set', moneylater: 'Their money is set for the next time they play', pkc1: 'Unlimited coins and diamonds for them, for good', pkg1: 'They can build mini games now', pkg0: 'They can no longer build mini games', unchinf: 'Their unlimited coins and diamonds are off', unchnc: 'Their building limits are back', unchmon: 'The money from their code is gone: they have what they had before it', unchinfL: 'Their unlimited coins and diamonds go off the next time they play', unchncL: 'Their building limits come back the next time they play', unchmonL: 'The money from their code goes the next time they play', pkc0: 'Their unlimited coins and diamonds are off', pkb1: 'No building limits for them, for good', pkb0: 'Their building limits are back', nob1: 'They can build again', nob0: 'They can\u2019t build now', noc1: 'They can use codes again', noc0: 'Codes are off for them', boot: 'Booted', ban: 'Banned', unban: 'Unbanned', closed: 'The game is closed to everyone', opened: 'The game is open again', admin: 'That is a dev: nothing changed', owner: 'That is an owner: nothing changed', noperm: 'You can\u2019t do that: ask an owner', dev1: 'Saved: they are on the dev team', dev0: 'They are off the dev team' }[m.what];
@@ -13893,7 +13931,7 @@ function onMsg(m) {
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
     case 'ub': { try { ubGot(m); } catch (e) {} break; }   /* (v304: an answer from the usage book) */
-    case 'pubset': { try { const sp0 = JSON.stringify(pubDaySp()); pubSetIn(m); if (shopOpen) shopRender(); pubDevRender(); if (m.ch) ruleCover(); if (sp0 !== JSON.stringify(pubDaySp())) { todRender(); if (party && party.role === 'host') rulesSend(); } lvOptRender(); } catch (e) {} break; }   /* (v308: a private game's day follows the public day's shape: a host tells its game when that changes) */   /* (v274: the public game's settings changed, or this device just arrived) */
+    case 'pubset': { try { const sp0 = JSON.stringify(pubDaySp()); pubSetIn(m); try { pubStartFix(); } catch (e) {} if (shopOpen) shopRender(); pubDevRender(); if (m.ch) ruleCover(); if (sp0 !== JSON.stringify(pubDaySp())) { todRender(); if (party && party.role === 'host') rulesSend(); } lvOptRender(); } catch (e) {} break; }   /* (v308: a private game's day follows the public day's shape: a host tells its game when that changes) */   /* (v274: the public game's settings changed, or this device just arrived) */
     case 'age': ageFromServer(m); break;   /* (v283) */
     case 'ageno': ageNo(m); break;
     case 'kidok': kidAnswer(true); break;
@@ -14195,7 +14233,7 @@ function skyLife(sw, sh, dt, fade, night, hN) {   // birds by day, fireflies by 
   birdNext -= dt;
   if (birdNext <= 0) {
     birdNext = rnd(3, 9) * (settings.low ? 2 : 1);   /* (v265: flocks more often) */
-    if (night < 0.5 && hN < 0.85 && birds.length < 26) {
+    if (night < 0.5 && upOf(S.skyCy || 0) < 60 && birds.length < 26) {   /* (v309: birds about lower down, not up in the wind) */
       const dir = Math.random() < 0.5 ? 1 : -1, n = ri(2, 6), y0 = rnd(0.12, 0.5) * sh, sp = rnd(45, 85), size = rnd(7, 12);
       for (let i = 0; i < n; i++) birds.push({ x: dir > 0 ? -30 - i * rnd(16, 30) : sw + 30 + i * rnd(16, 30), y: y0 + rnd(-24, 24) + i * 5 * (i & 1 ? 1 : -1), v: dir * sp * rnd(0.9, 1.1), sz: size * rnd(0.85, 1.15), ph: rnd(0, 6), by: rnd(0, 6) });
     }
@@ -14239,7 +14277,7 @@ function drawSky(sw, sh, camL, camT, p, dt, fade) {   // far away, so the sun an
   }
   const ps = clamp(p / 0.95, 0, 1);
   if (p < 0.97) {   // sun: rises on the left, sets on the right
-    const x = sw * (0.08 + 0.84 * ps), y = sh * (0.8 - 0.66 * Math.sin(Math.PI * ps)) + lift, r = 26, warm = p < 0.14 || p > 0.88, fa = fade * clamp((0.97 - p) / 0.03, 0, 1) * clamp(p / 0.03, 0.4, 1);
+    const x = sw * (0.08 + 0.84 * ps), y = clamp(sh * (0.8 - 0.66 * Math.sin(Math.PI * ps)) + lift, sh * 0.08, sh * 0.62),   /* (v309: the sun always in plain sight, whatever your height) */ r = 26, warm = p < 0.14 || p > 0.88, fa = fade * clamp((0.97 - p) / 0.03, 0, 1) * clamp(p / 0.03, 0.4, 1);
     const gr = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 4.2); gr.addColorStop(0, warm ? 'rgba(255,170,80,.55)' : 'rgba(255,240,150,.5)'); gr.addColorStop(1, 'rgba(255,230,140,0)');
     ctx.globalAlpha = fa; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 4.2, 0, TAU); ctx.fill();
     ctx.globalAlpha = 0.95 * fa; ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.fillStyle = warm ? '#ffa24a' : '#ffe566';
@@ -14261,6 +14299,7 @@ function drawSky(sw, sh, camL, camT, p, dt, fade) {   // far away, so the sun an
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 1;
   }
+  drawHills(sw, sh, camL, S.skyCy, fade);   /* (v309) */
   // clouds: far-away layers that slide slowly past as you climb or fall. Higher up there are more of them.
   const cl = cloudsFor(m), sc = S.viewSc || 1, cxw = camL + (sw / sc) / 2, cyw = S.skyCy, dens = settings.low ? 0.45 : 1;
   for (let i = 0; i < cl.length; i++) {
@@ -14276,14 +14315,49 @@ function drawSky(sw, sh, camL, camT, p, dt, fade) {   // far away, so the sun an
   skyFar(sw, sh, fade, night, hN);
   skyLife(sw, sh, dt, fade, night, hN); S.nightLv = night;
 }
+/* (v309) how high you are, the start's height being the usual: wind (windK, windAt) and what the background shows (hills and trees and birds lower down, wind and more cloud higher up) */
+const upOf = y => { const st = S.map && S.map.start; return st ? (st[1] - y) / TS : 0; };   /* (blocks above the start; under it, less than 0) */
+const windK = y => (S.map && S.map.world) ? clamp((upOf(y) - 30) / 220, 0, 1) : 0;   /* (no wind round the start's height; full 250 blocks above it) */
+const windAt = t => { const g = Math.sin(t * 0.37 + 1.3) * 0.6 + Math.sin(t * 1.13 + 1.7) * 0.4, gust = Math.pow(Math.max(0, Math.sin(t * 0.21 + 2.3)), 6); return g * 60 + (g < 0 ? -1 : 1) * gust * 160; };   /* (px/s each second: a steady push one way or the other, and now and then a gust) */
+function drawHills(sw, sh, camL, cyw, fade) {   /* (v309) far-off hills with trees on them, low on the sky at the start's height: further down they rise and fill more of it, further up they sink out of sight. They move only a little as you go by (far away) */
+  const up = upOf(cyw), hy = sh * clamp(0.5 + up * 0.0028, 0.15, 1.4);   /* (at the start's height just over the middle of the sky; 100 blocks down they reach high up it, 200 up they are gone) */ if (hy > sh + 40 || fade < 0.05) return;
+  const L = [[0.012, -0.09, '#b7cad6', 0.55, 7], [0.025, 0, '#9fbcb5', 0.7, 11], [0.045, 0.085, '#83a993', 0.85, 17]], sd = (S.seed | 0) % 997;
+  for (let li = 0; li < L.length; li++) { const [p, oy, col, al, sdk] = L[li], base = hy + oy * sh, off = camL * p, amp = sh * (0.05 + li * 0.02);
+    const yAt = x => { const u = (x + off) / sw; return base - amp * (0.55 + 0.25 * Math.sin(u * 2.1 + sd + sdk) + 0.15 * Math.sin(u * 5.3 + sdk * 1.7) + 0.05 * Math.sin(u * 13 + sdk)); };
+    ctx.globalAlpha = al * fade; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-10, sh + 10); for (let x = -10; x <= sw + 10; x += 12) ctx.lineTo(x, yAt(x)); ctx.lineTo(sw + 10, sh + 10); ctx.closePath(); ctx.fill();
+    if (li === 2) { ctx.fillStyle = '#6a9479'; const gap = 26, x0 = -((off % gap) + gap) % gap; for (let x = x0; x <= sw + gap; x += gap) { const n = Math.floor((x + off) / gap), h = hsh(n, sdk, 117); if (h > 0.55) continue; const ty = yAt(x) + 2, s = 6 + h * 10; ctx.beginPath(); if (h < 0.3) { ctx.moveTo(x - s * 0.6, ty); ctx.lineTo(x, ty - s * 2); ctx.lineTo(x + s * 0.6, ty); } else ctx.arc(x, ty - s * 0.9, s, 0, TAU); ctx.fill(); } }   /* (little trees along the nearest ridge) */
+  }
+  ctx.globalAlpha = 1; }
+function wetTint(x, y, k) { ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#2e7be6'; ctx.beginPath(); ctx.arc(x, y, (R + 2) * k, 0, TAU); ctx.fill(); ctx.restore(); }   /* (v309: a ball drawn again over the night's dark while in water: tinted by the water as it was under it) */
+function drawFog(sw, sh, camL, vw, k, dph, camT, vh) {   /* (v309) fog: none round the start, thicker the further out toward the walls at a world's sides, thick at the walls (and past them the dark, where you disappear). And a little morning mist everywhere at dawn. By night the light layer darkens it with everything else */
+  const m = S.map, w = S.world; if (!m || !w) return; k *= 1 - 0.85 * deepAt(camL + vw / 2, camT + vh / 2);   /* (deep in big water there is no fog: down there it is the water's own dark) */ const sx = (m.start && m.start[0]) || w.W * TS / 2, WW = w.W * TS, mist = dph > 0.04 && dph < 0.22 ? Math.sin((dph - 0.04) / 0.18 * Math.PI) * 0.22 : 0;
+  const fAt = wx => { if (!m.world) return 0; const u = wx < sx ? (sx - wx) / Math.max(1, sx) : (wx - sx) / Math.max(1, WW - sx); const t = clamp((u - 0.35) / 0.65, 0, 1); return t * t * (3 - 2 * t); };
+  const N = 8, a = []; let mx = 0; for (let i = 0; i <= N; i++) { const v = Math.min(1, fAt(camL + vw * i / N) * k + mist * k * 1.6); a.push(v); mx = Math.max(mx, v); } if (mx < 0.005) return;
+  const gr = ctx.createLinearGradient(0, 0, sw, 0); for (let i = 0; i <= N; i++) gr.addColorStop(i / N, 'rgba(211,217,223,' + a[i].toFixed(3) + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, sw, sh); }
+function deepAt(x, y) {   /* (v309) how deep in big water this spot is, 0 (not in it, or near the top) to 1 (as dark as it gets): the same measure drawDeepWater darkens by */
+  const w = S.world; if (!w || !w.grid) return 0; const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || tx >= w.W || ty < 0 || ty >= w.H || w.grid[ty * w.W + tx] !== 5) return 0;
+  let d = 0; for (let k = ty; k >= 0 && d < 50 && w.grid[k * w.W + tx] === 5; k--) d++; return clamp((d - 4) / 40, 0, 1); }
+function drawDeepWater(camL, camT, vw, vh) {   /* (v309) the deeper in the water, the darker: by day it is dark down there, at night darker still (the light layer adds the night's). What is down there still shows, dark. Water and the ground round it, so the floor and walls go dark with it */
+  const w = S.world; if (!w || !w.grid) return; const W = w.W, H = w.H, g = w.grid, x0 = Math.max(0, Math.floor(camL / TS) - 1), x1 = Math.min(W - 1, Math.floor((camL + vw) / TS) + 1), y0 = Math.max(0, Math.floor(camT / TS) - 1), y1 = Math.min(H - 1, Math.floor((camT + vh) / TS) + 1);
+  const nx = x1 - x0 + 1, ny = y1 - y0 + 1; if (nx <= 0 || ny <= 0) return; const D = drawDeepWater.D && drawDeepWater.D.length >= nx * ny ? drawDeepWater.D : (drawDeepWater.D = new Uint8Array(nx * ny * 2));
+  for (let tx = x0; tx <= x1; tx++) { let d = 0; if (g[y0 * W + tx] === 5) { let k = y0 - 1; while (k >= 0 && d < 60 && g[k * W + tx] === 5) { d++; k--; } }   /* (how deep: water above it in its column) */
+    for (let ty = y0; ty <= y1; ty++) { const t = g[ty * W + tx]; if (t === 5) { d = Math.min(250, d + 1); D[(ty - y0) * nx + tx - x0] = d; } else { D[(ty - y0) * nx + tx - x0] = 0; d = 0; } } }
+  const al = d => d <= 4 ? 0 : 0.5 * Math.pow(Math.min(1, (d - 4) / 40), 1.1); let any = false;   /* (about half way to dark at the bottom, no more) */
+  let cv = drawDeepWater.cv; if (!cv) { cv = drawDeepWater.cv = document.createElement('canvas'); drawDeepWater.g = cv.getContext('2d'); } if (cv.width !== nx || cv.height !== ny) { cv.width = nx; cv.height = ny; drawDeepWater.img = null; }
+  const img = drawDeepWater.img || (drawDeepWater.img = drawDeepWater.g.createImageData(nx, ny)), px = img.data;
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const i = (ty - y0) * nx + tx - x0; let d = D[i];
+    if (!d) { const t = g[ty * W + tx]; if (t === 1 || t === 3 || t === 4) { let m = 0; if (ty > y0) m = Math.max(m, D[i - nx]); if (tx > x0) m = Math.max(m, D[i - 1] * 0.9); if (tx < x1) m = Math.max(m, D[i + 1] * 0.9); d = m; } }   /* (the floor and the walls: as dark as the water by them) */
+    const a = d ? al(d) : 0; if (a > 0.01) any = true; const o = i * 4; px[o] = 3; px[o + 1] = 10; px[o + 2] = 28; px[o + 3] = Math.round(a * 255); }
+  if (!any) return false; drawDeepWater.g.putImageData(img, 0, 0);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(cv, x0 * TS, y0 * TS, nx * TS, ny * TS); ctx.restore(); return true; }   /* (one pixel a block, drawn smooth: no seams between blocks) */
 function skyFar(sw, sh, fade, night, hN) {   /* (v274) the sky is not the same everywhere: stars at night (more of them the higher you are), thin streaks of cloud racing by up high, and deep down it darkens, with slow lights drifting in the dark */
   if (fade < 0.05) return; const t = S.t, low = !!settings.low;
   if (night > 0.25) { const n = low ? 30 : 46 + Math.round(hN * 40); ctx.fillStyle = '#ffffff';
     for (let i = 0; i < n; i++) { const x = hsh(i, 3, 91) * sw, y = hsh(i, 5, 92) * sh * (0.55 + hN * 0.35), tw = 0.55 + 0.45 * Math.sin(t * (1 + hsh(i, 7, 93) * 2) + i * 1.7), r = 0.8 + hsh(i, 9, 94) * 1.4; ctx.globalAlpha = (night - 0.25) / 0.75 * fade * tw * (0.5 + hN * 0.5) * (1 - y / sh); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
     if (!low) { const k = Math.floor(t / 7), ph = (t / 7) % 1; if (hsh(k, 1, 95) < 0.35 && ph < 0.12) { const x0 = hsh(k, 2, 96) * sw, y0 = hsh(k, 3, 97) * sh * 0.4, q = ph / 0.12; ctx.globalAlpha = (1 - q) * night * fade * 0.9; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0 + q * 160, y0 + q * 70); ctx.lineTo(x0 + q * 160 - 46, y0 + q * 70 - 20); ctx.stroke(); } } }   // (now and then one falls)
-  if (hN > 0.7 && !low) { const a = (hN - 0.7) / 0.3; ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';   // high up: long thin streaks sliding past, fast
-    for (let i = 0; i < 7; i++) { const sp = 30 + hsh(i, 2, 98) * 50, len = sw * (0.18 + hsh(i, 4, 99) * 0.25), x = ((hsh(i, 6, 100) * (sw + len * 2) + t * sp) % (sw + len * 2)) - len, y = sh * (0.08 + hsh(i, 8, 101) * 0.75); ctx.globalAlpha = a * fade * (0.1 + hsh(i, 10, 102) * 0.14); ctx.lineWidth = 3 + hsh(i, 12, 103) * 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + len * 0.5, y - 5, x + len, y + 2); ctx.stroke(); } }
-  if (hN < 0.4) { const a = (0.4 - hN) / 0.4; ctx.globalAlpha = a * 0.5 * fade; ctx.fillStyle = '#06040e'; ctx.fillRect(0, 0, sw, sh);   // deep down: darker the deeper you go
+  const wk = windK(S.skyCy || 0); if (wk > 0.02 && !low) { const a = wk, wd = windAt(t) < 0 ? -1 : 1; ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';   // high up: (v309) the wind: long thin streaks sliding past the way it blows, faster in a gust
+    for (let i = 0; i < 9; i++) { const sp = (60 + hsh(i, 2, 98) * 90) * wd * (0.6 + Math.abs(windAt(t)) / 220), len = sw * (0.18 + hsh(i, 4, 99) * 0.25), x = ((((hsh(i, 6, 100) * (sw + len * 2) + t * sp) % (sw + len * 2)) + sw + len * 2) % (sw + len * 2)) - len, y = sh * (0.08 + hsh(i, 8, 101) * 0.75); ctx.globalAlpha = a * fade * (0.12 + hsh(i, 10, 102) * 0.18); ctx.lineWidth = 3 + hsh(i, 12, 103) * 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + len * 0.5, y - 5, x + len, y + 2); ctx.stroke(); } }
+  if (hN < 0.4) { const a = (0.4 - hN) / 0.4;   // deep down: slow lights drifting about (v309: the fog is drawFog's, in caves too)
     if (!low) for (let i = 0; i < 14; i++) { const tt = t * 0.18 + i * 5.1, x = ((hsh(i, 1, 104) * sw + Math.sin(tt * 1.1 + i) * 70 + t * (4 + hsh(i, 3, 105) * 6)) % (sw + 40) + sw + 40) % (sw + 40) - 20, y = sh * (0.15 + 0.75 * hsh(i, 5, 106)) + Math.sin(tt * 1.7 + i * 2) * 26, tw = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.9);
       ctx.fillStyle = i % 3 ? '#9fffe0' : '#e8ff7a'; ctx.globalAlpha = a * fade * (0.2 + 0.7 * tw); ctx.beginPath(); ctx.arc(x, y, 1.8 + tw, 0, TAU); ctx.fill(); ctx.globalAlpha *= 0.28; ctx.beginPath(); ctx.arc(x, y, 6 + tw * 3, 0, TAU); ctx.fill(); } }
   ctx.globalAlpha = 1;
@@ -14397,18 +14471,26 @@ function zoneCv(m) {   // (v264) a world's places as one small picture (a pixel 
 const NIGHT_DAY_BG = '#86bde8';   /* (v303: the night place's sky by day: a high sky, a little deeper than the sky place's) */
 const ambAt = dph => dph > 0.86 ? clamp(skyAt(dph)[3] * 1.25, 0, 0.66) : dph < DAWN ? 0.65 * (1 - dph / DAWN) ** 2 : 0;   /* (how dark the night is, for the light layer) */
 const nightK = dph => dph > 0.86 ? clamp(skyAt(dph)[3] / 0.52, 0, 1) : dph < DAWN ? (1 - dph / DAWN) ** 2 : 0;   /* (0 by day, 1 at night, going over at dusk and dawn as the sky does) */
-const zoneBg = (th, nk) => th.id === 'night' ? (nk <= 0 ? NIGHT_DAY_BG : nk >= 1 ? th.bg : mixHex(NIGHT_DAY_BG, th.bg, nk)) : th.bg;
+const DAY_FOG = '#aebdcb', dayBgC = new Map();
+function dayBg(th) {   /* (v309) a place's background as it is drawn, by day and by night alike: the dark ones (caves, a deep forest, the night place) lifted into a misty daylight, so day looks like day at any height or depth. The night's dark is the light layer's, the same everywhere */
+  const k = th.id || th.bg; let v = dayBgC.get(k); if (v) return v; if (th.id === 'night') v = NIGHT_DAY_BG; else v = liftHex(th.bg, 0.44); dayBgC.set(k, v); return v; }
+function liftHex(hex, minL) {   /* (v309) the same colour, its own hue kept, made at least this light (a cave's purple stays purple, a deep forest stays green: only lighter) */
+  const n = parseInt(hex.slice(1), 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+  if (l >= minL) return hex; if (mx !== mn) { const d = mx - mn; s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+  l = minL; s = Math.min(s, 0.33); const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return '#' + [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); }
+const zoneBg = th => dayBg(th);
+function zoneBgCv(m) {   /* (v309) the game's own background picture of a world's places, in their daylight colours (the big map keeps zoneCv, their own colours) */
+  if (mbZ.bgv && mbZ.bgm === m) return mbZ.bgv; const k = 30, cw2 = Math.ceil(m.W / k), ch2 = Math.ceil(m.H / k), c = document.createElement('canvas'); c.width = cw2; c.height = ch2; const g = c.getContext('2d');
+  for (const q of m.zones) { g.fillStyle = dayBg(THEMES[q[4]]); g.fillRect(q[0] / k, q[1] / k, (q[2] - q[0]) / k, (q[3] - q[1]) / k); } mbZ.bgv = c; mbZ.bgm = m; return c; }
 function drawZones(camL, camT, vw, vh) {
-  const nk = nightK(dayPhase());
-  if (S.map.world) { const zc = zoneCv(S.map), k = 30 * TS, sx = Math.max(0, camL / k - 1), sy = Math.max(0, camT / k - 1), sw = Math.min(zc.width - sx, vw / k + 2), sh = Math.min(zc.height - sy, vh / k + 2);
-    if (sw > 0 && sh > 0) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; const dz = mbZ.day;
-      if (dz && nk < 1) { ctx.drawImage(dz, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); if (nk > 0.005) { ctx.globalAlpha = nk; ctx.drawImage(zc, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); } }
-      else ctx.drawImage(zc, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); ctx.restore(); } return; }
+  if (S.map.world) { const zc = zoneBgCv(S.map), k = 30 * TS, sx = Math.max(0, camL / k - 1), sy = Math.max(0, camT / k - 1), sw = Math.min(zc.width - sx, vw / k + 2), sh = Math.min(zc.height - sy, vh / k + 2);
+    if (sw > 0 && sh > 0) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(zc, sx, sy, sw, sh, sx * k, sy * k, sw * k, sh * k); ctx.restore(); } return; }
   const zs = S.map.zones;
   for (let i = 0; i < zs.length; i++) {
     const z = zs[i], x = z[0] * TS, y = z[1] * TS, w = (z[2] - z[0]) * TS, h = (z[3] - z[1]) * TS;
     if (x - 160 > camL + vw || x + w + 160 < camL || y - 160 > camT + vh || y + h + 160 < camT) continue;
-    ctx.fillStyle = zoneBg(THEMES[z[4]], nk);
+    ctx.fillStyle = zoneBg(THEMES[z[4]]);
     ctx.globalAlpha = 0.22; ctx.fillRect(x - 160, y - 160, w + 320, h + 320);   // soft edges so regions blend into each other
     ctx.globalAlpha = 0.35; ctx.fillRect(x - 80, y - 80, w + 160, h + 160);
     ctx.globalAlpha = 1; ctx.fillRect(x, y, w, h);
@@ -15209,18 +15291,18 @@ function drawLamps(camL, camT, vw, vh, nowT) {
   }
 }
 /* (v305) one lamp and its light: the map's own (drawLamps) and the ones players put down (decorations). ty: the block it stands on, or a lantern's ceiling. out: a torch or fire under water, not lit */
-function lampArt(k, tx, ty, t, out) {
+function lampArt(k, tx, ty, t, out, wet) {   /* (v309: wet, a lantern under water: it reaches less far) */
   const x = (tx + 0.5) * TS;
   if (k === 'lan') { const top = (ty + 1) * TS, ly = top + 34;
         ctx.save(); ctx.strokeStyle = '#3a3340'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, ly - 9); ctx.stroke();
         ctx.fillStyle = '#3a3340'; ctx.fillRect(x - 7, ly - 11, 14, 3); ctx.fillRect(x - 6, ly + 8, 12, 3);
         ctx.fillStyle = '#ffc45a'; ctx.fillRect(x - 5, ly - 8, 10, 16); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.strokeRect(x - 5, ly - 8, 10, 16); ctx.restore();
-        lightAdd(x, ly, 230, 0.95, '255,190,100'); }
+        lightAdd(x, ly, wet ? 161 : 230, 0.95, '255,190,100'); }
   else if (k === 'mush' || k === 'crys') { const y = ty * TS, col = k === 'crys' ? '120,235,255' : (tx & 1 ? '120,240,220' : '200,150,255');
         ctx.save(); ctx.lineWidth = 1.4; ctx.strokeStyle = INK;
         if (k === 'mush') for (let i = 0; i < 3; i++) { const ox = (i - 1) * 9 + (hsh(tx, i, 5) - 0.5) * 4, hh = 7 + hsh(tx, i, 7) * 8; ctx.fillStyle = '#e8e2d2'; ctx.fillRect(x + ox - 1.5, y - hh, 3, hh); ctx.fillStyle = 'rgba(' + col + ',.92)'; ctx.beginPath(); ctx.ellipse(x + ox, y - hh, 6 - (i & 1) * 2, 4, 0, Math.PI, 0); ctx.fill(); ctx.stroke(); }
         else for (let i = 0; i < 3; i++) { const ox = (i - 1) * 8, hh = 12 + hsh(tx, i, 9) * 12; ctx.fillStyle = 'rgba(' + col + ',.92)'; ctx.beginPath(); ctx.moveTo(x + ox - 4, y); ctx.lineTo(x + ox, y - hh); ctx.lineTo(x + ox + 4, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-        ctx.restore(); lightAdd(x, y - 10, k === 'crys' ? 150 : 125, 0.75, col); }
+        ctx.restore(); }   /* (v309: they glow in their own colours, and light nothing: light only from the circles, lamps and fire) */
   else { const y = ty * TS, wob = Math.sin(t * 6 + tx) * 1.5;   /* (the flame moves a little; its light does not) */
         ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
         if (k === 'torch') { ctx.fillStyle = '#6b4526'; ctx.fillRect(x - 2, y - 30, 4, 30); ctx.strokeRect(x - 2, y - 30, 4, 30); if (out) { ctx.restore(); return; } ctx.fillStyle = 'rgba(255,170,60,.95)'; ctx.beginPath(); ctx.moveTo(x - 5, y - 30); ctx.quadraticCurveTo(x, y - 48 + wob, x + 5, y - 30); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,240,150,.9)'; ctx.beginPath(); ctx.arc(x, y - 33, 2.5, 0, TAU); ctx.fill(); ctx.restore(); lightAdd(x, y - 36, 210, 0.9, '255,170,80'); }
@@ -15381,14 +15463,13 @@ const DC_ART = {
   torch(w, tx, ty, t, sz, x, y, L) { lampArt('torch', tx, ty, S.t, L.wet); },
   fire(w, tx, ty, t, sz, x, y, L) { if (!L.wet) { ctx.fillStyle = 'rgba(70,60,56,.9)'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(x + i * 7, y - 2, 3.4, 0, TAU); ctx.fill(); ctx.stroke(); } } lampArt('fire', tx, ty, S.t, L.wet); },
   post(w, tx, ty, t, sz, x, y, L) {
-    const night = LGT.amb > 0.05, glass = night ? '#ffd66e' : '#ffe9a8', iron = '#3a3340';
-    ctx.lineWidth = 1.8; rct(x - 7, y - 5, 14, 5, iron); rct(x - 2.5, y - 92, 5, 87, iron);
-    ctx.beginPath(); ctx.moveTo(x - 9, y - 92); ctx.lineTo(x + 9, y - 92); ctx.lineTo(x + 6, y - 106); ctx.lineTo(x - 6, y - 106); ctx.closePath(); ctx.fillStyle = glass; ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 10, y - 106); ctx.lineTo(x, y - 113); ctx.lineTo(x + 10, y - 106); ctx.closePath(); ctx.fillStyle = iron; ctx.fill(); ctx.stroke();
-    if (L.id === 'snow' || L.id === 'icecave') { ctx.fillStyle = '#f6fbff'; ctx.beginPath(); ctx.ellipse(x, y - 112, 8, 2.4, 0, 0, TAU); ctx.fill(); }
-    lightAdd(x, y - 99, 270, 0.95, '255,214,130');
+    /* (v309: the same lamp post as the ones that stand about in the world: as tall, the same lamp, the same light. It was twice as tall) */
+    rct(x - 1.5, y - 34, 3, 34, '#4a3a30'); rct(x - 6, y - 44, 12, 10, '#ffe9a0');
+    if (L.id === 'snow' || L.id === 'icecave') { ctx.fillStyle = '#f6fbff'; ctx.beginPath(); ctx.ellipse(x, y - 44, 7, 2.2, 0, 0, TAU); ctx.fill(); }
+    if (S.night > 0.15) { ctx.save(); ctx.globalAlpha = S.night * 0.35; ctx.fillStyle = '#ffd877'; ctx.beginPath(); ctx.arc(x, y - 39, 38, 0, TAU); ctx.fill(); ctx.restore(); }
+    lightAdd(x, y - 39, L.wet ? 161 : 230, 0.9, '255,216,119');   /* (under water it reaches less far: light is rarer there) */
   },
-  lan(w, tx, ty, t, sz, x, y, L) { lampArt('lan', tx, ty - 1, S.t); },
+  lan(w, tx, ty, t, sz, x, y, L) { lampArt('lan', tx, ty - 1, S.t, false, L.wet); },
   gmush(w, tx, ty, t, sz, x, y, L) { lampArt('mush', tx, ty, S.t); },
   gcrys(w, tx, ty, t, sz, x, y, L) { lampArt('crys', tx, ty, S.t); },
   /* (v306) a house in the colours of the place (the villages' own drawing, lifeHouse): small, big with a chimney, with an upper floor, or a tower as tall as the open air lets it be */
@@ -15552,7 +15633,6 @@ function drawLight(camL, camT, vw, vh, nowT, dph) {
   LGT.on = lightOn(); if (!LGT.on || !S.world || edSess) { lgtFlush(); LGT.amb = 0; return; }
   LGT.amb = ambAt(dph);   /* (the night's dark: deeper than the old tint, since lights now shine through it; it fades away through the dawn) */
   if (LGT.amb < 0.01) { LGT.amb = 0; lgtFlush(); return; }   /* (by day: nothing at all; anything already waiting to be painted over the dark is painted now) */
-  { const w = S.world; for (const p of (w.portals || [])) if (!p.gone) { lightAdd(p.a.x, p.a.y, 130, 0.7, '150,200,255'); lightAdd(p.b.x, p.b.y, 130, 0.7, '150,200,255'); } }
   try { const f = S.map.fins && S.map.fins[S.fk | 0]; if (f) lightAdd((f[0] + 0.5) * TS, (f[1] - 1.5) * TS, 260, 0.9, '255,230,150'); } catch (e) {}
   const lo = settings.low ? 0.18 : 0.25, cw = Math.max(16, Math.ceil(vw * S.viewSc * lo)), ch = Math.max(16, Math.ceil(vh * S.viewSc * lo));
   if (!LGT.cv) { LGT.cv = document.createElement('canvas'); LGT.g = LGT.cv.getContext('2d'); }
@@ -16586,7 +16666,7 @@ function renderInner(dt, nowT) {
   S.vis = { l: camL, t: camT, r: camL + vw, b: camT + vh };
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = S.map.bg; ctx.fillRect(0, 0, sw, sh);
+  ctx.fillStyle = dayBg({ bg: S.map.bg }); ctx.fillRect(0, 0, sw, sh);   /* (v309: in its daylight colour, as the places are) */
   const dph = dayPhase(); S.night = nightOf(dph);
   ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -camL * dpr * sc, -camT * dpr * sc);
   drawZones(camL, camT, vw, vh);
@@ -16594,6 +16674,7 @@ function renderInner(dt, nowT) {
     S.skyA = S.skyA === undefined ? 1 : S.skyA; const want = inCave(S.b.x / TS, S.b.y / TS) ? 0 : 1; S.skyA += (want - S.skyA) * Math.min(1, dt * 2.5); S.viewSc = sc;
     if (S.skyA > 0.02) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSky(sw, sh, camL, camT, dph, dt, S.skyA); ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -camL * dpr * sc, -camT * dpr * sc); }
   }
+  safe('fogBack', () => { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawFog(sw, sh, camL, vw, 0.55, dph, camT, vh); ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -camL * dpr * sc, -camT * dpr * sc); });   /* (v309: the further from the start toward a world's walls, the foggier: behind everything) */
   // the lava sea at the very bottom, and the edge of the world on the sides
   { // the lava sea follows the land: it sits right under the level, wherever you are
     const fl0 = S.map.floorY, WW = S.world.W, fl = { length: 0 }, xa = Math.floor(camL / TS) - 1, xb = Math.ceil((camL + vw) / TS) + 1;   // (it goes on forever, past both edges of the map)
@@ -16625,6 +16706,7 @@ function renderInner(dt, nowT) {
   if (S.beaconOn && beaconOK()) safe('beacon', () => drawBeacon(camL, camT, vw, vh, sc, 'w'));   // (the beacon's light, behind everybody)
   safe('gamesFront', () => drawGamesFront(camL, camT, vw, vh, nowT));
   if (S.mode === 'play') safe('monsters', () => drawMonsters(camL, camT, vw, vh, nowT, dt));   /* (v308) */
+  safe('deepWater', () => drawDeepWater(camL, camT, vw, vh));   /* (v309: big water darker the deeper it is, by day too: over the ground, the things and what lives there, but under the players, who stay clear) */
   S.view = { l: camL, t: camT, w: vw, h: vh };
 
   if (S.mode === 'play') {
@@ -16642,7 +16724,7 @@ function renderInner(dt, nowT) {
       safe('otherFx', () => otherFx(o, nx, ny, dt, nowT));   /* (v302: their ribbon, boost, jetpack flames and the rest, as they see it themselves) */
       if (o.chute) { if (o.chuteAt && nowT - o.chuteAt > 40000) o.chute = 0; else drawChute(nx, ny, o.color, o.color2, oid); }   /* (v274) */
       drawBall(nx, ny, o.rot, o.color, o.color2, o.pat, 0.88, false, sc2);
-      if (nightFx() && !inWaterAt(nx, ny)) { const rot = o.rot, nm = o.name, cr = o.crown, dv = o.dv, pin = pinShown(o.pub); LGT.top.push([nx, ny, () => { drawBall(nx, ny, rot, o.color, o.color2, o.pat, 0.88, false, sc2); if (!pin) drawLabel(nm, false, cr, nx, ny, true, 0, dv); }]); }   /* (v302) */
+      if (nightFx()) { const rot = o.rot, nm = o.name, cr = o.crown, dv = o.dv, pin = pinShown(o.pub), wet = inWaterAt(nx, ny); LGT.top.push([nx, ny, () => { drawBall(nx, ny, rot, o.color, o.color2, o.pat, 0.88, false, sc2); if (wet) wetTint(nx, ny, 0.88); if (!pin) drawLabel(nm, false, cr, nx, ny, true, 0, dv); }]); }   /* (v302; v309: in the water too, tinted by it, so a ball is always plain to see) */
       if (o.jet && o.jetAt && nowT - o.jetAt > 660000) o.jet = 0;   /* (v279: somebody's jetpack is forgotten after eleven minutes with no word. v283: no picture of it on the ball any more; its flames and smoke while flying stay) */
       const pinned = pinShown(o.pub);
       const lt = pinned ? ny - R - 74 : drawLabel(o.name, false, o.crown, nx, ny, true, 0, o.dv); mgDots(oid, nx, lt);
@@ -16653,7 +16735,7 @@ function renderInner(dt, nowT) {
       if (edSess || bt.dead > 0 || bb.x < camL - m || bb.x > camL + vw + m || bb.y < camT - m * 2 || bb.y > camT + vh + m) continue;
       drawBall(bb.x, bb.y, bb.rot, bt.color, bt.color2, bt.pat, 0.88, false);
       const bc = settings.botCrowns ? bt.crown : 0; drawLabel(bt.name, true, bc, bb.x, bb.y);
-      if (nightFx() && !bb.water) { const x = bb.x, y = bb.y, rot = bb.rot; LGT.top.push([x, y, () => { drawBall(x, y, rot, bt.color, bt.color2, bt.pat, 0.88, false); drawLabel(bt.name, true, bc, x, y); }]); }   /* (v302) */
+      if (nightFx()) { const x = bb.x, y = bb.y, rot = bb.rot, wet = !!bb.water; LGT.top.push([x, y, () => { drawBall(x, y, rot, bt.color, bt.color2, bt.pat, 0.88, false); if (wet) wetTint(x, y, 0.88); drawLabel(bt.name, true, bc, x, y); }]); }   /* (v302; v309: in the water too) */
       if (bt.emo) drawEmoBubble(bt.emo, bb.x, bb.y - R - (settings.tags && bt.name ? 38 : 22) - (bc && settings.crowns ? crownH(bc) : 0));
     }
     if (S.dead <= 0 && !S.away && !inHome) {    // you: always last = always on top (v272: never behind the main menu: you are not in that world)
@@ -16665,7 +16747,7 @@ function renderInner(dt, nowT) {
       mgDots(myId, b.x, S.lblTop - lift);
       drawSuper(b); powRings(b);
       drawMeters(b);
-      if (nightFx() && !b.water) { const nm = settings.myName ? censor(settings.name) : '', dv = settings.myName && devShown(), cr = S.crown, x = b.x, y = b.y, rot = b.rot; LGT.top.push([x, y, () => { drawBall(x, y, rot, settings.color, settings.color2, settings.pat, 1, true, s); drawLabel(nm, false, cr, x, y, false, 0, dv); drawSuper(b); powRings(b); drawMeters(b); }]); }   /* (v302: drawn again over the dark) */
+      if (nightFx()) { const nm = settings.myName ? censor(settings.name) : '', dv = settings.myName && devShown(), cr = S.crown, x = b.x, y = b.y, rot = b.rot, wet = !!b.water; LGT.top.push([x, y, () => { drawBall(x, y, rot, settings.color, settings.color2, settings.pat, 1, true, s); if (wet) wetTint(x, y, 1); drawLabel(nm, false, cr, x, y, false, 0, dv); drawSuper(b); powRings(b); drawMeters(b); }]); }   /* (v302: drawn again over the dark; v309: in the water too, tinted by it: your ball is always plain to see) */
       { let up = lift; try { if (mgCrownOf(myId)) up += 34; if (mgC.G.length && mgIn(b.x, b.y)) up += 30; } catch (e) {} S.headTop = S.lblTop - up;   /* (v268: everything over your head is stacked: crown and name, then the boost meter, then a mini game's dots or crown, then what you say, then the warning sign on top. Nothing sits on anything else) */
         if (S.myEmo && S.t - S.myEmo.t < (S.myEmo.dur || 5) && S.t >= S.myEmo.t) { drawEmoBubble(S.myEmo, b.x, S.headTop - 16); S.headTop -= 52; } }
     }
@@ -16675,9 +16757,10 @@ function renderInner(dt, nowT) {
   const fxLate = nightFx(); if (!fxLate) drawFx();
   drawWater();
   safe('monLate', drawMonLate);   /* (v308: the monsters by day, after the water) */
+  safe('fogFront', () => { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawFog(sw, sh, camL, vw, 0.38, dph, camT, vh); ctx.restore(); });   /* (v309: and over everything, near the walls: misty, mysterious) */
   safe('light', () => drawLight(camL, camT, vw, vh, nowT, dph));
   if (fxLate) drawFx();   /* (v303: at night the effects (jetpack fumes, sparks, rings, splashes) are painted over the dark: they are light of their own, they never darken) */   /* (v302: the dark of night and of closed-in places, with every light cutting through it) */
-  safe('haze', () => edgeHaze(ctx, x => x * TS, y => y * TS, camL - 4, camT - 4, camL + vw + 4, camT + vh + 4));   /* (v302: after every effect and the water too: the dark at the edges hides everything in it, players, sparks, flames, rings and splashes; only what points somewhere (your waypoint, friends) and the screen's own parts are drawn over it. v293 drew it over the players but under the effects) */
+  safe('haze', () => { const nk = nightK(dph), f = [195, 204, 214], d = [13, 11, 22]; edgeHaze(ctx, x => x * TS, y => y * TS, camL - 4, camT - 4, camL + vw + 4, camT + vh + 4, f.map((v, i) => Math.round(v + (d[i] - v) * nk)).join(',')); });   /* (v302: after every effect and the water too: the dark at the edges hides everything in it, players, sparks, flames, rings and splashes; only what points somewhere (your waypoint, friends) and the screen's own parts are drawn over it. v293 drew it over the players but under the effects) */
   /* (v246) everything that points somewhere (the beacon's arrow, your waypoint, friends' pins and arrows) is drawn last, over every player, block and object: never hidden behind anything */
   if (S.beaconOn && beaconOK()) safe('beaconArrow', () => drawBeacon(camL, camT, vw, vh, sc, 'a'));
   safe('waypoint', () => drawWaypoint(camL, camT, vw, vh, sc));
@@ -16755,12 +16838,13 @@ const monSzG = () => { try { return (monCfgNow().gz || 100) / 100; } catch (e) {
 function monLitMe(x, y) { try { const c = monCfgNow(); return !!c.gl && P.monLitAt(S.world, x, y, 0); } catch (e) { return false; } }   /* (in the light: no ghost gets you there) */
 function monTouch(b) {   // is your ball touching a monster as it is drawn? 'ghost' or 'serpent' if so (one still fading in or out does nothing)
   if (!MONS.list.size || S.dead > 0 || S.away || inHome || (S.spawnT || 0) > 0.3) return '';
-  let zs = null, lit = null; const kg = P.MON_KILL_G * monSzG() + R * 0.7, ks = P.MON_KILL_S * monSzS() + R * 0.7;
+  let zs = null, lit = null, slit = null; const rch = (() => { try { return P.monReach(monCfgNow()); } catch (e) { return 1; } })(), kg = P.MON_KILL_G * monSzG() * rch + R * 0.7, ks = P.MON_KILL_S * monSzS() * rch + R * 0.7;   /* (v309: deadlier, a touch reaches further) */
   for (const m of MONS.list.values()) {
     if (m.k === 0 ? (m.a < 0.7 || m.s === 5 || m.s === 6) : m.a < 0.5) continue; const r = m.k === 0 ? kg : ks, dx = b.x - m.dx, dy = b.y - m.dy; if (dx * dx + dy * dy >= r * r) continue;
     if (!zs) zs = P.noBuild(S.world); if (m.k === 0 && P.monSafe(zs, b.x, b.y, 0)) continue;   /* (in a safe circle nothing gets you) */
     if (m.k === 0) { if (lit === null) lit = monLitMe(b.x, b.y); if (lit) continue; }   /* (v309: nor in the light) */
-    if (m.k === 1) { MONS.grab = { id: m.id, t: performance.now(), x: b.x, y: b.y }; try { if (offlineOn()) { if (MONS.st) P.monGrab(MONS.st, m.id); } else if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'mgrab', i: m.id })); } catch (e) {} }
+    else { if (slit === null) { let c = null; try { c = monCfgNow(); } catch (e) {} slit = !!(c && c.sl) && P.monLitAt(S.world, b.x, b.y, 0); } if (slit) continue; }   /* (v309: a serpent neither, when light keeps them out too) */
+    if (m.k === 1) { MONS.grab = { id: m.id, t: performance.now(), x: b.x, y: b.y }; burst(b.x, b.y, ['#000000', '#07040a', '#140d1c', '#0a0610'], 40, 280); for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, r = Math.random() * 26; MONS.murk.push({ x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, r: 22 + Math.random() * 22, g: 14 + Math.random() * 12, t: 0, L: 1.8 + Math.random() * 1.4, f: i % 2 === 0, k: 'm', pk: 0.7 }); } try { if (offlineOn()) { if (MONS.st) P.monGrab(MONS.st, m.id); } else if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'mgrab', i: m.id })); } catch (e) {} }
     else burst(b.x, b.y, ['#000000', '#140d1c', '#2a1c38', '#0a0610'], 34, 260);
     return m.k === 0 ? 'ghost' : 'serpent';
   }
@@ -16771,19 +16855,19 @@ function monTouch(b) {   // is your ball touching a monster as it is drawn? 'gho
 const MON_PUFF = {};
 function monPuffImg(k) { if (MON_PUFF[k]) return MON_PUFF[k]; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), col = k === 'm' ? '6,16,15' : '12,7,18', r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(' + col + ',1)'); r.addColorStop(0.45, 'rgba(' + col + ',0.6)'); r.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (MON_PUFF[k] = c); }
 function monFx(dt) {   // their smoke and a serpent's murk: made all the time, each puff fading away over a second or two
-  const q0 = settings.low ? 0.35 : 1, capS = Math.round(240 * q0), capM = Math.round(420 * q0), R1 = () => Math.random();
+  const sk = MONS.cfg && MONS.cfg.sk !== undefined ? MONS.cfg.sk / 100 : 1, q0 = (settings.low ? 0.35 : 1) * sk, capS = Math.round(420 * Math.max(q0, 0.05)), capM = Math.round(760 * Math.max(q0, 0.05)), R1 = () => Math.random();   /* (v309: the owner's smoke, 0 to 200%) */
   for (const m of MONS.list.values()) {
     if (m.a < 0.1 && m.s !== 5 && m.s !== 6) continue; const sp = Math.hypot(m.vx, m.vy), k = m.k === 0 ? monSzG() : monSzS();
     if (m.k === 0) {
-      const warp = m.s === 5 || m.s === 6, rate = warp ? 70 : (11 + Math.min(14, sp * 0.06)) * (m.in ? 0.4 : 1);
+      const warp = m.s === 5 || m.s === 6, rate = warp ? 70 : (20 + Math.min(18, sp * 0.06)) * (m.in ? 0.4 : 1);   /* (v309, later: twice the smoke it had) */
       m.sAcc = (m.sAcc || 0) + dt * rate * q0 * Math.max(0.3, m.a);
       while (m.sAcc >= 1 && MONS.smoke.length < capS) { m.sAcc -= 1; const a = R1() * Math.PI * 2, rr = (4 + R1() * 20) * k;
         if (warp) { const rin = (34 + R1() * 26) * k, inw = m.s === 6; MONS.smoke.push({ x: m.dx + Math.cos(a) * (inw ? rin : rr), y: m.dy - 8 * k + Math.sin(a) * (inw ? rin : rr), vx: Math.cos(a) * (inw ? -70 : 90), vy: Math.sin(a) * (inw ? -70 : 90) - 10, r: (8 + R1() * 10) * k, g: 10 + R1() * 14, t: 0, L: 0.6 + R1() * 0.5, f: R1() < 0.5, k: 's', pk: 0.7 }); continue; }   /* (warping: it bursts into smoke, or the smoke gathers into it) */
-        MONS.smoke.push({ x: m.dx + Math.cos(a) * rr, y: m.dy - 8 * k + Math.sin(a) * rr * 1.2, vx: m.vx * 0.4 + (R1() - 0.5) * 24, vy: m.vy * 0.4 - 10 - R1() * 18, r: (8 + R1() * 10) * k, g: 10 + R1() * 16, t: 0, L: 1.4 + R1() * 1.2, f: R1() < 0.35, k: 's', pk: 0.5 }); }
+        MONS.smoke.push({ x: m.dx + Math.cos(a) * rr, y: m.dy - 8 * k + Math.sin(a) * rr * 1.2, vx: m.vx * 0.4 + (R1() - 0.5) * 24, vy: m.vy * 0.4 - 10 - R1() * 18, r: (10 + R1() * 14) * k, g: 12 + R1() * 18, t: 0, L: 1.8 + R1() * 1.6, f: R1() < 0.45, k: 's', pk: 0.55 }); }
       if (m.sAcc > 1) m.sAcc = 1;
     } else {
-      const tr = m.tr; m.sAcc = (m.sAcc || 0) + dt * (34 + Math.min(26, sp * 0.06)) * q0 * m.a;   /* (a trail of murk all along its body, thickest at its head) */
-      while (m.sAcc >= 1 && MONS.murk.length < capM) { m.sAcc -= 1; const q = tr.length > 3 ? tr[Math.floor(Math.pow(R1(), 1.6) * tr.length)] : [m.dx, m.dy]; MONS.murk.push({ x: q[0] + (R1() - 0.5) * 30 * k, y: q[1] + (R1() - 0.5) * 30 * k, vx: (R1() - 0.5) * 20, vy: (R1() - 0.6) * 14, r: (16 + R1() * 16) * k, g: 14 + R1() * 16, t: 0, L: 1.6 + R1() * 1.2, f: R1() < 0.35, k: 'm', pk: 0.55 }); }
+      const tr = m.tr; m.sAcc = (m.sAcc || 0) + dt * (52 + Math.min(30, sp * 0.06)) * q0 * m.a;   /* (a trail of murk all along its body, thickest at its head. v309, later: more of it, and slow, as smoke under water would be: it hangs in the water, spreads slowly and lingers) */
+      while (m.sAcc >= 1 && MONS.murk.length < capM) { m.sAcc -= 1; const q = tr.length > 3 ? tr[Math.floor(Math.pow(R1(), 1.6) * tr.length)] : [m.dx, m.dy]; MONS.murk.push({ x: q[0] + (R1() - 0.5) * 34 * k, y: q[1] + (R1() - 0.5) * 34 * k, vx: (R1() - 0.5) * 8, vy: (R1() - 0.55) * 6, r: (20 + R1() * 20) * k, g: 6 + R1() * 8, t: 0, L: 2.6 + R1() * 1.8, f: R1() < 0.4, k: 'm', pk: 0.6 }); }
       if (m.sAcc > 1) m.sAcc = 1;
     }
   }
@@ -16794,16 +16878,18 @@ function monPuffs(front) {   // the smoke and the murk, behind the bodies or ove
   for (const L of [MONS.murk, MONS.smoke]) for (const q of L) { if (!!q.f !== front) continue; const u = q.t / q.L, e = u < 0.12 ? u / 0.12 : Math.pow(1 - (u - 0.12) / 0.88, 1.6), a = e * (q.pk || 0.5) * (front ? 0.55 : 1); if (a <= 0.004) continue; ctx.globalAlpha = a; ctx.drawImage(q.k === 'm' ? mu : sm, q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); }
   ctx.restore();
 }
-function ghostEyes(x, y, f, red, a, k) {   // two glowing eyes
-  k = k || 1; for (const s of [-1, 1]) { const ex = x + (s * 9 + f * 3) * k, ey = y, rr = 11 * k; const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, rr); g.addColorStop(0, red ? 'rgba(255,240,220,' + a + ')' : 'rgba(255,252,220,' + a + ')'); g.addColorStop(0.35, red ? 'rgba(255,60,40,' + a + ')' : 'rgba(255,210,70,' + a + ')'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rr, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,240,' + a + ')'; ctx.beginPath(); ctx.ellipse(ex, ey, 3.2 * k, 2.2 * k, s * 0.25, 0, Math.PI * 2); ctx.fill(); }
+function ghostEyes(x, y, f, red, a, k) {   // two glowing eyes (v309: or, with Glowing eyes off, two dark hollows)
+  k = k || 1; if (MONS.cfg && !MONS.cfg.ey) { ctx.fillStyle = 'rgba(0,0,0,' + (a * 0.85).toFixed(3) + ')'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + (s * 9 + f * 3) * k, y, 4 * k, 3 * k, s * 0.25, 0, Math.PI * 2); ctx.fill(); } return; }
+  for (const s of [-1, 1]) { const ex = x + (s * 9 + f * 3) * k, ey = y, rr = 11 * k; const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, rr); g.addColorStop(0, red ? 'rgba(255,240,220,' + a + ')' : 'rgba(255,252,220,' + a + ')'); g.addColorStop(0.35, red ? 'rgba(255,60,40,' + a + ')' : 'rgba(255,210,70,' + a + ')'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rr, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,240,' + a + ')'; ctx.beginPath(); ctx.ellipse(ex, ey, 3.2 * k, 2.2 * k, s * 0.25, 0, Math.PI * 2); ctx.fill(); }
 }
 function drawGhostMon(m, t) {
   let a = m.a; if (a <= 0.01 && m.s !== 6) return; const k = 0.72 * monSzG(), x = m.dx, y0 = m.dy, bob = Math.sin(t * 2.3 + m.ph) * 3 * k, y = y0 + bob, f = m.f || 1, sp = Math.hypot(m.vx, m.vy);
-  if (m.s === 7) a *= 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9 + m.ph) * Math.sin(t * 0.7 + m.ph * 2), 2);   /* (waiting by the light: it flickers in and out) */
+  { const tg = m.s === 4 ? 0.75 : 1; m.dmv = m.dmv === undefined ? tg : m.dmv + (tg - m.dmv) * Math.min(1, Math.max(0, t - (m.dmt || t)) * 2); m.dmt = t; a *= m.dmv; }   /* (v309, later: drifting off as if it gave up: dimmer, smoothly) */
+  if (m.s === 7) a *= 0.9 + 0.1 * Math.sin(t * 1.3 + m.ph);   /* (waiting by the light: there all the time, just breathing; it used to flicker in and out, which looked broken) */
   else if (m.s === 3) a *= 0.7 + 0.3 * (0.5 + 0.5 * Math.sin(t * 1.3 + m.ph));   /* (lurking: never quite all there) */
   const ins = m.in ? 0.35 : 1, warp = m.s === 5 ? 1 + (1 - m.a) * 0.6 : m.s === 6 ? 0.6 + m.a * 0.4 : 1;   /* (inside the ground: a shadow; warping: it comes apart, or together) */
   ctx.save(); ctx.globalAlpha = a * ins;
-  { const pf = monPuffImg('s'); ctx.globalAlpha = a * ins * 0.6; ctx.drawImage(pf, x - 56 * k, y - 66 * k, 112 * k, 120 * k); ctx.globalAlpha = a * ins; }   /* (a haze of smoke round it) */
+  { const pf = monPuffImg('s'); ctx.globalAlpha = a * ins * 0.45; ctx.drawImage(pf, x - 100 * k, y - 108 * k, 200 * k, 200 * k); ctx.globalAlpha = a * ins * 0.75; ctx.drawImage(pf, x - 60 * k, y - 70 * k, 120 * k, 128 * k); ctx.globalAlpha = a * ins; }   /* (cloaked in smoke and fog: a wide dark haze round it, thicker near it. v309, later: much more of it, the owner asked; its shape need not be easy to make out) */
   if (m.s !== 5 || m.a > 0.3) {
     /* the body: a hood of black smoke, wide at the top, falling to tattered strands that sway */
     ctx.translate(x, y); ctx.scale(k * (m.s === 5 ? 2 - warp : warp), k * warp); ctx.translate(-x, -y);
@@ -16817,16 +16903,17 @@ function drawGhostMon(m, t) {
   }
   ctx.restore();
   { const ea = Math.min(1, (m.s === 6 ? Math.max(0, m.a * 2 - 1) : m.s === 5 ? m.a : 1) * a * 1.2); if (ea > 0.02) ghostEyes(x + clamp(m.vx / 400, -0.35, 0.35) * 8 * k, y - 20 * k, f, m.s === 2, ea, k); }   /* (the eyes: last to go, last to open; in the ground too) */
-  if (LGT.on) lightAdd(x, y - 20 * k, 50, 0.3 * a, '255,200,110');
+  /* (v309: their eyes light nothing round them) */
 }
 function drawSerpent(m, t) {   // the same black smoke as a ghost, as a giant snake: its body follows where its head has been, slithering, thinning to its tail
-  const hx = m.dx, hy = m.dy, a = m.a, k = monSzS(); if (a <= 0.01) return;
+  const hx = m.dx, hy = m.dy, k = monSzS(); let a = m.a; if (a <= 0.01) return;
+  { const tg = m.s === 9 ? 0.6 : 1; m.dmv = m.dmv === undefined ? tg : m.dmv + (tg - m.dmv) * Math.min(1, Math.max(0, t - (m.dmt || t)) * 2.5); m.dmt = t; a *= m.dmv; }   /* (v309, later: swimming off as if gone, or past you as if it had not seen you: it sinks dimmer, smoothly) */
   const tr = m.tr; if (!tr.length || Math.hypot(tr[0][0] - hx, tr[0][1] - hy) > 5) tr.unshift([hx, hy]); if (tr.length > 1 && Math.hypot(tr[0][0] - tr[1][0], tr[0][1] - tr[1][1]) > 200) tr.length = 1;
   { let L = 0; for (let i = 1; i < tr.length; i++) { L += Math.hypot(tr[i][0] - tr[i - 1][0], tr[i][1] - tr[i - 1][1]); if (L > 300 * k) { tr.length = i + 1; break; } } }
   if (tr.length < 12) { const dx = -(m.f || 1); while (tr.length < 12) { const q = tr[tr.length - 1]; tr.push([q[0] + dx * 22 * k, q[1] + Math.sin(tr.length) * 4]); } }   /* (new to the screen: laid out straight behind it) */
   ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const n = tr.length, W0 = 34 * k, W1 = 26 * k, pt = i => { const u = i / Math.max(1, n - 1), q = tr[i], q2 = tr[Math.min(n - 1, i + 1)], dx = q2[0] - q[0], dy = q2[1] - q[1], d = Math.hypot(dx, dy) || 1, wv = Math.sin(t * 7 - i * 0.55) * 7 * u * k; return [q[0] - dy / d * wv, q[1] + dx / d * wv]; };   /* (it slithers: a wave runs down its body) */
-  { const pf = monPuffImg('s'); for (let i = 0; i < n; i += 2) { const q = pt(i), r = (46 - 22 * i / Math.max(1, n - 1)) * k; ctx.globalAlpha = a * 0.35; ctx.drawImage(pf, q[0] - r, q[1] - r, r * 2, r * 2); } ctx.globalAlpha = a; }   /* (a haze of smoke all round it) */
+  { const pf = monPuffImg('s'); for (let i = 0; i < n; i += 2) { const q = pt(i), r = (68 - 30 * i / Math.max(1, n - 1)) * k; ctx.globalAlpha = a * 0.5; ctx.drawImage(pf, q[0] - r, q[1] - r, r * 2, r * 2); } ctx.globalAlpha = a; }   /* (cloaked in a haze of smoke all along it: v309, later, thicker) */
   for (let i = n - 1; i > 0; i--) { const u = i / Math.max(1, n - 1), q0 = pt(i), q1 = pt(i - 1); ctx.strokeStyle = u > 0.5 ? '#07040a' : '#0d0912'; ctx.lineWidth = W0 - W1 * u; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(70,50,95,0.55)'; ctx.lineWidth = 1.5; for (const sd of [-1, 1]) { ctx.beginPath(); for (let i = 0; i < n; i++) { const u = i / Math.max(1, n - 1), q = pt(i), q2 = pt(Math.min(n - 1, i + 1)), dx = q2[0] - q[0], dy = q2[1] - q[1], d = Math.hypot(dx, dy) || 1, r = (W0 - W1 * u) / 2; const x = q[0] - dy / d * r * sd, y = q[1] + dx / d * r * sd; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }   /* (the same faint violet edge) */
   ctx.strokeStyle = 'rgba(150,120,190,0.22)'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 1; i < n - 2; i++) { const u = i / Math.max(1, n - 1), q = pt(i), off = -(17 - 13 * u) * 0.5 * k; if (i === 1) ctx.moveTo(q[0], q[1] + off); else ctx.lineTo(q[0], q[1] + off); } ctx.stroke();   /* (the oily sheen along its back) */
@@ -16837,17 +16924,17 @@ function drawSerpent(m, t) {   // the same black smoke as a ghost, as a giant sn
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-16, -17); ctx.quadraticCurveTo(16, -22, 34, -4 - open * 16); ctx.lineTo(6, 0); ctx.lineTo(34, 4 + open * 16); ctx.quadraticCurveTo(16, 22, -16, 17); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(70,50,95,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
   if (open > 0.2) { ctx.fillStyle = 'rgba(235,230,210,0.9)'; for (let q = 0; q < 4; q++) { const tx = 10 + q * 5; ctx.beginPath(); ctx.moveTo(tx, -2 - open * 7 - q * 1.5); ctx.lineTo(tx + 2, 2 - open * 2 - q * 1.5); ctx.lineTo(tx + 4, -2 - open * 7 - q * 1.5); ctx.fill(); ctx.beginPath(); ctx.moveTo(tx, 2 + open * 7 + q * 1.5); ctx.lineTo(tx + 2, -2 + open * 2 + q * 1.5); ctx.lineTo(tx + 4, 2 + open * 7 + q * 1.5); ctx.fill(); } }
   ctx.rotate(-ang); ghostEyes(Math.cos(ang) * 12, Math.sin(ang) * 12 - 9, 0, m.s === 2, Math.min(1, a * 1.2));   /* (the same two glowing eyes) */
-  ctx.restore(); if (LGT.on) lightAdd(hx, hy - 9 * k, 60, 0.35 * a, '255,200,110');
+  ctx.restore();
 }
 function drawMonsters(camL, camT, vw, vh, nowT, dt) {   // their trails, then each one near the screen. Painted after the water, so a serpent shows plainly in it, and at night over the dark, like the players
   MONS.late = null; if (!S.world || inHome || (!MONS.list.size && !MONS.smoke.length && !MONS.murk.length)) return; const t = S.t || 0, m0 = 360;
-  monFx(Math.min(0.1, dt || 0.016));
+  try { MONS.cfg = monCfgNow(); } catch (e) { MONS.cfg = null; } monFx(Math.min(0.1, dt || 0.016));   /* (v309: the owner's look for them: eyes, smoke) */
   const vis = m => !(m.dx < camL - m0 || m.dx > camL + vw + m0 || m.dy < camT - m0 || m.dy > camT + vh + m0);
   const paint = () => {
     monPuffs(false);
     for (const m of MONS.list.values()) if (vis(m)) { if (m.k === 1) drawSerpent(m, t); else drawGhostMon(m, t); }
     monPuffs(true);
-    if (MONS.grab) { const g = MONS.grab, u = (performance.now() - g.t) / 1000, sm = MONS.list.get(g.id); if (u > 1.4 || !sm) MONS.grab = null; else { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u / 1.4); drawBall(sm.dx, sm.dy, u * 6, settings.color, settings.color2, settings.pat, 0.8, false, Math.max(0.3, 1 - u * 0.5)); ctx.restore(); } }   /* (you, in its jaws, dragged down) */
+    if (MONS.grab && performance.now() - MONS.grab.t > 1400) MONS.grab = null;   /* (v309, later: nothing more is drawn when a serpent gets you: no ball dragged about, you are simply gone, in a cloud of its murk) */
   };
   if (nightFx()) LGT.top.push([camL, camT, paint]); else MONS.late = paint;   /* (by day, after the water: drawLate) */
 }
@@ -16855,7 +16942,8 @@ function drawMonLate() { const f = MONS.late; MONS.late = null; if (f) f(); }
 /* (v309) at night the start's, the finishes' and the bases' circles are lit, so you can see where nothing gets you */
 function zoneGlow(camL, camT, vw, vh) {
   if (!LGT.on || !(LGT.amb > 0.01) || !S.world) return; let zs; try { zs = P.noBuild(S.world); } catch (e) { return; }
-  for (const z of zs) { if (z.gone || !(z.r > 0)) continue; const r = z.r * 1.25; if (z.cx + r < camL || z.cx - r > camL + vw || z.cy + r < camT || z.cy - r > camT + vh) continue; lightAdd(z.cx, z.cy, r, 0.55, z.k === 'b' ? '255,214,150' : '255,226,160'); }
+  for (const z of zs) { if (z.gone || !(z.r > 0)) continue; const k = z.r + P.MON_KEEP, r = k * 1.6; if (z.cx + r < camL || z.cx - r > camL + vw || z.cy + r < camT || z.cy - r > camT + vh) continue;   /* (v309: plenty of light, a warm glow over the whole circle and a little past it: just where no monster comes) */
+    lightAdd(z.cx, z.cy, r, 1, z.k === 'b' ? '255,214,150' : '255,226,160'); lightAdd(z.cx, z.cy, k, 0.9, ''); }
 }
 /* ================= (v262) the shroud: each player's map starts dark, and everywhere they go a wide area around them is uncovered for good =================
    The public world always has it; a private game has it unless its maker turned it off (settings.shroud, a rule its guests follow: party.sh).
@@ -16957,14 +17045,14 @@ function fogVis(px, py) {   // (v262) how clearly a spot (px) shows through the 
 function hazeAt(x, y) {   /* (v302) how dark the edge of the map is at a point (world px): 0 in the open, 1 in the full dark, as edgeHaze draws it */
   const w = S.world, m = S.map; if (!w || !m) return 0; const big = (m.idx | 0) >= 50, A = big ? 36 : 0, B = big ? 2 : 16, tx = x / TS, ty = y / TS, f = d => { const s = clamp((A - d) / (A + B), 0, 1); return s < 0.5 ? s * 1.1 : Math.min(1, 0.55 + (s - 0.5) * 0.9); };
   return Math.max(f(tx), f(w.W - tx), f(ty), f(w.H - ty)); }
-function edgeHaze(g, X, Y, l, t, r, b) {
-  const w = S.world, m = S.map; if (!w || !m) return; const big = (m.idx | 0) >= 50, A = big ? 36 : 0, B = big ? 2 : 16, W = w.W, H = w.H, col = '13,11,22';
-  const band = (x0, y0, x1, y1, gx0, gy0, gx1, gy1) => { if (x1 <= x0 || y1 <= y0) return; const gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, 'rgba(' + col + ',0)'); gr.addColorStop(0.5, 'rgba(' + col + ',.55)'); gr.addColorStop(1, 'rgba(' + col + ',1)'); g.fillStyle = gr; g.fillRect(x0, y0, x1 - x0, y1 - y0); };
+function edgeHaze(g, X, Y, l, t, r, b, tb) {   /* (v309: tb, the colour of the top and the bottom: in the game by day a pale haze, so the very top and the very bottom of a world are not night by day. The sides stay dark: the end of the world) */
+  const w = S.world, m = S.map; if (!w || !m) return; const big = (m.idx | 0) >= 50, A = big ? 36 : 0, B = big ? 2 : 16, W = w.W, H = w.H, col = '13,11,22', ctb = tb || col;
+  const band = (x0, y0, x1, y1, gx0, gy0, gx1, gy1, c) => { c = c || col; if (x1 <= x0 || y1 <= y0) return; const gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, 'rgba(' + c + ',0)'); gr.addColorStop(0.5, 'rgba(' + c + ',.55)'); gr.addColorStop(1, 'rgba(' + c + ',1)'); g.fillStyle = gr; g.fillRect(x0, y0, x1 - x0, y1 - y0); };
   const xl0 = X(-B), xl1 = X(A), xr0 = X(W - A), xr1 = X(W + B), yt0 = Y(-B), yt1 = Y(A), yb0 = Y(H - A), yb1 = Y(H + B);
   g.save(); g.fillStyle = 'rgb(' + col + ')';
-  if (xl0 > l) g.fillRect(l, t, xl0 - l, b - t); if (xr1 < r) g.fillRect(xr1, t, r - xr1, b - t); if (yt0 > t) g.fillRect(l, t, r - l, yt0 - t); if (yb1 < b) g.fillRect(l, yb1, r - l, b - yb1);
+  if (xl0 > l) g.fillRect(l, t, xl0 - l, b - t); if (xr1 < r) g.fillRect(xr1, t, r - xr1, b - t); g.fillStyle = 'rgb(' + ctb + ')'; if (yt0 > t) g.fillRect(l, t, r - l, yt0 - t); if (yb1 < b) g.fillRect(l, yb1, r - l, b - yb1);
   band(Math.max(l, xl0), t, Math.min(r, xl1), b, xl1, 0, xl0, 0); band(Math.max(l, xr0), t, Math.min(r, xr1), b, xr0, 0, xr1, 0);
-  band(l, Math.max(t, yt0), r, Math.min(b, yt1), 0, yt1, 0, yt0); band(l, Math.max(t, yb0), r, Math.min(b, yb1), 0, yb0, 0, yb1);
+  band(l, Math.max(t, yt0), r, Math.min(b, yt1), 0, yt1, 0, yt0, ctb); band(l, Math.max(t, yb0), r, Math.min(b, yb1), 0, yb0, 0, yb1, ctb);
   g.restore();
 }
 function fogDraw(g, X, Y, z, cw, ch) {   // over a map drawn with X(tile x) / Y(tile y) at z px a tile: the shroud, faded at its edges, and plain dark beyond the grid
@@ -17537,7 +17625,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
-  [309, 'Scarier nights', [['skull', 'Ghosts glide through walls and warp around. Only light stops them, and they wait just outside it'], ['eye', 'Sea serpents circle, wait for you by the shore and lunge. A wall still keeps them out'], ['trophy', 'Over 60 new achievements: monsters, the night, light and decorations. Your game has Advanced settings'], ['warn', 'The warning sign flashes and beeps when your jetpack is about to run out. Each warning has its own switch'], ['dev', 'Dev tools, Monsters: how many (each player, set or random), size, warps, waiting, light and walls']]],
+  [309, 'Scarier nights', [['skull', 'Ghosts go through walls and warp right in front of you. Only light stops them: lamps, fires, glowing circles'], ['eye', 'Sea serpents never rest: they fake leaving, then lunge, and leap out at you by the water. Light stops them'], ['trophy', 'Day looks like day at any height: hills below, wind up high, fog by the walls. Deep water gets darker'], ['warn', 'Over 60 new achievements. Your jetpack warns as it runs out, and each warning has its own switch'], ['dev', 'Dev tools: changes take hold at once. Monsters: how often, how deadly, how many, size, warps, light, walls']]],
   [308, 'Monsters at night', [['skull', 'Monsters at night: ghosts on land, serpents in big water. One touch kills. Starts, finishes and bases are safe'], ['warn', 'Ghosts are slower than you but sprint when they see you. They cannot fit through a gap one block wide'], ['eye', 'Sea serpents hunt anybody in big water at night, faster than you swim. Build a wall to stay safe'], ['clock', 'In your own game: Monsters on or off, and a day as short as 2 minutes. The map picker fits again'], ['dev', 'Dev tools, Monsters: how many, how fast, how far they sense you, and when they are out']]],
   [307, 'Clearer build menu', [['plus', 'Build menu: a card with sizes or kinds always says Select. Pick one, then it shows its price'], ['coin', 'Tap something you cannot afford and it says why, and how many coins you have']]],
   [306, 'Decorations everywhere, one account on all your devices', [['plus', 'Decorations, a coin each, suit where you stand: giant trees, houses and more. Too big? It shrinks to fit'], ['spark', 'Decorations go only with their ground. Ice counts as dirt. Sitting on a button keeps it pressed'], ['users', 'Play your account on all your devices, one at a time, with your account number (Settings, More)'], ['map', 'Friends private games on the main menu, Every map in your history, and distances in real blocks']]],
