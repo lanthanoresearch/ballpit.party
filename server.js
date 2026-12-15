@@ -51,7 +51,7 @@ const MAX_LINKS = 1000;                                   // friends one player 
 const LINKS_FILE = process.env.LINKS_FILE || path.join(__dirname, 'links.json');
 /* (v255) why connections ended since this start: the server dropped them (quiet: a game that said nothing for 10 s, or 2 min in the background; dead: no answer to the ping; flood) or they closed (by the code the browser gave). Shown in /status, to find what disconnects players */
 const DROPS = { quiet: 0, dead: 0, flood: 0, c1000: 0, c1001: 0, c1006: 0, other: 0 }, DROPS0 = Date.now();
-const ACH_MAX = 600, okAch = a => typeof a === 'string' && (/^[A-Za-z0-9_]{2,24}$/.test(a) || /^c:.{1,60}$/.test(a));   // (v249: achievements, see achAdd)
+const ACH_MAX = 1200, okAch = a => typeof a === 'string' && (/^[A-Za-z0-9_]{2,24}$/.test(a) || /^c:.{1,60}$/.test(a));   // (v249: achievements, see achAdd)
 
 /* ---------- static files (loaded once, kept in memory) ---------- */
 const FILES = {};
@@ -71,7 +71,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 308;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 309;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -921,10 +921,11 @@ const server = http.createServer(ubWeb((req, res) => {
     return res.end(b);
   }
   if (TEST_HOOKS && url === '/__t/fog') { const o = {}; for (const [k, m] of fogBox) o[k] = [...m.entries()].map(([sd, e]) => [sd, e.b.length, fogLen(e)]); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(o)); }   // (tests only: the shroud kept for friends)
-  if (TEST_HOOKS && url.startsWith('/__t/mon')) {   // (tests only: every world's monsters as the server has them; ?night=1 / 0 / x (as the sky says), ?ghost=x,y puts a ghost there in every world (with no player of its own))
+  if (TEST_HOOKS && url.startsWith('/__t/mon')) {   // (tests only: every world's monsters as the server has them; ?night=1 / 0 / x (as the sky says), ?ghost=x,y puts a ghost there in every world; v309: ?lights=x0,y0,x1,y1 the lights a ghost keeps out of, ?lit=x,y whether that point is in one)
     const q = new URL(req.url, 'http://x').searchParams, out = [];
-    for (const r of rooms.values()) { if (q.has('night')) r.monNight = q.get('night') === 'x' ? undefined : q.get('night') === '1'; const st = r.mon; if (q.has('ghost') && st) { const [x, y] = q.get('ghost').split(',').map(Number); st.m.push({ id: st.nid++, k: P.MON_KG, own: null, x, y, vx: 0, vy: 0, a: 1, s: 0, path: null, pathT: 0, goal: null, goalT: 0, spr: 0, cd: 0, rest: 0, out: false, outT: 0, no: new Map(), f: 1 }); }
-      out.push({ id: r.id, priv: !!r.priv, ph: st ? st.ph : null, on: st ? st.on : null, cfg: monCfgOf(r), sea: r.world ? P.monSea(r.world.map).length : 0, m: st ? st.m.map(o => ({ id: o.id, k: o.k, x: Math.round(o.x), y: Math.round(o.y), s: o.s, a: o.a, own: o.own, out: !!o.out, rest: o.rest })) : [] }); }
+    for (const r of rooms.values()) { if (q.has('night')) r.monNight = q.get('night') === 'x' ? undefined : q.get('night') === '1'; const st = r.mon; if (q.has('ghost') && st) { const [x, y] = q.get('ghost').split(',').map(Number); P.monAdd(st, P.MON_KG, x, y, Math.random, 1); }
+      out.push({ id: r.id, priv: !!r.priv, ph: st ? st.ph : null, on: st ? st.on : null, pls: st && st.pls ? st.pls.map(p => [p.id, Math.round(p.x), Math.round(p.y), p.safe ? 1 : 0, p.lit ? 1 : 0]) : null, who: [...r.players.values()].map(p => [p.id, !!p.has, !!p.dead, !!p.hidden, !!p.bot, p.ws && p.ws.readyState, Math.round(p.x), Math.round(p.y)]), t: st ? Math.round(st.t * 10) / 10 : null, cfg: monCfgOf(r), sea: r.world ? P.monSea(r.world.map).length : 0, m: st ? st.m.map(o => ({ id: o.id, k: o.k, x: Math.round(o.x), y: Math.round(o.y), s: o.s, a: o.a, out: !!o.out, rest: o.rest, in: o.in ? 1 : 0, tgt: o.tgt })) : [],
+        lights: q.has('lights') && r.world ? (() => { const [x0, y0, x1, y1] = q.get('lights').split(',').map(Number); return P.monLights(r.world, x0, y0, x1, y1).map(L => L.map(v => Math.round(v))); })() : undefined, lit: q.has('lit') && r.world ? (() => { const [x, y] = q.get('lit').split(',').map(Number); return P.monLitAt(r.world, x, y, 0); })() : undefined }); }
     res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(out)); return;
   }
   if (TEST_HOOKS && url === '/__t/dyn') {   // (tests only, never on a real server: every crate, ball and spring in every world, as the server has it)

@@ -2928,31 +2928,160 @@
   const mapLenOf = v => { v = Math.round(+v); return v === -1 ? -1 : v >= 5 && v <= 1440 ? v : 0; };
   function limOf(o) { const r = {}; let n = 0; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { if (n >= 150) break; const v = Math.floor(+o[k]); if (!/^[a-z0-9]{1,12}$/i.test(k) || !(v >= 0 && v <= 100000)) continue; r[k] = v; n++; } return r; }
   const icName = v => typeof v === 'string' && /^[a-z0-9]{1,16}$/.test(v) ? v : '';   /* (the name of a picture from the game's own set, for a holiday or an achievement) */
-  /* ---------- (v308) monsters: ghosts on land at night, and sea serpents in big water ----------
+  /* ---------- (v308, v309) monsters: ghosts at night, and sea serpents in big water ----------
      The server runs them for every world somebody plays in (public and private) with this same code (monStep), the device runs it for itself offline,
      and the server sends where each one is (monSnap) ten times a second; a device draws them and dies when one touches it (what you see is what gets you).
      Both come only at night (monNight), and nobody ever sees one come or go: each comes into being where no player can see it (monSeen: past the biggest
-     screen there is, VIEW_MAX_W by VIEW_MAX_H round every player), fading in there, prowls toward the players, and at daybreak goes off out of sight
-     before it fades away. Each player brings their own (st.own): so many ghosts each, and so many serpents each while they are near big water, so the more
-     players, the more monsters.
-     A ghost: black oily smoke with two glowing eyes. It floats (up, down, anywhere in open air), but it is big (nearly 2 by 2 blocks: MON_GH) and goes through
-     nothing: ground, ice, gates, crates, balls, springs, water and lava all stop it, so a gap one block wide or a wall keeps you safe. It never comes into
-     the start's, a finish's or a base's circle. It smells a player within its range (it need not see them) and finds a way there (monPath); slower than
-     you, but with you in plain sight and close it sprints for a moment, faster than you.
-     A sea serpent: the same black smoke as a long snake, only in big water (monSea: a few hundred blocks of water or more, never a pool). It swims faster
-     than anybody swims, always, hunts a swimmer it senses through the water, and lunges when close. It never leaves the water: a wall keeps it out.
-     Hunting: each goes for one player it can really get to (a way there found); a player it cannot reach is left alone for a while (m.no) and another
-     is picked. Only one chases any one player at a time: the others keep back, and every so often they take turns (st.chase). They keep apart. */
-  const MON_GH = 34, MON_SH = 34, MON_KG = 0, MON_KS = 1, MON_KILL_G = 34, MON_KILL_S = 30;
+     screen there is, VIEW_MAX_W by VIEW_MAX_H round every player), fading in there, and at daybreak goes off out of sight before it fades away.
+     (v309) They belong to nobody: how many are out comes from how many players there are (or is a set number, or a random one, as the owner sets it:
+     monCfg gm / sm), they come where the players are, and any of them kills anybody.
+     A ghost: a small apparition of black smoke with two glowing eyes. Nothing stops it but light (monLitAt): it floats through ground, water, gates, crates
+     and everything else (slower inside things, and it would rather not), but never into a lamp's, a torch's, a fire's, a lit house's or a lamp post's light,
+     and it never comes near the start's, a finish's or a base's circle. It hunts a player it smells (it need not see them), and it does not want to be seen:
+     it warps (fades out, and in again up to 20 blocks away: never nearer anybody than MON_NEAR), round behind you, or in front of you when you run, and when
+     you stand in the light it waits just outside it, watching, for a while. Close and in plain sight it rushes you.
+     A sea serpent: the same black smoke as a long snake, only in big water (monSea: a few hundred blocks of water or more, never a pool). It cares nothing for
+     light, but ground stops it: a wall keeps it out. It swims far faster than anybody swims and lunges often. A swimmer it cannot get to (behind a wall), or
+     somebody on the shore, it does not give up on at once: it swims about near them, now and then off out of sight as if gone, and comes back, for as long as
+     its patience lasts (sp), then goes. Only one chases any one player at a time: the others keep back, and every so often they take turns (st.chase). */
+  const MON_GH = 22, MON_SH = 34, MON_KG = 0, MON_KS = 1, MON_KILL_G = 26, MON_KILL_S = 30;
   const MON_WHEN = { dusk: 0.9, eve: 0.86, deep: 0.97, all: -1 };
-  const MON_GV = 150, MON_GSPR = 335, MON_SV = 340, MON_SLUNGE = 900;   /* (px a second: a ghost's float and its sprint (you roll at 270), a serpent's swim (you swim at 190 to 210) and its lunge) */
+  const MON_GV = 150, MON_GSPR = 340, MON_SV = 340, MON_SLUNGE = 900, MON_SDASH = 600;   /* (px a second: a ghost's float and its rush (you roll at 270), a serpent's swim (you swim at 190 to 210), its lunge and its dash) */
   const MON_BFS = 6, MON_SEE_X = 2400 + 120, MON_SEE_Y = 1600 + 120, MON_MAX = 60, MON_KEEP = 10 * TS;   /* (MON_KEEP: how far past the start's, a finish's or a base's circle they keep, so none can wait by one for somebody coming out) */   /* (the biggest screen there is shows 4,800 by 3,200 px round a player (VIEW_MAX_W, VIEW_MAX_H in the game), and a monster is about 120 px across) */
-  function monCfg(o) {   // the dev's monster settings, made safe: on, ghosts for each player (g), their speed in % (gs), how far they smell you in blocks (gr), serpents for each player near big water (s), their speed (ss), range (sr), and when (wh)
-    o = o && typeof o === 'object' ? o : {}; const n = (v, lo, hi, d) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
-    return { on: o.on === undefined ? 1 : o.on ? 1 : 0, g: n(o.g, 0, 8, 3), gs: n(o.gs, 40, 200, 100), gr: n(o.gr, 8, 120, 40), s: n(o.s, 0, 6, 2), ss: n(o.ss, 40, 200, 100), sr: n(o.sr, 8, 120, 45), wh: Object.prototype.hasOwnProperty.call(MON_WHEN, o.wh) ? o.wh : 'dusk' };
+  const MON_VIEW_X = 1300, MON_VIEW_Y = 850, MON_NEAR = 6 * TS;   /* (what a player plainly sees round them at the usual zoom; a warp never ends nearer anybody than MON_NEAR) */
+  const MON_MODES = { p: 1, n: 1, r: 1 };
+  function monCfg(o) {   // the dev's monster settings, made safe. on, when (wh). Ghosts: how many (gm: p for each player g, n a set number gn, r a random number from g0 to g1 each night), speed % (gs), how far they smell you in blocks (gr), size % (gz), how far a warp goes in blocks (gw, 0: never) and seconds between warps (gwc), light keeps them out (gl), through the ground (gt), how long they wait by the light in seconds (gp). Serpents the same (sm, s, sn, s0, s1, ss, sr, sz), lunge from (sb blocks) and patience (sp seconds)
+    o = o && typeof o === 'object' ? o : {}; const n = (v, lo, hi, d) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }, md = (v, d) => (typeof v === 'string' && MON_MODES[v] ? v : d), b = (v, d) => (v === undefined || v === null ? d : v ? 1 : 0);
+    const c = { on: b(o.on, 1), wh: Object.prototype.hasOwnProperty.call(MON_WHEN, o.wh) ? o.wh : 'dusk',
+      gm: md(o.gm, 'p'), g: n(o.g, 0, 8, 3), gn: n(o.gn, 0, 40, 8), g0: n(o.g0, 0, 40, 2), g1: n(o.g1, 0, 40, 10), gs: n(o.gs, 40, 200, 100), gr: n(o.gr, 8, 120, 40), gz: n(o.gz, 50, 150, 100), gw: n(o.gw, 0, 40, 20), gwc: n(o.gwc, 2, 30, 6), gl: b(o.gl, 1), gt: b(o.gt, 1), gp: n(o.gp, 10, 600, 90),
+      sm: md(o.sm, 'p'), s: n(o.s, 0, 6, 2), sn: n(o.sn, 0, 30, 4), s0: n(o.s0, 0, 30, 1), s1: n(o.s1, 0, 30, 4), ss: n(o.ss, 40, 200, 100), sr: n(o.sr, 8, 120, 45), sz: n(o.sz, 50, 150, 100), sb: n(o.sb, 3, 20, 9), sp: n(o.sp, 10, 600, 90) };
+    if (c.g1 < c.g0) c.g1 = c.g0; if (c.s1 < c.s0) c.s1 = c.s0; return c;
   }
   const monNight = (cfg, ph) => !!cfg && cfg.on === 1 && (cfg.wh === 'all' || ph >= MON_WHEN[cfg.wh]);   /* (ph: the sky, 0 sunrise to 1 deep night, as dayPhaseOf gives it) */
   const monSeen = (pls, x, y) => { for (let i = 0; i < pls.length; i++) { const p = pls[i]; if (Math.abs(p.x - x) < MON_SEE_X && Math.abs(p.y - y) < MON_SEE_Y) return true; } return false; };   /* (could anybody have it on their screen?) */
+  const monInView = (pls, x, y) => { for (let i = 0; i < pls.length; i++) { const p = pls[i]; if (!p.dead && Math.abs(p.x - x) < MON_VIEW_X && Math.abs(p.y - y) < MON_VIEW_Y) return true; } return false; };   /* (in plain view of somebody) */
+  /* ---------- (v309) the light that keeps ghosts out ----------
+     Exactly the lights a device draws at night (src/p6.js, all from the same rules, so the server and every device agree): the map's own lamps (lampCell:
+     lanterns, torches, campfires, glowing mushrooms and crystals, from the map's ground as it was made and its seed), the lamp posts among the plants in the
+     green places (meadow, forest, snow, sky, night), lava's glow, the lights players put down (a torch, a campfire, a lamp post, a lantern, a glowing mushroom or
+     crystal, a tent, a house), the villages' lit homes and their lamp posts, and both ends of every portal. A ghost keeps out of the inner part of each
+     (LIT_K of its radius, where it is plainly lit). Worked out a stretch at a time and kept a few seconds (things are built and dug) */
+  const LIT_K = 0.6, LCX = 24, LCY = 16, HCW = 22, HCH = 14, LIT_TTL = 4000;
+  let MTH = null;
+  function monThemes() { if (MTH && MTH.length) return MTH; try { const M = (root && root.BallMaps) || (typeof require === 'function' ? require('./maps.js') : null); MTH = M && Array.isArray(M.themes) ? M.themes : []; } catch (e) { MTH = []; } return MTH; }
+  const hshP = (x, y, s) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1013904223)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };   /* (the game's hsh) */
+  const lhP = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };   /* (the game's lifeHash) */
+  const thMemo = new WeakMap();
+  function thGrid(map) {   // which kind of place each block is (the map's own: the game's S.tg)
+    let g = thMemo.get(map); if (g) return g; const W = map.W, H = map.H; g = new Uint8Array(W * H);
+    for (const r of map.rects) for (let y = r[1]; y < r[1] + r[3]; y++) { if (y < 0 || y >= H) continue; for (let x = r[0]; x < r[0] + r[2]; x++) if (x >= 0 && x < W) g[y * W + x] = r[5]; }
+    thMemo.set(map, g); return g;
+  }
+  function g0Of(w) {   // the map's own ground as it was made (the game keeps it as w.g0 from the start; worked out here otherwise, the same way makeWorld lays it)
+    if (w.g0) return w.g0; const map = w.map, W = w.W, H = w.H, g = new Uint8Array(W * H);
+    for (const r of map.rects) for (let yy = r[1]; yy < r[1] + r[3]; yy++) { if (yy < 0 || yy >= H) continue; for (let xx = r[0]; xx < r[0] + r[2]; xx++) if (xx >= 0 && xx < W) g[yy * W + xx] = r[4]; }
+    for (const d of ((map.gadgets || {}).doors || [])) for (let yy = d[1]; yy < d[1] + d[3]; yy++) for (let xx = d[0]; xx < d[0] + d[2]; xx++) if (xx >= 0 && xx < W && yy >= 0 && yy < H) g[yy * W + xx] = 9;
+    const nb = noBuild(map), zin = (x0, y0, x1, y1) => { for (const z of nb) { const dx = Math.max(x0 - z.cx, 0, z.cx - x1), dy = Math.max(y0 - z.cy, 0, z.cy - y1); if (dx * dx + dy * dy < z.r * z.r) return true; } return false; };
+    for (const z of nb) { const x0 = Math.max(0, Math.floor((z.cx - z.r) / TS)), x1 = Math.min(W - 1, Math.ceil((z.cx + z.r) / TS)), y0 = Math.max(0, Math.floor((z.cy - z.r) / TS)), y1 = Math.min(H - 1, Math.ceil((z.cy + z.r) / TS));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y * W + x] === 6 && zin(x * TS, y * TS, (x + 1) * TS, (y + 1) * TS)) g[y * W + x] = 1; }
+    try { Object.defineProperty(w, 'g0', { value: g, writable: true, configurable: true, enumerable: false }); } catch (e) { w.g0 = g; } return g;
+  }
+  const caveMemo = new WeakMap();
+  function caveThAt(map, tx, ty) {   // the kind of cave the map made here (crystal, mushroom, ice cave, volcano, cave), or null; looked up 10 by 10 blocks at a time
+    if (!map || !map.zones) return null; let C = caveMemo.get(map); if (!C) caveMemo.set(map, C = new Map());
+    const bx = Math.floor(tx / 10), by = Math.floor(ty / 10), key = bx * 65536 + by; let v = C.get(key);
+    if (v === undefined) { v = null; const TH = monThemes(), x = bx * 10 + 5, y = by * 10 + 5, zs = map.zones; for (let i = 0; i < zs.length; i++) { const z = zs[i]; if (x >= z[0] && x < z[2] && y >= z[1] && y < z[3]) { const th = TH[z[4]]; v = th && th.cave ? th.id : null; } } if (C.size > 20000) C.clear(); C.set(key, v); }
+    return v;
+  }
+  function lampPatchP(sd, cx, cy) { const gx = cx / 5, gy = cy / 5, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, sm = t => t * t * (3 - 2 * t), v = (x, y) => hshP(x + sd, y - sd, 919);
+    const a = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * sm(fx), c = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * sm(fx); return a + (c - a) * sm(fy); }
+  /* the map's own lamps in a stretch of 24 by 16 blocks (v303: not spread evenly; the start always a lit camp). [kind, tx, ty]: ty is the block a lantern hangs
+     from, or the one the others stand on. The game draws exactly these (drawLamps) */
+  function lampCell(w, cx, cy) {
+    const map = w.map, g = g0Of(w), W = w.W, H = w.H, sd = (map.idx | 0) % 100003, out = [], solid = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return false; const t = g[y * W + x]; return t === 1 || t === 3 || t === 4; }, air = (x, y) => x >= 0 && x < W && y >= 0 && y < H && g[y * W + x] === 0;
+    const zc = caveThAt(map, cx * 24 + 12, cy * 16 + 8), pv = lampPatchP(sd, cx, cy), ss = (e0, e1, v) => { const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }; let dens = zc ? ss(0.38, 0.72, pv) : ss(0.5, 0.82, pv);
+    { const st = map.start; if (st && Math.abs(cx * 24 + 12 - st[0] / TS) < 70 && Math.abs(cy * 16 + 8 - st[1] / TS) < 40) dens = Math.max(dens, 0.75); }
+    if (dens < 0.04) return out;
+    const N = Math.round((zc ? 10 : 8) * dens), MAX = Math.max(1, Math.round((zc ? 4 : 3) * dens));
+    for (let k = 0; k < N && out.length < MAX; k++) {
+      const tx = cx * 24 + Math.floor(hshP(cx + sd, cy, 811 + k) * 24), ty = cy * 16 + Math.floor(hshP(cx, cy + sd, 829 + k) * 16), r = hshP(cx * 3 + k, cy * 7 + sd, 853);
+      if (!air(tx, ty)) continue; const cth = caveThAt(map, tx, ty);
+      if (out.some(q => Math.abs(q[1] - tx) < 4)) continue;
+      let c = -1; for (let d = 1; d <= (cth ? 7 : 4); d++) if (solid(tx, ty - d)) { c = ty - d; break; }
+      if (c >= 0 && (!cth || r < 0.45) && air(tx, c + 1) && air(tx, c + 2) && air(tx, c + 3)) { out.push(['lan', tx, c]); continue; }
+      let f = -1; for (let d = 0; d <= 9; d++) if (solid(tx, ty + d)) { f = ty + d; break; }
+      if (!(f > 0 && air(tx, f - 1) && air(tx, f - 2) && air(tx, f - 3))) continue;
+      if (cth) out.push(r > 0.86 ? ['torch', tx, f] : [cth === 'crystal' || cth === 'icecave' ? (r < 0.75 ? 'crys' : 'mush') : r < 0.8 ? 'mush' : 'crys', tx, f]);
+      else { const flat = solid(tx - 1, f) && solid(tx + 1, f) && air(tx - 1, f - 1) && air(tx + 1, f - 1); out.push([flat && r < 0.07 + 0.2 * dens ? 'fire' : 'torch', tx, f]); }
+    }
+    return out;
+  }
+  const lampLit = (k, tx, ty) => { const x = (tx + 0.5) * TS; return k === 'lan' ? [x, (ty + 1) * TS + 34, 230] : k === 'mush' ? [x, ty * TS - 10, 125] : k === 'crys' ? [x, ty * TS - 10, 150] : k === 'torch' ? [x, ty * TS - 36, 210] : [x, ty * TS - 14, 280]; };   /* (where each kind's light is, and how far it reaches: as lampArt draws it) */
+  let PLAIN = null; const DECO_PLAIN = t => { if (!PLAIN) { const TH = monThemes(); if (!TH.length) return false; PLAIN = new Uint8Array(256); TH.forEach((th, i) => { PLAIN[i] = th && !th.cave && !(th.deco === 'palm' || th.deco === 'cactus' || th.deco === 'dead' || th.deco === 'ember' || th.deco === 'reed' || th.deco === 'column' || th.deco === 'jungle' || th.deco === 'maple') ? 1 : 0; }); } return PLAIN[t] === 1; };   /* (the green places: their plants have lamp posts among them) */
+  function mgFloorOf(w) { const M = w._mlf; if (M && M.v === (w.gamesV | 0)) return M.s; const s = new Set(); for (const g of w.games || []) { for (let x = g.x0; x < g.x1; x++) s.add(g.y1 * w.W + x); for (const [x, y] of mgParts(g)) s.add(y * w.W + x); } try { Object.defineProperty(w, '_mlf', { value: { v: w.gamesV | 0, s }, writable: true, configurable: true, enumerable: false }); } catch (e) {} return s; }   /* (nothing grows on a mini game's floor: the game's w.mgFlr) */
+  function litCellRaw(w, cx, cy) {   // every light in one stretch of 24 by 16 blocks but the homes': [x, y, radius, ...]
+    const out = [], g = w.grid, W = w.W, H = w.H, solid = (x, y) => { const q = g[y * W + x]; return q === 1 || q === 3 || q === 4; };
+    for (const q of lampCell(w, cx, cy)) { const k = q[0], tx = q[1], ty = q[2]; if (tx < 0 || tx >= W || ty < 0 || ty >= H) continue; if (k === 'lan' ? !solid(tx, ty) || (ty + 1 < H && solid(tx, ty + 1)) : !solid(tx, ty) || (ty > 0 && solid(tx, ty - 1))) continue; out.push(...lampLit(k, tx, ty)); }
+    const tg = thGrid(w.map), mf = w.games && w.games.length ? mgFloorOf(w) : null, x0 = Math.max(0, cx * LCX), x1 = Math.min(W - 1, cx * LCX + LCX - 1), y0 = Math.max(0, cy * LCY), y1 = Math.min(H - 1, cy * LCY + LCY - 1);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const i = ty * W + tx, t = g[i];
+      if (t === 1 && (ty > 0 ? g[i - W] : 0) === 0 && !(mf && mf.has(i)) && DECO_PLAIN(tg[i])) { const h = hshP(tx, ty, 31); if (h >= 0.25 && h < 0.275) out.push(tx * TS + 6 + hshP(tx, ty, 32) * 28, ty * TS - 39, 230); }   /* (a lamp post among the plants) */
+      else if (t === 2 && !(tx % 3) && !(ty & 1)) out.push(tx * TS + TS / 2, ty * TS + TS / 2, 120); }   /* (lava glows) */
+    if (w.dcs && w.dcs.size) for (const e of w.dcs.values()) { const tx = e[0], ty = e[1], t = e[2]; if (tx < x0 || tx > x1 || ty < y0 || ty > y1 || !(t >= 20 && t <= 34)) continue; if (!dcThere(w, tx, ty, t)) continue;
+      const x = (tx + 0.5) * TS, y = ty * TS, wet = tile(w, tx, dcHang(t) ? ty : ty - 1) === 5;
+      if (t === 20) { if (!wet) out.push(x, y - 36, 210); } else if (t === 21) { if (!wet) out.push(x, y - 14, 280); } else if (t === 22) out.push(x, y - 99, 270); else if (t === 23) out.push(x, y + 34, 230);
+      else if (t === 24) out.push(x, y - 10, 125); else if (t === 25) out.push(x, y - 10, 150); else if (t >= 30 && t <= 32) { if (!wet) out.push(x, y - [40, 50, 74][t - 30] / 2, 150); } else if (t === 34) { if (!wet) out.push(x, y - 12, 140); } }   /* (the lights players put down; v306 houses light their doorstep, the tower does not) */
+    return out;
+  }
+  /* the villages' homes (the game's life cells, 22 by 14 blocks: lifeCellRaw and lifeCellMake in src/p6.js, the same rules): [x, ground y, width, height, tower, lamp] */
+  const VIL_TH = { meadow: 1, forest: 1, autumn: 1, jungle: 1, swamp: 1, desert: 1, dunes: 1, snow: 1, sky: 1, night: 1 };
+  function homesRaw(w, cx, cy) {
+    const map = w.map, s = map.idx | 0, x0 = cx * HCW, y0 = cy * HCH, out = []; if (x0 >= w.W || x0 + HCW <= 0 || y0 >= w.H || y0 + HCH <= 0) return out;
+    const T = (x, y) => (x < 1 || y < 1 || x >= w.W - 1 || y >= w.H - 1) ? 1 : tile(w, x, y), H = k => lhP(cx * 7919 + s, cy * 104729 + 13, k), mf = w.games && w.games.length ? mgFloorOf(w) : null, sol = t => t === 1 || t === 3 || t === 4;
+    const lr = (() => { for (const k of [5, 6]) { const tx = x0 + Math.floor(H(k) * HCW); if (tx < 8 || tx >= w.W - 8) continue;
+        for (let ty = Math.max(8, y0); ty < Math.min(w.H - 6, y0 + HCH); ty++) { if (!sol(T(tx, ty)) || T(tx, ty - 1) !== 0) continue; if (mf && mf.has(ty * w.W + tx)) break;
+          const flat = xx => sol(T(xx, ty)) && T(xx, ty - 1) === 0 && T(xx, ty - 2) === 0 && T(xx, ty - 3) === 0 && T(xx, ty - 4) === 0 && sol(T(xx, ty + 1)) && sol(T(xx, ty + 2));
+          if (!flat(tx)) break; let l = tx, r = tx; while (tx - l < 10 && flat(l - 1)) l--; while (r - tx < 10 && flat(r + 1)) r++; return r - l + 1 >= 9 ? { l, r, ty } : null; } } return null; })();
+    if (!lr || !(H(130) < 0.3)) return out;
+    const px = (lr.l + lr.r + 1) / 2 * TS, py = lr.ty * TS, tg = thGrid(map), thx = Math.max(0, Math.min(w.W - 1, Math.floor(px / TS))), thy = Math.max(0, Math.min(w.H - 1, Math.floor((py + 4) / TS))), th0 = monThemes()[tg[thy * w.W + thx]], th = th0 ? th0.id : 'meadow', st = map.start, fins = map.fins || [];
+    const far = !(st && Math.abs(px - st[0]) < 44 * TS && Math.abs(py - st[1]) < 24 * TS) && !fins.some(f => Math.abs(px - f[0] * TS) < 14 * TS && Math.abs(py - f[1] * TS) < 10 * TS);
+    const patch = (() => { const gx = px / TS / 70, gy = py / TS / 70, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, sm = t => t * t * (3 - 2 * t), v = (a, b) => lhP(a + s, b, 11), a = v(ix, iy) + (v(ix + 1, iy) - v(ix, iy)) * sm(fx), b = v(ix, iy + 1) + (v(ix + 1, iy + 1) - v(ix, iy + 1)) * sm(fx), n = a + (b - a) * sm(fy); return n < 0.22 ? 0.05 : n < 0.32 ? (n - 0.22) * 9.5 : 1 + (n - 0.5) * 0.6; })();
+    if (!(VIL_TH[th] && far && patch > 0.3)) return out;
+    const len = lr.r - lr.l + 1; let n = Math.max(1, Math.min(4, Math.floor((len - 1) / 4))), x = lr.l * TS + 30 + H(131) * 30;
+    let room = 9; if (len >= 14) for (let xx = lr.l; xx <= lr.r; xx++) { let k = 4; while (k < 9 && T(xx, lr.ty - 1 - k) === 0) k++; room = Math.min(room, k); }
+    const city = len >= 16 && room >= 6 && H(132) < 0.045 && th !== 'desert' && th !== 'dunes', town = !city && len >= 13 && H(133) < 0.14;
+    if (city) { let cx2 = lr.l * TS + 14; for (let i = 0; i < 12; i++) { const wd = 40 + Math.floor(H(240 + i) * 30), hh = Math.min(room * TS - 16, 96 + Math.floor(H(250 + i) * 230)); if (cx2 + wd > (lr.r + 1) * TS - 8) break; out.push([cx2 + wd / 2, py, wd, hh, 1, 0]); cx2 += wd + 3 + H(290 + i) * 12; } n = 0; }
+    if (town) n = Math.max(n, Math.min(6, Math.floor((len - 1) / 3)));
+    for (let i = 0; i < n; i++) { const up = town && H(300 + i) < 0.5, wd = 54 + Math.floor(H(140 + i) * 34), hh = (up ? 78 : 40) + Math.floor(H(150 + i) * 26); if (x + wd > (lr.r + 1) * TS - 14) break;
+      out.push([x + wd / 2, py, wd, hh, 0, i > 0 && H(220 + i) < 0.5 ? 1 : 0]); x += wd + (town ? 14 : 34) + H(230 + i) * (town ? 26 : 50); }
+    return out;
+  }
+  function litMemo(w) { let M = w._ml; if (!M) { M = { c: new Map(), h: new Map(), hr: new Map(), dv: -1 }; try { Object.defineProperty(w, '_ml', { value: M, writable: true, configurable: true, enumerable: false }); } catch (e) { w._ml = M; } } if (M.dv !== (w.dcV | 0)) { M.dv = w.dcV | 0; M.c.clear(); } if (M.c.size > 4000) M.c.clear(); if (M.h.size > 4000) { M.h.clear(); M.hr.clear(); } return M; }
+  function homesCell(w, cx, cy) {   // a life cell's homes, as the game keeps them: one too near a home in a cell next door with a lower number gives way
+    const M = litMemo(w), now = Date.now(), raw = (x, y) => { const k = y * 8192 + x; let e = M.hr.get(k); if (!e || now - e.t > LIT_TTL) { e = { t: now - Math.random() * 1500, L: homesRaw(w, x, y) }; M.hr.set(k, e); } return e.L; };
+    const me = raw(cx, cy); if (!me.length) return me; const key = cy * 8192 + cx, nb = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && (cy + dy) * 8192 + cx + dx < key) nb.push(raw(cx + dx, cy + dy));
+    return me.filter(q => !nb.some(L => L.some(e => Math.abs(e[0] - q[0]) < 4 * TS && Math.abs(e[1] - q[1]) < 3 * TS)));
+  }
+  function homeOk(w, q) { const T = (x, y) => tile(w, Math.floor(x / TS), Math.floor(y / TS)), x = q[0], gy = q[1], hw = q[2] / 2; return T(x, gy + 6) !== 0 && T(x, gy + 6) !== 5 && T(x, gy - 10) === 0 && T(x - hw + 4, gy + 6) !== 0 && T(x + hw - 4, gy + 6) !== 0 && T(x, gy - q[3] - 6) === 0; }   /* (its ground still there, nothing built in it) */
+  function litHomes(w, hx, hy) { const M = litMemo(w), k = hy * 8192 + hx, now = Date.now(); let e = M.h.get(k); if (e && now - e.t < LIT_TTL) return e.L; const L = [];
+    for (const q of homesCell(w, hx, hy)) { if (q[4] || !homeOk(w, q)) continue; const y = q[1] + 2; L.push(q[0], y - q[3] * 0.5, 150); if (q[5]) L.push(q[0] - q[2] / 2 - 20, y - 50, 220); }
+    M.h.set(k, { t: now - Math.random() * 1500, L }); return L; }
+  function litCell(w, cx, cy) { const M = litMemo(w), k = cy * 8192 + cx, now = Date.now(); let e = M.c.get(k); if (e && now - e.t < LIT_TTL) return e.L; e = { t: now - Math.random() * 1500, L: litCellRaw(w, cx, cy) }; M.c.set(k, e); return e.L; }   /* (kept a few seconds, not all for the same length, so they are not all worked out again at once) */
+  /* is this point in a light? (pad: px more all round). The lights within reach of it, worked out a stretch at a time */
+  function monLitDepth(w, x, y) {   // how far inside the plainly lit part of a light it is (px; 0 or less: not lit)
+    if (!w || !w.map) return -1e9; let best = -1e9; const chk = L => { for (let i = 0; i < L.length; i += 3) { const r = L[i + 2] * LIT_K, dx = x - L[i], dy = y - L[i + 1]; if (Math.abs(dx) > r || Math.abs(dy) > r) continue; const v = r - Math.sqrt(dx * dx + dy * dy); if (v > best) best = v; } };
+    const cx = Math.floor(x / (LCX * TS)), cy = Math.floor(y / (LCY * TS)); for (let a = cx - 1; a <= cx + 1; a++) for (let b = cy - 1; b <= cy + 1; b++) { if (a < 0 || b < 0 || a * LCX >= w.W || b * LCY >= w.H) continue; chk(litCell(w, a, b)); }
+    const hx = Math.floor(x / (HCW * TS)), hy = Math.floor(y / (HCH * TS)); for (let a = hx - 1; a <= hx + 1; a++) for (let b = hy - 1; b <= hy + 1; b++) { if (a < 0 || b < 0 || a * HCW >= w.W || b * HCH >= w.H) continue; chk(litHomes(w, a, b)); }
+    for (const p of w.portals || []) { if (p.gone) continue; for (const e of [p.a, p.b]) { if (!e) continue; const r = 130 * LIT_K, v = r - Math.hypot(x - e.x, y - e.y); if (v > best) best = v; } }
+    return best;
+  }
+  const monLitAt = (w, x, y, pad) => monLitDepth(w, x, y) > -(pad || 0);
+  function monLights(w, x0, y0, x1, y1) {   // every light in a box, as [x, y, radius] (for tests, and for drawing where a ghost cannot go)
+    const out = [], add = L => { for (let i = 0; i < L.length; i += 3) if (L[i] >= x0 && L[i] <= x1 && L[i + 1] >= y0 && L[i + 1] <= y1) out.push([L[i], L[i + 1], L[i + 2]]); };
+    for (let a = Math.floor(x0 / (LCX * TS)) - 1; a <= Math.floor(x1 / (LCX * TS)) + 1; a++) for (let b = Math.floor(y0 / (LCY * TS)) - 1; b <= Math.floor(y1 / (LCY * TS)) + 1; b++) if (a >= 0 && b >= 0 && a * LCX < w.W && b * LCY < w.H) add(litCell(w, a, b));   /* (a stretch next door too: a torch stands up to 9 blocks under its own stretch, and a lamp post's light is over its block) */
+    for (let a = Math.floor(x0 / (HCW * TS)) - 1; a <= Math.floor(x1 / (HCW * TS)) + 1; a++) for (let b = Math.floor(y0 / (HCH * TS)) - 1; b <= Math.floor(y1 / (HCH * TS)) + 1; b++) if (a >= 0 && b >= 0 && a * HCW < w.W && b * HCH < w.H) add(litHomes(w, a, b));
+    for (const p of w.portals || []) if (!p.gone) for (const e of [p.a, p.b]) if (e) add([e.x, e.y, 130]);
+    return out;
+  }
   /* big water: where serpents may come into being. Worked out once from the map's own ground (so the server and every device agree, whatever has been built
      since): a body of water counts when it is big (MON_BODY blocks, MON_BODY_W wide, MON_BODY_H deep). The places are every third block each way where a
      serpent's 2 by 2 fits, as tile numbers (y * W + x of its top left), kept by squares of 64 blocks (monSeaNear) */
@@ -2988,13 +3117,14 @@
     for (let bx = b0; bx <= b1; bx++) for (let by = c0; by <= c1; by++) { const L = G.get(bx * 65536 + by); if (!L) continue; for (const i of L) { const tx = i % W, ty = (i - tx) / W, px = (tx + 1) * TS, py = (ty + 1) * TS; if (Math.abs(px - x) <= r && Math.abs(py - y) <= r) out.push([px, py]); } }
     return out;
   }
-  function monNew() { return { m: [], nid: 1, t: 0, chase: new Map(), spawnAt: new Map(), night: false }; }
+  function monNew() { return { m: [], nid: 1, t: 0, chase: new Map(), spawnAt: [0, 0], night: false, pv: new Map(), nw: new Map(), lw: new Map(), sw: new Map(), rn: null, rnK: '' }; }   /* (lw: how long each player has been waited for by the light; sw: by the water) */
   const monTileOk = (t, wet) => (wet ? t === 5 : t === 0);
   function monSafe(zones, x, y, pad) { for (let i = 0; i < zones.length; i++) { const z = zones[i]; if (z.gone || !(z.r > 0)) continue; const dx = x - z.cx, dy = y - z.cy, r = z.r + pad; if (dx * dx + dy * dy < r * r) return true; } return false; }
+  function monZoneIn(zones, x, y) { let d = -1e9; for (let i = 0; i < zones.length; i++) { const z = zones[i]; if (z.gone || !(z.r > 0)) continue; const e = z.r + MON_KEEP - Math.hypot(x - z.cx, y - z.cy); if (e > d) d = e; } return d; }   /* (v309: how far inside the room a ghost keeps round the start, the finishes and the bases it is: over 0 inside) */
   function monDynGrid(w) {   // the crates, balls and springs, by squares of 160 px (made once each step)
     const G = new Map(); for (const d of w.dyn) { if (d.burn > 0) continue; const k = Math.floor(d.x / 160) * 65536 + Math.floor(d.y / 160); let a = G.get(k); if (!a) G.set(k, a = []); a.push(d); } return G;
   }
-  function monHit(w, x, y, h, wet, zones, G) {   // would a monster's body (a box h each way) at x, y be inside anything?
+  function monHit(w, x, y, h, wet, zones, G) {   // would a serpent's body (a box h each way) at x, y be inside anything?
     const tx0 = Math.floor((x - h) / TS), tx1 = Math.floor((x + h - 0.01) / TS), ty0 = Math.floor((y - h) / TS), ty1 = Math.floor((y + h - 0.01) / TS);
     if (tx0 < 0 || ty0 < 0 || tx1 >= w.W || ty1 >= w.H) return true;
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) if (!monTileOk(w.grid[ty * w.W + tx], wet)) return true;
@@ -3005,8 +3135,9 @@
   function monLos(w, x0, y0, x1, y1, wet) {   // nothing in the way of a straight look from one point to another (open air, or water for a serpent)
     const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.hypot(dx, dy) / 16); for (let k = 1; k < n; k++) { const t = tile(w, Math.floor((x0 + dx * k / n) / TS), Math.floor((y0 + dy * k / n) / TS)); if (!monTileOk(t, wet)) return false; } return true;
   }
+  const monSees = (w, x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.hypot(dx, dy) / 16); for (let k = 1; k < n; k++) { const t = tile(w, Math.floor((x0 + dx * k / n) / TS), Math.floor((y0 + dy * k / n) / TS)); if (t !== 0 && t !== 5) return false; } return true; };   /* (could one see the other: only air and water between) */
   let MB_N = 0, MB_TO = new Uint8Array(0), MB_P = new Int32Array(0), MB_Q = new Int32Array(0);
-  function monPath(w, m, wet, gx, gy, zones, G, h) {   // a way for a monster's big body to the point gx, gy: a search over cells (each the 2 by 2 blocks the body fits in), in a box round both. ok: it gets there; else the cell nearest it
+  function monPath(w, m, wet, gx, gy, zones, G, h) {   // a way for a serpent's big body to the point gx, gy: a search over cells (each the 2 by 2 blocks the body fits in), in a box round both. ok: it gets there; else the cell nearest it
     const sx = Math.round(m.x / TS) - 1, sy = Math.round(m.y / TS) - 1, tx = Math.round(gx / TS) - 1, ty = Math.round(gy / TS) - 1, M = 14;
     const x0 = Math.max(0, Math.min(sx, tx) - M), x1 = Math.min(w.W - 2, Math.max(sx, tx) + M), y0 = Math.max(0, Math.min(sy, ty) - M), y1 = Math.min(w.H - 2, Math.max(sy, ty) + M);
     const WW = x1 - x0 + 1, HH = y1 - y0 + 1; if (WW <= 0 || HH <= 0 || WW * HH > 60000) return null;
@@ -3028,9 +3159,9 @@
       }
     }
     const end = goal >= 0 ? goal : best, path = []; for (let i = end, k = 0; i !== si && k < 4000; i = P[i], k++) { const x = i % WW, y = (i - x) / WW; path.push([(x0 + x + 1) * TS, (y0 + y + 1) * TS]); }
-    path.reverse(); return { path, ok: goal >= 0 };
+    path.reverse(); const eq = end, ex2 = eq % WW, ey2 = (eq - ex2) / WW; return { path, ok: goal >= 0, end: [(x0 + ex2 + 1) * TS, (y0 + ey2 + 1) * TS] };
   }
-  function monMove(w, m, dt, wet, zones, G, h) {   // move by its speed, sliding along what it meets (a little up or down, or to the side, to get round a corner); never into anything
+  function monMove(w, m, dt, wet, zones, G, h) {   // a serpent moves by its speed, sliding along what it meets (a little up or down, or to the side, to get round a corner); never into anything
     let dx = m.vx * dt, dy = m.vy * dt; const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 8)); dx /= n; dy /= n;
     for (let k = 0; k < n; k++) {
       if (dx) { if (!monHit(w, m.x + dx, m.y, h, wet, zones, G)) m.x += dx; else { let ok = false; for (const s of [3, -3, 6, -6]) if (!monHit(w, m.x + dx, m.y + s, h, wet, zones, G)) { m.y += s; m.x += dx; ok = true; break; } if (!ok) { dx = 0; m.vx = 0; } } }
@@ -3041,17 +3172,69 @@
     const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1, wx = dx / d * Math.min(sp, d / Math.max(dt, 0.02)), wy = dy / d * Math.min(sp, d / Math.max(dt, 0.02)), a = acc * dt;
     m.vx += Math.max(-a, Math.min(a, wx - m.vx)); m.vy += Math.max(-a, Math.min(a, wy - m.vy));
   }
-  function monFollow(w, m, wet, zones, G, h) {   // the next point to head for along its way: the furthest of the next few it can go to straight
+  function monFollow(w, m, wet, zones, G, h) {   // a serpent's next point along its way: the furthest of the next few it can go to straight
     const p = m.path; if (!p || !p.length) return null; while (p.length > 1 && Math.abs(p[0][0] - m.x) < 6 && Math.abs(p[0][1] - m.y) < 6) p.shift();
     for (let k = Math.min(5, p.length - 1); k > 0; k--) { const q = p[k], dx = q[0] - m.x, dy = q[1] - m.y, n = Math.ceil(Math.hypot(dx, dy) / 12); let ok = true; for (let j = 1; j <= n && ok; j++) if (monHit(w, m.x + dx * j / n, m.y + dy * j / n, h, wet, zones, G)) ok = false; if (ok) { p.splice(0, k); return p[0]; } }
     return p[0];
   }
   function monCellFree(w, cx, cy, wet, zones, G, h) { return !monHit(w, (cx + 1) * TS, (cy + 1) * TS, h, wet, zones, G); }
-  function monGhostSpot(w, near, pls, zones, G, rnd) {   // a place for a new ghost: open air big enough, out of everybody's sight but not too far from the player it comes for, with ground not far under it
+  /* ---------- (v309) a ghost's way: only light (and the circles round the start, the finishes and the bases) stops it; inside ground, water or anything
+     else costs it more (it would rather float through open air), and with "through the ground" off only open air will do. A search over single blocks */
+  const GH_SOLIDC = 3, GH_WETC = 1.6;
+  function ghostBlocked(w, x, y, zones, cfg, hb) {   // can a ghost's middle be here? (hb: its size, for the ground when it may not go through)
+    if (x < TS * 1.5 || y < TS * 1.5 || x > (w.W - 1.5) * TS || y > (w.H - 1.5) * TS) return true;
+    if (zones.length && monSafe(zones, x, y, MON_KEEP)) return true;
+    if (!cfg.gt) { const tx0 = Math.floor((x - hb) / TS), tx1 = Math.floor((x + hb - 0.01) / TS), ty0 = Math.floor((y - hb) / TS), ty1 = Math.floor((y + hb - 0.01) / TS); for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) if (tile(w, tx, ty) !== 0) return true; }
+    return !!cfg.gl && monLitDepth(w, x, y) > 0;
+  }
+  const GH_BARE = { gt: 1, gl: 0 }, GH_NOGT = { gt: 0, gl: 0 };   /* (ghostBlocked with nothing but the edges of the map, and with the ground too) */
+  let GA_N = 0, GA_C = new Uint8Array(0), GA_G = new Float32Array(0), GA_P = new Int32Array(0), GA_S = new Uint8Array(0), GA_H = new Int32Array(0), GA_F = new Float32Array(0);
+  function ghostPath(w, m, gx, gy, zones, cfg, maxN) {   // returns { path: [[x, y]...], ok, end } (end: where it stops: the goal, or the reachable block nearest it)
+    const sx = Math.floor(m.x / TS), sy = Math.floor(m.y / TS), tx = Math.max(1, Math.min(w.W - 2, Math.floor(gx / TS))), ty = Math.max(1, Math.min(w.H - 2, Math.floor(gy / TS))), Mg = 12;
+    const x0 = Math.max(1, Math.min(sx, tx) - Mg), x1 = Math.min(w.W - 2, Math.max(sx, tx) + Mg), y0 = Math.max(1, Math.min(sy, ty) - Mg), y1 = Math.min(w.H - 2, Math.max(sy, ty) + Mg);
+    const WW = x1 - x0 + 1, HH = y1 - y0 + 1, N = WW * HH; if (WW <= 0 || HH <= 0 || N > 90000) return null;
+    if (GA_N < N) { GA_N = N; GA_C = new Uint8Array(N); GA_G = new Float32Array(N); GA_P = new Int32Array(N); GA_S = new Uint8Array(N); GA_H = new Int32Array(N); GA_F = new Float32Array(N); }
+    const C = GA_C, Gc = GA_G, Pp = GA_P, Sx = GA_S, Hp = GA_H, F = GA_F, g = w.grid, W = w.W, hb = MON_GH * (cfg.gz || 100) / 100 * 0.8;
+    for (let y = 0; y < HH; y++) for (let x = 0; x < WW; x++) { const t = g[(y0 + y) * W + x0 + x]; C[y * WW + x] = t === 0 ? 1 : !cfg.gt ? 0 : t === 5 ? 2 : 3; Sx[y * WW + x] = 0; }
+    if (!cfg.gt) for (let y = 0; y < HH; y++) for (let x = 0; x < WW; x++) { const i = y * WW + x; if (!C[i]) continue; const ax = x0 + x, ay = y0 + y; if (g[ay * W + ax - 1] !== 0 && g[ay * W + ax + 1] !== 0 && hb > TS * 0.5) C[i] = 0; }   /* (a ghost too big for a gap of one block, when it may not go through ground) */
+    const bx0 = x0 * TS, by0 = y0 * TS, bx1 = (x1 + 1) * TS, by1 = (y1 + 1) * TS, mark = (cx, cy, r) => { const a0 = Math.max(0, Math.floor((cx - r) / TS) - x0), a1 = Math.min(WW - 1, Math.floor((cx + r) / TS) - x0), b0 = Math.max(0, Math.floor((cy - r) / TS) - y0), b1 = Math.min(HH - 1, Math.floor((cy + r) / TS) - y0);
+      for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) { const px = (x0 + a + 0.5) * TS - cx, py = (y0 + b + 0.5) * TS - cy; if (px * px + py * py < r * r) C[b * WW + a] = 0; } };
+    if (cfg.gl) for (const L of monLights(w, bx0 - 200, by0 - 200, bx1 + 200, by1 + 200)) mark(L[0], L[1], L[2] * LIT_K + 4);
+    for (const z of zones) if (!z.gone && z.r > 0 && z.cx + z.r + MON_KEEP > bx0 && z.cx - z.r - MON_KEEP < bx1 && z.cy + z.r + MON_KEEP > by0 && z.cy - z.r - MON_KEEP < by1) mark(z.cx, z.cy, z.r + MON_KEEP);
+    const si = Math.max(0, Math.min(HH - 1, sy - y0)) * WW + Math.max(0, Math.min(WW - 1, sx - x0)), gtx = tx - x0, gty = ty - y0, hf = i => { const x = i % WW, y = (i - x) / WW, dx = Math.abs(x - gtx), dy = Math.abs(y - gty); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+    let hn = 0; const push = i => { let k = hn++; Hp[k] = i; while (k > 0) { const p = (k - 1) >> 1; if (F[Hp[p]] <= F[Hp[k]]) break; const t = Hp[p]; Hp[p] = Hp[k]; Hp[k] = t; k = p; } }, pop = () => { const top = Hp[0]; Hp[0] = Hp[--hn]; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let s = k; if (l < hn && F[Hp[l]] < F[Hp[s]]) s = l; if (r < hn && F[Hp[r]] < F[Hp[s]]) s = r; if (s === k) break; const t = Hp[s]; Hp[s] = Hp[k]; Hp[k] = t; k = s; } return top; };
+    Gc[si] = 0; F[si] = hf(si); Pp[si] = si; Sx[si] = 1; push(si); let best = si, bh = hf(si), goal = -1, n = 0; const cap = maxN || 22000;
+    while (hn && n < cap) { const i = pop(); if (Sx[i] === 2) continue; Sx[i] = 2; n++; const h = hf(i); if (h < bh) { bh = h; best = i; } if (h < 1.01) { goal = i; break; }
+      const x = i % WW, y = (i - x) / WW;
+      for (let k = 0; k < 8; k++) { const ex = k < 4 ? [1, -1, 0, 0][k] : [1, 1, -1, -1][k - 4], ey = k < 4 ? [0, 0, 1, -1][k] : [1, -1, 1, -1][k - 4], nx = x + ex, ny = y + ey; if (nx < 0 || ny < 0 || nx >= WW || ny >= HH) continue;
+        const j = ny * WW + nx; if (Sx[j] === 2 || !C[j]) continue; if (ex && ey && (!C[y * WW + nx] || !C[ny * WW + x])) continue;
+        const c = (C[j] === 1 ? 1 : C[j] === 2 ? GH_WETC : GH_SOLIDC) * (ex && ey ? 1.414 : 1), ng = Gc[i] + c; if (Sx[j] === 1 && ng >= Gc[j]) continue; Gc[j] = ng; Pp[j] = i; F[j] = ng + hf(j); Sx[j] = 1; push(j); } }
+    const end = goal >= 0 ? goal : best, path = []; for (let i = end, k = 0; i !== si && k < 6000; i = Pp[i], k++) { const x = i % WW, y = (i - x) / WW; path.push([(x0 + x + 0.5) * TS, (y0 + y + 0.5) * TS]); }
+    path.reverse(); const ex2 = end % WW, ey2 = (end - ex2) / WW; return { path, ok: goal >= 0, end: [(x0 + ex2 + 0.5) * TS, (y0 + ey2 + 0.5) * TS] };
+  }
+  function ghostFollow(w, m, zones, cfg) {   // the furthest of the next few points along its way that it can float to straight
+    const p = m.path; if (!p || !p.length) return null; while (p.length > 1 && Math.abs(p[0][0] - m.x) < 10 && Math.abs(p[0][1] - m.y) < 10) p.shift();
+    const hb = MON_GH * cfg.gz / 100 * 0.8;
+    for (let k = Math.min(6, p.length - 1); k > 0; k--) { const q = p[k], dx = q[0] - m.x, dy = q[1] - m.y, n = Math.ceil(Math.hypot(dx, dy) / 14); let ok = true; for (let j = 1; j <= n && ok; j++) if (ghostBlocked(w, m.x + dx * j / n, m.y + dy * j / n, zones, cfg, hb)) ok = false; if (ok) { p.splice(0, k); return p[0]; } }
+    return p[0];
+  }
+  function ghostMove(w, m, dt, zones, cfg) {   // it floats by its speed: never into the light (out of it, when the light came to it), never by the circles
+    const hb = MON_GH * cfg.gz / 100 * 0.8, t0 = tile(w, Math.floor(m.x / TS), Math.floor(m.y / TS)), slow = t0 === 0 ? 1 : t0 === 5 ? 0.8 : 0.6; m.in = t0 !== 0 && t0 !== 5 ? 1 : 0;
+    let dx = m.vx * dt * slow, dy = m.vy * dt * slow; const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 8)); dx /= n; dy /= n;
+    const d0 = cfg.gl ? monLitDepth(w, m.x, m.y) : -1, inLit = d0 > 0, z0 = zones.length ? monZoneIn(zones, m.x, m.y) : -1, inZ = z0 > 0;
+    const bad = (x, y) => { if (!inLit && !inZ) return ghostBlocked(w, x, y, zones, cfg, hb); if (ghostBlocked(w, x, y, [], GH_BARE, hb) || (!cfg.gt && ghostBlocked(w, x, y, [], GH_NOGT, hb))) return true;
+      if (inLit ? monLitDepth(w, x, y) > d0 + 0.01 : cfg.gl && monLitDepth(w, x, y) > 0) return true; return inZ ? monZoneIn(zones, x, y) > z0 + 0.01 : zones.length > 0 && monSafe(zones, x, y, MON_KEEP); };   /* (caught in light, or inside a circle: it may only go out of it) */
+    for (let k = 0; k < n; k++) {
+      if (!bad(m.x + dx, m.y + dy)) { m.x += dx; m.y += dy; continue; }
+      if (dx && !bad(m.x + dx, m.y)) { m.x += dx; m.vy *= 0.5; continue; } if (dy && !bad(m.x, m.y + dy)) { m.y += dy; m.vx *= 0.5; continue; }
+      m.vx *= 0.3; m.vy *= 0.3; break;
+    }
+  }
+  function ghostSpot(w, near, pls, zones, cfg, rnd) {   // a place for a new ghost: open air, not lit, out of everybody's sight but not too far from the player it comes near
     for (let k = 0; k < 40; k++) {
-      const a = rnd() * Math.PI * 2, x = near.x + Math.cos(a) * (MON_SEE_X + 40 + rnd() * 1200), y = near.y + Math.sin(a) * (MON_SEE_Y + 40 + rnd() * 800), cx = Math.round(x / TS) - 1, cy = Math.round(y / TS) - 1;
-      if (cx < 1 || cy < 1 || cx >= w.W - 3 || cy >= w.H - 3) continue; const px = (cx + 1) * TS, py = (cy + 1) * TS; if (monSeen(pls, px, py)) continue; if (!monCellFree(w, cx, cy, false, zones, G, MON_GH)) continue;
-      let gnd = false; for (let k2 = 2; k2 <= 8 && !gnd; k2++) { const t = tile(w, cx, cy + k2); if (t === 1 || t === 3 || t === 4) gnd = true; } if (!gnd) continue; return [px, py];
+      const a = rnd() * Math.PI * 2, x = near.x + Math.cos(a) * (MON_SEE_X + 40 + rnd() * 1200), y = near.y + Math.sin(a) * (MON_SEE_Y + 40 + rnd() * 800), tx = Math.floor(x / TS), ty = Math.floor(y / TS);
+      if (tx < 3 || ty < 3 || tx >= w.W - 3 || ty >= w.H - 3) continue; const px = (tx + 0.5) * TS, py = (ty + 0.5) * TS; if (monSeen(pls, px, py) || tile(w, tx, ty) !== 0) continue;
+      if (ghostBlocked(w, px, py, zones, cfg, MON_GH)) continue; return [px, py];
     }
     return null;
   }
@@ -3060,101 +3243,197 @@
     for (let k = 0; k < 30; k++) { const q = L[Math.floor(rnd() * L.length)]; if (monSeen(pls, q[0], q[1])) continue; if (monHit(w, q[0], q[1], MON_SH, true, zones, G)) continue; return q; }
     return null;
   }
-  /* one step of every monster in a world. pls: the players there ({id, x, y}, alive and playing). night: whether monsters are out (monNight). rnd: a
-     random number maker (Math.random). Kills are the devices' own: a monster only ever moves. Returns nothing; st holds it all */
+  /* where a ghost may warp to: nothing in the way of it being there, nobody nearer than MON_NEAR, not too far from where it is (gw). air: open air only (so it is
+     seen: in front of somebody running), hide: where the player it hunts cannot see it (behind ground) */
+  function warpOk(w, m, x, y, pls, zones, cfg, o) {
+    const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 2 || ty < 2 || tx >= w.W - 2 || ty >= w.H - 2) return false;
+    if (Math.hypot(x - m.x, y - m.y) > cfg.gw * TS * (o && o.reach || 1.15) + 1) return false;   /* (reach: a ghost cutting off somebody running goes half as far again) */
+    for (const p of pls) if (!p.dead && Math.hypot(p.x - x, p.y - y) < MON_NEAR) return false;
+    if (o && o.air && tile(w, tx, ty) !== 0) return false;
+    if (ghostBlocked(w, x, y, zones, cfg, MON_GH * cfg.gz / 100 * 0.8)) return false;
+    if (o && o.hide && o.p && monSees(w, x, y, o.p.x, o.p.y)) return false;
+    if (o && o.unseen && monInView(pls, x, y)) return false;
+    return true;
+  }
+  function monAdd(st, k, x, y, rnd, a) { rnd = rnd || Math.random; const m = { id: st.nid++, k, x, y, vx: 0, vy: 0, a: a || 0, s: 0, path: null, pathT: 0, goal: null, goalT: 0, spr: 0, cd: 0, rest: 0, out: false, outT: 0, stk: 0, lost: 0, no: new Map(), f: rnd() < 0.5 ? -1 : 1, wcd: 2 + rnd() * 3, wx: 0, wy: 0, seenT: 0, wait: 0, pat: 0, bait: 0, baitT: 8 + rnd() * 6, lp: null, bg: null, pg: null, pok: false, pend: null, dash: 0, dcd: 0, in: 0, ang: rnd() * Math.PI * 2 }; st.m.push(m); return m; }   /* (a new monster, with everything it keeps) */
+  function warpTo(m, x, y) { m.s = 5; m.wx = x; m.wy = y; m.path = null; m.vx = m.vy = 0; m.seenT = 0; }
+  /* one step of every monster in a world. pls: the players there ({id, x, y, dead}, playing). night: whether monsters are out (monNight). rnd: a random number
+     maker (Math.random). Kills are the devices' own: a monster only ever moves. Returns nothing; st holds it all */
   function monStep(w, st, pls, dt, cfg, night, rnd) {
-    rnd = rnd || Math.random; st.t += dt; cfg = cfg || monCfg(null); if (!cfg.on) night = false; st.night = night; st.bfs = 0; if (!night && !st.m.length) return;   /* (day with none about: nothing to do) */   /* (bfs: ways looked for this step: at most MON_BFS, the rest wait their turn, so a crowd never makes one step slow) */
-    const zones = noBuild(w), G = monDynGrid(w), byId = new Map();
-    for (const p of pls) { p.wet = tile(w, Math.floor(p.x / TS), Math.floor(p.y / TS)) === 5; p.safe = monSafe(zones, p.x, p.y, MON_KEEP); byId.set(p.id, p); }   /* (by the start, a finish or a base nobody goes for you) */
-    /* who owns which: a monster whose player has gone is taken over by somebody near who has fewer than their share, or leaves */
-    const cnt = k => { const c = new Map(); for (const m of st.m) if (m.k === k && !m.out && m.own !== null && byId.has(m.own)) c.set(m.own, (c.get(m.own) || 0) + 1); return c; };
-    for (const k of [MON_KG, MON_KS]) { const c = cnt(k), want = k === MON_KG ? cfg.g : cfg.s;
-      for (const m of st.m) { if (m.k !== k || m.out || (m.own !== null && byId.has(m.own))) continue; let best = null, bd = 90 * TS; for (const p of pls) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd && (c.get(p.id) || 0) < want) { bd = d; best = p; } } if (best) { m.own = best.id; c.set(best.id, (c.get(best.id) || 0) + 1); } else { m.own = null; m.out = true; } }
-      for (const m of st.m) if (m.k === k && !m.out && m.own !== null) { const n = c.get(m.own) || 0; if (n > want) { m.out = true; c.set(m.own, n - 1); } } }   /* (the dev turned the number down: the extra ones leave) */
-    /* night: each player gets their share, one at a time, where nobody sees them come */
-    if (night && pls.length) {
-      const cg = cnt(MON_KG), cs = cnt(MON_KS);
-      for (const p of pls) {
-        if (st.m.length >= MON_MAX) break; const at = st.spawnAt.get(p.id) || -9; if (st.t - at < 0.7) continue;
-        const mk = (k, sp) => { st.m.push({ id: st.nid++, k, own: p.id, x: sp[0], y: sp[1], vx: 0, vy: 0, a: 0, s: 0, path: null, pathT: 0, goal: null, goalT: 0, spr: 0, cd: 0, rest: 0, out: false, outT: 0, stk: 0, lost: 0, no: new Map(), f: rnd() < 0.5 ? -1 : 1 }); st.spawnAt.set(p.id, st.t); };
-        if ((cg.get(p.id) || 0) < cfg.g) { const sp = monGhostSpot(w, p, pls, zones, G, rnd); if (sp) { mk(MON_KG, sp); continue; } }   /* (no place for a ghost here (out at sea, say): a serpent may still come) */
-        if ((cs.get(p.id) || 0) < cfg.s) { const sp = monSeaSpot(w, p, pls, zones, G, rnd); if (sp) { mk(MON_KS, sp); continue; } }
-        st.spawnAt.set(p.id, st.t);
+    rnd = rnd || Math.random; st.t += dt; cfg = cfg || monCfg(null); if (!cfg.on) night = false; if (!st.pv) { st.pv = new Map(); st.nw = new Map(); st.spawnAt = [0, 0]; } if (!st.lw) st.lw = new Map(); if (!st.sw) st.sw = new Map();
+    const rk = cfg.g0 + ',' + cfg.g1 + ',' + cfg.s0 + ',' + cfg.s1; if ((night && !st.night) || st.rnK !== rk) { st.rnK = rk; st.rn = [cfg.g0 + Math.floor(rnd() * (cfg.g1 - cfg.g0 + 1)), cfg.s0 + Math.floor(rnd() * (cfg.s1 - cfg.s0 + 1))]; }   /* (a new night, or new numbers: a random number of them drawn again) */
+    st.night = night; st.bfs = 0; if (!night && !st.m.length) return;   /* (day with none about: nothing to do) */   /* (bfs: ways looked for this step: at most MON_BFS, the rest wait their turn, so a crowd never makes one step slow) */
+    const zones = noBuild(w), G = monDynGrid(w), byId = new Map(), pv = st.pv;
+    for (const p of pls) {
+      p.wet = tile(w, Math.floor(p.x / TS), Math.floor(p.y / TS)) === 5; p.safe = monSafe(zones, p.x, p.y, MON_KEEP); p.lit = !!cfg.gl && monLitDepth(w, p.x, p.y) > 0; byId.set(p.id, p);   /* (by the start, a finish or a base nobody goes for you; in the light no ghost comes) */
+      let q = pv.get(p.id); if (q && Math.abs(p.x - q[0]) < 400 && Math.abs(p.y - q[1]) < 400 && dt > 0) { q[2] += ((p.x - q[0]) / dt - q[2]) * 0.5; q[3] += ((p.y - q[1]) / dt - q[3]) * 0.5; q[0] = p.x; q[1] = p.y; } else pv.set(p.id, q = [p.x, p.y, 0, 0]); p.vx = q[2]; p.vy = q[3];
+      let nw = st.nw.get(p.id); if (!nw || st.t - nw[0] > 2 || Math.hypot(p.x - nw[1], p.y - nw[2]) > 30 * TS) { nw = [st.t, p.x, p.y, monSeaNear(w.map, p.x, p.y, 4400).length > 0]; st.nw.set(p.id, nw); } p.nw = nw[3];
+    }
+    for (const id of [...pv.keys()]) if (!byId.has(id)) { pv.delete(id); st.nw.delete(id); }
+    /* how many: from the players (each, or near big water for serpents), a set number, or the night's random one. Too many: the ones furthest from anybody go */
+    const elig = [pls.filter(p => !p.hidden), pls.filter(p => p.nw)];
+    const want = k => { if (!night) return 0; const E = elig[k], md = k === MON_KG ? cfg.gm : cfg.sm; if (!E.length) return 0; const v = md === 'n' ? (k === MON_KG ? cfg.gn : cfg.sn) : md === 'r' ? (st.rn ? st.rn[k] : 0) : (k === MON_KG ? cfg.g : cfg.s) * E.length; return Math.min(k === MON_KG ? 40 : 30, v); };
+    const near = (m) => { let d = 1e18; for (const p of pls) { const e = Math.hypot(p.x - m.x, p.y - m.y); if (e < d) d = e; } return d; };
+    for (const k of [MON_KG, MON_KS]) {
+      const act = st.m.filter(m => m.k === k && !m.out), wn = want(k);
+      if (act.length > wn) { act.sort((a, b) => near(b) - near(a)); for (let i = 0; i < act.length - wn; i++) act[i].out = true; }
+      else if (act.length < wn && st.m.length < MON_MAX && st.t - st.spawnAt[k] > 0.45 && elig[k].length) {   /* one more, by the player with the fewest of them about, where nobody sees it come */
+        st.spawnAt[k] = st.t; let p = null, pn = 1e9; for (const q of elig[k]) { let c = 0; for (const m of act) if (Math.hypot(m.x - q.x, m.y - q.y) < 70 * TS) c++; const v = c + rnd() * 0.5; if (v < pn) { pn = v; p = q; } }
+        const sp = p ? (k === MON_KG ? ghostSpot(w, p, pls, zones, cfg, rnd) : monSeaSpot(w, p, pls, zones, G, rnd)) : null;
+        if (sp) monAdd(st, k, sp[0], sp[1], rnd);
       }
     }
-    /* coming and going: in at night (fading in where nobody sees); at day, or with nobody near, each goes off out of sight first and then fades away */
+    /* coming and going: in at night (fading in where nobody sees); at day, or with nobody near, each goes off out of sight first and then fades away. A warp: it fades out, and in again where it went */
     for (const m of st.m) {
-      if (!night || !pls.some(p => Math.hypot(p.x - m.x, p.y - m.y) < 110 * TS)) m.out = true;
+      if (m.s === 5 || m.s === 6) continue;
+      if (!night || near(m) > 110 * TS) m.out = true;
       if (m.out) { m.outT += dt; const seen = monSeen(pls, m.x, m.y); m.a = !seen || m.outT > 25 ? Math.max(0, m.a - dt / (seen ? 2.5 : 0.6)) : Math.min(1, m.a + dt); }
       else m.a = Math.min(1, m.a + dt / 0.8);
     }
-    st.m = st.m.filter(m => !(m.out && m.a <= 0));
-    /* who goes for whom: each one picks a player it can sense and really get to (one it found no way to lately is left alone a while), keeps to the one it has,
-       and only one chases any one player at a time; the others keep back, and every 12 s or so they take turns */
+    st.m = st.m.filter(m => !(m.out && m.a <= 0 && m.s !== 5 && m.s !== 6));
+    /* who goes for whom: each one picks a player it can sense (a serpent: one in the water or by it), keeps to the one it has, and only one chases any one
+       player at a time; the others keep back (a ghost lurking round them, a serpent close by), and every 12 s or so they take turns */
     for (const m of st.m) {
       for (const [pid, t] of m.no) if (t < st.t) m.no.delete(pid);
-      m.want = null; if (m.a < 0.6 || m.out) continue; const R = (m.k === MON_KG ? cfg.gr : cfg.sr) * TS, ok = p => !p.dead && !p.safe && !m.no.has(p.id) && (m.k === MON_KG ? !p.wet : p.wet);
+      m.want = null; if (m.a < 0.6 || m.out || m.s === 5 || m.s === 6) continue; const Rr = (m.k === MON_KG ? cfg.gr : cfg.sr) * TS, ok = p => !p.dead && !p.safe && !m.no.has(p.id);
       const cur = m.tgt !== undefined ? byId.get(m.tgt) : null;
-      if (cur && ok(cur) && Math.hypot(cur.x - m.x, cur.y - m.y) < R * 1.3) { m.want = cur; continue; }   /* (it keeps to the one it has while it can) */
-      let best = null, bd = 1e18; for (const p of pls) { if (!ok(p)) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d >= R) continue; const c = st.chase.get(p.id), taken = c && c.id !== m.id; const score = d + (taken ? R : 0); if (score < bd) { bd = score; best = p; } }   /* (a player nobody chases yet comes first) */
-      m.want = best; m.tgt = best ? best.id : undefined;
+      if (cur && ok(cur) && Math.hypot(cur.x - m.x, cur.y - m.y) < Rr * (Math.hypot(cur.vx || 0, cur.vy || 0) > 150 ? 2.2 : 1.3)) { m.want = cur; continue; }   /* (somebody running from it is not let go so easily) */
+      let best = null, bd = 1e18; for (const p of pls) { if (!ok(p)) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d >= Rr) continue; const c = st.chase.get(p.id), taken = c && c.id !== m.id; const score = d + (taken ? Rr : 0) + (p.lit && m.k === MON_KG ? Rr * 0.5 : 0) + (m.k === MON_KS && !p.wet ? Rr * 0.5 : 0); if (score < bd) { bd = score; best = p; } }
+      m.want = best; m.tgt = best ? best.id : undefined; if (!best) { m.wait = 0; m.pat = 0; }
     }
-    const wanters = new Map(); for (const m of st.m) if (m.want) { let a = wanters.get(m.want.id); if (!a) wanters.set(m.want.id, a = []); a.push(m); }
-    for (const [pid, ms] of wanters) {
-      const p = byId.get(pid); let c = st.chase.get(pid); const cur = c && ms.find(q => q.id === c.id && q.rest <= 0);
-      if (!cur) { const pick = ms.filter(q => q.rest <= 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (pick) st.chase.set(pid, c = { id: pick.id, t: st.t }); else st.chase.delete(pid); }
-      else if (st.t - c.t > 12 && ms.length > 1) { const nx = ms.filter(q => q !== cur && q.rest <= 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (nx) { cur.rest = 4; st.chase.set(pid, { id: nx.id, t: st.t }); } }
+    const wanters = new Map(); for (const m of st.m) if (m.want) { const key = m.k + ':' + m.want.id; let a = wanters.get(key); if (!a) wanters.set(key, a = []); a.push(m); }   /* (a ghost and a serpent may both be after somebody: one of each kind at a time) */
+    for (const [key, ms] of wanters) {
+      const p = ms[0].want; let c = st.chase.get(key); const cur = c && ms.find(q => q.id === c.id && q.rest <= 0);
+      if (!cur) { const pick = ms.filter(q => q.rest <= 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (pick) st.chase.set(key, c = { id: pick.id, t: st.t, p: p.id }); else st.chase.delete(key); }
+      else if (st.t - c.t > 12 && ms.length > 1) { const nx = ms.filter(q => q !== cur && q.rest <= 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (nx) { cur.rest = 4; st.chase.set(key, { id: nx.id, t: st.t, p: p.id }); } }
     }
-    for (const pid of [...st.chase.keys()]) if (!wanters.has(pid)) st.chase.delete(pid);
-    const chaserOf = new Map(); for (const [pid, c] of st.chase) chaserOf.set(c.id, pid);
-    /* each one moves: the chaser goes for its player (a ghost sprinting when it sees them close, a serpent lunging), the rest keep back or prowl toward
-       their player, apart from each other; leaving, they head away from everybody */
-    const gv = MON_GV * cfg.gs / 100, gspr = MON_GSPR * cfg.gs / 100, sv = MON_SV * cfg.ss / 100, sl = MON_SLUNGE * cfg.ss / 100;
+    for (const key of [...st.chase.keys()]) if (!wanters.has(key)) st.chase.delete(key);
+    const chaserOf = new Map(); for (const c of st.chase.values()) chaserOf.set(c.id, c.p);
+    const gv = MON_GV * cfg.gs / 100, gspr = MON_GSPR * cfg.gs / 100, sv = MON_SV * cfg.ss / 100, sl = MON_SLUNGE * cfg.ss / 100, sdash = MON_SDASH * cfg.ss / 100;
     for (const m of st.m) {
-      const wet = m.k === MON_KS, h = wet ? MON_SH : MON_GH; m.rest = Math.max(0, m.rest - dt); m.cd = Math.max(0, m.cd - dt); m.spr = Math.max(0, m.spr - dt);
-      if (wet && tile(w, Math.floor(m.x / TS), Math.floor(m.y / TS)) !== 5) { m.out = true; m.a = 0; continue; }   /* (its water filled in or drained by somebody's building: it is gone) */
-      if (!m.out && m.a < 1) { m.vx = m.vy = 0; continue; }   /* (still fading in, out of everybody's sight: it waits there until it is all there) */
-      { let zi = null, zd = 1e18; for (const z of zones) { if (z.gone || !(z.r > 0)) continue; const d = Math.hypot(m.x - z.cx, m.y - z.cy); if (d < z.r + h + MON_KEEP && d - z.r < zd) { zd = d - z.r; zi = z; } }
-        if (zi) { const d = Math.hypot(m.x - zi.cx, m.y - zi.cy) || 1; m.path = null; monSteer(m, m.x + (m.x - zi.cx) / d * 3 * TS, m.y + (m.y - zi.cy) / d * 3 * TS, wet ? sv : gv, dt, 2000); monMove(w, m, dt, wet, [], G, h); continue; } }   /* (inside where they keep away from (somebody put a base down by it): it goes straight out) */
-      let tx = null, ty = null, sp = (wet ? sv : gv) * 0.45, acc = wet ? 1400 : 700; const pid = chaserOf.get(m.id), tgt = pid !== undefined ? byId.get(pid) : null;
-      if (m.out) {   /* leaving: away from the nearest player, out of sight */
-        m.s = 4; m.path = null; let np = null, nd = 1e18; for (const p of pls) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < nd) { nd = d; np = p; } }
-        if (np) { tx = m.x + (m.x - np.x) / (nd || 1) * 4 * TS; ty = m.y + (m.y - np.y) / (nd || 1) * 2 * TS; sp = wet ? sv : gv; }
-      } else if (tgt) {
-        const d = Math.hypot(tgt.x - m.x, tgt.y - m.y), los = d < 14 * TS && monLos(w, m.x, m.y, tgt.x, tgt.y, wet);
-        if (!wet) { if (m.spr <= 0 && m.cd <= 0 && los) { m.spr = 1.6; m.cd = 5; } m.s = m.spr > 0 ? 2 : 1; sp = m.spr > 0 ? gspr : gv; if (m.spr > 0) acc = 1600; }
-        else { if (m.spr <= 0 && m.cd <= 0 && d < 6 * TS && los) { m.spr = 0.45; m.cd = 2.5; } m.s = m.spr > 0 ? 2 : 1; sp = m.spr > 0 ? sl : sv; acc = m.spr > 0 ? 9000 : 2400; }
-        m.pathT -= dt; if ((m.pathT <= 0 || !m.path || !m.path.length) && st.bfs < MON_BFS) { st.bfs++; m.pathT = wet ? 0.4 : 0.5; const r = monPath(w, m, wet, tgt.x, tgt.y, zones, G, h); m.path = r ? r.path : null;
-          if (!r || !r.ok) { m.lost = (m.lost || 0) + 1; if (m.lost >= 3) { m.no.set(tgt.id, st.t + 20); m.lost = 0; m.tgt = undefined; st.chase.delete(tgt.id); if (tgt.id === m.own) m.out = true; } } else m.lost = 0; }   /* (no way to them three times running: it leaves them be for 20 s and picks another; one that cannot get to its own player goes, out of sight, and another comes for them from somewhere else) */
-        const q = los && d < 3 * TS ? [tgt.x, tgt.y] : monFollow(w, m, wet, zones, G, h); if (q) { tx = q[0]; ty = q[1]; } else if (los) { tx = tgt.x; ty = tgt.y; }
-      } else if (m.want) {   /* another has this player: keep back, ten blocks or more */
-        m.s = 3; const p = m.want, d = Math.hypot(p.x - m.x, p.y - m.y); m.path = null; if (d < 10 * TS) { tx = m.x + (m.x - p.x) / (d || 1) * 3 * TS; ty = m.y + (m.y - p.y) / (d || 1) * 3 * TS; sp = (wet ? sv : gv) * 0.6; }
-      } else m.s = 0;
-      if (tx === null && !m.out) {   /* prowling: it makes its way (a way found, round whatever is in between) toward the part of the map its player is in, a spot a few blocks off them, picked again every few seconds;
-                                        with no player to go to, or no way there, a spot a few blocks off (a ghost near the ground, so it looks as if it walks) */
-        let own = m.own !== null && !m.no.has(m.own) ? byId.get(m.own) : null; m.goalT -= dt;
-        if (!own) { let bd = 1e18; for (const p of pls) { if (p.dead || m.no.has(p.id) || (wet && !p.wet)) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; own = p; } } }   /* (its own player is out of its reach: it heads for another it may get to) */
-        if (wet && own && !own.wet) own = null;   /* (a serpent only makes for somebody in the water) */
-        if (own && own.safe) { const o0 = own, d = Math.hypot(o0.x - m.x, o0.y - m.y); own = null; if (d < 25 * TS) { m.goal = null; m.path = null; tx = m.x + (m.x - o0.x) / (d || 1) * 3 * TS; ty = m.y + (m.y - o0.y) / (d || 1) * TS; } }   /* (its player is by the start, a finish or a base: it keeps well off, never waiting at the edge for them to come out) */
-        const far = own && Math.hypot(own.x - m.x, own.y - m.y) > (wet ? cfg.sr : cfg.gr) * TS;
-        if ((!m.goal || m.goalT <= 0 || Math.hypot(m.goal[0] - m.x, m.goal[1] - m.y) < 10) && (!own || st.bfs < MON_BFS)) { m.goalT = 2.5 + rnd() * 3; m.goal = null; m.path = null;
-          if (own) { st.bfs++; const dd = Math.hypot(own.x - m.x, own.y - m.y) || 1, k0 = Math.min(1, 40 * TS / dd), gx = m.x + (own.x - m.x) * k0 + (rnd() - 0.5) * 16 * TS, gy = m.y + (own.y - m.y) * k0 + (rnd() - 0.5) * 6 * TS, r = monPath(w, m, wet, gx, gy, zones, G, h);
-            if (r && r.path.length > 2) { m.path = r.path; m.goal = r.path[r.path.length - 1]; m.stk = 0; } else if (own.id === m.own && ++m.stk >= 4) m.out = true; }   /* (toward its player, forty blocks at a time. Shut in where it cannot get any nearer: it goes, out of sight, and another comes for them from somewhere else) */
-          for (let k = 0; k < 10 && !m.goal; k++) { const cx = Math.round(m.x / TS) - 1 + Math.round((rnd() - 0.5) * 16), cy = Math.round(m.y / TS) - 1 + Math.round((rnd() - 0.5) * (wet ? 10 : 6)); if (!monCellFree(w, cx, cy, wet, zones, G, h)) continue; let ok = wet || k > 6; if (!ok) for (let k2 = 2; k2 <= 4; k2++) { const t = tile(w, cx, cy + k2); if (t === 1 || t === 3 || t === 4) ok = true; } if (ok) m.goal = [(cx + 1) * TS, (cy + 1) * TS]; } }
-        if (tx === null) { const q = m.path && m.path.length ? monFollow(w, m, wet, zones, G, h) : m.goal; if (q) { tx = q[0]; ty = q[1]; if (far) sp = wet ? sv : gv; } }   /* (still far from its player: it comes on at its full speed) */
-      }
-      let ax = 0, ay = 0; for (const o of st.m) { if (o === m) continue; const dx = m.x - o.x, dy = m.y - o.y, d = Math.hypot(dx, dy); if (d < 7 * TS && d > 0.1) { const f = (1 - d / (7 * TS)) * gv; ax += dx / d * f; ay += dy / d * f; } }   /* (they keep apart: none of them likes the others near) */
-      if (tx !== null) monSteer(m, tx + (m.s === 2 ? 0 : ax * 0.4), ty + (m.s === 2 ? 0 : ay * 0.4), sp, dt, acc); else { m.vx *= Math.max(0, 1 - dt * 3); m.vy *= Math.max(0, 1 - dt * 3); m.vx += ax * dt; m.vy += ay * dt; }
-      if (Math.abs(m.vx) > 8) m.f = m.vx < 0 ? -1 : 1;
-      monMove(w, m, dt, wet, zones, G, h);
+      m.rest = Math.max(0, m.rest - dt); m.cd = Math.max(0, m.cd - dt); m.spr = Math.max(0, m.spr - dt); m.wcd = Math.max(0, m.wcd - dt); m.dash = Math.max(0, m.dash - dt); m.dcd = Math.max(0, m.dcd - dt);
+      if (m.k === MON_KG) ghostStep(w, st, m, pls, byId, chaserOf, zones, cfg, dt, rnd, gv, gspr);
+      else serpStep(w, st, m, pls, byId, chaserOf, zones, G, cfg, dt, rnd, sv, sl, sdash);
     }
-    st.m = st.m.filter(m => !(m.out && m.a <= 0));
+    st.m = st.m.filter(m => !(m.out && m.a <= 0 && m.s !== 5 && m.s !== 6));
   }
-  /* what a player is told: every monster within reach of their screen, as [id, kind (0 ghost, 1 serpent), x, y, state, how solid (0 to 100), facing].
-     States: 0 prowling, 1 chasing, 2 a ghost's sprint or a serpent's lunge, 3 keeping back, 4 leaving */
-  function monSnap(st, x, y, rx, ry) { const out = []; for (const m of st.m) { if (Math.abs(m.x - x) > rx || Math.abs(m.y - y) > ry) continue; out.push([m.id, m.k, Math.round(m.x), Math.round(m.y), m.s, Math.round(m.a * 100), m.f]); } return out; }
+  function ghostStep(w, st, m, pls, byId, chaserOf, zones, cfg, dt, rnd, gv, gspr) {
+    /* a warp: fading out where it is, frozen; then in, frozen, where it went */
+    if (m.s === 5) { m.a = Math.max(0, m.a - dt / 0.35); if (m.a <= 0) { if (!pls.some(p => !p.dead && Math.hypot(p.x - m.wx, p.y - m.wy) < MON_NEAR)) { m.x = m.wx; m.y = m.wy; } m.s = 6; m.wcd = cfg.gwc * (0.7 + rnd() * 0.6); } return; }   /* (somebody came too near where it was going while it faded: it comes back where it was instead) */
+    if (m.s === 6) { m.a = Math.min(1, m.a + dt / 0.6); if (m.a >= 1) m.s = 0; return; }
+    if (!m.out && m.a < 1) { m.vx = m.vy = 0; return; }   /* (still fading in, out of everybody's sight: it waits there until it is all there) */
+    const canWarp = cfg.gw > 0 && m.wcd <= 0 && !m.out, hb = MON_GH * cfg.gz / 100 * 0.8, W = cfg.gw * TS;
+    /* the light came to it (somebody lit a lamp by it): it is gone, out of the light, at once */
+    const ld = cfg.gl && !m.out ? monLitDepth(w, m.x, m.y) : 0;
+    if (ld > 0 && cfg.gw > 0) {
+      for (let r = 2; r <= Math.min(cfg.gw, 16); r += 2) for (let k = 0; k < 10; k++) { const a = (k / 10 + rnd() * 0.1) * Math.PI * 2, x = m.x + Math.cos(a) * r * TS, y = m.y + Math.sin(a) * r * TS; if (warpOk(w, m, x, y, pls, zones, cfg)) { warpTo(m, x, y); return; } }
+    }
+    /* a circle came to it (a base put down by it): it is gone, out of the circle and the room round it, at once (v309) */
+    if (!m.out && zones.length && monZoneIn(zones, m.x, m.y) > 0) {
+      let z = null, zd = -1e9; for (const q of zones) { if (q.gone || !(q.r > 0)) continue; const e = q.r + MON_KEEP - Math.hypot(m.x - q.cx, m.y - q.cy); if (e > zd) { zd = e; z = q; } }
+      const a0 = Math.atan2(m.y - z.cy, m.x - z.cx);
+      if (cfg.gw > 0) for (let r = 2; r <= 10; r += 2) for (let k = 0; k < 12; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35, D = z.r + MON_KEEP + r * TS, x = z.cx + Math.cos(a) * D, y = z.cy + Math.sin(a) * D; if (warpOk(w, m, x, y, pls, zones, cfg, { reach: 99 })) { warpTo(m, x, y); return; } }
+      m.s = 0; m.path = null; m.wait = 0; monSteer(m, m.x + Math.cos(a0) * 4 * TS, m.y + Math.sin(a0) * 4 * TS, gv, dt, 1800); ghostMove(w, m, dt, zones, cfg); return;   /* (no warp: it floats straight out) */
+    }
+    /* caught in the light with no warp (warps off, or nowhere to go): it floats out by the way the light is weakest */
+    if (ld > 0) { let bx = 0, by = 0, bd = 1e9; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, x = m.x + Math.cos(a) * 2 * TS, y = m.y + Math.sin(a) * 2 * TS, d = monLitDepth(w, x, y); if (d < bd) { bd = d; bx = x; by = y; } } m.s = 0; m.path = null; m.wait = 0; monSteer(m, bx, by, gv, dt, 1800); ghostMove(w, m, dt, zones, cfg); return; }
+    let tx = null, ty = null, sp = gv * 0.5, acc = 700; const pid = chaserOf.get(m.id), tgt = pid !== undefined ? byId.get(pid) : null;
+    const pick = (cands, o) => { for (const q of cands) if (warpOk(w, m, q[0], q[1], pls, zones, cfg, o)) return q; return null; };
+    const toward = (p, d0, d1, spread, n) => { const out = [], dx = m.x - p.x, dy = m.y - p.y, a0 = Math.atan2(dy, dx); for (let k = 0; k < n; k++) { const a = a0 + (rnd() - 0.5) * spread, d = (d0 + rnd() * (d1 - d0)) * TS; out.push([p.x + Math.cos(a) * d, p.y + Math.sin(a) * d]); } return out; };
+    const pathTo = (gx, gy, every) => { m.pathT -= dt; const far = m.goal && Math.hypot(m.goal[0] - gx, m.goal[1] - gy) > 3 * TS; if ((m.pathT <= 0 || !m.path || !m.path.length || far) && st.bfs < MON_BFS) { st.bfs++; m.pathT = every; const r = ghostPath(w, m, gx, gy, zones, cfg); m.path = r ? r.path : null; m.goal = r ? r.end : null; m.pok = r ? r.ok : false; } const q = ghostFollow(w, m, zones, cfg); return q || m.goal; };
+    if (m.out) {   /* leaving: away from the nearest player, out of sight */
+      m.s = 4; m.path = null; let np = null, nd = 1e18; for (const p of pls) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < nd) { nd = d; np = p; } }
+      if (np) { tx = m.x + (m.x - np.x) / (nd || 1) * 4 * TS; ty = m.y + (m.y - np.y) / (nd || 1) * 2 * TS; sp = gv; }
+    } else if (tgt) {
+      const d = Math.hypot(tgt.x - m.x, tgt.y - m.y), sees = d < 16 * TS && monSees(w, m.x, m.y, tgt.x, tgt.y), spd = Math.hypot(tgt.vx, tgt.vy), away = spd > 150 && ((tgt.x - m.x) * tgt.vx + (tgt.y - m.y) * tgt.vy) > 0;
+      if (away && m.wcd > 0) m.wcd = Math.max(0, m.wcd - dt);   /* (running from it: it is ready to warp again twice as soon) */
+      if (canWarp && away && d > 7 * TS) {   /* running from it: it is there in front of you (light or not where you are, never in light where it comes) */
+        const vx = tgt.vx / (spd || 1), vy = tgt.vy / (spd || 1), c = []; for (let k = 0; k < 14; k++) { const f = (10 + rnd() * 5) * TS, s2 = (rnd() - 0.5) * 4 * TS; c.push([tgt.x + vx * f - vy * s2, tgt.y + vy * f + vx * s2]); }
+        let q = pick(c, { air: true, reach: 2.2 }) || pick(c, { reach: 2.2 }); if (!q && d > W * 0.6) { const L = Math.min(W, d - 8 * TS); if (L > 3 * TS) q = pick([[m.x + (tgt.x - m.x) / d * L, m.y + (tgt.y - m.y) / d * L]]); }
+        if (q) { warpTo(m, q[0], q[1]); return; } }
+      if (tgt.lit) {   /* in the light: it waits right outside it, as near as it can get, watching; now and then it is somewhere else round it. Out of patience, it goes */
+        m.s = 7; m.wait += dt; m.spr = 0; const lw = (st.lw.get(tgt.id) || 0) + dt; st.lw.set(tgt.id, lw); const q = pathTo(tgt.x, tgt.y, 1.2); if (q) { tx = q[0]; ty = q[1]; sp = gv * 0.7; }
+        if (canWarp && m.wait > 6 && rnd() < dt / 7) { const c = toward(tgt, 4, 9, Math.PI * 2, 24).sort((a, b) => monLitDepth(w, b[0], b[1]) - monLitDepth(w, a[0], a[1])); const q2 = pick(c, { air: true }); if (q2) { warpTo(m, q2[0], q2[1]); return; } }
+        if (lw > cfg.gp) { for (const o of st.m) if (o.k === MON_KG && (o.tgt === tgt.id || o.want === tgt)) { o.no.set(tgt.id, st.t + 30); o.tgt = undefined; o.wait = 0; } st.chase.delete(MON_KG + ':' + tgt.id); st.lw.delete(tgt.id); }   /* (out of patience, all of them: they leave you be for a while) */
+      } else {
+        m.wait = 0; st.lw.delete(tgt.id);
+        if (canWarp && d > 22 * TS && !monInView(pls, m.x, m.y)) {   /* far, and nobody sees it: nearer, where they cannot see it */
+          const q = pick(toward(tgt, 10, 16, 2.2, 16), { hide: true, p: tgt }) || pick(toward(tgt, 12, 18, 2.2, 10), { unseen: true }); if (q) { warpTo(m, q[0], q[1]); return; } }
+        if (sees && m.spr <= 0 && m.cd <= 0 && d < 10 * TS) { m.spr = 1.4; m.cd = 4; }
+        m.s = m.spr > 0 ? 2 : 1; sp = m.spr > 0 ? gspr : gv; acc = m.spr > 0 ? 1800 : 900;
+        if (sees && d < 4 * TS) { tx = tgt.x; ty = tgt.y; } else { const q = pathTo(tgt.x, tgt.y, 0.5); if (q) { tx = q[0]; ty = q[1]; } else if (sees) { tx = tgt.x; ty = tgt.y; } }
+      }
+    } else if (m.want) {   /* another has this player: it lurks round them, nine to fourteen blocks off, where it is hard to see; seen a while, it is somewhere else */
+      const p = m.want, d = Math.hypot(p.x - m.x, p.y - m.y), seen = d < 18 * TS && monSees(w, m.x, m.y, p.x, p.y); m.s = 3; m.wait = 0; m.seenT = seen ? m.seenT + dt : Math.max(0, m.seenT - dt);
+      const spd = Math.hypot(p.vx, p.vy), away = spd > 180 && ((p.x - m.x) * p.vx + (p.y - m.y) * p.vy) > 0;
+      if (canWarp && !p.lit && away && d > 8 * TS && rnd() < 0.5) { const vx = p.vx / (spd || 1), vy = p.vy / (spd || 1), c = []; for (let k = 0; k < 10; k++) { const f = (11 + rnd() * 5) * TS, s2 = (rnd() - 0.5) * 8 * TS; c.push([p.x + vx * f - vy * s2, p.y + vy * f + vx * s2]); } const q = pick(c, { air: true, reach: 1.6 }); if (q) { warpTo(m, q[0], q[1]); return; } }   /* (one of them cuts you off) */
+      if (canWarp && (m.seenT > 1.5 || d > 26 * TS)) { const q = pick(toward(p, 9, 14, Math.PI * 2, 18), { hide: true, p }) || pick(toward(p, 10, 15, Math.PI * 2, 10)); if (q) { warpTo(m, q[0], q[1]); return; } }
+      m.ang += dt * 0.25; const gx = p.x + Math.cos(m.ang) * 11 * TS, gy = p.y + Math.sin(m.ang) * 6 * TS, q = pathTo(gx, gy, 1); if (q) { tx = q[0]; ty = q[1]; sp = d > 16 * TS ? gv : gv * 0.6; }
+    } else {   /* prowling: toward where somebody is, a stretch at a time (warping when far and unseen); with nobody about, a few blocks this way or that */
+      m.s = 0; m.wait = 0; let np = null, nd = 1e18; for (const p of pls) { if (p.dead || m.no.has(p.id)) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < nd) { nd = d; np = p; } }
+      if (np && np.safe && nd < 25 * TS) { tx = m.x + (m.x - np.x) / (nd || 1) * 3 * TS; ty = m.y + (m.y - np.y) / (nd || 1) * TS; m.path = null; }   /* (by the start, a finish or a base: it keeps well off, never waiting for them to come out) */
+      else if (np) {
+        if (canWarp && nd > 40 * TS && !monInView(pls, m.x, m.y)) { const L = Math.min(W, nd - 30 * TS), c = []; for (let k = 0; k < 10; k++) { const a = Math.atan2(np.y - m.y, np.x - m.x) + (rnd() - 0.5) * 0.9; c.push([m.x + Math.cos(a) * L, m.y + Math.sin(a) * L]); } const q = pick(c, { unseen: true }); if (q) { warpTo(m, q[0], q[1]); return; } }
+        m.goalT -= dt; if (!m.goal || m.goalT <= 0 || Math.hypot(m.goal[0] - m.x, m.goal[1] - m.y) < 20) { m.goalT = 3 + rnd() * 3; const k0 = Math.min(1, 30 * TS / (nd || 1)); m.pg = [m.x + (np.x - m.x) * k0 + (rnd() - 0.5) * 16 * TS, m.y + (np.y - m.y) * k0 + (rnd() - 0.5) * 8 * TS]; m.path = null; }
+        const q = m.pg ? pathTo(m.pg[0], m.pg[1], 3) : null; if (q) { tx = q[0]; ty = q[1]; sp = nd > cfg.gr * TS ? gv : gv * 0.6; }
+      }
+    }
+    let ax = 0, ay = 0; for (const o of st.m) { if (o === m || o.k !== MON_KG) continue; const dx = m.x - o.x, dy = m.y - o.y, d = Math.hypot(dx, dy); if (d < 5 * TS && d > 0.1) { const f = (1 - d / (5 * TS)) * gv; ax += dx / d * f; ay += dy / d * f; } }   /* (they keep apart) */
+    if (tx !== null) monSteer(m, tx + (m.s === 2 ? 0 : ax * 0.4), ty + (m.s === 2 ? 0 : ay * 0.4), sp, dt, acc); else { m.vx *= Math.max(0, 1 - dt * 3); m.vy *= Math.max(0, 1 - dt * 3); m.vx += ax * dt; m.vy += ay * dt; }
+    if (Math.abs(m.vx) > 8) m.f = m.vx < 0 ? -1 : 1; else if (tgt) m.f = tgt.x < m.x ? -1 : 1;
+    ghostMove(w, m, dt, zones, cfg);
+  }
+  function serpStep(w, st, m, pls, byId, chaserOf, zones, G, cfg, dt, rnd, sv, sl, sdash) {
+    const h = MON_SH; m.in = 0;
+    if (tile(w, Math.floor(m.x / TS), Math.floor(m.y / TS)) !== 5) { m.out = true; m.a = 0; return; }   /* (its water filled in or drained by somebody's building: it is gone) */
+    if (!m.out && m.a < 1) { m.vx = m.vy = 0; return; }   /* (still fading in, out of everybody's sight: it waits there until it is all there) */
+    { let zi = null, zd = 1e18; for (const z of zones) { if (z.gone || !(z.r > 0)) continue; const d = Math.hypot(m.x - z.cx, m.y - z.cy); if (d < z.r + h + MON_KEEP && d - z.r < zd) { zd = d - z.r; zi = z; } }
+      if (zi) { const d = Math.hypot(m.x - zi.cx, m.y - zi.cy) || 1; m.path = null; monSteer(m, m.x + (m.x - zi.cx) / d * 3 * TS, m.y + (m.y - zi.cy) / d * 3 * TS, sv, dt, 2000); monMove(w, m, dt, true, [], G, h); return; } }   /* (inside where they keep away from (somebody put a base down by it): it goes straight out) */
+    let tx = null, ty = null, sp = sv * 0.45, acc = 1400; const pid = chaserOf.get(m.id), tgt = pid !== undefined ? byId.get(pid) : null;
+    const pathTo = (gx, gy, every, tag) => { m.pathT -= dt; if ((m.pathT <= 0 || !m.path || !m.path.length || m.ptag !== tag) && st.bfs < MON_BFS) { st.bfs++; m.pathT = every; m.ptag = tag; const r = monPath(w, m, true, gx, gy, zones, G, h); m.path = r ? r.path : null; m.pok = r ? r.ok : false; m.pend = r ? r.end : null; } return monFollow(w, m, true, zones, G, h); };   /* (tag: what the way is to; a way to somewhere else is looked for again) */
+    if (m.out) {
+      m.s = 4; m.path = null; let np = null, nd = 1e18; for (const p of pls) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < nd) { nd = d; np = p; } }
+      if (np) { tx = m.x + (m.x - np.x) / (nd || 1) * 4 * TS; ty = m.y + (m.y - np.y) / (nd || 1) * 2 * TS; sp = sv; }
+    } else if (tgt) {
+      const d = Math.hypot(tgt.x - m.x, tgt.y - m.y), los = d < 16 * TS && monLos(w, m.x, m.y, tgt.x, tgt.y, true);
+      m.rchk = (m.rchk || 0) - dt; let q0 = null, reach = false;
+      if (m.bait <= 0 && (m.s < 8 || m.rchk <= 0)) { q0 = pathTo(tgt.x, tgt.y, 0.4, 't'); reach = tgt.wet && m.pok && m.ptag === 't'; if (!reach) m.rchk = 1; }   /* (hunting: the way to them all the time; waiting: looked at again every second) */
+      if (reach || (los && d < cfg.sb * TS)) {   /* in the water with it: it hunts, dashing when far, lunging when near */
+        m.pat = 0; m.bait = 0; st.sw.delete(tgt.id);
+        if (m.spr <= 0 && m.cd <= 0 && d < cfg.sb * TS && los) { m.spr = 0.45; m.cd = 1.4; }
+        if (m.spr <= 0 && m.dash <= 0 && m.dcd <= 0 && d > 12 * TS) { m.dash = 1.1; m.dcd = 4; }
+        m.s = m.spr > 0 ? 2 : 1; sp = m.spr > 0 ? sl : m.dash > 0 ? sdash : sv; acc = m.spr > 0 ? 9000 : 2400;
+        const q = los && d < 3 * TS ? [tgt.x, tgt.y] : q0; if (q) { tx = q[0]; ty = q[1]; } else if (los) { tx = tgt.x; ty = tgt.y; }
+      } else {   /* out of its reach (on the shore, or behind a wall): it waits about as near as it can get, swims off now and then as if gone, and comes back */
+        m.s = 8; m.pat += dt; m.baitT -= dt; if (m.pend && m.ptag === 't') m.lp = m.pend; const sw = (st.sw.get(tgt.id) || 0) + dt; st.sw.set(tgt.id, sw);
+        if (m.bait > 0) { m.bait -= dt; m.s = 9; if (!m.bg) { const a = rnd() * Math.PI * 2; m.bg = [m.x + Math.cos(a) * 14 * TS, m.y + Math.abs(Math.sin(a)) * 6 * TS]; m.path = null; } const q = pathTo(m.bg[0], m.bg[1], 1.5, 'b'); if (q) { tx = q[0]; ty = q[1]; sp = sv * 0.8; } if (m.bait <= 0) { m.bg = null; m.path = null; } }
+        else if (m.baitT <= 0) { m.bait = 3 + rnd() * 3; m.baitT = 10 + rnd() * 8; }
+        else if (m.lp) { const gx = m.lp[0] + Math.sin(st.t * 0.6 + m.id) * 6 * TS, gy = m.lp[1] + 2 * TS + Math.cos(st.t * 0.9 + m.id) * TS, q = pathTo(gx, gy, 1, 'l'); if (q) { tx = q[0]; ty = q[1]; sp = sv * 0.55; } }
+        if (m.lp && Math.hypot(m.lp[0] - tgt.x, m.lp[1] - tgt.y) > 14 * TS && m.pat > 6) { m.no.set(tgt.id, st.t + 30); m.tgt = undefined; st.chase.delete(MON_KS + ':' + tgt.id); m.pat = 0; }   /* (nowhere near them in its water: not one to wait for) */
+        if (sw > cfg.sp) { for (const o of st.m) if (o.k === MON_KS && (o.tgt === tgt.id || o.want === tgt)) { o.no.set(tgt.id, st.t + 60); o.tgt = undefined; o.pat = 0; o.bait = 0; } st.chase.delete(MON_KS + ':' + tgt.id); st.sw.delete(tgt.id); }   /* (their patience ran out: they leave you be for a minute) */
+      }
+    } else if (m.want) {   /* another has this player: it keeps back, near, eight blocks or more */
+      m.s = 3; const p = m.want, d = Math.hypot(p.x - m.x, p.y - m.y); m.path = null; if (d < 8 * TS) { tx = m.x + (m.x - p.x) / (d || 1) * 3 * TS; ty = m.y + (m.y - p.y) / (d || 1) * 3 * TS; sp = sv * 0.6; }
+    } else {   /* prowling its water: toward where somebody near the water is, a stretch at a time; with nobody, a few blocks this way or that */
+      m.s = 0; let own = null, bd = 1e18; for (const p of pls) { if (p.dead || m.no.has(p.id) || !p.nw) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; own = p; } }
+      if (own && own.safe && bd < 25 * TS) { tx = m.x + (m.x - own.x) / (bd || 1) * 3 * TS; ty = m.y + (m.y - own.y) / (bd || 1) * TS; m.path = null; }
+      else { m.goalT -= dt;
+        if ((!m.goal || m.goalT <= 0 || Math.hypot(m.goal[0] - m.x, m.goal[1] - m.y) < 10) && st.bfs < MON_BFS) { m.goalT = 2.5 + rnd() * 3; m.goal = null; m.path = null;
+          if (own) { st.bfs++; const dd = bd || 1, k0 = Math.min(1, 40 * TS / dd), gx = m.x + (own.x - m.x) * k0 + (rnd() - 0.5) * 16 * TS, gy = m.y + (own.y - m.y) * k0 + (rnd() - 0.5) * 6 * TS, r = monPath(w, m, true, gx, gy, zones, G, h); if (r && r.path.length > 2) { m.path = r.path; m.goal = r.path[r.path.length - 1]; } }
+          for (let k = 0; k < 10 && !m.goal; k++) { const cx = Math.round(m.x / TS) - 1 + Math.round((rnd() - 0.5) * 16), cy = Math.round(m.y / TS) - 1 + Math.round((rnd() - 0.5) * 10); if (monCellFree(w, cx, cy, true, zones, G, h)) m.goal = [(cx + 1) * TS, (cy + 1) * TS]; } }
+        const q = m.path && m.path.length ? monFollow(w, m, true, zones, G, h) : m.goal; if (q) { tx = q[0]; ty = q[1]; if (own && bd > cfg.sr * TS) sp = sv; } }
+    }
+    let ax = 0, ay = 0; for (const o of st.m) { if (o === m || o.k !== MON_KS) continue; const dx = m.x - o.x, dy = m.y - o.y, d = Math.hypot(dx, dy); if (d < 7 * TS && d > 0.1) { const f = (1 - d / (7 * TS)) * sv * 0.4; ax += dx / d * f; ay += dy / d * f; } }   /* (they keep apart) */
+    if (tx !== null) monSteer(m, tx + (m.s === 2 ? 0 : ax * 0.4), ty + (m.s === 2 ? 0 : ay * 0.4), sp, dt, acc); else { m.vx *= Math.max(0, 1 - dt * 3); m.vy *= Math.max(0, 1 - dt * 3); m.vx += ax * dt; m.vy += ay * dt; }
+    if (Math.abs(m.vx) > 8) m.f = m.vx < 0 ? -1 : 1;
+    monMove(w, m, dt, true, zones, G, h);
+  }
+  /* what a player is told: every monster within reach of their screen, as [id, kind (0 ghost, 1 serpent), x, y, state, how solid (0 to 100), facing, inside
+     something (1: a ghost inside the ground)]. States: 0 prowling, 1 chasing, 2 a ghost's rush or a serpent's lunge, 3 keeping back (a ghost lurking), 4 leaving,
+     5 a ghost warping out, 6 warping in, 7 a ghost waiting by the light, 8 a serpent waiting near somebody it cannot reach, 9 a serpent swimming off as if gone */
+  function monSnap(st, x, y, rx, ry) { const out = []; for (const m of st.m) { if (Math.abs(m.x - x) > rx || Math.abs(m.y - y) > ry) continue; out.push([m.id, m.k, Math.round(m.x), Math.round(m.y), m.s, Math.round(m.a * 100), m.f, m.in ? 1 : 0]); } return out; }
   function monGrab(st, id) { const m = st.m.find(q => q.id === id); if (m && m.k === MON_KS) { m.cd = 3; m.spr = 0; m.rest = 3; m.path = null; } }   /* (a serpent got somebody: it rests a moment) */
-  const api = { monSafe, monSeen, monCfg, monNight, monSea, monSeaNear, monNew, monStep, monSnap, monGrab, MON_KILL_G, MON_KILL_S, MON_WHEN, MON_GH, MON_SH, MON_KG, MON_KS, MON_SEE_X, MON_SEE_Y, MON_MAX, DC, dcOk, dcHang, dcFire, dcBig, DC_MAX, dcStand, dcFit, dcFam, dcNeed, dcRoomOk, dcThere, DC_TREE_H, DC_KELP_H, DC_GIANT_MIN, dcInGame, addDeco, delDeco, dcGroundGone, builtRecOf, znOf, znSet, zmap, baseR, _burn: burnZone, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 308, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvThings, elvBtnHeld, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
+  const api = { monSafe, monSeen, monCfg, monNight, monSea, monSeaNear, monNew, monStep, monSnap, monGrab, MON_KILL_G, MON_KILL_S, MON_WHEN, MON_GH, MON_SH, MON_KG, MON_KS, MON_SEE_X, MON_SEE_Y, MON_MAX, MON_NEAR, MON_VIEW_X, MON_VIEW_Y, MON_KEEP, LIT_K, monAdd, monLitAt, monLitDepth, monLights, lampCell, g0Of, homesCell, homesRaw, thGrid, ghostPath, monInView, monSees, DC, dcOk, dcHang, dcFire, dcBig, DC_MAX, dcStand, dcFit, dcFam, dcNeed, dcRoomOk, dcThere, DC_TREE_H, DC_KELP_H, DC_GIANT_MIN, dcInGame, addDeco, delDeco, dcGroundGone, builtRecOf, znOf, znSet, zmap, baseR, _burn: burnZone, dayOf, dayHour, hourPhase, splitOf, splitPhase, dayPhaseOf, SPLIT_REAL, limOf, mapLenOf, icName, ACH_DO, POW_IDS, NEVER_MS, DEN_DEF, DEN_LIM, denOf, denPlain, powSecs, holMyOf, holAll, HOL_MY_MAX, spotUp, spotInfo, spotT, spotThere, patchOf, PATCH_W: PW, PATCH_H: PH, DIG_C, DIG_G, inGames, ownOn, ownPow, backMs, digKind, jackHow, POW_MIX, pmOf, pmObj, powKinds, powPick, jkOf, jackWorth, KINDS_MAX, ITEM_KIND, DEF_OFF, itemOff, kindOff, HOLS, HOL_DEF, holDay, holSet, holWindow, holNow, dayNo, CHUTE_T, CHUTE_FALL, nameClean, digPiece, gateRec, elvBox, ROPE_MAX, VERSION: 309, elvBusy, elvCarry, ELV_MAX, ELV_V, ELV_A, elvTripT, elvRide, elvOk, addElv, elvAt, elvBody, elvQ, elvLow, elvPress, elvThings, elvBtnHeld, elvSet, elvRun, elvBtnAt, elvTile, elvArea, objSpring, elvSides, elvBtnOk, elvBtnEnd, elvBtnsOf, ELV_W, ELV_TH, ELV_WAIT, ELV_RUN, jackFountain, JF_G, JF_HOVER, mgSig, MGF_G, MGF_HOVER, mgBoardR, MG_NEED, mgLockOf, MG_LOCK, MGB_H, gameAt, inGame, tgtAt, shieldAt, MG, gamesOf, mgNew, mgStep, mgSnap, mgHome, MGK, MGSZ, mgRect, liveGames, setGames, mgFits, mgWhy, mgNearest, mgParts, mgObjs, shieldAt, mgSolidOn, recInGames, mgKey, springKick, setPad, wakeAround, restAll, SUPER_BOUNCE, gateH, gateBtn, gateOkH, addBuiltGate, _sup: (w, d) => hasSupport(w, d, (x0, y0, x1, y1) => w.dyn.filter(o => !(o.burn > 0) && o.x + 80 > x0 && o.x - 80 < x1 && o.y + 80 > y0 && o.y - 80 < y1)), OOB, POFF, BOOK_K, bkey, bookAdd, bookDel, bookReader, bookClean, piiCheck, PII_WHY, nameReserved, addPwr, baseGround, baseClear, burnZone, addBase, baseOk, BASE_R, btnPop, doorShut, miscClash, addCancel, zoneP, zoneT, portalSpotOk, coordDel, delCancel, normBuild, buildHash, gadgetTile, botMake, botSpawn, botStep, botName, botLook, botSocial, askKind, botCtx, BTN_T, outOfBall, ballOff, inSolidAt: (w, x, y, e) => boxHits(w, x, y, e - 1, e - 1), restsOn, maxPen, seeOut, addRope, ropeOk, ropeAt, ropeBody, ropeQ, nearZone, noBuild, plankCross, applyDel, PLAYER_WT, liftOut, bodyOverlaps, addPortal, padAt, addPad, PAD_V, TS, R, GRAV, propDims, addProp, spotFree, tile, MAXV, BOOST_T, BOOST_V, makeWorld, newBody, step, stepDyn, stepSwitches, setDoorTiles, killYAt, collideDyn, seeBody, hash32, doorBlocked, FALL_WARN, FALL_DIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BallPhysics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
