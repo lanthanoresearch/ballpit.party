@@ -71,7 +71,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 314;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 315;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1056,6 +1056,18 @@ function srvMisc(w, q) {
   else if (k === 'dc') P.addDeco(w, q);   /* (v305: a decoration: only to look at, kept so the world knows it is there) */
 }
 function srvGate(w, q) { P.addBuiltGate(w, q); }   // (a gate and its plate, or its red button)
+/* (v315) the point that pushes things for a player (p.qx, p.qy) is held back by a crate, ball or spring that the player's own screen is already past: they jumped
+   over it there, or rolled by it. Over a slow connection it then pushed that thing along behind them all the way, and out in front of them once they stopped.
+   Now, when their device says it is pushing nothing (p.press, sent with every position) and where they really are is clear of every crate, ball and spring,
+   the point goes straight there, through what held it. Pushing something for real (the device says so) works as it always has */
+const THRU_GAP = 24;   // (px: further behind than this. Two pictures of the same thing on a slow connection differ by less while somebody really pushes it)
+function pushThru(w, q) {   // (looked at before the point touches anything this step, so it never gives the thing even one shove first)
+  const p = q.p; if (!p || p.press || p.dead || !Number.isFinite(q.tx)) return;
+  const gx = q.tx - q.x, gy = q.ty - q.y; if (gx * gx + gy * gy < THRU_GAP * THRU_GAP) return;
+  if (P.ballPen(w, q.x, q.y, P.R + 1.5) <= 0) return;   // (at something, or held back by it: not just following along behind)
+  if (P.ballPen(w, q.tx, q.ty, P.R - 2.5) > 0 || P.inSolidAt(w, q.tx, q.ty, P.R - 2)) return;   // (where they are is clear: a pixel or two of difference between the two pictures is no reason to stay)
+  q.x = q.tx; q.y = q.ty; p.thruN = (p.thruN | 0) + 1;
+}
 // where the finish is this round: each public map has up to 4 spots and a new one is drawn every round; a private world uses the one its host chose
 const mapMemo = new Map();   // maps made here and kept: making one is the single most expensive thing the server does, so the public map (and a few private ones) are made once and kept
 const PUB_SEED = TEST_HOOKS && /^\d+$/.test(process.env.PUB_SEED || '') ? maps.seedClamp(+process.env.PUB_SEED) : -1;   // (tests only: every public round on this seed)
@@ -1371,9 +1383,9 @@ function simTick() {
             const lx = Math.max(2.5, Math.abs(p.vx) * SIMDT * 1.3), ly = Math.max(5, Math.abs(p.vy) * SIMDT * 2);   // (the point never runs ahead faster than the player really moves, so nothing is shoved faster than you push it)
             p.qx += Math.max(-lx, Math.min(lx, tx - p.qx)); p.qy += Math.max(-ly, Math.min(ly, ty - p.qy));
           }
-          list.push({ x: p.qx, y: p.qy, vx: p.vx, vy: p.vy, ground: g, id: p.id, p });
+          list.push({ x: p.qx, y: p.qy, vx: p.vx, vy: p.vy, ground: g, id: p.id, p, tx, ty });
         }
-        for (const q of list) { const c = { x: q.x, y: q.y, vx: q.vx, vy: q.vy, ground: q.ground, kin: true, dt: SIMDT, own: q.id }; P.collideDyn(c, w); P.seeBody(c, w, P.PLAYER_WT); P.ropeBody(c, w, P.PLAYER_WT / 60); if (q.p) { q.p.qx = c.x; q.p.qy = c.y; } }   // (kin: a player is where they say they are; only the things they touch are moved)
+        for (const q of list) { pushThru(w, q); const c = { x: q.x, y: q.y, vx: q.vx, vy: q.vy, ground: q.ground, kin: true, dt: SIMDT, own: q.id }; P.collideDyn(c, w); P.seeBody(c, w, P.PLAYER_WT); P.ropeBody(c, w, P.PLAYER_WT / 60); if (q.p) { q.p.qx = c.x; q.p.qy = c.y; } }   // (kin: a player is where they say they are; only the things they touch are moved)
         if (k === n - 1) {   // (the buttons and plates are looked at once per update, along the way each player came since the last look: rolling fast right over one still presses it, even on a busy server)
           for (const q of list) if (q.p.swX !== undefined && q.p.swR === room && !q.p.dead) { q.sx = q.p.swX; q.sy = q.p.swY; }
           P.stepSwitches(w, room.bots && room.bots.length ? list.concat(room.bots.filter(bt => !(bt.dead > 0)).map(bt => bt.b)) : list, SIMDT * n);
