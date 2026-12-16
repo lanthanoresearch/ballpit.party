@@ -71,7 +71,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 313;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 314;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -951,7 +951,7 @@ const server = http.createServer(ubWeb((req, res) => {
   }
   if (url === '/version') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
-    return res.end(JSON.stringify({ build: BUILD, home: HOME_URL, v: GAME_V }));
+    return res.end(JSON.stringify({ build: BUILD, home: HOME_URL, v: GAME_V, cp: P.COMPAT }));
   }
   const f = FILES[url];
   if (!f) { res.writeHead(404); return res.end('Not found'); }
@@ -1909,6 +1909,7 @@ function admMsg(p, m, ip) {
     const st = admCheck(m.key, ip); if (st === 'ok') { if (!p.role) p.showDev = false; p.keyOk = true; console.log('dev tools: an owner signed in from', ip); }
     setRole(p); const r = roleMsg(p); r.try = 1; r.kst = st; send(p, r); return;
   }
+  if (m.t === 'admupd') { if (p.role === 'owner') srvUpdate(p); return; }   /* (v314) Game version, Update the server (the key holder only) */
   if (m.t === 'admoff') { p.keyOk = false; setRole(p); send(p, roleMsg(p)); return; }   // (an owner forgot the key on that device: they are a dev if they are on the team, or nobody)
   if (m.t === 'admleave') { if (p.role === 'dev' && p.pub && mods.devs[p.pub]) { delete mods.devs[p.pub]; modsChanged(); saveMods(false); } setRole(p); send(p, roleMsg(p)); staffTell({ t: 'admchg' }); return; }   // (a dev leaves the team)
   if (m.t === 'admshow') {   // show the Dev badge to other players, or hide it (only ever shown while they really are an owner or a dev)
@@ -2161,6 +2162,7 @@ wss.on('connection', (ws, req) => {
       if (p.pub) { lastIp.delete(p.pub); lastIp.set(p.pub, ip); if (lastIp.size > 20000) lastIp.delete(lastIp.keys().next().value); }
       if (!p.admin) {
         const ban = banOf(p.pub, ip); if (ban) { barOut(p, 'ban', ban.until); return; }   // banned: told until when, and not let in
+        if (Number.isFinite(m.cp) && m.cp !== P.COMPAT) { send(p, { t: 'barred', why: 'ver', v: GAME_V, cp: P.COMPAT }); setTimeout(() => { try { p.ws.close(4003, 'ver'); } catch (e) {} }, 300); return; }   /* (v314) a game this server cannot play with (P.COMPAT differs: physics or messages changed): kept out until both are the same version. Owners and devs go in anyway. A page from before v314 says nothing: if this server is newer, it updates itself on the welcome */
         if (mods.lock || maintOn()) { barOut(p, 'closed', !mods.lock && maintOn() ? mods.maint.b : 0); return; }   // the game is closed to everyone for now
       }
       let fr = null, room = null, priv = null;
@@ -2205,7 +2207,7 @@ wss.on('connection', (ws, req) => {
         if (online > peak) { peak = online; peakDirty = true; }
         if (online > usage.pkPl) { usage.pkPl = online; usage.pkPlAt = Date.now(); }
         send(p, {
-          t: 'welcome', v: GAME_V, gf: !room.priv && p.pub && room.gf && room.gf.get(p.pub) || [], elv: room.world && room.world.elv ? room.world.elv.filter(e => e.s0 && !e.gone).map(e => [e.uid, ...P.elvRun(e)]) : [], taken: takenList(room), jdr: jdrSnap(room, Date.now()), jks: jackSeedOf(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
+          t: 'welcome', v: GAME_V, cp: P.COMPAT, gf: !room.priv && p.pub && room.gf && room.gf.get(p.pub) || [], elv: room.world && room.world.elv ? room.world.elv.filter(e => e.s0 && !e.gone).map(e => [e.uid, ...P.elvRun(e)]) : [], taken: takenList(room), jdr: jdrSnap(room, Date.now()), jks: jackSeedOf(room), id: p.id, room: room.id, mine: myFin && !room.priv ? myFin : 0, n: room.players.size, max: MAX_PLAYERS, full: fr.full, fresh: roomFresh(room) ? 1 : 0,
           name: p.name, code: p.pub ? codeFor(p.pub) : '', nameLeft, slot: rslot(room), sd: seedOfSlot(rslot(room)), fk: room.fk | 0, gk: room.gk | 0, next: room.priv ? Date.now() + 3e11 : nextAt(curSlot), now: Date.now(), online, peak, mg: room.world && room.mg ? P.mgSnap(room.mg, Date.now()) : undefined,
           build: room.priv ? undefined : bstate(room), priv: room.priv ? { back: room.priv.owner === p.id && room.priv.back ? 1 : 0, host: room.priv.owner === p.id ? 1 : 0, idx: room.priv.idx, props: room.priv.props, cps: room.priv.cps, gates: room.priv.gates, misc: room.priv.misc, dels: room.priv.dels, oc: room.priv.oc || undefined, ow: owBook(room.priv), hostName: (byPub.get(room.priv.hostPub) || {}).name || '', hostPub: room.priv.hostPub, nc: room.noCheats ? 1 : 0, ul: room.unl ? 1 : 0, mb: room.mgb ? 1 : 0, mk: room.mk | 0, sh: room.sh === false ? 0 : 1, mo: room.priv && room.mo !== null && room.mo !== undefined ? room.mo : undefined, dy: room.dy || undefined, jk: room.jk, jks: room.jks >>> 0, pur: (room.pp && p.pub && room.pp.get(p.pub)) || undefined /* (v272: what this player had when the map was saved) */ } : undefined,
           players: [...room.players.values()].filter(o => o !== p).map(o => ({ id: o.id, pub: o.pub, ot: o.otag || 0, code: o.pub ? codeFor(o.pub) : '', name: o.name, color: o.color, color2: o.color2, pat: o.pat, dv: dvOf(o), crown: o.fin === rslot(room) ? Math.max(1, room.finishers.indexOf(o.id) + 1) : 0 }))   // (crown: what place they finished in)
@@ -2215,7 +2217,7 @@ wss.on('connection', (ws, req) => {
         if (room.botTl && room.botTl.size) for (const q of room.botTl.values()) send(p, { t: 'pobj', g: q, bot: 1, bulk: 1 });
         broadcast(room, { t: 'join', id: p.id, pub: p.pub, ot: p.otag || 0, code: p.pub ? codeFor(p.pub) : '', name: p.name, color: p.color, color2: p.color2, pat: p.pat, dv: dvOf(p), n: room.players.size, crown: myFin && !room.priv ? myFin : 0 }, p);
       } else {
-        send(p, { t: 'welcome', lobby: 1, v: GAME_V, id: p.id, name: p.name, code: p.pub ? codeFor(p.pub) : '', nameLeft, slot: curSlot, next: nextAt(curSlot), now: Date.now(), online, peak });
+        send(p, { t: 'welcome', lobby: 1, v: GAME_V, cp: P.COMPAT, id: p.id, name: p.name, code: p.pub ? codeFor(p.pub) : '', nameLeft, slot: curSlot, next: nextAt(curSlot), now: Date.now(), online, peak });
       }
       send(p, pubSetMsg());   /* (v274: the public game's settings, to every device) */
       if (p.admTell || p.admSt) { const r = roleMsg(p); if (p.admSt) r.kst = p.admSt; send(p, r); p.admTell = false; p.admSt = ''; }   // (owner, dev or nobody, and whether the key this device keeps still works)
@@ -3089,6 +3091,38 @@ setInterval(() => {
 
 function saveAll() { try { ubFlush(true); } catch (e) {} savePeak(true); saveLinks(true); try { bugDirty = true; saveBugs(true); } catch (e) {} try { modsDirty = true; saveMods(true); } catch (e) {} try { saveDms(true); } catch (e) {} try { dmhDirty = true; saveDmh(true); } catch (e) {} try { giftDirty = true; saveGifts(true); } catch (e) {} try { sharesDirty = true; saveShares(); } catch (e) {} try { keepWorlds(true); } catch (e) {} try { fogDirty = true; saveFogs(true); } catch (e) {} try { histDirty = true; saveHist(true); } catch (e) {} try { rcDirty = true; saveRc(true); } catch (e) {} try { acctSaveAll(); } catch (e) {} }
 function shutdown() { saveAll(); process.exit(0); }
+/* (v314) Update the server now (Game version, for the owner): the newest files from GitHub at once, instead of a few minutes after the last upload. Only where
+   this server runs from a copy of the repo (the Vultr server, set up by vultr-setup.sh): it fetches, and when there is something new it takes it, saves
+   everything and stops; systemd starts it again on the new files in 2 seconds (players are back in by themselves). A change to package.json is left to the
+   server's own update, which also installs the new parts. Replies { t: 'admupd', st }: same (nothing new), ok (restarting, v: the new version), pkg, nogit, fail, busy */
+let srvUpdBusy = false;
+function srvUpdate(p) {
+  if (srvUpdBusy) { send(p, { t: 'admupd', st: 'busy' }); return; }
+  const cp = require('child_process'), git = (a, cb) => cp.execFile('git', a, { cwd: __dirname, timeout: 60000 }, (er, out) => cb(er, String(out || '').trim()));
+  srvUpdBusy = true; const done = (st, o) => { srvUpdBusy = false; send(p, Object.assign({ t: 'admupd', st }, o || {})); };
+  git(['rev-parse', '--show-toplevel'], (er, root) => {
+    if (er || !root) { done('nogit'); return; }
+    git(['fetch', '-q', '--depth', '1', 'origin', 'HEAD'], er2 => {
+      if (er2) { done('fail'); return; }
+      git(['rev-parse', 'HEAD'], (e3, head) => git(['rev-parse', 'FETCH_HEAD'], (e4, fh) => {
+        if (e3 || e4 || !head || !fh) { done('fail'); return; }
+        if (head === fh) { done('same', { v: GAME_V }); return; }
+        git(['diff', '--name-only', 'HEAD', 'FETCH_HEAD'], (e5, names) => {
+          if (e5) { done('fail'); return; }
+          if (names.split('\n').some(n => /(^|\/)package(-lock)?\.json$/.test(n))) { done('pkg'); return; }
+          git(['show', 'FETCH_HEAD:' + path.relative(root, path.join(__dirname, 'server.js')).split(path.sep).join('/')], (e6, txt) => {
+            const nv = (/const GAME_V = (\d+)/.exec(txt || '') || [])[1] | 0;
+            git(['reset', '-q', '--hard', 'FETCH_HEAD'], e7 => {
+              if (e7) { done('fail'); return; }
+              console.log('updated from GitHub by the owner (Game version, Update the server): ' + head.slice(0, 7) + ' to ' + fh.slice(0, 7) + ', restarting');
+              done('ok', { v: nv || 0 }); setTimeout(shutdown, 1500);
+            });
+          });
+        });
+      }));
+    });
+  });
+}
 /* (v304) saving files and web pages are timed for the usage book */
 function ubTimed(fn) { return function (...a) { const t0 = performance.now(); try { return fn.apply(this, a); } finally { cost.save += performance.now() - t0; } }; }
 savePeak = ubTimed(savePeak); saveLinks = ubTimed(saveLinks); saveShares = ubTimed(saveShares); saveDms = ubTimed(saveDms); saveDmh = ubTimed(saveDmh); saveBugs = ubTimed(saveBugs); saveGifts = ubTimed(saveGifts); saveFogs = ubTimed(saveFogs); saveHist = ubTimed(saveHist); keepWorlds = ubTimed(keepWorlds); saveRc = ubTimed(saveRc); saveMods = ubTimed(saveMods);

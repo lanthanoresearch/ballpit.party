@@ -773,6 +773,7 @@ try{if(sessionStorage.getItem("bp_h0")===null)sessionStorage.setItem("bp_h0",Str
   #homeUpd:hover{background:#ffe8b0}#homeUpd:active{transform:translateY(1px);box-shadow:1px 2px 0 rgba(43,29,18,.3)}#homeUpd.new{background:#ffd23d}
   #cfText.pre{white-space:pre-line}
   .cfmid{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .cfmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cfmore .btn{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:6px}.cfmore .btn:disabled{opacity:.5}   /* (v314: more buttons in a question, a row of them: Game version) */
   #srvStat{z-index:31;background:rgba(8,6,16,.8)}
   .sscard{width:min(480px,100%);text-align:left;max-height:calc(100dvh - 24px);overflow:hidden;display:flex;flex-direction:column}.sscard>.chead{flex:none}.ssscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}   /* (the title stays put; only the figures scroll under it) */
   .ssrate{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:2px solid var(--line);border-radius:var(--wob);margin:4px 0 10px;background:#262040}
@@ -1803,11 +1804,65 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   html body #placeBar .pi b{font-size:12.5px}
   html body #placeBar .pi small{font-size:10.5px;opacity:.72;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   html body #placeBar .btn{padding:3px 11px;min-height:28px;font-size:13px}
-  @media (max-height:520px){html body #placeBar .pi small{display:none}}
-  html body #notice.bld,html body #top>#stack>#notice.bld{font-size:12px!important;padding:3px 10px 3px 9px!important;line-height:1.25!important;max-width:min(86vw,420px)!important;border-left-width:3px!important}
+  @media (max-height:520px){html body #placeBar .pi small{display:none}html body #placeBar.bad:not(.tch) .pi small,html body #placeBar.bad.tch .pi small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}   /* (v314: sideways, why it cannot go there shows too: the words are short now) */
+  html body #notice.bld,html body #top>#stack>#notice.bld{font-size:12px!important;padding:3px 10px 3px 9px!important;line-height:1.25!important;max-width:min(86vw,340px)!important;border-left-width:3px!important}
   @media (max-width:700px){html body #notice.bld,html body #top>#stack>#notice.bld{font-size:11.5px!important;padding:2px 9px 2px 8px!important}}
   html body.nobmsg #placeBar .pi{display:none}html body.nobmsg #placeBar{padding:3px 4px}
   html body.nobmsg #placeBar.tch{display:none!important}
+  /* (v314) Pop-ups: even boxes, never one very long line or a tall narrow column (popFit, src/p2.js, makes each as narrow as its words need) */
+  html body #top>#stack>#notice,html body #notice{max-width:min(88vw,400px)!important;overflow-wrap:break-word}
+  html body #top>#stack>#worldpop,html body #worldpop{max-width:min(88vw,360px)!important}
+  html body .dmtoast{max-width:min(88vw,380px)!important}
+  html body .dmtoast .dmt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;text-align:left}
+  html body.popsm .dmtoast .dmt{white-space:nowrap;display:block}
+  .pfit,.pfit *{-webkit-line-clamp:none!important;max-height:none!important}
+  /* (v314) Settings, More: Privacy */
+  .privbox{margin-top:6px}.privbox .pv{background:rgba(255,255,255,.04);border:1px solid rgba(232,220,192,.16);border-radius:12px;padding:8px 12px;margin-top:8px}
+  .privbox .pv b{display:block;font-size:15px;color:#ffe08a;margin-bottom:2px}.privbox .pv p{margin:0;font-size:13.5px;line-height:1.4;opacity:.9}
+  /* (v314) Settings and Dev tools in groups: each heading is a row with its picture, its name and what is in it; a tap opens it (one at a time in a tab).
+     The heading as it was stays in the group, seen only with Settings in groups off: then it is the long list it always was */
+  .mg{border:2px solid rgba(232,220,192,.22);border-radius:16px;background:rgba(255,255,255,.03);margin:10px 0 0;transition:border-color .15s,background .15s}
+  .pane>.mg:first-child,.dep>div>.mg:first-child,#devMenu>.mg:first-child{margin-top:2px}
+  .mg.open{border-color:rgba(232,220,192,.55);background:rgba(255,255,255,.05)}
+  .mgh{appearance:none;-webkit-appearance:none;border:0;background:none;color:inherit;font:inherit;width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;cursor:pointer;text-align:left;border-radius:14px;min-height:62px;margin:0}
+  .mgh:hover{background:rgba(255,255,255,.04)}
+  .mgi{width:40px;height:40px;flex:none;border-radius:12px;background:rgba(255,204,61,.14);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .mgi .ic{width:21px;height:21px}
+  .mgt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .mgt b{font-size:17px;font-weight:700;line-height:1.2}
+  .mgt small{font-size:13px;opacity:.72;line-height:1.3}
+  .mgc{flex:none;display:flex;opacity:.75;transform:rotate(90deg);transition:transform .2s}
+  .mgc .ic{width:20px;height:20px}
+  .mg.open .mgc{transform:rotate(-90deg)}
+  .mgb{display:none;padding:0 14px 14px}
+  .mg.open>.mgb{display:block}
+  .mg.solo>.mgh,.mg.solo>.mgh:disabled{cursor:default;opacity:1}.mg.solo>.mgh:hover{background:none}.mg.solo .mgc{display:none}
+  body:not(.setflat) .mgb>.mgo:not(.mgshow){display:none!important}
+  body:not(.setflat) .mgb h4[data-quiet]{display:none!important}
+  body:not(.setflat) .mgb h4{font-size:15px;letter-spacing:0;text-transform:none;color:#ffe08a;border:0;padding:0;margin:16px 0 4px;gap:6px}
+  body:not(.setflat) .mgb>h4.mgo{margin-top:4px}
+  body:not(.setflat) .mgb>.devgrp.mgshow,body:not(.setflat) .mgb>.devgrp.mgshow~.devgrp{margin:12px 0 4px}body:not(.setflat) .mgb>.devgrp.mgo{margin-top:2px}
+  body:not(.setflat) .mgb>.mgo:not(.mgshow)+*{margin-top:4px}
+  .mgred .mgi{background:rgba(255,91,74,.16);color:#ff8a7a}
+  .mgred.open{border-color:rgba(255,91,74,.6)}
+  #devMenu .mgb{padding:0 10px 10px}
+  #devMenu .mgb>.devrow{margin-top:8px}
+  .mgsub{display:flex;align-items:center;gap:6px;font-size:15px;color:#ffe08a;margin:0 0 4px}
+  .mgsub .ic{width:17px;height:17px}
+  .pane[data-pane=more] .bugbox,.pane[data-pane=more] .bkbox{border:0;padding:0;margin:0;background:none}
+  .pane[data-pane=more] .rcbox{margin:0;padding:0;border:0}
+  .pane[data-pane=more] .rcbox+.bkbox{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+  .pane[data-pane=more] .danger{margin-top:4px}
+  .pane[data-pane=more] #offBox{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+  .pane[data-pane=more] .privbox{margin:0}
+  body.offmode .mg[data-g="Report a bug"]{display:none!important}
+  /* Settings in groups off: the long list */
+  body.setflat .mgh{display:none}
+  body.setflat .mg{border:0;background:none;border-radius:0;margin:0}
+  body.setflat .mgb{display:block;padding:0}
+  body.setflat .mgb>h4.mgo{margin-top:24px}
+  body.setflat .pane>.mg:first-child>.mgb>h4.mgo,body.setflat .dep>div>.mg:first-child>.mgb>h4.mgo{margin-top:4px}
+  body.setflat #devMenu .mgb>.devrow{margin-top:revert}
 </style>
 </head>
 <body>
@@ -1821,7 +1876,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 313; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 314; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2227,14 +2282,14 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <p class="small dim">Other players see your changes with a little sparkle.</p>
     </section>
     <section class="pane on" data-pane="controls">
-      <h4><span data-ic="pad"></span> Input</h4>
+      <h4 data-sub="What you play with, and which settings show"><span data-ic="pad"></span> Input</h4>
       <div class="row"><span class="lbl"><span data-ic="pad"></span> Play with</span><div id="selInput"></div><div class="small dim" id="inputDesc" style="margin-top:4px"></div></div>
       <div id="inputWarn" class="inwarn hide" role="status"></div>
       <div class="row"><span class="lbl"><span data-ic="gear"></span> Show the settings for</span>
         <div class="wayseg three" id="ctlView" aria-label="Which settings to show"><button type="button" data-v="kb"><span data-ic="key"></span>Keyboard</button><button type="button" data-v="touch"><span data-ic="pad"></span>Touch screen</button><button type="button" data-v="pad"><span data-ic="pad"></span>Controller</button></div>
         <div class="small dim" id="ctlViewNote" style="margin-top:4px"></div></div>
 
-      <h4><span data-ic="spark"></span> How you play</h4>
+      <h4 data-sub="Beginner, intermediate, experienced or your own mix"><span data-ic="spark"></span> How you play</h4>
       <div class="lvseg" id="ctlLv" role="radiogroup" aria-label="How you play">
         <button type="button" role="radio" data-v="beg"><b>Beginner</b><small></small></button>
         <button type="button" role="radio" data-v="mid"><b>Intermediate</b><small></small></button>
@@ -2246,7 +2301,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div class="gctl ctlsum" id="ctlSum"></div>
 
       <div class="dep" data-dep="touch"><div>
-        <h4><span data-ic="pad"></span> Touch screen</h4>
+        <h4 data-sub="Joystick, where the buttons go and how big"><span data-ic="pad"></span> Touch screen</h4>
         <div class="dep" data-dep="lvMid"><div>
         <div class="row"><span class="lbl">Move with</span><div id="selScheme"></div><div class="small dim" id="schemeDesc" style="margin-top:4px"></div></div>
         <div class="dep" data-dep="touchgest"><div><label class="sw2 ic2"><span class="ti"><span data-ic="pad"></span><span><b>Show a joystick</b><small>A little stick shows where you touch</small></span></span><input type="checkbox" id="setJoy"><i></i></label></div></div>
@@ -2260,7 +2315,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       </div></div>
 
       <div class="dep" data-dep="pad"><div>
-        <h4><span data-ic="pad"></span> Controller</h4>
+        <h4 data-sub="Sticks, buttons, names and shake"><span data-ic="pad"></span> Controller</h4>
         <div id="padState" class="padstate"></div>
         <div class="padtest" id="padTest"><div class="pstk"><span><i id="padLs"></i></span><small>Left stick</small></div><div class="pstk"><span><i id="padRs"></i></span><small>Right stick</small></div><div id="padPressed" class="small dim">Press buttons and move the sticks to try them.</div></div>
         <div class="dep" data-dep="lvMid"><div>
@@ -2283,7 +2338,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         <label class="sw2 ic2"><span class="ti"><span data-ic="bolt"></span><span><b>Shake</b><small>The controller shakes when you bounce, fall or finish, if it can</small></span></span><input type="checkbox" id="padRumble"><i></i></label>
       </div></div>
       <div class="dep" data-dep="kb"><div>
-        <h4><span data-ic="key"></span> Keyboard</h4>
+        <h4 data-sub="The mouse, aiming, and the keys in menus"><span data-ic="key"></span> Keyboard</h4>
         <label class="sw2 ic2"><span class="ti"><span data-ic="pad"></span><span><b>Use the mouse too</b><small id="kbMouseNote">Off: the game is played, and every menu worked, with the keys alone</small></span></span><input type="checkbox" id="setKbMouse"><i></i></label>
         <div class="dep sub" data-dep="kbMouse"><div>
           <div class="dep" data-dep="lvMid"><div>
@@ -2299,7 +2354,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         <div id="keyrows"></div><div id="keymsg"></div>
         <button class="btn" id="keyReset"><span data-ic="reset"></span>Reset keys</button>
         <p class="small dim">A key can only do one thing. Esc, <kbd>-</kbd> and <kbd>+</kbd> are always settings and zoom.</p>
-        <h4><span data-ic="key"></span> Keys in menus and the build menu</h4>
+        <h4 data-in="1"><span data-ic="key"></span> Keys in menus and the build menu</h4>
         <p class="small dim">Used in every menu, pop-up and the build menu. They can be the same keys you roll and jump with. <kbd>1</kbd>–<kbd>9</kbd> buy straight away in the build menu, and <kbd>Esc</kbd> always closes.</p>
         <div id="mkeyrows"></div><div id="mkeymsg" class="kmsg"></div>
         <button class="btn" id="mkeyReset"><span data-ic="reset"></span>Reset menu keys</button>
@@ -2310,13 +2365,13 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       </div></div>
 
       <div class="dep" data-dep="lvMid"><div>
-      <h4><span data-ic="up"></span> Jumping</h4>
+      <h4 data-t="Jumping and boost" data-sub="The jump button, and how the boost launches"><span data-ic="up"></span> Jumping</h4>
       <div class="sw2 ic2 always"><span class="ti"><span data-ic="spark"></span><span><b>Power jump</b><small>Jump three times in a row, each right as you land, and your next jump is extra tall</small></span></span><input type="checkbox" id="setPower" hidden checked></div>
       <div class="dep sub" data-dep="power"><div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="pad"></span><span><b>Its own button</b><small>On: a separate button does the extra tall jump. Off: the jump button does it when the ring is full</small></span></span><input type="checkbox" id="setSuperBtn"><i></i></label>
       </div></div>
 
-      <h4><span data-ic="bolt"></span> Boost</h4>
+      <h4 data-in="1"><span data-ic="bolt"></span> Boost</h4>
       <div class="sw2 ic2 always"><span class="ti"><span data-ic="bolt"></span><span><b>Boost</b><small>Always on. Keep rolling one way and a ring fills. When it is full you launch forward.</small></span></span><input type="checkbox" id="setBoost" hidden checked></div>
       <div class="dep sub" data-dep="boost"><div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Launch by itself</b><small>Boost as soon as the ring is full. No button needed.</small></span></span><input type="checkbox" id="setBoostAuto"><i></i></label>
@@ -2328,7 +2383,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         </div></div>
       </div></div>
 
-      <h4><span data-ic="plus"></span> Building</h4>
+      <h4 data-sub="Build shortcuts and the build button"><span data-ic="plus"></span> Building</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Build shortcuts</b><small>Quick picks for building. Tap the bolt on anything in the build menu to add it, then tap + (or press its number) to use it</small></span></span><input type="checkbox" id="setScOn"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="check"></span><span><b>Hold to keep building</b><small>Hold Place or Delete and it keeps going as you move</small></span></span><input type="checkbox" id="setHold"><i></i></label>
       <div class="dep sub" data-dep="scOn"><div>
@@ -2344,7 +2399,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 
     </section>
     <section class="pane" data-pane="display">
-      <h4><span data-ic="eye"></span> Look</h4>
+      <h4 data-sub="Screen layout, zoom, sizes and effects"><span data-ic="eye"></span> Look</h4>
       <div class="row"><span class="lbl"><span data-ic="pad"></span> Screen layout</span><div class="btnrow"><button class="btn" id="btnEditUi" type="button"><span data-ic="pad"></span>Edit UI</button><button class="btn" id="btnResetUi" type="button" title="Put the screen info back"><span data-ic="reset"></span>Reset</button></div><div class="small dim" style="margin-top:4px">Move and resize what is on the screen: the info panel, the mini map, the buttons, where messages show. Tap one, then drag it.</div><div class="small dim hide" id="editUiHint">Start playing first, then come back here to move things.</div></div>
       <div class="row"><span class="lbl"><span data-ic="eye"></span> Look</span><div id="selVs"></div><div class="small dim" id="vsDesc" style="margin-top:4px"></div></div>
       <div class="row"><span class="lbl"><span data-ic="eye"></span> Zoom <span id="zoomval" class="dim"></span></span>
@@ -2361,7 +2416,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <label class="sw2 ic2"><span class="ti"><span data-ic="crown"></span><span><b>Finish crowns</b><small>Gold, silver, bronze and rock crowns over everyone who has finished</small></span></span><input type="checkbox" id="setCrowns"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Frame mini games</b><small>Inside a mini game the view takes in the whole arena and its billboard</small></span></span><input type="checkbox" id="setMgCam"><i></i></label>
       <label class="sw2 ic2" id="altPowRow"><span class="ti"><span data-ic="spark"></span><span><b>Party power-ups</b><small>Only on your screen: flowers look like a bag of white powder, sushi like a mushroom</small></span></span><input type="checkbox" id="setAltPow"><i></i></label>
-      <h4><span data-ic="tag"></span> Names</h4>
+      <h4 data-sub="Name tags and icons over players"><span data-ic="tag"></span> Names</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="tag"></span><span><b>Name tags</b><small>Names above players</small></span></span><input type="checkbox" id="setTags"><i></i></label>
       <div class="dep sub" data-dep="tags"><div><label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Show my own name</b><small>Your name over your own ball. Others still see it</small></span></span><input type="checkbox" id="setMyName"><i></i></label></div></div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="tag"></span><span><b>Names on the map</b><small>A tiny name over every player and bot on both maps</small></span></span><input type="checkbox" id="setMapNames"><i></i></label>
@@ -2370,14 +2425,14 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <label class="sw2 ic2"><span class="ti"><span data-ic="bot"></span><span><b>Robot icon in messages</b><small>Next to a bot's name in the messages that pop up</small></span></span><input type="checkbox" id="setBotMsg"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Person icon in messages</b><small>Next to a player's name in the messages that pop up</small></span></span><input type="checkbox" id="setPeopleMsg"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Light and dark</b><small>Night is dark and caves are dark in the daytime too, with lanterns, torches, lamps, lava and your own ball lighting them up</small></span></span><input type="checkbox" id="setLights"><i></i></label>
-      <h4><span data-ic="clock"></span> Time left on a power-up</h4>
+      <h4 data-sub="Where the timers show"><span data-ic="clock"></span> Time left on a power-up</h4>
       <div class="small dim">Where it shows. Any of these, all of them, or none.</div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="clock"></span><span><b>Over your ball</b><small>A small round meter over your name for each power-up you have going, running down like the boost meter</small></span></span><input type="checkbox" id="setBallTimers"><i></i></label>
       <div class="dep sub" data-dep="ballTimers"><div><label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>The parachute too</b><small>A red round meter up there while you carry one. It flashes while the parachute is open</small></span></span><input type="checkbox" id="setChuteShow"><i></i></label><label class="sw2 ic2"><span class="ti"><span data-ic="up"></span><span><b>The jump meter too</b><small>The jump meter as one of these round meters instead of a ring round your ball</small></span></span><input type="checkbox" id="setJumpUp"><i></i></label></div></div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="clock"></span><span><b>Round your ball</b><small>A ring round your ball for each power-up you have going, running down, and a red one for a parachute you carry</small></span></span><input type="checkbox" id="setRingTimers"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="pad"></span><span><b>On the buttons</b><small>The touch buttons for jump and boost show it</small></span></span><input type="checkbox" id="setBtnTimers"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>In the side bar</b><small>The bar of the power-ups you have, each with its time</small></span></span><input type="checkbox" id="setBarTimers"><i></i></label>
-      <h4><span data-ic="bell"></span> Pop-ups</h4>
+      <h4 data-sub="Messages in a game: which, how big, where"><span data-ic="bell"></span> Pop-ups</h4>
       <div class="row" id="popWayRow"><span class="lbl"><span data-ic="bell"></span> Messages during a game</span>
         <div class="wayseg three" id="popWay" role="radiogroup" aria-label="Messages during a game"><button type="button" role="radio" data-v="pop"><span data-ic="chat"></span>Pop up</button><button type="button" role="radio" data-v="bell"><span data-ic="bell"></span>Bell</button><button type="button" role="radio" data-v="off"><span data-ic="close"></span>Off</button></div>
         <div class="small dim" id="popWayDesc" style="margin-top:4px"></div></div>
@@ -2391,14 +2446,14 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <label class="sw2 ic2"><span class="ti"><span data-ic="globe"></span><span><b>Ask to save when I leave the public game</b><small>Offers to keep a copy of the map as one of your own before you go</small></span></span><input type="checkbox" id="setLeavePub"><i></i></label>
             <label class="sw2 ic2"><span class="ti"><span data-ic="trophy"></span><span><b>Announce winners</b><small>"Someone won the level!" messages</small></span></span><input type="checkbox" id="setAnnounce"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="chat"></span><span><b>Join / leave messages</b><small>When people come and go</small></span></span><input type="checkbox" id="setJoinMsg"><i></i></label>
-      <h4><span data-ic="map"></span> Mini-map</h4>
+      <h4 data-t="Mini-map and bases" data-sub="How close it looks, who is on it, and bases" data-quiet="1"><span data-ic="map"></span> Mini-map</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="map"></span><span><b>Mini-map</b><small>A big area around you, and where you are</small></span></span><input type="checkbox" id="setMinimap"><i></i></label>
       <div class="row" id="mmZoomRow"><span class="lbl"><span data-ic="map"></span> How close it looks <span id="mmZVal" class="dim"></span></span>
         <div class="zrow"><button class="btn" id="mmZOut" type="button" aria-label="Show a bigger area">−</button><input type="range" id="setMmZ" min="1" max="3" step="0.1" aria-label="How close the mini-map looks"><button class="btn" id="mmZIn" type="button" aria-label="Look closer">+</button></div></div>
       <div class="dep" data-dep="minimap"><div><label class="sw2 ic2"><span class="ti"><span data-ic="user"></span><span><b>Players on the mini-map</b><small>People on your screen, as little blips</small></span></span><input type="checkbox" id="setMmPlayers"><i></i></label>
       <div class="dep sub" data-dep="mmPlayers"><div><label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Big player dots</b><small>Easier to spot on both maps</small></span></span><input type="checkbox" id="setMmBigP"><i></i></label></div></div><label class="sw2 ic2"><span class="ti"><span data-ic="bot"></span><span><b>Bots on the mini-map</b><small>Bots on your screen, as little blips</small></span></span><input type="checkbox" id="setMmBots"><i></i></label>
       <div class="dep sub" data-dep="mmBots"><div><label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Big bot dots</b><small>Easier to spot on both maps</small></span></span><input type="checkbox" id="setMmBigB"><i></i></label></div></div></div></div>
-      <h4><span data-ic="map"></span> Bases</h4>
+      <h4 data-in="1"><span data-ic="map"></span> Bases</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="map"></span><span><b>Show my base</b><small>Your base on both maps</small></span></span><input type="checkbox" id="setBaseShow"><i></i></label>
       <div class="dep sub" data-dep="baseShow"><div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Bigger</b><small>Your base glows and pulses on the map, like a friend does</small></span></span><input type="checkbox" id="setBaseBig"><i></i></label>
@@ -2408,7 +2463,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div class="dep sub" data-dep="baseOthers"><div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Bigger</b><small>Other players' bases stand out more on the map</small></span></span><input type="checkbox" id="setBaseBigAll"><i></i></label>
       </div></div>
-      <h4><span data-ic="flag"></span> Finish and help</h4>
+      <h4 data-sub="Finish beacon, warnings, day and night"><span data-ic="flag"></span> Finish and help</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="beacon"></span><span><b>Finish beacon</b><small>Every 10 minutes, for 15 seconds, an arrow points to the finish</small></span></span><input type="checkbox" id="setBeacon"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="flag"></span><span><b>Finish arrow in private worlds</b><small>On: an arrow on screen always points to the finish. Off: the finish only shows on the map</small></span></span><input type="checkbox" id="setFinArrow"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="down"></span><span><b>Warning sign</b><small>A sign pops up over your ball near lava, edges and long falls, and when your jetpack is about to run out</small></span></span><input type="checkbox" id="setFallWarn"><i></i></label>
@@ -2420,19 +2475,20 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       </div></div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="clock"></span><span><b>Day and night messages</b><small>Says when dusk, night and morning are coming, and when monsters come out or go</small></span></span><input type="checkbox" id="setTodMsg"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="skull"></span><span><b>Remember where I last died</b><small>A little X on the map</small></span></span><input type="checkbox" id="setDeathMark"><i></i></label>
-      <h4><span data-ic="gear"></span> System</h4>
+      <h4 data-sub="Low-power mode, full screen, Settings in groups"><span data-ic="gear"></span> System</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bolt"></span><span><b>Low-power mode</b><small>30 fps, fewer effects. Good for old phones</small></span></span><input type="checkbox" id="setLow"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="full"></span><span><b>Full screen</b><small>Stays on until you turn it off. If you leave full screen, your next tap puts you back</small></span></span><input type="checkbox" id="setFs"><i></i></label>
       <div class="small dim" id="fsNote"></div>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="more"></span><span><b>Settings in groups</b><small>Each part of Settings and Dev tools is one row: tap it to open it. Off: everything in one long list, as it used to be</small></span></span><input type="checkbox" id="setGroups"><i></i></label>
     </section>
     <section class="pane" data-pane="sound">
-      <h4><span data-ic="sound"></span> Sound effects</h4>
+      <h4 data-t="Sound" data-sub="Sound effects, sounds of the place and music" data-quiet="1"><span data-ic="sound"></span> Sound effects</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="sound"></span><span><b>Sound effects</b><small>Jumps, coins, doors, splashes and more</small></span></span><input type="checkbox" id="setSfx"><i></i></label>
       <div class="dep sub" data-dep="sfx"><div><div class="row slrow"><span data-ic="sound"></span><input type="range" id="setSfxVol" min="0" max="1" step="0.05"></div></div></div>
-      <h4><span data-ic="sound"></span> Sounds of the place</h4>
+      <h4 data-in="1" data-quiet="1"><span data-ic="sound"></span> Sounds of the place</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="sound"></span><span><b>Sounds of the place</b><small>Wind, birds, crickets, water, a drip in a cave: quiet sounds that belong where you are</small></span></span><input type="checkbox" id="setAmb"><i></i></label>
       <div class="dep sub" data-dep="amb"><div><div class="row slrow"><span data-ic="sound"></span><input type="range" id="setAmbVol" min="0" max="1" step="0.05"></div></div></div>
-      <h4><span data-ic="music"></span> Music</h4>
+      <h4 data-in="1" data-quiet="1"><span data-ic="music"></span> Music</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="music"></span><span><b>Music</b><small>Songs that play while you roll</small></span></span><input type="checkbox" id="setMusicOn"><i></i></label>
       <div class="dep" data-dep="music"><div><div class="row"><div id="selMusic"></div><div class="moods hide" id="musicMoods" role="group" aria-label="Moods"></div><div class="small dim" id="musicDesc" style="margin-top:4px"></div></div><div class="row slrow"><span data-ic="music"></span><input type="range" id="setMusicVol" min="0" max="1" step="0.05"></div>
       <div class="np"><span data-ic="music"></span><span id="nowPlaying">Music is off</span><span class="nptime" id="npTime"></span><button class="btn" id="btnPrevSong" title="The song before" aria-label="The song before"><span data-ic="skip" style="display:inline-block;transform:scaleX(-1)"></span></button><button class="btn" id="btnSkip" title="Next song" aria-label="Next song"><span data-ic="skip"></span></button><i class="mprog" id="npProg"></i></div>
@@ -2484,7 +2540,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <h4 id="lpBlkH" class="hide"><span data-ic="lock"></span> Blocked</h4><div id="lpBlk" class="plist"></div>
     </section>
     <section class="pane" data-pane="notify">
-      <h4><span data-ic="bell"></span> Notifications</h4>
+      <h4 data-sub="What the game tells you, and when"><span data-ic="bell"></span> Notifications</h4>
       <div class="small dim" style="margin:2px 0 8px">Get a notification on this device, even when the game is closed. On iPhone and iPad, add the game to your Home Screen first and open it from there.</div>
       <label class="sw2 ic2"><span class="ti"><span data-ic="bell"></span><span><b>Notifications</b><small id="ntSub">Reach you here, even when the game is closed</small></span></span><input type="checkbox" id="setNotify"><i></i></label>
       <div class="amnote hide" id="ntApp"></div>
@@ -2509,6 +2565,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div class="devme" id="devMe"><span class="devrole" id="devRoleTag">Owner</span><div class="devmet"><b id="devMeT"></b><small id="devMeS"></small></div></div>
       <div class="devmebtn"><button class="btn sm" id="devOut" type="button"></button></div>
       <div class="amnote hide" id="devVerNote"></div>
+      <button class="btn full" id="devVerBtn" type="button"><span data-ic="info"></span>Game version and updates</button>
       <label class="sw2 ic2" id="devShowRow"><span class="ti"><span data-ic="eye"></span><span><b>Show that I'm a dev <span class="devpill">Dev</span></b><small>Other players see this badge by your name</small></span></span><input type="checkbox" id="setDevShow"><i></i></label>
       <div class="row kingonly" id="dkRow"><span class="lbl"><span data-ic="key"></span> The Dev K code</span>
         <div class="small dim">Typed in the code box, it makes a device a Dev K like yours. Anybody who has it runs the game: show it to nobody.</div>
@@ -2611,13 +2668,15 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="rlbtns"><button class="btn" id="znDef" type="button"><span data-ic="reset"></span>The usual sizes</button><button class="btn prim" id="znSave" type="button"><span data-ic="check"></span>Save</button></div>
         </div>
         <div class="devsec" data-sec="mon" id="devMonBox">
-          <div class="devscope g-all"><span data-ic="skull"></span><span><b>Every game.</b> The public game has them as set here. A private game too, but its maker can turn them off (or on) for their own game. They belong to nobody: how many come goes by the players, and they kill anybody. Nobody ever sees one come or go.</span></div>
+          <div class="devscope g-all"><span data-ic="skull"></span><span><b>Every game.</b> The public game has them as set here. A private game too, but its maker can turn them off (or on) for their own game. They belong to nobody: how many come goes by the players, and they kill anybody. Nobody sees one come or go, except one that gets somebody: it vanishes.</span></div>
           <h4><span data-ic="skull"></span> All monsters</h4>
           <div class="small dim">For ghosts and sea serpents alike.</div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="skull"></span><span><b>Monsters</b><small>Off: none anywhere, unless a private game's maker turns them on</small></span></span><input type="checkbox" id="monOn"><i></i></label>
           <div class="row"><span class="lbl"><span data-ic="clock"></span> When they are out</span><div id="monWhen"></div></div>
           <div class="row"><span class="lbl"><span data-ic="eye"></span> How often you meet them <span id="monEfV" class="dim"></span></span><input type="range" id="monEf" min="0" max="100" step="5" aria-label="How often you meet monsters, from rare to common"></div>
           <div class="row"><span class="lbl"><span data-ic="skull"></span> When you do <span id="monEdV" class="dim"></span></span><input type="range" id="monEd" min="0" max="100" step="5" aria-label="When you meet monsters, from measly to an instant kill"></div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="flag"></span><span><b>Not by the start, finishes and bases</b><small>Somebody in one is left alone, and none waits by it. Off: they wait outside it, as by a light</small></span></span><input type="checkbox" id="monZs"><i></i></label>
+          <div class="row"><span class="lbl"><span data-ic="clock"></span> After one gets you <span id="monCvV" class="dim"></span></span><input type="range" id="monCv" min="0" max="120" step="5" aria-label="After a monster gets you: how long they all leave you alone, in seconds; none: they stay where they are"></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Glowing eyes</b><small>Off: two dark hollows instead</small></span></span><input type="checkbox" id="monEy"><i></i></label>
           <div class="row"><span class="lbl">Smoke <span id="monSkV" class="dim"></span></span><input type="range" id="monSk" min="0" max="200" step="10" aria-label="How much smoke ghosts and sea serpents give off, in percent"></div>
           <h4><span data-ic="skull"></span> Ghosts only</h4>
@@ -2770,18 +2829,50 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div id="achPaneList" class="achlist"></div>
     </section>
     <section class="pane" data-pane="more">
-      <h4><span data-ic="help"></span> Help</h4>
+      <h4 data-sub="How to play the game"><span data-ic="help"></span> Help</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="help"></span><span><b>Show How to play when I start</b><small>The guide: what the game is, friends and maps, your controls</small></span></span><input type="checkbox" id="setIntro"><i></i></label>
       <button class="btn full" id="btnWelcome"><span data-ic="help"></span>How to play</button>
       <button class="btn full" id="btnCodeBox"><span data-ic="key"></span>Type a code</button>
       <button class="btn full hide" id="btnInstall"><span data-ic="install"></span>Install the app</button>
-      <h4><span data-ic="chat"></span> Age, chat and family mode</h4>
+      <h4 data-sub="Your account number, and a backup of everything"><span data-ic="key"></span> Account and backup</h4>
+      <div class="rcbox"><b class="mgsub"><span data-ic="lock"></span> Account number</b>
+        <div class="small">A secret 20-digit number (it used to be called the recovery code) that puts your account on any other device too: your name, friends, messages, achievements, money, history and saved maps. Play on as many devices as you like, one at a time: the one you open last is online. Never share it.</div>
+        <div class="bkrow"><button class="btn" id="btnRcShow" type="button"><span data-ic="eye"></span>Show my number</button><button class="btn" id="btnRcIn" type="button"><span data-ic="back"></span>Use an account number</button></div>
+        <div class="bkrow"><button class="btn" id="btnAcOut" type="button"><span data-ic="exit"></span>Sign out my other devices</button></div></div>
+      <div class="bkbox"><b class="mgsub"><span data-ic="install"></span> Backup</b>
+        <div class="small">Everything on this device in one file: your profile, friends, settings and maps. Load it here or on another device to get it all back.</div>
+        <div class="bkrow"><button class="btn" id="btnExport" type="button"><span data-ic="down"></span>Save a backup</button><button class="btn" id="btnImport" type="button"><span data-ic="up"></span>Load a backup</button></div>
+        <input type="file" id="importFile" accept=".json,application/json" class="hide">
+        <div class="abk hide" id="abkBox"><label class="sw2 ic2"><span class="ti"><span data-ic="reset"></span><span><b>Automatic backup</b><small>Keeps one backup file up to date in a folder you choose, on this phone or computer. Always the same file, so the folder never fills up</small></span></span><input type="checkbox" id="setAutoBk"><i></i></label>
+          <div class="small dim" id="abkNote"></div>
+          <div class="bkrow"><button class="btn" id="abkPick" type="button"><span data-ic="map"></span><span>Choose the folder</span></button><button class="btn" id="abkLoad" type="button"><span data-ic="up"></span><span>Load it from a folder</span></button></div></div>
+        <div class="small dim hide" id="abkNo">This browser cannot keep a backup in a folder by itself. Use Save a backup now and then.</div></div>
+      <h4 data-sub="Your age, player chat and family friendly"><span data-ic="chat"></span> Age and chat</h4>
       <div class="row agrow"><span class="lbl"><span data-ic="users"></span>&nbsp;Age: <b id="ageNow"></b></span><button class="btn" id="btnAge" type="button">Change</button></div>
       <div class="small dim" id="ageNote"></div>
       <label class="sw2 ic2" id="chatRow"><span class="ti"><span data-ic="chat"></span><span><b>Player chat</b><small>World chat, emojis and messages with friends. Off: no chat at all, and the chat button only gives coins</small></span></span><input type="checkbox" id="setChat"><i></i></label>
       <div class="small dim hide" id="chatTeen">Chat is off for players under 18: no world chat, no emojis and no messages with friends, either way. The chat button gives coins instead. Everything else works, friends included.</div>
       <label class="sw2 ic2" id="familyRow"><span class="ti"><span data-ic="eye"></span><span><b>Family friendly</b><small>Rude words in player names are starred out on your screen. Anyone can still type any name</small></span></span><input type="checkbox" id="setFamily"><i></i></label>
-      <div class="bugbox" id="bugBox"><h4><span data-ic="warn"></span> Report a bug</h4>
+      <h4 data-sub="Organize your maps, play with no internet"><span data-ic="map"></span> Maps and offline mode</h4>
+      <button class="btn full" id="btnOrgMaps" type="button"><span data-ic="edit"></span>Organize my maps</button>
+      <div id="offBox"><b class="mgsub"><span data-ic="user"></span> <span id="offH">Offline mode</span></b>
+        <div class="small dim" id="offNoteTx"></div>
+        <button class="btn full" id="btnOffGo" type="button"><span data-ic="user"></span><span id="btnOffGoT">Go to offline mode</span></button>
+        <label class="sw2 ic2 onlyon"><span class="ti"><span data-ic="warn"></span><span><b>Offer offline play when there is no connection</b><small>The "game is down" screen gets a Play offline button beside Try again</small></span></span><input type="checkbox" id="setOffOffer"><i></i></label>
+        <label class="sw2 ic2 onlyoff"><span class="ti"><span data-ic="bell"></span><span><b>Tell me when I can go online again</b><small>Once, if you came here because there was no connection</small></span></span><input type="checkbox" id="setOffNote"><i></i></label>
+        <label class="sw2 ic2 onlyoff"><span class="ti"><span data-ic="globe"></span><span><b>A Go online button on the main menu</b><small>Off: going online is only here in Settings</small></span></span><input type="checkbox" id="setOffHome"><i></i></label></div>
+      <h4 data-sub="What is kept, and who can see it"><span data-ic="lock"></span> Privacy</h4>
+      <div class="privbox" id="privBox">
+        <div class="small dim">How ballpit.party handles what you do in it, in plain words.</div>
+        <div class="pv"><b>The creator can see your account</b><p>The person who runs ballpit.party can see and manage every player&rsquo;s account in Dev tools: name, player code, colours, coins and diamonds, achievements and progress, and the bug reports you send. It is used to run the game, help players and keep it fair, for example to ban someone who breaks the rules.</p></div>
+        <div class="pv"><b>Never your messages</b><p>Messages between you and a friend go only to the two of you. The server keeps them locked (encrypted) only so each of your devices gets them. Dev tools have no way to open them, and the creator never reads them. Either of you can wipe a chat for both of you at any time.</p></div>
+        <div class="pv"><b>Chat in a world</b><p>In the public world, what you type goes only to your friends who are there. In a private game, everyone in it sees it. World chat is not saved anywhere. Phone numbers, emails, addresses and links are never sent. Under 18 there is no player chat at all.</p></div>
+        <div class="pv"><b>Your birthday and your account number</b><p>Your birthday, if you gave it, is only used to know whether you are under 18 (and for a birthday gift). It stays on the server and is shown to nobody, the creator included. Your account number is shown only to you, after a warning; the server keeps only a scrambled check of it, and of a parent&rsquo;s password, so nobody can read them back.</p></div>
+        <div class="pv"><b>What else is kept</b><p>Counts for the creator: how many play, when, and on a phone or a computer, never who. A ban can also cover the internet address its player plays from. Your settings, progress and maps are kept on this device too, and a backup goes only where you save it.</p></div>
+        <div class="pv"><b>Never</b><p>No ads. Nothing about you is sold or shared. Nothing follows you to other websites. The game&rsquo;s lettering comes from Google Fonts, so Google sees that your device asked for it, and notifications (if you turn them on) go through your browser&rsquo;s own service.</p></div>
+      </div>
+      <h4 data-sub="Tell the creator what went wrong"><span data-ic="warn"></span> Report a bug</h4>
+      <div class="bugbox" id="bugBox">
         <div class="small dim">What went wrong, and what were you doing? Your game version, device and screen size go with it.</div>
         <textarea id="bugTxt" maxlength="1000" rows="4" placeholder="What happened?" aria-label="What happened?"></textarea>
         <div class="bugrow"><span id="bugCount" class="small dim">0 / 1000</span><button class="btn prim" id="bugSend" type="button"><span data-ic="up"></span>Send</button></div>
@@ -2789,23 +2880,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         <div class="bugmh"><span data-ic="info"></span> Your reports</div>
         <div id="bugMine" class="buglist"><div class="small dim">None yet.</div></div>
       </div>
-      <h4><span data-ic="map"></span> Your maps</h4>
-      <button class="btn full" id="btnOrgMaps" type="button"><span data-ic="edit"></span>Organize my maps</button>
-      <div id="offBox"><h4><span data-ic="user"></span> <span id="offH">Offline mode</span></h4>
-        <div class="small dim" id="offNoteTx"></div>
-        <button class="btn full" id="btnOffGo" type="button"><span data-ic="user"></span><span id="btnOffGoT">Go to offline mode</span></button>
-        <label class="sw2 ic2 onlyon"><span class="ti"><span data-ic="warn"></span><span><b>Offer offline play when there is no connection</b><small>The "game is down" screen gets a Play offline button beside Try again</small></span></span><input type="checkbox" id="setOffOffer"><i></i></label>
-        <label class="sw2 ic2 onlyoff"><span class="ti"><span data-ic="bell"></span><span><b>Tell me when I can go online again</b><small>Once, if you came here because there was no connection</small></span></span><input type="checkbox" id="setOffNote"><i></i></label>
-        <label class="sw2 ic2 onlyoff"><span class="ti"><span data-ic="globe"></span><span><b>A Go online button on the main menu</b><small>Off: going online is only here in Settings</small></span></span><input type="checkbox" id="setOffHome"><i></i></label></div>
-      <div class="bkbox"><h4><span data-ic="install"></span>Backup</h4>
-        <div class="small">Everything on this device in one file: your profile, friends, settings and maps. Load it here or on another device to get it all back.</div>
-        <div class="bkrow"><button class="btn" id="btnExport" type="button"><span data-ic="down"></span>Save a backup</button><button class="btn" id="btnImport" type="button"><span data-ic="up"></span>Load a backup</button></div>
-        <input type="file" id="importFile" accept=".json,application/json" class="hide">
-        <div class="rcbox"><b><span data-ic="lock"></span> Account number</b>
-          <div class="small">A secret 20-digit number (it used to be called the recovery code) that puts your account on any other device too: your name, friends, messages, achievements, money, history and saved maps. Play on as many devices as you like, one at a time: the one you open last is online. Never share it.</div>
-          <div class="bkrow"><button class="btn" id="btnRcShow" type="button"><span data-ic="eye"></span>Show my number</button><button class="btn" id="btnRcIn" type="button"><span data-ic="back"></span>Use an account number</button></div>
-          <div class="bkrow"><button class="btn" id="btnAcOut" type="button"><span data-ic="exit"></span>Sign out my other devices</button></div></div></div>
-      <div class="danger"><h4><span data-ic="warn"></span>Reset zone</h4>
+      <h4 data-sub="Every setting back to the start" class="mgred"><span data-ic="reset"></span> Reset zone</h4>
+      <div class="danger">
         <div class="small">Puts every setting back the way it was on your first visit (name, colours, controls, zoom, everything).</div>
         <button class="btn red full" id="btnReset"><span data-ic="reset"></span>Reset all settings</button></div>
     </section>
@@ -3204,6 +3280,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <h3 id="cfTitle"></h3><p id="cfText"></p>
   <label class="dont hide" id="cfOptWrap"><input type="checkbox" id="cfOpt"><span id="cfOptText"></span></label>
   <button id="cfMid" class="btn full cfmid hide" type="button"></button>
+  <div id="cfMore" class="cfmore hide"></div>
   <div class="btns"><button id="cfNo">Cancel</button><button id="cfYes" class="danger">Yes</button></div>
 </div></div>
 
@@ -3310,8 +3387,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=313"></script>
-<script src="physics.js?v=313"></script>
+<script src="maps.js?v=314"></script>
+<script src="physics.js?v=314"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3362,7 +3439,7 @@ function defPad() { return { dead: 0.25, rumble: true, hints: true, zoom: true, 
 function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['KeyX', 'ShiftLeft', 'ShiftRight'], power: ['KeyZ', 'KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], scprev: ['Comma', 'BracketLeft'], scnext: ['Period', 'BracketRight'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], info: ['KeyI'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'], bell: ['KeyN'] }; }
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
-    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, buildMsgs: true, feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
+    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, buildMsgs: true, autoBk: false, grpSet: !/[?&]test=1/.test(location.search), feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
     minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', monP: null, dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
@@ -3605,8 +3682,16 @@ function fmtN(n) {   // money that never gets too long: 9,999, then 10k, 12.5k, 
 function notice(text, kind, nk) {
   if (settings.popMsgs === false) return;   // (v234: pop-up messages off: none at all)
   if (bellWay()) { try { bellTake('n', '', text, { kind: (kind || '').replace(/ ?bld$/, '') }); return; } catch (e) {} }   /* (v312: under the bell instead) */
-  const n = $('notice'); n.textContent = text; n.className = 'show' + (kind ? ' ' + kind : '');   // (v247: pop-ups are words only, no icons)
+  const n = $('notice'); n.textContent = text; n.className = 'show' + (kind ? ' ' + kind : ''); popFit(n);   // (v247: pop-ups are words only, no icons)
   clearTimeout(noticeT); noticeT = setTimeout(() => { n.className = ''; }, / ?bld$/.test(kind || '') ? 3500 : 6500);   /* (v313: a building message goes sooner) */
+}
+function popFit(e) {   /* (v314) a pop-up only as wide as its words need: the narrowest it can be without one more line, so two or three lines come out even (not one long line and a short one), and a short message is a small box */
+  if (!e) return; try { e.style.removeProperty('width'); if (document.body.classList.contains('popsm') || !e.getClientRects().length || getComputedStyle(e).whiteSpace === 'nowrap') return;   // (Small pop-ups, and one on one line on a short screen, are one short line already)
+    e.classList.add('pfit'); const h0 = e.offsetHeight, w0 = e.offsetWidth;   // (.pfit: every line shows while it is measured, none cut off at two)
+    if (w0 >= 160 && h0 >= 8) { let lo = Math.max(120, w0 * 0.45), hi = w0; e.style.setProperty('width', lo + 'px', 'important'); if (e.offsetHeight <= h0 + 1) hi = lo; else while (hi - lo > 6) { const m = (lo + hi) / 2; e.style.setProperty('width', m + 'px', 'important'); if (e.offsetHeight <= h0 + 1) hi = m; else lo = m; }
+      if (hi >= w0 - 4) e.style.removeProperty('width'); else e.style.setProperty('width', Math.ceil(hi + 3) + 'px', 'important'); }
+  } catch (er) { try { e.style.removeProperty('width'); } catch (x) {} }
+  e.classList.remove('pfit');
 }
 function buildNote(text, urgent) {   /* (v313) a message about what you are building (where it can go, why not, what it did): a small one, and none at all with Building messages off (Settings, Display, Pop-ups) */
   if (settings.buildMsgs === false) return; notice(text, (urgent ? 'urgent ' : '') + 'bld');
@@ -5367,7 +5452,7 @@ function saveWorld(force, snap) {
   const str = JSON.stringify(o);
   if (str !== lastWorldStr || (fgNew && !(pv.fog && pv.fog.d === fgNew.d))) {
     lastWorldStr = str;
-    if (S.slot >= SOLO_BASE) { const was = solo2[mk]; solo2[mk] = JSON.parse(str); delete solo2[mk].slot; solo2[mk].t = Date.now(); if (fgNew) solo2[mk].fog = fgNew; else if (was && was.fog) solo2[mk].fog = was.fog;   /* (v268: the shroud as uncovered goes with the save) */ if (!saveSolo()) { solo2[mk] = was; lastWorldStr = ''; if (snap) notice('Could not save: this device is out of room. Delete a saved map you do not need', 'urgent'); return false; } }   // your own saved map
+    if (S.slot >= SOLO_BASE) { const was = solo2[mk]; solo2[mk] = JSON.parse(str); delete solo2[mk].slot; solo2[mk].t = Date.now(); if (fgNew) solo2[mk].fog = fgNew; else if (was && was.fog) solo2[mk].fog = was.fog;   /* (v268: the shroud as uncovered goes with the save) */ if (!saveSolo()) { solo2[mk] = was; lastWorldStr = ''; if (snap) notice('Could not save: this device is full. Delete a map you do not need', 'urgent'); return false; } }   // your own saved map
     else { try { localStorage.setItem(WKEY, str); } catch (e) {} }
   }
   return true;
@@ -5680,7 +5765,8 @@ function kbNav(box, e, passGo) {
   const r0 = cur.getBoundingClientRect(), x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2; let best = null, bd = 1e9;
   const sc0 = menuScroller(cur), sr0 = sc0 ? sc0.getBoundingClientRect() : null, out0 = !!sc0 && !sc0.contains(cur);
   for (const b of bs) { if (b === cur) continue; const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - x0, dy = r.top + r.height / 2 - y0, along = dx * dir[0] + dy * dir[1]; if (along < 4) continue;
-    if (out0 && sc0.contains(b) && (r.bottom < sr0.top + 4 || r.top > sr0.bottom - 4)) continue;   /* (v288: scrolled out of sight, in a list the light is not in: not there to be moved to. From a button under a long page, down used to find the last thing on that page and throw the page to its end) */
+    if (out0 && sc0.contains(b) && (r.bottom < sr0.top + 4 || r.top > sr0.bottom - 4)) continue;
+    if (sc0 && !out0 && dir[1] && !sc0.contains(b) && (dir[1] > 0 ? r.bottom <= sr0.top + 4 : r.top >= sr0.bottom - 4)) continue;   /* (v314: the title bar over a page is never below something on the page, even when that thing has gone up out of sight past a long text, so down goes on to the next thing on the page, not to the X) */   /* (v288: scrolled out of sight, in a list the light is not in: not there to be moved to. From a button under a long page, down used to find the last thing on that page and throw the page to its end) */
     const gap = dir[0] ? Math.max(0, r.top - r0.bottom, r0.top - r.bottom) : Math.max(0, r.left - r0.right, r0.left - r.right);   // (how far it is off to the side: nothing when the two overlap that way, so a wide switch under a small button is "straight below" it)
     const edge = dir[0] > 0 ? r.left - r0.right : dir[0] < 0 ? r0.left - r.right : dir[1] > 0 ? r.top - r0.bottom : r0.top - r.bottom, d = Math.max(0, edge) + gap * 2.5 + (Math.abs(dx * dir[1]) + Math.abs(dy * dir[0])) * 0.05; if (d < bd) { bd = d; best = b; } }
   if (dir[1]) {   /* (v288) up or down in something that scrolls: while there is more of it that way, the page moves a step instead of the light jumping to something outside it (the X at the top) or far out of sight.
@@ -6225,11 +6311,22 @@ function applyPop() {
   const st = $('stack'), o = uiLay().pop; if (!st) return;
   if (!o || !Number.isFinite(o.fx) || !Number.isFinite(o.fy)) { if (o) delete uiLay().pop; st.classList.remove('popset'); ['--popX', '--popY', '--popS'].forEach(v => st.style.removeProperty(v)); return; }
   const z = uiZ(), W = innerWidth, H = innerHeight; o.fx = Math.min(1, Math.max(0, o.fx)); o.fy = Math.min(1, Math.max(0, o.fy));
-  st.classList.add('popset'); st.style.setProperty('--popX', (o.fx * W / z) + 'px'); st.style.setProperty('--popY', (o.fy * H / z) + 'px'); st.style.setProperty('--popS', o.s || 1);
-  const r = st.getBoundingClientRect();   // (never off the screen, even after turning the phone)
-  if (r.width > 2) { let dx = 0, dy = 0; if (r.left < 2) dx = 2 - r.left; else if (r.right > W - 2) dx = W - 2 - r.right; if (r.top < 2) dy = 2 - r.top; else if (r.bottom > H - 2) dy = H - 2 - r.bottom;
-    if (dx || dy) { if (!(edSess && uiEdit)) { st.style.setProperty('--popX', ((o.fx * W + dx) / z) + 'px'); st.style.setProperty('--popY', ((o.fy * H + dy) / z) + 'px'); } else { o.fx += dx / W; o.fy += dy / H; st.style.setProperty('--popX', (o.fx * W / z) + 'px'); st.style.setProperty('--popY', (o.fy * H / z) + 'px'); } } }
+  st.classList.add('popset'); st.style.setProperty('--popS', o.s || 1);
+  if (edSess && uiEdit) { st.style.setProperty('--popX', (o.fx * W / z) + 'px'); st.style.setProperty('--popY', (o.fy * H / z) + 'px'); const d = popOver(st); if (d[0] || d[1]) { o.fx += d[0] / W; o.fy += d[1] / H; } }   // (moving it in Screen layout: the spot itself stays on the screen)
+  popClamp();
 }
+function popOver(st) {   /* (v314) how far the pop-ups would have to move to be all on the screen: [dx, dy] (wider than the screen: its middle in the middle) */
+  const r = st.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (r.width < 3 || r.height < 3) return [0, 0];
+  let dx = 0, dy = 0; if (r.width > W - 4) dx = W / 2 - (r.left + r.right) / 2; else if (r.left < 2) dx = 2 - r.left; else if (r.right > W - 2) dx = W - 2 - r.right;
+  if (r.bottom > H - 2) dy = H - 2 - r.bottom; if (r.top + dy < 2) dy = 2 - r.top; return [dx, dy];
+}
+function popClamp() {   /* (v314) the pop-ups at their own spot, moved just enough to be all on the screen: again each time what shows there grows or shrinks (a long message by the edge of the screen comes in from it, never off it) */
+  const st = $('stack'), o = uiLay().pop; if (!st || !o || !st.classList.contains('popset') || !Number.isFinite(o.fx) || !Number.isFinite(o.fy)) return;
+  const z = uiZ(), W = innerWidth, H = innerHeight; st.style.setProperty('--popX', (o.fx * W / z) + 'px'); st.style.setProperty('--popY', (o.fy * H / z) + 'px');
+  { const s = o.s || 1; st.style.setProperty('--popS', s); const w = st.getBoundingClientRect().width; if (w > W * 0.92) st.style.setProperty('--popS', Math.max(0.5, s * W * 0.92 / w)); }   /* (made big in Edit UI on a narrow screen: only as big as still fits across it) */
+  const d = popOver(st); if (d[0] || d[1]) { st.style.setProperty('--popX', ((o.fx * W + d[0]) / z) + 'px'); st.style.setProperty('--popY', ((o.fy * H + d[1]) / z) + 'px'); }
+}
+try { new ResizeObserver(() => popClamp()).observe($('stack')); } catch (e) {}
 function applyUiL() {
   const L = uiLay(), z = uiZ(), W = innerWidth, H = innerHeight, fixed = edSess && uiEdit ? uiSel : null;
   { const rb = $('btnResetUi'); if (rb) rb.disabled = !Object.keys(L).some(k => k !== 'cb' || Object.keys(L.cb || {}).length); }
@@ -6483,7 +6580,7 @@ function padTake(g, quiet) {   /* (this controller is the one being played with)
   for (let i = 0; i < g.buttons.length; i++) { const b = g.buttons[i]; if (b && (b.pressed || b.value > 0.45)) GP.stale[i] = true; }   /* (the press that woke it does nothing else) */
   const now = performance.now();
   if (!quiet && (was !== g.index || now - GP.tellT > 15000)) { GP.tellT = now;
-    try { if (padUse()) { notice('Controller connected: ' + padNice(g.id), 'win'); if (!GP.std && !settings.pad.rawTold) { settings.pad.rawTold = true; save(); setTimeout(() => notice('This controller is one the game has to guess at. If a stick or a button does the wrong thing, set it in Settings, Controls', ''), 4200); } }
+    try { if (padUse()) { notice('Controller connected: ' + padNice(g.id), 'win'); if (!GP.std && !settings.pad.rawTold) { settings.pad.rawTold = true; save(); setTimeout(() => notice('The game has to guess at this controller. If a button is wrong, fix it in Settings, Controls', ''), 4200); } }
       else notice('Controller found. To play with it, choose Controller in Settings, Controls', ''); } catch (e) {} }
   try { padUI(); applyDeps(); } catch (e) {}
 }
@@ -6522,7 +6619,7 @@ function padSong(d) {
   clearTimeout(GP.songT); GP.songT = setTimeout(() => { try { if (MUS.cur) notice((d < 0 ? 'Back to ' : 'Now playing ') + MUS.cur.n, ''); } catch (e) {} }, 500); }
 function padSc(d) {   /* (the build shortcuts, one after another: the same as their keys 1 to 5) */
   if (blocked() || S.mode !== 'play') return;
-  if (!settings.scOn) { if (!GP.told.sc) { GP.told.sc = 1; notice('Those buttons go through your build shortcuts. Turn the shortcuts on in Settings, Controls', ''); } return; }
+  if (!settings.scOn) { if (!GP.told.sc) { GP.told.sc = 1; notice('Turn on build shortcuts in Settings, Controls to use those buttons', ''); } return; }
   scStep(d);   /* (v305: shared with the keyboard's next and previous keys, and shows the card flipping to it) */
 }
 /* ----- the line of buttons at the foot of the screen ----- */
@@ -6837,6 +6934,7 @@ function askConfirm(title, text, yes, cb, o) {
   $('cfYes').className = o.yesClass || 'danger'; cfCb = cb; cfOptCb = o.onCheck || null; cfNoCb = o.onNo || null;
   $('cfOptWrap').classList.toggle('hide', !o.check); $('cfOptText').textContent = o.check || ''; $('cfOpt').checked = false;
   $('cfMid').classList.toggle('hide', !o.mid); if (o.mid) { $('cfMid').innerHTML = (o.midIc ? '<span data-ic="' + o.midIc + '"></span>' : '') + o.mid; fillIcons($('cfMid')); } cfMidCb = o.onMid || null;
+  { const mr = $('cfMore'); mr.innerHTML = ''; mr.classList.toggle('hide', !(o.more && o.more.length)); (o.more || []).forEach(x => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; if (x.id) bt.id = x.id; bt.innerHTML = (x.ic ? '<span data-ic="' + x.ic + '"></span>' : '') + '<span></span>'; bt.lastChild.textContent = x.t; bt.onclick = () => { sfx('ui'); x.f(bt); }; mr.appendChild(bt); }); if (o.more) fillIcons(mr); }   /* (v314) o.more: a row of more buttons, each { t, ic, f, id }: f(button) runs and the question stays open */
   $('confirm').dataset.k = o.k || ''; $('confirm').classList.toggle('cftop', !!o.top);   // (k: which question this is, for the Back button. top: over the age check)
   $('confirm').classList.remove('hide');
 }
@@ -7016,6 +7114,57 @@ function showTab(name) {
   if (name === 'friends' && typeof lpRender === 'function') setTimeout(lpRender, 0);   // (a new tab always starts at its top)
   if (typeof lpAfterTab === 'function') lpAfterTab();
 }
+/* (v314) Settings and Dev tools in groups. Every heading in a tab (and in a part of a tab that shows only for some controls) starts a group: its row (a button with
+   the heading's picture, its name and the summary in its data-sub), then the heading as it was, then everything under it, up to the next heading. In Dev tools the
+   same is made of each "devgrp" with its rows. A tap opens one and closes the one that was open in that tab. Settings in groups off (Display, System): the long list
+   as it always was (the headings show again, the rows do not). Test pages start with it off, so the older tests see the long list; v314.js tests the groups */
+const GRP_PANES = ['controls', 'display', 'sound', 'notify', 'more'], GRP_DEV_IC = { 'g-all': 'map', 'g-pub': 'globe', 'g-priv': 'lock', 'g-open': 'chat', 'g-ppl': 'users', 'g-me': 'user' };
+function grpMake(lab, t, sub, icName) {   // a group round the heading lab: returns the box its contents go in
+  const g = document.createElement('div'); g.className = 'mg'; g.dataset.g = t;
+  const h = document.createElement('button'); h.type = 'button'; h.className = 'mgh'; h.setAttribute('aria-expanded', 'false');
+  const i = document.createElement('span'); i.className = 'mgi'; const sv = lab.querySelector('svg.ic'); if (sv) i.appendChild(sv.cloneNode(true)); else i.innerHTML = ic(icName || 'more');
+  const tt = document.createElement('span'); tt.className = 'mgt'; const b = document.createElement('b'); b.textContent = t; tt.appendChild(b);
+  if (sub) { const sm = document.createElement('small'); sm.textContent = sub; tt.appendChild(sm); }
+  const c = document.createElement('span'); c.className = 'mgc'; c.innerHTML = ic('right'); h.append(i, tt, c);
+  const body = document.createElement('div'); body.className = 'mgb';
+  lab.parentNode.insertBefore(g, lab); g.append(h, body); lab.classList.add('mgo'); body.appendChild(lab);
+  h.onclick = () => { if (g.classList.contains('solo')) return; sfx('ui'); grpOpen(g, !g.classList.contains('open')); };
+  return body;
+}
+function grpIn(box) {   // the headings straight inside box, each with what follows it
+  let body = null;
+  for (const k of [...box.children]) {
+    if (k.tagName === 'H4' && body && k.hasAttribute('data-in')) { body.appendChild(k); continue; }   // (a heading merged into the group before it: it stays in it as a smaller heading, or unseen with data-quiet when what is under it says the same)
+    if (k.tagName === 'H4') { body = grpMake(k, k.dataset.t || k.textContent.trim(), k.dataset.sub || ''); if (k.classList.contains('mgred')) body.parentNode.classList.add('mgred'); if (k.dataset.t && !k.hasAttribute('data-quiet')) k.classList.add('mgshow'); continue; }   // (a group with a name of its own, made of more than one part: its first part keeps its heading too)
+    if (k.classList.contains('dep') && k.firstElementChild && k.firstElementChild.firstElementChild && k.firstElementChild.firstElementChild.tagName === 'H4') { body = null; k.querySelectorAll(':scope > div').forEach(grpIn); continue; }   // (a part that shows only for some controls, and starts with a heading: its headings make groups of their own)
+    if (body) body.appendChild(k);
+  }
+}
+function grpDev() {   // Dev tools: your badge (and the Dev K code) in a group of its own; each devgrp heading with the rows of its kind under it; its windows stay as they are (a card for each part, each with its Edit)
+  const sr = $('devShowRow'); if (sr) { const h = document.createElement('h4'); h.innerHTML = ic('user') + ' Your dev badge'; sr.parentNode.insertBefore(h, sr); const bd = grpMake(h, 'Your dev badge', 'The badge others see by your name', 'user'); ['devShowRow', 'dkRow', 'devKDep'].forEach(id => { const e = $(id); if (e) bd.appendChild(e); }); }
+  const m = $('devMenu'); if (!m) return; let body = null, kind = '';
+  for (const k of [...m.children]) {
+    if (k.classList.contains('devgrp') && body && kind === 'g-pub' && k.classList.contains('g-priv')) { body.appendChild(k); kind = 'g-priv'; continue; }   // (private games join the public game's group: one group, each with its own heading in it)
+    if (k.classList.contains('devgrp') && k.classList.contains('g-pub')) { kind = 'g-pub'; body = grpMake(k, 'Public and private games', 'What only the public game, or only private games, have', 'globe'); body.parentNode.classList.add('kingonly'); k.classList.add('mgshow'); continue; }
+    if (k.classList.contains('devgrp')) { kind = [...k.classList].find(c => /^g-/.test(c)) || ''; const b = k.querySelector('b'), sm = k.querySelector('small');
+      body = grpMake(k, b ? b.textContent.trim() : '', sm ? sm.textContent.trim() : '', GRP_DEV_IC[kind]); [...k.classList].forEach(c => { if (/only$/.test(c)) body.parentNode.classList.add(c); }); continue; }
+    if (body && kind && k.classList.contains(kind)) { body.appendChild(k); continue; }
+    body = null;
+  }
+}
+function grpOpen(g, on, still) {   // open (or close) one group; the one open before in the same tab closes
+  const host = g.closest('.devsec') || g.closest('.pane') || g.parentElement;
+  host.querySelectorAll('.mg').forEach(x => { if (x.classList.contains('solo')) return; const o = x === g ? !!on : false; x.classList.toggle('open', o); const h = x.querySelector(':scope > .mgh'); if (h) h.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  if (on && !still && !document.body.classList.contains('setflat')) { const h = g.querySelector(':scope > .mgh'); requestAnimationFrame(() => { try { h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }); }
+}
+function grpReveal(el) { const g = el && el.closest ? el.closest('.mg') : null; if (g && !g.classList.contains('open') && !g.classList.contains('solo')) grpOpen(g, true, true); }   // (something in a closed group is wanted: its group opens)
+function grpApply() { document.body.classList.toggle('setflat', settings.grpSet === false); const c = $('setGroups'); if (c) c.checked = settings.grpSet !== false; }
+(function grpBuild() {
+  for (const pn of GRP_PANES) { const sec = document.querySelector('#settings section.pane[data-pane="' + pn + '"]'); if (!sec) continue; grpIn(sec);
+    const gs = sec.querySelectorAll('.mg'); if (gs.length === 1) { gs[0].classList.add('solo', 'open'); gs[0].querySelector('.mgh').disabled = true; } }
+  grpDev(); grpApply();
+})();
+bindToggle('setGroups', 'grpSet', grpApply);
 for (let i = 0; i < tabBtns.length; i++) tabBtns[i].onclick = (function (b) { return function () { showTab(b.getAttribute('data-tab')); }; })(tabBtns[i]);
 
 // custom drop-downs
@@ -7155,7 +7304,7 @@ function buildLook() {
   });
 }
 function syncUI() {
-  nameUI();
+  nameUI(); try { grpApply(); } catch (e) {}
   [['setBuildMsgs', 'buildMsgs'], ['setMsAim', 'msAim'], ['setMsPlace', 'msPlace'], ['setKbHints', 'kbHints'], ['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setJumpUp', 'jumpUp'], ['setRingTimers', 'ringTimers'], ['setLights', 'lights'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setOffOffer', 'offOffer'], ['setOffNote', 'offNote'], ['setOffHome', 'offHome'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setPopRoom', 'popRoom'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
     ['setMinimap', 'minimap'], ['setMmPlayers', 'mmPlayers'], ['setMmBots', 'mmBots'], ['setDeathMark', 'deathMark'], ['setFs', 'fs'], ['setAnnounce', 'announce'], ['setJoinMsg', 'joinMsg'], ['setNotify', 'notify'], ['setNFriends', 'nFriends'], ['setNMsgs', 'nMsgs'], ['setNRequests', 'nRequests'], ['setNInvites', 'nInvites'], ['setNMaps', 'nMaps'], ['setNShares', 'nShares'], ['setNJoins', 'nJoins'], ['setNGifts', 'nGifts'], ['setNBugFix', 'nBugFix'], ['setNBugNew', 'nBugNew'],
     ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setWFall', 'wFall'], ['setWLava', 'wLava'], ['setWEdge', 'edge'], ['setWJet', 'wJet'], ['setTodMsg', 'todMsg'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
@@ -7326,11 +7475,14 @@ $('setUiMul').oninput = () => uiMulSet(+$('setUiMul').value); $('uiMulOut').oncl
 $('zOut').onclick = () => setZoom(settings.zoom - 0.1);
 $('zIn').onclick = () => setZoom(settings.zoom + 0.1);
 /* ----- a backup of everything on this device, as one file (and loading it back) ----- */
+function backupText(d) {   // everything on this device as one backup (the file Save a backup makes, and the automatic backup's file)
+  const data = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== null && k !== 'ballrun4_seat' && k !== 'ballrun4_rc_was' && k !== 'ballrun4_acct' && k !== 'ballrun4_abkAt') data[k] = localStorage.getItem(k); } } catch (e) {}   /* (v274: everything but which install this is: a backup loaded anywhere is a new install, and takes the account) */
+  return JSON.stringify({ app: 'ballpit.party', kind: 'backup', v: window.GAME_V || 0, at: (d || new Date()).toISOString(), name: settings.name || '', data });
+}
 $('btnExport').onclick = () => {
   try { if (typeof saveWorld === 'function') saveWorld(true); } catch (e) {}
-  const data = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== null && k !== 'ballrun4_seat' && k !== 'ballrun4_rc_was' && k !== 'ballrun4_acct') data[k] = localStorage.getItem(k); } } catch (e) {}   /* (v274: everything but which install this is: a backup loaded anywhere is a new install, and takes the account) */
   const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const blob = new Blob([JSON.stringify({ app: 'ballpit.party', kind: 'backup', v: window.GAME_V || 0, at: d.toISOString(), name: settings.name || '', data })], { type: 'application/json' });
+  const blob = new Blob([backupText(d)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ballpit-backup-' + day + '.json'; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   notice('Backup saved: ' + a.download, '');
@@ -7339,8 +7491,11 @@ $('btnImport').onclick = () => { $('importFile').value = ''; $('importFile').cli
 $('importFile').onchange = () => {
   const f = $('importFile').files && $('importFile').files[0]; if (!f) return;
   const rd = new FileReader();
-  rd.onload = () => {
-    let o = null; try { o = JSON.parse(rd.result); } catch (e) {}
+  rd.onload = () => backupAsk(rd.result);
+  rd.readAsText(f);
+};
+function backupAsk(txt) {   // a backup's text: asks, then loads it and starts again
+    let o = null; try { o = JSON.parse(txt); } catch (e) {}
     if (!o || o.app !== 'ballpit.party' || o.kind !== 'backup' || !o.data || typeof o.data !== 'object') { notice('That file is not a ballpit.party backup', 'urgent'); return; }
     const when = o.at ? new Date(o.at).toLocaleString() : 'an earlier day';
     askConfirm('Load this backup?', 'Everything on this device is replaced by the backup' + (o.name ? ' of ' + o.name : '') + ' from ' + when + ': profile, friends, settings, coins and your own worlds. The game then starts again.\n\nThat account is then on this device too, and stays on any other device that has it: only one can be online at a time.', 'Load backup', () => {
@@ -7348,9 +7503,47 @@ $('importFile').onchange = () => {
       try { Storage.prototype.setItem = function () {}; } catch (e) {}   // (nothing from the game running now may write over it before it starts again)
       window.__toBase(() => location.reload());
     }, { yesClass: 'go' });
-  };
-  rd.readAsText(f);
-};
+}
+/* (v314) Automatic backup: where the browser can keep a folder (Chrome and Edge on a computer, and some phones), the player picks one once and the game keeps one
+   file in it, ballpit-backup.json, up to date: written again a few minutes after something changed and when the game goes to the background, always over the
+   same file. The folder is remembered in this browser (IndexedDB, never in a backup). Load it from a folder finds the file by itself: the remembered folder,
+   or one picked on another device. Where the browser cannot do this, the switch is not shown and Save a backup is the way */
+const ABK = { dir: null, last: '', at: 0, need: false, busy: false, f: 'ballpit-backup.json' };
+const abkCan = () => typeof window.showDirectoryPicker === 'function';
+function abkDb(mode, f) { return new Promise(res => { try { const rq = indexedDB.open('ballpit-abk', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('h'); rq.onerror = () => res(null);
+  rq.onsuccess = () => { try { const tx = rq.result.transaction('h', mode), st = tx.objectStore('h'), r = f(st); tx.oncomplete = () => res(r && 'result' in r ? r.result : true); tx.onerror = () => res(null); } catch (e) { res(null); } }; } catch (e) { res(null); } }); }
+async function abkPerm(ask) { const d = ABK.dir; if (!d) return false; try { const o = { mode: 'readwrite' }; if (!d.queryPermission || (await d.queryPermission(o)) === 'granted') return true; return ask && d.requestPermission ? (await d.requestPermission(o)) === 'granted' : false; } catch (e) { return false; } }
+async function abkWrite(force) {   // the file, written again if anything changed since (force: now, whatever)
+  if (!settings.autoBk || !ABK.dir || ABK.busy) return; const txt = backupText(); const body = txt.replace(/"at":"[^"]*",/, '');
+  if (!force && body === ABK.last) return;
+  if (!(await abkPerm(false))) { ABK.need = true; abkShow(); return; }
+  ABK.busy = true; try { const fh = await ABK.dir.getFileHandle(ABK.f, { create: true }), w = await fh.createWritable(); await w.write(txt); await w.close(); ABK.last = body; ABK.at = Date.now(); ABK.need = false; ABK.err = 0; try { localStorage.setItem('ballrun4_abkAt', String(ABK.at)); } catch (e) {} }
+  catch (e) { ABK.err = 1; } ABK.busy = false; abkShow();
+}
+async function abkPick() {   // choose the folder (a tap), and write the file there at once
+  if (!abkCan()) return; let d = null; try { d = await window.showDirectoryPicker({ id: 'ballpit-backup', mode: 'readwrite' }); } catch (e) { abkShow(); return; }
+  ABK.dir = d; await abkDb('readwrite', st => st.put(d, 'dir')); settings.autoBk = true; save(); $('setAutoBk').checked = true; await abkWrite(true); if (ABK.at) notice('Automatic backup: saved in ' + (d.name || 'that folder'), '');
+}
+async function abkLoad() {   // the backup in the remembered folder (or one picked now): load it
+  let d = ABK.dir; if (d && !(await abkPerm(true))) d = null;
+  if (!d) { if (!abkCan()) return; try { d = await window.showDirectoryPicker({ id: 'ballpit-backup', mode: 'read' }); } catch (e) { return; } }
+  let txt = ''; try { const fh = await d.getFileHandle(ABK.f); txt = await (await fh.getFile()).text(); } catch (e) {}
+  if (!txt) { notice('There is no ballpit.party backup in that folder', 'urgent'); return; }
+  backupAsk(txt);
+}
+function abkShow() {
+  const can = abkCan(); $('abkBox').classList.toggle('hide', !can); $('abkNo').classList.toggle('hide', can); if (!can) return;
+  $('setAutoBk').checked = !!settings.autoBk; const at = ABK.at || +(localStorage.getItem('ballrun4_abkAt') || 0);
+  $('abkPick').lastChild.textContent = ABK.need ? 'Allow it again' : ABK.dir ? 'Change the folder' : 'Choose the folder';
+  $('abkNote').textContent = !settings.autoBk ? '' : !ABK.dir ? 'Choose a folder to keep it in.' : ABK.need ? 'This browser needs your OK again to write in ' + (ABK.dir.name || 'the folder') + '.' : ABK.err ? 'The last backup could not be written. Choose the folder again.' : 'Kept in ' + (ABK.dir.name || 'your folder') + ' as ' + ABK.f + (at ? ', last saved ' + new Date(at).toLocaleString() : '') + '.';
+}
+$('setAutoBk').onchange = () => { settings.autoBk = $('setAutoBk').checked; save(); sfx(settings.autoBk ? 'on' : 'off'); if (settings.autoBk && !ABK.dir) abkPick(); else { abkShow(); abkWrite(true); } };
+$('abkPick').onclick = async () => { sfx('ui'); if (ABK.need && ABK.dir) { if (await abkPerm(true)) { ABK.need = false; await abkWrite(true); } abkShow(); return; } abkPick(); };
+$('abkLoad').onclick = () => { sfx('ui'); abkLoad(); };
+if (abkCan()) abkDb('readonly', st => st.get('dir')).then(d => { if (d && typeof d === 'object' && d.kind === 'directory') ABK.dir = d; abkShow(); if (settings.autoBk) setTimeout(() => abkWrite(false), 20000); });
+else abkShow();
+setInterval(() => { if (settings.autoBk && !document.hidden) abkWrite(false); }, 180000);   // (every 3 minutes, only when something changed)
+document.addEventListener('visibilitychange', () => { if (document.hidden && settings.autoBk) abkWrite(false); });
 $('btnReset').onclick = () => askConfirm('Reset all settings?', 'This puts every setting back to its default: colours, controls, zoom, bots and the welcome popup. This cannot be undone.', 'Reset everything', () => {
   const wasMp = settings.mp, wasFs = settings.fs, keepName = settings.name;
   settings = defaults(); settings.name = keepName; settings.mp = wasMp; ctlApply('beg'); normalize(); save(); bots.length = 0; keysDown.clear(); syncKeys(); syncUI(); applyTouchUI(); auVol(); if (AU.ctx) musicStart();
@@ -7562,7 +7755,7 @@ function ntFriendAsk() {
 function ntAskUndo() { settings.ntAskN = Math.max(0, (settings.ntAskN | 0) - 1); settings.ntAskAt = ntPrevAt; settings.ntAsked = settings.ntAskN > 0; save(); }   // (the question gave way to something else before it was answered: it does not count)
 function openNotifyPage() {
   if ($('settings').classList.contains('hide')) toggleSettings(); showTab('notify');
-  setTimeout(() => { const r = $('setNotify').closest('label'); if (!r) return; try { r.scrollIntoView({ block: 'center' }); } catch (e) {} r.classList.add('glow'); setTimeout(() => r.classList.remove('glow'), 7000); }, 250);
+  setTimeout(() => { const r = $('setNotify').closest('label'); if (!r) return; try { grpReveal(r); } catch (e) {} try { r.scrollIntoView({ block: 'center' }); } catch (e) {} r.classList.add('glow'); setTimeout(() => r.classList.remove('glow'), 7000); }, 250);
 }
 function linkMsg(m) {
   switch (m.t) {
@@ -7948,7 +8141,7 @@ function popPlace(e) {   // (v266b) a friend's message or an achievement: in a g
 function dmToast(pub, name, txt) {   // a green reminder at the top: tap it to open that chat
   if (settings.popMsgs === false) return;   // (v234: pop-up messages off; the chat button still shows how many are new)
   if (bellWay()) { bellTake('d', name, txt, { pub }); return; }   /* (v312: under the bell instead) */
-  const t = $('dmToast'); $('dmToastN').textContent = name; $('dmToastT').textContent = txt; t.dataset.pub = pub; t.classList.remove('hide');   popPlace(t);
+  const t = $('dmToast'); $('dmToastN').textContent = name; $('dmToastT').textContent = txt; t.dataset.pub = pub; t.classList.remove('hide');   popPlace(t); popFit(t);
   t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
   { let left = 6000; const at0 = Date.now(), tick = () => { if (!t.classList.contains('sqz')) left -= 250; if (left <= 0 || Date.now() - at0 > 30000) t.classList.add('hide'); else dmToast.t = setTimeout(tick, 250); };   /* (v312: as the achievement's: its time runs while it can be seen) */
     clearTimeout(dmToast.t); dmToast.t = setTimeout(tick, 250); }
@@ -8360,6 +8553,7 @@ function boxUnfit(o) { o.classList.remove('kbfit', 'tight'); o.style.top = o.sty
 function boxFit() {
   const ae = document.activeElement, box = isMobileUA && isTypeBox(ae) ? ae : null, ov = box ? box.closest('.overlay') : null, vv = vvNow(), up = !!box && kbUpNow(vv);
   document.querySelectorAll('.overlay.kbfit').forEach(o => { if (o !== ov || !up) boxUnfit(o); });
+  if (!up) document.querySelectorAll('[data-kbpad]').forEach(e => { delete e.dataset.kbpad; e.style.paddingBottom = ''; });   // (the room added under a long page goes with the keyboard)
   if (!box) { clearInterval(boxTimer); boxTimer = 0; return; }
   if (!boxTimer) boxTimer = setInterval(boxFit, 500);   // (keyboards slide in and change height: keep up with them while the box has the focus)
   if (!up || !vv) return;
@@ -8367,7 +8561,9 @@ function boxFit() {
   if (ov && !ov.classList.contains('hide')) { ov.classList.add('kbfit'); ov.classList.toggle('tight', h < 330); ov.style.top = top + 'px'; ov.style.height = h + 'px'; ov.style.bottom = 'auto'; }   // (tight: a phone on its side, little room: the window's title gets small and its notes step aside)
   const r = box.getBoundingClientRect(), lo = top + h - 14, hi = top + 10;
   if (r.bottom > lo || r.top < hi) { let sc = box.parentElement; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
-    if (sc && sc !== document.body) sc.scrollTop += r.bottom > lo ? Math.min(r.bottom - lo, r.top - hi) : r.top - hi; }
+    if (sc && sc !== document.body) { const need = r.bottom > lo ? Math.min(r.bottom - lo, r.top - hi) : r.top - hi, room = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+      if (need > room + 1) { sc.style.paddingBottom = Math.ceil(parseFloat(getComputedStyle(sc).paddingBottom) + need - room) + 'px'; sc.dataset.kbpad = 1; }   /* (a box near the very end of a long page: some room under it, so it can still come up above the keyboard. A mark, not a class: the settings frame is told apart by its class name) */
+      sc.scrollTop += need; } }
 }
 if (isMobileUA) {
   document.addEventListener('focusin', e => { if (isTypeBox(e.target)) { boxFit(); setTimeout(boxFit, 150); setTimeout(boxFit, 450); setTimeout(boxFit, 900); } });
@@ -8789,7 +8985,7 @@ const ncOn = () => false;   /* (v269: the code is gone: a world's building limit
 const capsOff = () => false;   /* (v274: the no-building-limits extra is gone, like its code before it) */ //   // (the code "unlimitedpower", or no building limits given for good by a game admin)
 const atLimit = it => it.base ? !!myBase() : it.mgk ? !mgDevNow() : !capsOff() && !!maxOf(it) && ownCount(it) >= maxOf(it);
 const maxOf = it => { const v = pubSet.lim ? pubSet.lim[it.id] : undefined; return v !== undefined ? v : (it.max || 0); };   /* (v282: the most of this thing one player may build on one map: the owner's number for it, or the game's own; 0: no limit) */
-const limitNote = it => it.base ? 'You already have a base. Delete its glowing centre to put it somewhere else' : it.mgk ? 'Mini games can only be built with the games code' : it.ter === 'dig' ? 'You have deleted the most you can on this map (' + maxOf(it) + ')' : it.portal ? 'You have both portal pairs. Delete one to move it' : it.id === 'flag' ? 'You already have a checkpoint flag. Delete it to put one somewhere else' : 'You have built the most ' + it.name + ' you can on this map (' + maxOf(it) + ')';   // every item has its own limit: using up one never uses up another
+const limitNote = it => it.base ? 'You already have a base' : it.mgk ? 'Mini games need the games code' : it.ter === 'dig' ? 'That is all you can delete here (' + maxOf(it) + ')' : it.portal ? 'You have both portal pairs' : it.id === 'flag' ? 'You already have a checkpoint' : 'All ' + maxOf(it) + ' ' + it.name + ' are built';   // every item has its own limit: using up one never uses up another
 /* ----- building: a bought item becomes a see-through "ghost" next to you. It follows you (right of you when you move right, left when you move left) until you tap Place. ----- */
 // 'placing' (declared early) = { it, side, tx, ty (where it would go), dx, dy (where the ghost is drawn), ok }
 const pullNow = () => ({ down: !!(tin.down || gin.down || gin.aimDown || mAim.down || (settings.keys.down || []).some(c => keysDown.has(c))), up: !!(inp.jump || tin.jump || tin.up || gin.aimUp || mAim.up || keysDown.has('ArrowUp') || keysDown.has('KeyW')), upx: !!(tin.up || gin.aimUp || mAim.up || keysDown.has('ArrowUp') || keysDown.has('KeyW')) });   /* (v286: and a controller's aiming stick) */   /* (upx: held up on purpose, not a jump button) */   // what you are pulling on the controls
@@ -9002,17 +9198,17 @@ function elvSpot(side) {   // (v255) an elevator: at the edge of the dirt you st
   const w = S.world, b = S.b, s = side < 0 ? -1 : 1, T = (x, y) => P.tile(w, x, y), cx = Math.floor(b.x / TS), fr = Math.floor((b.y + R + 4) / TS), gnd = t => t === 1 || t === 3;
   let a = null;
   for (let dx = 0; dx <= 2 && !a; dx++) { const tx = cx + s * dx; if (gnd(T(tx, fr)) && T(tx, fr - 1) === 0 && T(tx + s, fr) === 0) a = [tx, fr]; }   // (v256: only the ground you stand on: its top is exactly level with it)
-  if (!a) return { why: 'Go to the very edge of the dirt or ice you are on' };
+  if (!a) return { why: 'Go to the edge of a ledge' };
   const c0 = s > 0 ? a[0] + 1 : a[0] - P.ELV_W; let r = a[1];
   while (r < w.H && r - a[1] <= P.ELV_MAX + 1 && T(c0, r) === 0 && T(c0 + 1, r) === 0) r++;   // (v261: no limit on how deep, down to the bottom of the map)
   const e = { x0: c0 * TS, x1: (c0 + P.ELV_W) * TS, top: a[1] * TS, bot: r * TS, q: [c0, a[1], r], btns: [] }, q = ['elv', c0, a[1], r];
   let why = '';
-  if (r >= w.H - 1) why = 'There is no ground below to reach';
+  if (r >= w.H - 1) why = 'No ground below';
   else if (r - a[1] > P.ELV_MAX) why = 'Too deep';
-  else if (!gnd(T(c0, r)) || !gnd(T(c0 + 1, r))) why = (T(c0, r) === 2 || T(c0 + 1, r) === 2 ? 'It would land on lava' : T(c0, r) === 5 || T(c0 + 1, r) === 5 || T(c0, r) === 7 || T(c0 + 1, r) === 7 ? 'It would land in water' : 'It needs solid dirt or ice below');
-  else if (r - a[1] < 3) why = 'Not deep enough: 3 blocks at least';
-  else if (!(gnd(T(c0 - 1, r)) && T(c0 - 1, r - 1) === 0 && T(c0 - 1, r - 2) === 0) && !(gnd(T(c0 + P.ELV_W, r)) && T(c0 + P.ELV_W, r - 1) === 0 && T(c0 + P.ELV_W, r - 2) === 0)) why = 'At the bottom it needs flat ground beside it, to roll straight off';
-  else if (!P.elvOk(w, q, true)) why = 'The whole shaft needs a clear space, with nothing in it';
+  else if (!gnd(T(c0, r)) || !gnd(T(c0 + 1, r))) why = (T(c0, r) === 2 || T(c0 + 1, r) === 2 ? 'It would land on lava' : T(c0, r) === 5 || T(c0 + 1, r) === 5 || T(c0, r) === 7 || T(c0 + 1, r) === 7 ? 'It would land in water' : 'Needs dirt or ice below');
+  else if (r - a[1] < 3) why = 'Too shallow: 3 blocks at least';
+  else if (!(gnd(T(c0 - 1, r)) && T(c0 - 1, r - 1) === 0 && T(c0 - 1, r - 2) === 0) && !(gnd(T(c0 + P.ELV_W, r)) && T(c0 + P.ELV_W, r - 1) === 0 && T(c0 + P.ELV_W, r - 2) === 0)) why = 'Needs flat ground at the bottom';
+  else if (!P.elvOk(w, q, true)) why = 'The shaft is not clear';
   else if (elvZoneHit(q)) why = 'Not in the no-build zone';
   else if (P.recInGames && P.recInGames(w, 'm', q)) why = 'Not in a mini game';
   else if (startBlock((e.x0 + e.x1) / 2, e.top) || startBlock((e.x0 + e.x1) / 2, e.bot - 4)) why = 'Not in the no-build zone';
@@ -9024,13 +9220,13 @@ function elvSpot(side) {   // (v255) an elevator: at the edge of the dirt you st
 const elvZoneHit = q => { for (let c = q[1]; c < q[1] + P.ELV_W; c++) for (let y = q[2] - 2; y <= q[3]; y++) if (mapTile(c, y)) return true; for (let i = 4; i + 1 < q.length; i += 2) if (mapTile(q[i], q[i + 1] - 1)) return true; return false; };   // (v256: exactly the server's own rule, tile by tile, so it never takes one the server then turns away)
 function elvBtnSpot(g) {   // (v255) one of a new elevator's buttons. v259: like a gate's, on the ground in front of you, the way you face (it drops to the ground below)
   const w = S.world, b = S.b, e = g.ee, T = (x, y) => P.tile(w, x, y), s = g.side < 0 ? -1 : 1, tx = adjTx(b, s, 1), r0 = Math.floor((b.y + R - 2) / TS);
-  if (solidT(T(tx, r0))) return { why: 'Something is in the way in front of you' };
+  if (solidT(T(tx, r0))) return { why: 'Something is in the way' };
   let gr = -1; for (let r = r0; r < r0 + 80 && r < w.H; r++) { const t = T(tx, r); if (t === 2) return { why: 'Not over lava' }; if (t === 5 || t === 7) return { why: 'Not over water' }; if (solidT(t)) { gr = r; break; } }
-  if (gr < 0) return { why: 'There is no ground in front of you' };
+  if (gr < 0) return { why: 'No ground here' };
   if (!(T(tx, gr) === 1 || T(tx, gr) === 3)) return { why: 'Its button goes on dirt or ice' };
   const [x, yt, yb] = e.q, btn = [tx, gr];
   let why = '';
-  if (!P.elvBtnOk(w, x, yt, yb, tx, gr, g.eb)) why = tx >= x - 20 && tx <= x + P.ELV_W + 20 && gr >= yt - 8 && gr <= yb + 8 ? 'Not here: it needs its own spot on dirt or ice, with nothing on it, and not in the shaft' : 'Too far: within 20 blocks of the elevator';
+  if (!P.elvBtnOk(w, x, yt, yb, tx, gr, g.eb)) why = tx >= x - 20 && tx <= x + P.ELV_W + 20 && gr >= yt - 8 && gr <= yb + 8 ? 'Needs a clear spot on dirt or ice' : 'Too far from the elevator';
   else if (startBlock((tx + 0.5) * TS, gr * TS - 4) || mapTile(tx, gr - 1)) why = 'Not in the no-build zone';
   else if (otherBase((tx + 0.5) * TS, gr * TS - 4)) why = 'That is somebody else\'s base';
   return { btn, why, bad: !!why };
@@ -9084,18 +9280,18 @@ const offMapNow = () => !!(S.b && S.world && (placing && placing.it.ter === 'dig
 function decoSpot(t, side) {
   const w = S.world, b = S.b, s = side < 0 ? -1 : 1, tx = Math.floor((b.x + s * (R + TS * 0.55)) / TS), ty0 = Math.floor(b.y / TS), T = (x, y) => P.tile(w, x, y), sol = v => v === 1 || v === 3 || v === 4, open = v => v === 0 || v === 5, hang = P.dcHang(t);
   let ty = -1;
-  if (hang) { for (let d = 0; d <= 8; d++) { const r = ty0 - d; if (!open(T(tx, r))) break; if (sol(T(tx, r - 1))) { ty = r; break; } } if (ty < 0) return { why: 'It hangs from the ground above. Stand under a ceiling at most 8 blocks up' }; }
-  else if (open(T(tx, ty0))) { for (let d = 1; d <= 30; d++) { const v = T(tx, ty0 + d); if (sol(v)) { ty = ty0 + d; break; } if (!open(v)) break; } if (ty < 0) return { why: 'No ground in front of you to stand it on' }; }
-  else { for (let d = 1; d <= 4; d++) if (open(T(tx, ty0 - d))) { if (sol(T(tx, ty0 - d + 1))) ty = ty0 - d + 1; break; } if (ty < 0) return { why: 'A wall is in the way. Turn around, or find a lower step' }; }
+  if (hang) { for (let d = 0; d <= 8; d++) { const r = ty0 - d; if (!open(T(tx, r))) break; if (sol(T(tx, r - 1))) { ty = r; break; } } if (ty < 0) return { why: 'Needs a ceiling 8 blocks up at most' }; }
+  else if (open(T(tx, ty0))) { for (let d = 1; d <= 30; d++) { const v = T(tx, ty0 + d); if (sol(v)) { ty = ty0 + d; break; } if (!open(v)) break; } if (ty < 0) return { why: 'No ground here' }; }
+  else { for (let d = 1; d <= 4; d++) if (open(T(tx, ty0 - d))) { if (sol(T(tx, ty0 - d + 1))) ty = ty0 - d + 1; break; } if (ty < 0) return { why: 'A wall is in the way' }; }
   const out = { tx, ty, t: P.dcFit(w, tx, ty, t) }, cx = (tx + 0.5) * TS, cy = (ty + (hang ? 0.5 : -0.5)) * TS, e = w.dcs && w.dcs.get(tx + ',' + ty);   /* (v306: t, the size that fits: this one or a smaller one of its kind) */
   if (!out.t) { const A = T(tx, ty - 1), f = P.dcFam(t), t0 = f ? f[0] : t, nd = P.dcNeed(t0, A === 5), wet = A === 5;   /* (v306) not even the smallest of its kind has room here */
-    out.why = P.dcFire(t) && (A === 5 || T(tx, ty - 2) === 5) ? 'A fire cannot burn under water' : hang ? (sol(T(tx, ty - 1)) ? 'It needs two open blocks under the ground it hangs from' : 'It hangs from the ground above. Stand under a ceiling at most 8 blocks up')
-      : !sol(T(tx, ty)) || !open(A) ? 'It stands on dirt, ice or rock with open space above'
+    out.why = P.dcFire(t) && (A === 5 || T(tx, ty - 2) === 5) ? 'Not under water' : hang ? (sol(T(tx, ty - 1)) ? 'Needs 2 open blocks below' : 'Needs a ceiling 8 blocks up at most')
+      : !sol(T(tx, ty)) || !open(A) ? 'Needs ground with room above'
       : 'No room for it here: ' + (f && t0 !== t ? 'even the smallest ' : 'it ') + 'needs ' + nd[0] + (nd[0] === 1 ? ' open block' : ' open blocks') + ' over it' + (P.dcBig(t0) || P.DC[t0][0] === 'tree' ? (wet ? ', all water' : ', all air') : '') + (nd[1] ? ', and flat ground a block to each side' : ''); }
   else if (otherBase(cx, cy)) out.why = 'That is somebody else\'s base';
-  else if (P.zoneP(P.zmap(w), cx, cy, 0, myTag()) || P.dcInGame(w, tx, ty)) out.why = 'Not in the circles at the start or the finish, or in a mini game';
-  else if (e && dcSeen(w, tx, ty, e[2])) out.why = 'There is a decoration on that block already';
-  else if (!e && w.dcs && w.dcs.size >= P.DC_MAX) out.why = 'This world has as many decorations as it can hold';
+  else if (P.zoneP(P.zmap(w), cx, cy, 0, myTag()) || P.dcInGame(w, tx, ty)) out.why = 'No building here';
+  else if (e && dcSeen(w, tx, ty, e[2])) out.why = 'Something is already here';
+  else if (!e && w.dcs && w.dcs.size >= P.DC_MAX) out.why = 'This world is full of decorations';
   return out;
 }
 function computeGhost() {
@@ -9104,25 +9300,25 @@ function computeGhost() {
   const ma = mouseAim(g);   /* (v287: with the mouse in use, the pointer aims: the side of your ball it is on, well above it, well below it) */
   const ax = gin.aimX || (g.msAim ? ma.x : 0) || (inp.right ? 1 : 0) - (inp.left ? 1 : 0) || (Math.abs(tin.ax) > 0.15 ? Math.sign(tin.ax) : 0) || ((g.padAim && detected === 'pad') || g.msAim ? 0 : Math.abs(b.vx) > 25 ? Math.sign(b.vx) : 0);
   if (ax) g.side = ax;
-  g.off = offMapNow(); if (g.off) { g.ok = false; g.bz = true; g.bwhy = 'You can only build on the map, not out past its edges'; g.tx = b.x + (g.side || 1) * TS * 1.5; g.ty = b.y; if (g.dx === undefined) { g.dx = g.tx; g.dy = g.ty; } return; }   // (out past the map there is only air: nothing to build on)
+  g.off = offMapNow(); if (g.off) { g.ok = false; g.bz = true; g.bwhy = 'Off the map'; g.tx = b.x + (g.side || 1) * TS * 1.5; g.ty = b.y; if (g.dx === undefined) { g.dx = g.tx; g.dy = g.ty; } return; }   // (out past the map there is only air: nothing to build on)
   if (g.it.pwr !== undefined) {   // a power-up: floating right in front of you, at the height of your ball
     const side = g.side || 1, w = S.world, free = (tx, ty) => { const v = P.tile(w, tx, ty); return v === 0 || v === undefined; };
     let tx = Math.floor((b.x + side * TS * 1.5) / TS), ty = Math.floor(b.y / TS);
     if (!free(tx, ty) && free(tx, ty - 1)) ty--;
     g.ptx = tx; g.pty = ty; g.tx = (tx + 0.5) * TS; g.ty = (ty + 0.5) * TS; g.sb = false; g.pb = false; g.pc = false; g.bwhy = '';
-    if (!free(tx, ty)) g.bwhy = 'No room right in front of you';
-    else if (startBlock(g.tx, g.ty, 0)) g.bwhy = 'Not in the circles at the start or the finish';
+    if (!free(tx, ty)) g.bwhy = 'No room here';
+    else if (startBlock(g.tx, g.ty, 0)) g.bwhy = 'No building here';
     else if (otherBase(g.tx, g.ty)) g.bwhy = 'That is somebody else\'s base';
-    else if (allPowers().some(p => Math.abs(p[0] - g.tx) < 2 * TS && Math.abs(p[1] - g.ty) < 2 * TS)) g.bwhy = 'There is a power-up right there already';
+    else if (allPowers().some(p => Math.abs(p[0] - g.tx) < 2 * TS && Math.abs(p[1] - g.ty) < 2 * TS)) g.bwhy = 'A power-up is already here';
     g.ok = !g.bwhy; g.bz = !g.ok; return;
   }
   if (g.it.mgk) {   // (v238) a mini game: right where you stand, you in the middle of its floor
     const k = g.it.mgk, z = P.MGSZ[k]; g.mtx = Math.floor(b.x / TS); g.mty = Math.floor((b.y + R + 2) / TS) - 2; g.sb = false; g.pb = false; g.pc = false; g.bwhy = ''; g.mgBad = null;
-    if (!b.ground) g.bwhy = 'Stand on the ground where its middle should go';
+    if (!b.ground) g.bwhy = 'Stand on the ground';
     else if (atLimit(g.it)) g.bwhy = limitNote(g.it);
     else {
       const L = ownLists(), res = P.mgWhy(S.world, k, g.mtx, g.mty, L, S.boughtCps, true), why = res.why; g.mgBad = res;
-      if (why) { g.bwhy = { edge: 'Too close to the edge of the map', flat: 'The floor (' + z[0] + ' blocks wide) has to be flat dirt or ice: red marks the gaps', room: 'It needs ' + z[0] + ' blocks across and ' + z[1] + ' up, all clear: red marks what is in the way', game: 'Too close to another mini game', zone: 'Too close to the start, the finish or a base', thing: 'Something is in the way (marked red). Clear the space first' }[why] || 'It does not fit here';
+      if (why) { g.bwhy = { edge: 'Too close to the map edge', flat: 'Needs flat ground ' + z[0] + ' blocks wide', room: 'No room here: needs ' + z[0] + ' by ' + z[1], game: 'Too close to another mini game', zone: 'Too close to the start, finish or a base', thing: 'Something is in the way' }[why] || 'No room here';
         const key = k + ',' + g.mtx + ',' + g.mty, t = performance.now(); if (g.mgNk !== key && t - (g.mgNt || 0) > 250) { g.mgNk = key; g.mgNt = t; g.mgNear = P.mgNearest(S.world, k, g.mtx, g.mty, L, S.boughtCps); }   // (where it would fit, nearest first: shown so you know which way to go)
         const n = g.mgNear; if (n) { const dx = n[0] - g.mtx, dy = n[1] - g.mty; g.bwhy += '. It fits ' + (dx ? Math.abs(dx) + ' block' + (Math.abs(dx) === 1 ? '' : 's') + ' to the ' + (dx > 0 ? 'right' : 'left') : '') + (dx && dy ? ' and ' : '') + (dy ? Math.abs(dy) + (dy > 0 ? ' down' : ' up') : '') + ' (the green outline)'; } else g.bwhy += '. Nowhere close by is big enough: try somewhere wider and flatter';
       } else { g.mgNear = null; g.mgNk = ''; }
@@ -9137,8 +9333,8 @@ function computeGhost() {
   }
   if (g.it.base) {   // a base: right where you stand (on dirt or ice), you in the middle, and nothing of anybody else's in its circle
     g.btx = Math.floor(b.x / TS); g.bty = Math.floor(b.y / TS); g.sb = false; g.pb = false; g.pc = false; g.bwhy = '';
-    if (!b.ground || !P.baseGround(S.world, g.btx, g.bty)) g.bwhy = 'Stand on dirt or ice to set your base';
-    else if (!P.baseOk(S.world, g.btx, g.bty, myTag())) g.bwhy = myBase() ? limitNote(g.it) : 'It would overlap another no-build circle. Move away a little (touching is fine)';
+    if (!b.ground || !P.baseGround(S.world, g.btx, g.bty)) g.bwhy = 'Stand on dirt or ice';
+    else if (!P.baseOk(S.world, g.btx, g.bty, myTag())) g.bwhy = myBase() ? limitNote(g.it) : 'Too close to another no-build circle';
     else { const t = P.baseClear(S.world, g.btx, g.bty, baseMine, S.map.checkpoints, S.boughtMisc); if (t) g.bwhy = 'Not here: there is ' + t + ' that is not yours in the circle'; }
     g.ok = !g.bwhy; g.bz = !g.ok; return;
   }
@@ -9345,7 +9541,7 @@ function refreshPlaceUI() {   // the little bar (and, on a phone, the round butt
   if (!on) return;
   $('placeName').textContent = g.it.misc === 'elv' ? 'Step ' + g.stage + ' of ' + (1 + (g.it.btnN || 1)) + ': ' + (g.stage === 1 ? 'the elevator' : g.it.btnN === 2 ? (g.stage === 2 ? 'the first button' : 'the second button') : 'its button') : g.it.gate ? (g.it.btn === 2 ? (g.stage === 1 ? 'Step 1 of 3: the gate' : g.stage === 2 ? 'Step 2 of 3: the first button' : 'Step 3 of 3: the second button') : g.stage === 2 ? (g.it.btn ? 'Step 2 of 2: the button' : 'Step 2 of 2: the trigger') : 'Step 1 of 2: the gate') : g.it.portal ? (g.stage === 2 ? 'Step 2 of 2: the blue portal' : 'Step 1 of 2: the yellow portal') : g.it.name; if (g.it.max && !capsOff()) $('placeName').textContent += ' · ' + ownCount(g.it) + ' of ' + g.it.max + ' placed'; $('placeBar').classList.toggle('bad', !g.ok); $('placeBar').classList.toggle('tch', touchActive());
   $('placeOk').disabled = !g.ok; $('tpl').classList.toggle('no', !g.ok); $('placeOk').textContent = ((g.it.gate || g.it.portal) && g.stage === 1) || (g.it.misc === 'elv' && g.stage <= (g.it.btnN || 1)) ? 'Next' : g.it.ter === 'dig' ? 'Delete' : 'Place'; $('tpl').setAttribute('aria-label', g.it.ter === 'dig' ? 'Delete' : 'Place');
-  $('placeHint').textContent = g.off ? g.bwhy : g.it.dc ? (g.ok ? (g.dct && g.dct !== g.it.dc ? 'Not enough room here for that size, so it shrinks to fit: ' + dcLabel(g.dct, decoLook(S.world, g.dtx, g.dty, g.dct)) : P.dcHang(g.it.dc) ? 'It hangs from the ground just above you. Turn around to use the other side' : 'It goes on the ground just in front of you. Turn around to use the other side') : g.bwhy) : g.it.misc === 'elv' ? (g.stage > 1 ? (g.ok ? 'The button goes right where you stand. Within 20 blocks of the elevator' : g.bwhy) : g.ok ? 'It rides from the ground below up to this ledge and back. Turn around to use the other side' : g.bwhy || 'Go to the very edge of the dirt or ice you are on') : g.it.mgk ? (g.ok ? 'It goes right here, with you in the middle of its floor' : g.bwhy) : g.it.base ? (g.ok ? 'Your base goes right here, with you in the middle' : g.bwhy) : g.pb ? 'Something is in the way. Move it first' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '. Turn around to use the other side' : 'Deletes the tile in front of you. Turn around to use the other side') : 'It goes on the tile in front of you. Turn around to use the other side') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted. Turn them into dirt first' : 'Nothing to delete. Walk up to something, or face dirt, ice or rock') : 'Nothing here to change. Face a spot where it can go') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'Anything that goes into one comes out of the other. Cancel goes back' : 'Move to slide it. Next, you place the blue one') : g.it.gate ? (g.stage === 2 ? 'The gate is open while something is on the trigger. Cancel goes back to the gate' : 'Move to slide it. Next, you place the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'You cannot build at the start or this close to the finish flag. Move further away' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space');
+  $('placeHint').textContent = g.off ? g.bwhy : g.it.dc ? (g.ok ? (g.dct && g.dct !== g.it.dc ? 'Shrunk to fit: ' + dcLabel(g.dct, decoLook(S.world, g.dtx, g.dty, g.dct)) : P.dcHang(g.it.dc) ? 'Hangs above you. Turn to switch sides' : 'In front of you. Turn to switch sides') : g.bwhy) : g.it.misc === 'elv' ? (g.stage > 1 ? (g.ok ? 'The button goes where you stand' : g.bwhy) : g.ok ? 'Rides from the ground below up to here' : g.bwhy || 'Go to the edge of a ledge') : g.it.mgk ? (g.ok ? 'Right here, around you' : g.bwhy) : g.it.base ? (g.ok ? 'Right here, around you' : g.bwhy) : g.pb ? 'Something is in the way' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '' : 'Deletes the block in front of you') : 'In front of you. Turn to switch sides') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted' : 'Nothing to delete here') : 'Nothing to change here') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'In one, out of the other' : 'Move to slide it. Next: the blue one') : g.it.gate ? (g.stage === 2 ? 'Opens the gate while something is on it' : 'Move to slide it. Next: the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'Too close to the start or finish' : g.pc ? 'Something is already built here' : 'No room here');
 }
 function startPlacing(it) {
   placing = { it, side: (S.b.hdir || 1) < 0 ? -1 : 1, ok: false, stage: 1 }; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui');
@@ -9362,7 +9558,7 @@ function finishPlacing() {
   const it = g.it; computeGhost();
   if (wallet.c < it.c || wallet.g < it.g) { buildNote('Not enough yet', true); cancelPlacing(true); return; }
   if (atLimit(it)) { buildNote(limitNote(it), true); cancelPlacing(true); return; }
-  if (!g.ok) { buildNote(g.bz || (g.it.misc === 'elv' && g.bwhy) ? g.bwhy : g.sb ? 'You cannot build at the start or by the finish flag' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space', true); sfx('warn'); return; }
+  if (!g.ok) { buildNote(g.bz || (g.it.misc === 'elv' && g.bwhy) ? g.bwhy : g.sb ? 'Too close to the start or finish' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here', true); sfx('warn'); return; }
   if (it.portal && g.stage === 1) { g.pA = { tx: g.mtx, gr: g.mgr }; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return; }
   if (it.ter === 'dig' && g.del) delThing(g.del.q);
   else if (it.portal) {
@@ -9379,7 +9575,7 @@ function finishPlacing() {
   } else if (it.misc === 'rope') { const q = g.rq.slice(); addMisc(S.world, q); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');
   } else if (it.misc === 'elv' && g.stage === 1) { g.eS = g.eq.slice(); g.eeS = g.ee; g.eb = []; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;   // (v255: now its button, or its two)
   } else if (it.misc === 'elv' && g.stage <= (it.btnN || 1)) { g.eb.push(g.ebn.slice()); g.stage++; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;
-  } else if (it.misc === 'elv') { g.eb.push(g.ebn.slice()); const q = g.eS.slice(0, 4).concat(...g.eb); S.elvPend = { t: Date.now(), c: it.c, g: it.g, id: it.id };   /* (v256: kept a moment: should the server turn it away, it is given back, with why) */ if (!P.elvOk(S.world, q, false, true)) { g.eb.pop(); S.elvPend = null; buildNote(P.elvOk(S.world, q, true, true) ? 'A button cannot go there any more. Move a little and place it again' : 'Something was built in its shaft. Take it away, or press Back to move the elevator', true); sfx('warn'); placeUIKey = null; computeGhost(); refreshPlaceUI(); return; }   /* (v290: nothing you placed is thrown away. What can be moved (a crate, a ball, a spring) no longer counts at all here) */ addMisc(S.world, q, true); { const ne = S.world.elv[S.world.elv.length - 1]; if (ne && S.b && P.elvBtnAt(ne, S.b) >= 0) S.elvBtn = ne.uid + ':' + P.elvBtnAt(ne, S.b); }   // (the builder stands on its button: that is not a press)
+  } else if (it.misc === 'elv') { g.eb.push(g.ebn.slice()); const q = g.eS.slice(0, 4).concat(...g.eb); S.elvPend = { t: Date.now(), c: it.c, g: it.g, id: it.id };   /* (v256: kept a moment: should the server turn it away, it is given back, with why) */ if (!P.elvOk(S.world, q, false, true)) { g.eb.pop(); S.elvPend = null; buildNote(P.elvOk(S.world, q, true, true) ? 'The button cannot go there now' : 'Something is in its shaft now', true); sfx('warn'); placeUIKey = null; computeGhost(); refreshPlaceUI(); return; }   /* (v290: nothing you placed is thrown away. What can be moved (a crate, a ball, a spring) no longer counts at all here) */ addMisc(S.world, q, true); { const ne = S.world.elv[S.world.elv.length - 1]; if (ne && S.b && P.elvBtnAt(ne, S.b) >= 0) S.elvBtn = ne.uid + ':' + P.elvBtnAt(ne, S.b); }   // (the builder stands on its button: that is not a press)
     S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');   // (v255)
   } else if (it.misc) {
     const q = [it.misc === 'ter' ? 'tl' : it.sup && it.misc === 'spr' ? 'sspr' : it.misc, g.mtx, g.mgr, it.misc === 'ter' ? g.mto : it.misc === 'pad' ? ((g.mside || g.side) < 0 ? -1 : 1) * (it.sup ? 2 : 1) : it.misc === 'spr' ? g.mr0 : it.big ? 1 : 0];
@@ -9406,10 +9602,10 @@ function finishPlacing() {
     const q = ['dc', g.dtx, g.dty, g.dct || it.dc]; dcDropRec(q[1], q[2]);   /* (v306: the size that fits there) */ addBook('dc', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(q); partyBuild({ t: 'pobj', g: q }); wDirty = true;
   } else if (it.mgk) {   // (v238) a mini game: its marker, in the middle just above the floor
     const q = ['mg', g.mtx, g.mty, P.MGK.indexOf(it.mgk), myTag()]; mgLockLocal(); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready'); mgSync(); mgC.pend = { at: Date.now(), c: it.c || 0, g: it.g || 0, name: it.name };   // (v242: kept until the server says yes or no)
-    burst((g.mtx + 0.5) * TS, (g.mty + 0.5) * TS, [MGCOL[it.mgk], '#fff', '#ffd23d'], 30, 260, 80); buildNote(it.name + ' built. Delete the marker in its middle to take it away');
+    burst((g.mtx + 0.5) * TS, (g.mty + 0.5) * TS, [MGCOL[it.mgk], '#fff', '#ffd23d'], 30, 260, 80); buildNote(it.name + ' built');
   } else if (it.base) {
     const q = ['base', g.btx, g.bty, myTag()]; addBook('base', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready');
-    buildNote('Base set. Only you can build inside it');
+    buildNote('Base set. Only you build inside it');
   } else if (it.pwr !== undefined) {
     const q = ['pwr', g.ptx, g.pty, it.pwr]; addBook('pwr', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready');
   } else if (it.id === 'flag') placeFlagAt(g.ftx, g.frow);
@@ -9418,8 +9614,8 @@ function finishPlacing() {
   wallet.c -= it.c; wallet.g -= it.g; saveWallet(); sfx('big'); saveWorld(true);
   placing = null; placeUIKey = null; refreshPlaceUI();
   if ((settings.terrKeep || HOLD.on) && it.id !== 'flag') {   // (Keep placing works for everything)   // keep going with the same shape or terrain until you cancel or the money runs out
-    if (wallet.c < it.c || wallet.g < it.g) buildNote('Out of ' + (wallet.c < it.c ? 'coins' : 'diamonds') + '. You are done ' + (it.ter === 'dig' ? 'deleting' : 'placing'), true);
-    else if (atLimit(it)) buildNote(it.ter === 'dig' ? 'That is the most you can delete here. You are done deleting' : 'That is the most ' + it.name + ' you can build here. You are done placing', true);
+    if (wallet.c < it.c || wallet.g < it.g) buildNote('Out of ' + (wallet.c < it.c ? 'coins' : 'diamonds') + '', true);
+    else if (atLimit(it)) buildNote(it.ter === 'dig' ? 'That is all you can delete here' : 'That is all the ' + it.name + ' you can build here', true);
     else { startPlacing(it); placing.side = g.side; computeGhost(); }
   }
 }
@@ -9455,7 +9651,7 @@ function placeFlagAt(tx, found) {   // on the ground where the ghost stood: it i
   S.cpArmed = m.checkpoints.length - 1; S.cpUsed = -1; S.cpFlash = 1; wDirty = true;
   const fx0 = (tx + 0.5) * TS;
   burst(fx0, found * TS - 60, ['#46d17a', '#fff', '#b9ffd3'], 16, 220, 80); ring(fx0, found * TS - 6, '#46d17a', 5, 50, 0.5); sfx('ready');
-  buildNote('Checkpoint placed. Your next fall or reset brings you back here');
+  buildNote('Checkpoint set');
   return true;
 }
 /* (v306) a reason said where you are looking: inside "which kind?" or the build menu while one is open (the pop-up messages sit under them), else as a pop-up */
@@ -9802,6 +9998,25 @@ const GAME_V = window.GAME_V || 0; let srvGameV = 0;   // (the game server's ver
 const physV = () => (P && P.VERSION) || 0;
 function siteVersion() { return fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = /GAME_V = (\d+)/.exec(t || ''); return m ? +m[1] : 0; }).catch(() => 0); }
 function serverVersion() { return fetch(homeBase() + '/version?x=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => (v && v.v) || (v ? -1 : 0)).catch(() => 0); }
+/* (v314) The game and its server play together when their physics and messages match (P.COMPAT, in physics.js, the same file on both), whatever their versions:
+   a page from before an upload, or a server a few minutes behind, plays on and nothing is interrupted. When they do not match, players wait on the main menu
+   (Updating the game) until both are the same: a server from v314 on sends them out itself (barred 'ver'); with an older server this device keeps itself out.
+   Owners and devs go in anyway, and are told. When the server is the newer one, this device updates as soon as the website has the new version */
+let srvCp = 0, verWarned = 0;
+const myCp = () => (P && P.COMPAT) || GAME_V;
+const cpOf = m => Number.isFinite(m.cp) ? m.cp : Number.isFinite(m.v) ? m.v : 0;   // (a server from before v314 says no COMPAT: its version stands for it)
+const verMatch = () => !srvCp || srvCp === myCp();
+const staffHere = () => { try { return devOn() || !!lsGet(ADMKEY_K); } catch (e) { return devOn(); } };
+function verGate(m) {   // a welcome: true when this device must stay out (a server it cannot play with)
+  srvCp = cpOf(m);
+  if (verMatch()) { if (barred && barred.why === 'ver') { barred = null; try { gateRender(); } catch (e) {} } return false; }
+  if (Number.isFinite(m.v) && m.v > GAME_V) { try { checkSite(); } catch (e) {} }   // (the server is newer: this page updates as soon as the website has it)
+  if (Number.isFinite(m.cp) || staffHere()) { if (Date.now() - verWarned > 60000) { verWarned = Date.now(); setTimeout(() => notice('Game version ' + GAME_V + ' and server version ' + (m.v | 0) + ' cannot play together. Players wait until they match: you are in as a dev', 'warn'), 1200); } return false; }   // (a server from v314 on let this device in: it is staff)
+  barred = { why: 'ver', until: 0, next: Date.now() + 15000, v: m.v | 0 };
+  try { if (!inHome) { closeEverything(); showHome(); } else closeEverything(); } catch (e) {}
+  try { ws.close(4003, 'ver'); } catch (e) {}
+  try { gateRender(); } catch (e) {} return true;
+}
 let updPend = false;   // (v255) a newer version is on the website while you are in a game: it loads at the next natural break, not in the middle of your run
 function checkSite() {   // a newer copy of the game on the website: update to it (the same as pressing Update)
   if (offlineOn() || updating || !/^https?:$/.test(location.protocol)) return;
@@ -9811,24 +10026,35 @@ setInterval(() => { if (updPend && inHome && !updating) forceUpdate(); }, 1000);
 /* (v255) a small 'Reconnecting' tag at the top while the connection is back in a moment, instead of a screen over the game */
 function netPill(on) { let e = $('netPill'); if (!e) { if (!on) return; e = document.createElement('div'); e.id = 'netPill'; e.textContent = 'Reconnecting'; document.body.appendChild(e); } e.classList.toggle('on', !!on); }
 setInterval(checkSite, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSite(); });
-function openVersion() {
-  const show = (site, srv) => {
+function openVersion() {   /* (v314) Check again; and for the owner, Update the server. Also from Dev tools (Game version and updates) */
+  let site = 0, srv = 0, srvC = 0, busy = false;
+  const show = () => {
+    if ($('confirm').classList.contains('hide') || $('cfTitle').textContent !== 'Game version') return;
     const lines = ['This game: version ' + GAME_V + (physV() && physV() !== GAME_V ? ' (but its physics file is version ' + physV() + ')' : ''),
       'On the website: ' + (site ? 'version ' + site : 'could not check'),
       'Game server: ' + (srv > 0 ? 'version ' + srv : srv < 0 ? 'an older version (before ' + GAME_V + ')' : 'could not reach it')];
+    const both = srv > 0 && (srvC || srv) === myCp();
     let note = '';
-    if (site > GAME_V) note = 'A newer version is ready. Update to get it.';
-    else if (physV() !== GAME_V) note = 'Part of the game is an old saved copy. Update to fix it.';
-    else if (srv > GAME_V) note = 'The game server is newer than this game. Update, and if that does not help, upload the new index.html, physics.js and sw.js to the website.';
-    else if (srv !== 0 && srv !== GAME_V) note = 'The game server is running an older version. Upload the new server.js and physics.js to the server.';
+    if (site > GAME_V) note = 'A newer version is ready. Update everything to get it.';
+    else if (physV() !== GAME_V) note = 'Part of the game is an old saved copy. Update everything to fix it.';
+    else if (srv > 0 && !both) note = 'The game and the server cannot play together right now, so players wait until both are the same version (devs can still go in). ' + (srv > GAME_V ? 'Update everything to get the newer game.' : 'The server updates itself a few minutes after new files go on GitHub' + (king() ? ', or press Update the server.' : '.'));
+    else if (srv > 0 && srv !== GAME_V) note = 'Different versions, but they play together fine. ' + (srv < GAME_V ? 'The server updates itself a few minutes after new files go on GitHub.' : 'This device gets the new version on the main menu.');
     else if (site && site === GAME_V && srv === GAME_V) note = 'Everything is up to date.';
     $('cfText').classList.add('pre'); $('cfText').textContent = lines.join('\n') + (note ? '\n\n' + note : '');
   };
-  askConfirm('Game version', 'Checking…', 'Update everything', () => { $('cfText').classList.remove('pre'); wipeAndReload(); }, { no: 'Close', yesClass: 'go', mid: 'Server status', midIc: 'bolt', onMid: askMaker });
-  $('cfText').classList.add('pre');
-  Promise.all([siteVersion(), serverVersion()]).then(([a, b]) => { if (!$('confirm').classList.contains('hide')) show(a, b); });
+  const check = () => { $('cfText').classList.add('pre'); $('cfText').textContent = 'Checking…';
+    return Promise.all([siteVersion(), fetch(homeBase() + '/version?x=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([a, v]) => { site = a; srv = v ? v.v || -1 : 0; srvC = v && Number.isFinite(v.cp) ? v.cp : 0; show(); }); };
+  const more = [{ t: 'Check again', ic: 'reset', f: b => { if (busy) return; b.disabled = true; check().then(() => { b.disabled = false; }); } }];
+  if (king()) more.push({ t: 'Update the server', ic: 'up', id: 'verSrvUpd', f: b => { if (busy) return; busy = true; b.disabled = true; $('cfText').classList.add('pre'); $('cfText').textContent = 'Asking the server to take the newest files from GitHub…';
+    verUpd.cb = (st, v) => { busy = false; b.disabled = false; const t = { same: 'The server already has the newest files from GitHub (version ' + (v || srv) + ').', ok: 'The server took version ' + (v || '?') + ' from GitHub and is restarting. Players are back in a few seconds by themselves.', pkg: 'This update adds new parts the server has to install: its own update does that a few minutes after the upload. Nothing was changed.', nogit: 'This server does not run from GitHub, so it cannot update itself.', busy: 'The server is already updating.', fail: 'The server could not reach GitHub just now. Try again in a minute.', off: 'Not connected to the server.' }[st] || 'No answer.';
+      $('cfText').classList.add('pre'); $('cfText').textContent = t; if (st === 'ok') setTimeout(() => { if ($('cfTitle').textContent === 'Game version') check(); }, 9000); };
+    if (!(ws && ws.readyState === 1)) { verUpd.cb('off'); return; } wsSend({ t: 'admupd' }); clearTimeout(verUpd.t); verUpd.t = setTimeout(() => { if (verUpd.cb) { const f = verUpd.cb; verUpd.cb = null; f('none'); } }, 90000); } });
+  if (devOn()) more.push({ t: 'Server status', ic: 'bolt', f: () => askMaker() });
+  askConfirm('Game version', 'Checking…', 'Update everything', () => { $('cfText').classList.remove('pre'); wipeAndReload(); }, { no: 'Close', yesClass: 'go', more });
+  check();
 }
-$('homeUpd').onclick = () => { sfx('ui'); openVersion(); };
+function verUpd(m) { clearTimeout(verUpd.t); const f = verUpd.cb; verUpd.cb = null; if (f) f(m.st, m.v | 0); }   // (the server's answer to Update the server)
+$('homeUpd').onclick = () => { sfx('ui'); openVersion(); }; $('devVerBtn').onclick = () => { sfx('ui'); openVersion(); };
 
 /* ----- server status: how much of this month's allowance is left, how hard the server is working, and how it is doing overall ----- */
 let ssTimer = 0, ssBusy = false;
@@ -10279,7 +10505,7 @@ function gateRender() {
   if (!gateArmed) { if (!gateArm) gateArm = setTimeout(() => { gateArm = 0; gateArmed = true; gateRender(); }, 900); return; }   // (a quick blip never flashes a screen)
   const bar = barred && barred.why !== 'boot' ? barred : null, fail = srvSt === 'fail' || !!bar; $('homeGate').classList.remove('hide');
   if (!gateTips && window.__tips) try { gateTips = window.__tips($('hgTip'), $('hgTipBox')); } catch (e) {} if (gateTips) gateTips.start();   // (the same tips as the loading screen)
-  $('hgSpin').classList.toggle('hide', fail && !(bar && bar.why === 'closed')); $('hgBtns').classList.toggle('hide', !fail); { const off = fail && !bar && !!settings.offOffer; $('hgOffNote').classList.toggle('hide', !off); $('hgOff').classList.toggle('hide', !off); }   // (v234: no offline play offered: it keeps reconnecting. v284: unless you turned on "Offer offline play when there is no connection")
+  $('hgSpin').classList.toggle('hide', fail && !(bar && (bar.why === 'closed' || bar.why === 'ver'))); $('hgBtns').classList.toggle('hide', !fail); { const off = fail && !bar && !!settings.offOffer; $('hgOffNote').classList.toggle('hide', !off); $('hgOff').classList.toggle('hide', !off); }   // (v234: no offline play offered: it keeps reconnecting. v284: unless you turned on "Offer offline play when there is no connection")
   try { $('hgRetry').lastChild.textContent = bar && bar.why === 'twin' ? 'Play here instead' : 'Try again'; } catch (e) {}   /* (v273) */
   $('hgTitle').textContent = bar ? barTitle() : fail ? 'The game is down right now' : 'Connecting to the server…';
   $('hgSub').textContent = bar ? barSub() : fail ? 'Close the game and try again later, or check your internet. It keeps trying, and you go straight back in when it is back.' : 'Friends, chats and your games all need it. This only takes a moment.';
@@ -10552,7 +10778,7 @@ function shPart(m) {
     const o = cleanShared(d.o); o.from = nm;
     if (cur) S.slot = -1;   // (the world you were in is never saved over what you just got)
     const k = saveCopy(SOLOKEY_P, { o, idx: i }, name, 1);
-    if (k < 0) { notice('Could not save: this device is out of room. Delete a saved map you do not need', 'urgent'); if (cur) S.slot = SOLO_BASE + over; return; }
+    if (k < 0) { notice('Could not save: this device is full. Delete a map you do not need', 'urgent'); if (cur) S.slot = SOLO_BASE + over; return; }
     loadSolo(); lvlRender(); shAnswer(v, true); sfx('big'); okPop('Saved', '“' + name + '” is under ' + lvLabelOf(i) + ' in your maps');
     if (cur) rehost(() => { lastWorldStr = ''; loadMap(SOLO_BASE + k, soloNext()); });
   };
@@ -10595,7 +10821,7 @@ $('pSave').onclick = () => {   // keep a copy of the world you are in as a saved
   const memK = S.slot + ':' + idx + ':' + ((party && party.host) || ''); if (!mine) saveMemGet(memK); const mem = !mine && saveMem && saveMem.w === memK && st[saveMem.k] && lvOfK(saveMem.k, st) === idx && savedName(saveMem.k, st) === saveMem.name ? saveMem : null, again = mine || !!mem, curName = mine ? savedName(ck, st) : mem ? mem.name : '';
   const put = (name, op) => { snap.dark = !!(op && op.dark); const k = saveCopy(SOLOKEY_P, snap, name, 1); try { if (k >= 0) { if (snap.dark) fogForget('v' + (SOLO_BASE + k) + ':'); else if (!(mine && k === ck)) fogCopyTo('v' + (SOLO_BASE + k) + ':'); } } catch (e) {}   /* (v268: a copy of a public world or a friend's game keeps what you uncovered there too) */
     if (k >= 0 && !mine) saveMemPut({ w: memK, k, name });
-    if (k >= 0) okPop('Saved', '“' + name + '” is under ' + label + ' in your private maps'); else notice('Could not save: this device is out of room. Delete a saved map you do not need', 'urgent');
+    if (k >= 0) okPop('Saved', '“' + name + '” is under ' + label + ' in your private maps'); else notice('Could not save: this device is full. Delete a map you do not need', 'urgent');
     loadSolo(); lvlRender(); saveDone(); };
   askName({ title: 'Save this map', note: again ? 'Keep the name to save over “' + curName + '”, or type a new one to save it as a new map under ' + label + '.' : 'It goes under ' + label + ' in your private maps.', a: curName, level: idx, st, except: mine ? ck : mem ? mem.k : undefined, ok: 'Save' }, (name, op) => {
     if (!name) { saveDone(); return; }
@@ -10865,11 +11091,11 @@ const monWhenSel = makeSelect($('monWhen'), [{ v: 'dusk', label: 'From dusk to d
 /* (v309) how many: for each player (serpents: each player near big water), a set number, or a random number drawn each night */
 const MON_MODES_UI = [{ v: 'p', label: 'For each player' }, { v: 'n', label: 'A set number' }, { v: 'r', label: 'A random number each night' }];
 const monGmSel = makeSelect($('monGm'), MON_MODES_UI, v => { monGmV = v; monLabels(); monSendSoon(); }), monSmSel = makeSelect($('monSm'), MON_MODES_UI, v => { monSmV = v; monLabels(); monSendSoon(); });
-const MON_RANGES = ['monEf', 'monEd', 'monSk', 'monGa', 'monGc', 'monGx', 'monSx', 'monGu', 'monGf', 'monSc', 'monSf', 'monSj', 'monG', 'monGn', 'monG0', 'monG1', 'monGs', 'monGr', 'monGz', 'monGw', 'monGwc', 'monGp', 'monS', 'monSn', 'monS0', 'monS1', 'monSs', 'monSr', 'monSz', 'monSb', 'monSp'];
+const MON_RANGES = ['monEf', 'monEd', 'monCv', 'monSk', 'monGa', 'monGc', 'monGx', 'monSx', 'monGu', 'monGf', 'monSc', 'monSf', 'monSj', 'monG', 'monGn', 'monG0', 'monG1', 'monGs', 'monGr', 'monGz', 'monGw', 'monGwc', 'monGp', 'monS', 'monSn', 'monS0', 'monS1', 'monSs', 'monSr', 'monSz', 'monSb', 'monSp'];
 function monLabels() {
   const v = id => +$(id).value, pc = (id, u) => v(id) + '%' + (v(id) === u ? ' (the usual)' : ''), bl = (id, u) => v(id) + (v(id) === 1 ? ' block' : ' blocks') + (v(id) === u ? ' (the usual)' : ''), n = id => v(id) === 0 ? 'none' : String(v(id)), sec = (id, u) => { const x = v(id); return (x >= 60 ? Math.floor(x / 60) + ' min' + (x % 60 ? ' ' + (x % 60) + ' s' : '') : x + ' s') + (x === u ? ' (the usual)' : ''); }, U = MON_USUAL;
   { const e = v('monEf'), d = v('monEd'); $('monEfV').textContent = (e < 15 ? 'very rarely' : e < 35 ? 'rarely' : e < 50 ? 'now and then' : e < 70 ? 'fairly often' : e < 90 ? 'often' : 'all the time') + (e === MON_USUAL.ef ? ' (the usual)' : ''); $('monEdV').textContent = (d < 15 ? 'measly' : d < 35 ? 'a little scary' : d < 55 ? 'scary' : d < 75 ? 'deadly' : d < 95 ? 'very deadly' : 'an instant kill') + (d === MON_USUAL.ed ? ' (the usual)' : '');
-    $('monSkV').textContent = v('monSk') === 0 ? 'none' : pc('monSk', 100); $('monGaV').textContent = bl('monGa', MON_USUAL.ga); $('monGcV').textContent = pc('monGc', MON_USUAL.gc); $('monGxV').textContent = v('monGx') + (v('monGx') === MON_USUAL.gx ? ' (the usual)' : ''); $('monSxV').textContent = v('monSx') + (v('monSx') === MON_USUAL.sx ? ' (the usual)' : ''); }   /* (v309: the two that set everything else's pace) */
+    $('monSkV').textContent = v('monSk') === 0 ? 'none' : pc('monSk', 100); $('monCvV').textContent = v('monCv') === 0 ? 'they stay where they are' : 'they are gone for ' + sec('monCv', MON_USUAL.cv); $('monGaV').textContent = bl('monGa', MON_USUAL.ga); $('monGcV').textContent = pc('monGc', MON_USUAL.gc); $('monGxV').textContent = v('monGx') + (v('monGx') === MON_USUAL.gx ? ' (the usual)' : ''); $('monSxV').textContent = v('monSx') + (v('monSx') === MON_USUAL.sx ? ' (the usual)' : ''); }   /* (v309: the two that set everything else's pace) */
   $('monGV').textContent = n('monG'); $('monGnV').textContent = n('monGn'); $('monG0V').textContent = n('monG0'); $('monG1V').textContent = n('monG1');
   $('monGsV').textContent = pc('monGs', 100); $('monGrV').textContent = bl('monGr', U.gr); $('monGzV').textContent = pc('monGz', 100); $('monGwV').textContent = v('monGw') === 0 ? 'never: they do not warp' : bl('monGw', U.gw); $('monGwcV').textContent = sec('monGwc', U.gwc); $('monGpV').textContent = sec('monGp', U.gp);
   $('monSV').textContent = n('monS'); $('monSnV').textContent = n('monSn'); $('monS0V').textContent = n('monS0'); $('monS1V').textContent = n('monS1');
@@ -10880,12 +11106,12 @@ function monLabels() {
   $('monGwc').disabled = v('monGw') === 0;
 }
 function monPut(c) { c = P.monCfg(c); $('monOn').checked = !!c.on; const map = { monG: 'g', monGn: 'gn', monG0: 'g0', monG1: 'g1', monGs: 'gs', monGr: 'gr', monGz: 'gz', monGw: 'gw', monGwc: 'gwc', monGp: 'gp', monS: 's', monSn: 'sn', monS0: 's0', monS1: 's1', monSs: 'ss', monSr: 'sr', monSz: 'sz', monSb: 'sb', monSp: 'sp', monGu: 'gu', monGf: 'gf', monSc: 'sc', monSf: 'sf', monSj: 'sj' };
-  for (const id in map) $(id).value = c[map[id]]; $('monEf').value = c.ef; $('monEd').value = c.ed; $('monSk').value = c.sk; $('monEy').checked = !!c.ey; $('monGa').value = c.ga; $('monGc').value = c.gc; $('monGx').value = c.gx; $('monSx').value = c.sx; $('monSl').checked = !!c.sl; $('monGl').checked = !!c.gl; $('monGt').checked = !!c.gt; monWhenV = c.wh; monWhenSel.set(c.wh); monGmV = c.gm; monGmSel.set(c.gm); monSmV = c.sm; monSmSel.set(c.sm); monLabels(); }
+  for (const id in map) $(id).value = c[map[id]]; $('monEf').value = c.ef; $('monEd').value = c.ed; $('monSk').value = c.sk; $('monEy').checked = !!c.ey; $('monZs').checked = !!c.zs; $('monCv').value = c.cv; $('monGa').value = c.ga; $('monGc').value = c.gc; $('monGx').value = c.gx; $('monSx').value = c.sx; $('monSl').checked = !!c.sl; $('monGl').checked = !!c.gl; $('monGt').checked = !!c.gt; monWhenV = c.wh; monWhenSel.set(c.wh); monGmV = c.gm; monGmSel.set(c.gm); monSmV = c.sm; monSmSel.set(c.sm); monLabels(); }
 function monDevRender() { if (monDirty) return; monPut(monPubCfg()); }
 function monFromUi() { const v = id => +$(id).value; return P.monCfg({ on: $('monOn').checked ? 1 : 0, wh: monWhenV, gm: monGmV, g: v('monG'), gn: v('monGn'), g0: Math.min(v('monG0'), v('monG1')), g1: Math.max(v('monG0'), v('monG1')), gs: v('monGs'), gr: v('monGr'), gz: v('monGz'), gw: v('monGw'), gwc: v('monGwc'), gl: $('monGl').checked ? 1 : 0, gt: $('monGt').checked ? 1 : 0, gp: v('monGp'),
-  sm: monSmV, s: v('monS'), sn: v('monSn'), s0: Math.min(v('monS0'), v('monS1')), s1: Math.max(v('monS0'), v('monS1')), ss: v('monSs'), sr: v('monSr'), sz: v('monSz'), sb: v('monSb'), sp: v('monSp'), sl: $('monSl').checked ? 1 : 0, ef: v('monEf'), ed: v('monEd'), ga: v('monGa'), gc: v('monGc'), gx: v('monGx'), sx: v('monSx'), ey: $('monEy').checked ? 1 : 0, sk: v('monSk'), gu: v('monGu'), gf: v('monGf'), sc: v('monSc'), sf: v('monSf'), sj: v('monSj') }); }
+  sm: monSmV, s: v('monS'), sn: v('monSn'), s0: Math.min(v('monS0'), v('monS1')), s1: Math.max(v('monS0'), v('monS1')), ss: v('monSs'), sr: v('monSr'), sz: v('monSz'), sb: v('monSb'), sp: v('monSp'), sl: $('monSl').checked ? 1 : 0, ef: v('monEf'), ed: v('monEd'), ga: v('monGa'), gc: v('monGc'), gx: v('monGx'), sx: v('monSx'), ey: $('monEy').checked ? 1 : 0, zs: $('monZs').checked ? 1 : 0, cv: v('monCv'), sk: v('monSk'), gu: v('monGu'), gf: v('monGf'), sc: v('monSc'), sf: v('monSf'), sj: v('monSj') }); }
 for (const id of MON_RANGES) { $(id).oninput = () => { monLabels(); monSendSoon(); }; $(id).onchange = () => { monLabels(); monSendSoon(); }; }
-for (const id of ['monOn', 'monGl', 'monGt', 'monSl', 'monEy']) $(id).onchange = () => { sfx($(id).checked ? 'on' : 'off'); monSendSoon(); };
+for (const id of ['monOn', 'monGl', 'monGt', 'monSl', 'monEy', 'monZs']) $(id).onchange = () => { sfx($(id).checked ? 'on' : 'off'); monSendSoon(); };
 $('monDef').onclick = () => { sfx('ui'); monPut(MON_USUAL); monDirty = true; monSendNow(); };
 $('monSave').onclick = () => { if (!king()) return; sfx('on'); monDirty = true; const c = monFromUi(); monSendNow(); rlN = 0;
   const how = (m, per, nn, lo, hi, what) => m === 'n' ? (nn || 'no') + ' ' + what + ' in all' : m === 'r' ? lo + ' to ' + hi + ' ' + what + ', drawn each night' : (per || 'no') + ' ' + what + ' for each player';
@@ -11590,8 +11816,8 @@ function barHold() {
   clearTimeout(barHold.t); barHold.t = setTimeout(() => { if (barred && Date.now() >= barred.next) retryNow(); }, barred.next - now + 50);
   return true;
 }
-function barTitle() { return !barred ? '' : barred.why === 'twin' ? 'You are playing somewhere else' : barred.why === 'ban' ? 'You can’t play online right now' : barred.why === 'closed' && barred.until > 0 ? 'Closed for maintenance' : 'The game is closed for a moment'; }
-function barSub() { return !barred ? '' : barred.why === 'twin' ? (barred.other ? 'Your account was just opened on another device, so it stopped here: only one device can be online with it at a time. Everything you did here went with it.' : 'This profile was just opened in another tab, so it stopped here. One profile, with its friend number, plays in one place at a time.') : barred.why === 'ban' ? 'A game admin banned this device ' + whenTxt(barred.until) + '. You can still play offline.' : barred.why === 'closed' && barred.until > 0 ? 'The game is being worked on. It opens again around ' + new Date(barred.until - (clockOff || 0)).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + ', by itself, and you go straight back in.' : 'It is being looked after. It opens again soon, and you go straight back in. Offline games still work.'; }
+function barTitle() { return !barred ? '' : barred.why === 'ver' ? 'Updating the game' : barred.why === 'twin' ? 'You are playing somewhere else' : barred.why === 'ban' ? 'You can’t play online right now' : barred.why === 'closed' && barred.until > 0 ? 'Closed for maintenance' : 'The game is closed for a moment'; }
+function barSub() { return !barred ? '' : barred.why === 'ver' ? 'A new version is on its way. The game opens again by itself in a minute or two.' : barred.why === 'twin' ? (barred.other ? 'Your account was just opened on another device, so it stopped here: only one device can be online with it at a time. Everything you did here went with it.' : 'This profile was just opened in another tab, so it stopped here. One profile, with its friend number, plays in one place at a time.') : barred.why === 'ban' ? 'A game admin banned this device ' + whenTxt(barred.until) + '. You can still play offline.' : barred.why === 'closed' && barred.until > 0 ? 'The game is being worked on. It opens again around ' + new Date(barred.until - (clockOff || 0)).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + ', by itself, and you go straight back in.' : 'It is being looked after. It opens again soon, and you go straight back in. Offline games still work.'; }
 function admIn(m) {   // messages for the admin tools, and the ones an admin sends a player: true when handled here
   switch (m.t) {
     case 'adm': {   // owner, dev or nobody, from the server (on every visit, and whenever it changes)
@@ -11678,10 +11904,12 @@ function admIn(m) {   // messages for the admin tools, and the ones an admin sen
       if (m.other) { try { acPush(true); } catch (e) {} const w = ws, t0 = Date.now(), fl = () => { if (!w || w.readyState !== 1) return; if (acFly.size && Date.now() - t0 < 3000) { setTimeout(fl, 100); return; } try { w.send(JSON.stringify({ t: 'acflush' })); } catch (e) {} }; setTimeout(fl, 150); }   /* (acflush once the server has taken all of it, at most 3 s) */   /* (v306: another device of this account came on: what changed here goes to it first) */
       try { srvSt = 'fail'; gateArmed = true; } catch (e) {} gateRender(); return true;
     }
+    case 'admupd': verUpd(m); return true;   /* (v314) */
     case 'barred': {   // the server is sending this device out: booted (back in at once), banned, or the game is closed for now
-      const why = m.why === 'ban' ? 'ban' : m.why === 'closed' ? 'closed' : 'boot', now = Date.now();
+      const why = m.why === 'ban' ? 'ban' : m.why === 'closed' ? 'closed' : m.why === 'ver' ? 'ver' : 'boot', now = Date.now();   /* (v314: ver, the game and the server cannot play together for now) */
       const until = why === 'ban' ? (m.until === -1 ? -1 : +m.until || now + 3600000) : why === 'closed' && +m.until > 0 ? +m.until : 0;   /* (v282: closed for maintenance: until when) */
-      barred = { why, until, next: why === 'boot' ? now + 1500 : why === 'closed' ? now + 20000 : until === -1 ? now + 60000 : Math.min(until + 500, now + 60000) };
+      barred = { why, until, next: why === 'boot' ? now + 1500 : why === 'closed' ? now + 20000 : why === 'ver' ? now + 15000 : until === -1 ? now + 60000 : Math.min(until + 500, now + 60000) };
+      if (why === 'ver') { srvCp = cpOf(m); if (Number.isFinite(m.v) && m.v > GAME_V) { try { checkSite(); } catch (e) {} } }
       try { if (!inHome) { closeEverything(); showHome(); } else closeEverything(); } catch (e) {}
       if (why === 'boot') askConfirm('You were taken out of the game', 'A game admin sent you back to the main menu. You can play again whenever you like.', 'OK', null, { single: true, yesClass: 'go', k: 'barred' });
       else if (why === 'ban') askConfirm('You are banned from online play', 'A game admin banned this device ' + whenTxt(until) + '. You can still play offline.', 'OK', null, { single: true, yesClass: 'go', k: 'barred' });
@@ -12042,7 +12270,7 @@ $('setNotify').onchange = async () => {
   if (perm !== 'granted') { settings.notify = false; save(); ntRender(); notice('Notifications are blocked. Allow them for ballpit.party in your browser settings', 'urgent'); return; }
   settings.notify = true; save(); sfx('on'); ntRender(); pushSync();
   const ok = await showNow('Notifications are on', 'You will hear about friends, requests and invites here.', 'nt-on');
-  if (!ok) notice('Notifications are on, but this device would not show one. Check that notifications are allowed in your system settings', 'urgent');
+  if (!ok) notice('This device did not show the notification. Allow notifications in your system settings', 'urgent');
 };
 $('ntTest').onclick = async () => {
   if (!notifOn()) { notice('Turn notifications on first', ''); return; }
@@ -12589,7 +12817,7 @@ function saveNamed(k) {   // Save in one of your own maps. Saved state: its name
     if (nm.toLowerCase() === cur.toLowerCase()) { over(); return; }   /* (its own name: this map, saved now. v243 to v276 asked once more before saving over it) */
     if (live) saveWorld(true, true);   /* (the map you are leaving for the copy keeps this moment) */
     const o = JSON.parse(JSON.stringify(worldObj())); delete o.slot; const had = nameTaken(i, nm), k2 = saveCopy(SOLOKEY, { o, idx: i }, nm, 1);
-    if (k2 < 0) { notice('Could not save: this device is out of room. Delete a saved map you do not need', 'urgent'); return; }
+    if (k2 < 0) { notice('Could not save: this device is full. Delete a map you do not need', 'urgent'); return; }
     try { fogCopy(pickSK() + ':', 'v' + (SOLO_BASE + k2) + ':'); } catch (e) {}   /* (v268: the new map takes what you uncovered with it) */
     S.slot = SOLO_BASE + k2; settings.soloMap = String(k2); save(); lastWorldStr = ''; histRekey(k2);
     sfx('big'); okPop('Saved', '“' + nm + '” is a new map under ' + lvLabelOf(i) + (had !== undefined ? ', in place of the old one' : '')); mapsChanged(k2); try { lvlRender(); } catch (e) {}
@@ -12602,7 +12830,7 @@ function saveAsNew(after) {   // in a map as it is: what is here now becomes a s
     if (!nm) { if (after) after(false); return; }
     if (curMk() !== mk0) { if (after) after(false); return; }   // (the game moved on while you were writing)
     const over = nameTaken(i, nm), k = saveCopy(SOLOKEY, { o, idx: i }, nm, 1);
-    if (k < 0) { notice('Could not save: this device is out of room. Delete a saved map you do not need', 'urgent'); if (after) after(false); return; }
+    if (k < 0) { notice('Could not save: this device is full. Delete a map you do not need', 'urgent'); if (after) after(false); return; }
     try { fogCopy(pickSK() + ':', 'v' + (SOLO_BASE + k) + ':'); } catch (e) {}   /* (v262: what you uncovered here comes with it) */
     S.slot = SOLO_BASE + k; settings.soloMap = String(k); save(); lastWorldStr = ''; histRekey(k);   // (saving again now saves this map)
     sfx('big'); okPop('Saved', '“' + nm + '” is under ' + lvLabelOf(i) + (over !== undefined ? ', in place of the old one' : '')); mapsChanged(k); try { lvlRender(); } catch (e) {} if (after) after(true);
@@ -13848,7 +14076,7 @@ function setMultiplayer(on) {
    Pressing Play then sends a second hello on the same connection, and that puts you into the shared world. Solo play closes the connection (a private world is private). */
 const AC_AUTO = (() => { try { return +sessionStorage.getItem('bp_acgot') || 0; } catch (e) { return 0; } })(); let acAutoSaid = 0;   /* (v306: this page started again by itself, having just taken in its account from another device) */
 const helloMsg = lobby => {
-  const o = { t: 'hello', name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, seat: seatId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), bs: beatSplit(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
+  const o = { t: 'hello', cp: myCp(), name: settings.name || '', color: settings.color, color2: settings.color2, pat: settings.pat, dev: devId, seat: seatId, claims: linkClaims(), lobby: lobby ? 1 : 0, beat: beatCount(), bs: beatSplit(), b: window.__BUILD || '', tc: (() => { try { return touchActive() ? 1 : 0; } catch (e) { return 0; } })() };   /* (v267: tc: a touch device or a computer, for the dev's history of who plays on what) */
   try { const pre = cheatMonPre(); o.w = [purseP.c | 0, purseP.g | 0, infOn() ? 1 : 0, ncOn() ? 1 : 0, pre ? pre.c : -1, pre ? pre.g : -1]; } catch (e) {}   // (your public-world money and the codes you have on, so game admins can see them on your page)
   { const k = admKey(); if (k) o.ak = k; if (devOn()) o.dv = 1; if (devOn() && settings.devShow) o.dsh = dshWant(); }   // (dsh: show the Dev badge to other players, only if this owner or dev turned it on)   // (an owner's key, kept on this device; dv: this device has dev tools, and must hear if that changed)
   if (!lobby && party) { if (party.role === 'host') o.host = { m: soloLevel(), fk: soloFin(soloLevel()), gk: soloGk(soloLevel()), bots: 0, mk: isStd(soloMk()) ? 0 : soloMk(), fill: settings.botFill | 0, nc: settings.noCheats ? 1 : 0, mb: settings.mgBuild ? 1 : 0, hf: settings.pgHide ? 1 : 0, ul: settings.unl ? 1 : 0, sh: settings.shroud !== false ? 1 : 0, dy: dyMine(), mo: monMineRule(), jk: jkLv(soloLevel()), jks: jkSeedLocal(soloLevel()), fr: typeof hostFresh === 'number' && Date.now() - hostFresh < 20000 ? 1 : 0 /* (v272: a restart: nothing taken in the game before counts) */ }; /* (what you built follows in small pieces once the world is open) */ else o.join = party.host; }   // a friend's world: open mine, or go to theirs
@@ -14104,11 +14332,11 @@ function showWorldPop(id, full) {   // "You're in World 1" or "World 1 was too f
   let h, bt, bs;
   if (list.length) {
     const was = list.length === 1 ? 'World ' + list[0] + ' was' : 'Worlds ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] + ' were';
-    bt = was + ' too full'; bs = 'You\'ve been pushed to World ' + id + '. Each world holds up to ' + (room.max | 0) + ' players, so a new one opens when the others fill up.';
+    bt = was + ' too full'; bs = 'You are in World ' + id + ' now';
     h = settings.popSm ? '<b>' + was + ' full</b><span>You are in World ' + id + '</span>' : '<b>' + bt + '</b>' + bs;   /* (v312: Small pop-ups: one short line) */
-  } else { bt = WName(id); bs = wNum(id) ? 'Everyone here plays the same map. Each world holds up to ' + (room.max | 0) + ' players.' : 'Everyone online plays here, on the same map.'; h = settings.popSm ? '<b>' + bt + '</b>' : '<b>' + bt + '</b>' + bs; }
+  } else { bt = WName(id); bs = wNum(id) ? 'Everyone here plays the same map' : 'Everyone online plays here'; h = settings.popSm ? '<b>' + bt + '</b>' : '<b>' + bt + '</b>' + bs; }
   if (bellWay()) { bellTake('w', bt, bs); return; }   /* (v312: under the bell instead) */
-  el.innerHTML = h; el.classList.remove('hide'); sfx('notice');
+  el.innerHTML = h; el.classList.remove('hide'); popFit(el); sfx('notice');
   wpHideIn(el, list.length ? 10000 : 6000);
 }
 $('worldpop').onclick = () => $('worldpop').classList.add('hide');
@@ -14137,16 +14365,16 @@ function onMsg(m) {
     case 'mgsnap': if (m.g !== undefined && Array.isArray(m.s) && mgSigOk(m.g)) { mgC.snap = m.s; mgC.snapAt = Date.now(); mgC.v = -3; } return;
     case 'mgdev': if (!m.ok && !m.q) notice('The server did not take the games code', 'warn'); return;
     case 'mgno': { const pd = mgC.pend; mgC.pend = null; if (pd && Date.now() - pd.at < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); wDirty = true; }   // (v242: the server said no: what it cost comes back, and why)
-      buildNote('Could not build ' + (pd ? pd.name : 'that') + ' there: ' + ({ dev: 'only with the games code', flat: 'the floor is not flat enough', room: 'something is in the way of the walls', game: 'too close to another game', zone: 'too close to the start, the finish or a base', thing: 'something is in the way', edge: 'too near the edge of the map', one: 'you already have one' }[m.why] || 'it does not fit') + '. You got your coins back'); return; }
+      buildNote('Could not build ' + (pd ? pd.name : 'that') + ': ' + ({ dev: 'needs the games code', flat: 'the floor is not flat', room: 'no room here', game: 'too close to another game', zone: 'too close to the start, finish or a base', thing: 'something is in the way', edge: 'too near the map edge', one: 'you already have one' }[m.why] || 'no room here') + '. Coins back'); return; }
     case 'update': forceUpdate(); return;   // the server only lets people with the same version in
     case 'elvs': try { elvStIn(m.l); } catch (e) {} break;
     case 'elvno': { const pd = S.elvPend; S.elvPend = null; if (pd && Date.now() - pd.t < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); if (S.own && S.own[pd.id] > 0) S.own[pd.id]--; }   // (v256: the server could not take that elevator: you get it back, and why)
-      buildNote({ room: 'The elevator could not go there: something is in its way now. You got it back', zone: 'The elevator could not go there: part of it is in a no-build zone. You got it back', base: 'The elevator could not go there: its button is in somebody else\'s base. You got it back', game: 'The elevator could not go there: it is in a mini game. You got it back' }[m.why] || 'The elevator could not go there. You got it back', true); sfx('warn'); break; }   // (v255: an elevator started, or got 5 minutes more)
+      buildNote({ room: 'The elevator could not go there: something is in the way. You got it back', zone: 'The elevator could not go there: no building there. You got it back', base: 'The elevator could not go there: its button is in a base. You got it back', game: 'The elevator could not go there: it is in a mini game. You got it back' }[m.why] || 'The elevator could not go there. You got it back', true); sfx('warn'); break; }   // (v255: an elevator started, or got 5 minutes more)
     case 'achgot': try { achFromServer(m.ids); } catch (e) {} break;
     case 'admach': try { axTake(m); } catch (e) {} break;   /* (v281: the owner's own achievements, as the server has them) */
     case 'achc': try { achFromServer([], m.chat); } catch (e) {} break;   // (v250: the chat achievements list changed, or was asked for)   // (v249: the server gave you one: the only finisher of a map, or something said in the chat)
     case 'achall': try { achFromServer(m.ids, m.chat); const mine = Object.keys(achS.got).filter(id => !(m.ids || []).includes(id) && !id.startsWith('c:')); if (mine.length) wsSend({ t: 'ach', ids: mine.slice(0, 50) }); } catch (e) {} break;
-    case 'welcome': try { rcEnsure(); } catch (e) {}   /* (v274: the server hears this account's recovery code once, so the code can bring it back) */
+    case 'welcome': if (verGate(m)) return; try { rcEnsure(); } catch (e) {}   /* (v274: the server hears this account's recovery code once, so the code can bring it back) */
       try { acHello(); } catch (e) {}   /* (v306: what this device has of the account; whatever another device changed since comes now) */
       if (!party && !m.priv && Number.isFinite(m.slot)) { try { pubPurse(m.slot); } catch (e) {} }   /* (v269: a new public world, a new purse) */
       if (Array.isArray(m.gf)) { try { gfTake(m.gf); } catch (e) {} }   /* (v283: the once-a-game gifts this account has already had in this public game) */
@@ -14172,7 +14400,7 @@ function onMsg(m) {
       if (capWait) { capStop(); if (!$('confirm').classList.contains('hide') && $('cfTitle').textContent === 'The game is full') { cfCb = null; cfNoCb = null; cfOptCb = null; $('confirm').classList.add('hide'); } notice('A place opened up: you are in', ''); }
       bots.length = 0; S.welcomeAt = performance.now(); S.gotDyn = false; S.dynFull = false; S.gateWait = 0; S.worldReady = false;
       S.rejoinAt = S.dropAt && performance.now() - S.dropAt < REJOIN_MS && m.slot === S.dropSlot && !!m.priv === !!party ? performance.now() : 0; S.dropAt = 0; try { bqBack(); } catch (e) {}   // (v255: straight back into the same world: no loading screen)
-      if (Number.isFinite(m.v) && m.v > GAME_V && !m.lobby) { try { forceUpdate(); } catch (e) {} }   // (v255: the server already runs a newer version: this page must be that one too, or the physics would not match)
+      if (Number.isFinite(m.v) && m.v > GAME_V && !m.lobby && !verMatch() && !staffHere()) { try { forceUpdate(); } catch (e) {} }   // (v255: the server already runs a newer version that this page cannot play with: it must be that one too. v314: one it can play with (the same COMPAT) is no reason to stop a run: the new version loads on the main menu)
       if (m.priv && !party) { try { ws.send('{"t":"lobby"}'); } catch (e) {} online = false; lobbyOn = true; return; }   // (a friend's world we are no longer going to)
       if (party && !m.priv) { partyOver(''); return; }
       if (m.priv) { party.priv = m.priv; party.nc = !!m.priv.nc; party.ul = !!m.priv.ul; party.mb = !!m.priv.mb; party.sh = m.priv.sh !== 0; party.dy = Array.isArray(m.priv.dy) ? m.priv.dy : null; party.mo = m.priv.mo === 0 || m.priv.mo === 1 ? m.priv.mo : null; { const mk0 = party.mk; party.mk = m.priv.mk | 0; if (party.role === 'guest' && (mk0 === undefined || mk0 !== party.mk)) party.purseNew = 1; } party.jk = Number.isInteger(m.priv.jk) ? m.priv.jk : -1; party.name = m.priv.hostName || party.name; party.idx = m.priv.idx; if (party.role === 'host' && !m.priv.back) { sendHostBuild(); hostSeed(-1); } if (party.role === 'host') ppSend();   /* (v272) */ S.seedRows = null; if (party.role === 'host') { try { if (settings.autoInv) wsSend({ t: 'lkq' }); } catch (e) {} setTimeout(autoInvite, 1500); } }   /* (v302: the friends list fresh first) */   // (v234: from here on the server has this world, and it moves again)
@@ -14262,7 +14490,7 @@ function onMsg(m) {
     case 'pno': {   // the world has no room for that one: it is taken back and paid back
       const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.local && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y);
       if (d) { const i = S.bought.indexOf(d.brec); if (i >= 0) S.bought.splice(i, 1); d.bought = false; d.gone = true; d.burn = 1e9; d.x = d.y = -99999; d.vx = d.vy = 0; const it = SHOP.find(q => q.kind === d.kind && !q.misc); if (it) { wallet.c += it.c; wallet.g += it.g; saveWallet(); } wDirty = true; }
-      if (performance.now() - (S.pnoAt || 0) > 4000) { S.pnoAt = performance.now(); buildNote(m.off ? 'That is switched off right now: it was taken back' : m.fast ? 'Building too fast: that one was taken back' : m.full ? 'This world is full of crates and balls. Delete some to build more' : 'You have used your share here. The rest is kept for the other players', true); }
+      if (performance.now() - (S.pnoAt || 0) > 4000) { S.pnoAt = performance.now(); buildNote(m.off ? 'That is switched off now. You got it back' : m.fast ? 'Too fast: that one was taken back' : m.full ? 'This world is full of crates and balls' : 'You have used your share here', true); }
       if (placing) cancelPlacing(true);
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
@@ -17974,6 +18202,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [314, 'Settings in groups', [['more', 'Settings are in groups: tap one to open it. Settings, Display, System can turn this off'], ['bell', 'Pop-ups stay on screen wherever you put them, are no wider than they need to be, and say less as you build'], ['lock', 'Privacy in Settings, More: nobody reads your messages. Automatic backup keeps one file in a folder you pick'], ['skull', 'Monsters no longer wait by the start, a finish or a base. After one gets you, they are gone for a while'], ['dev', 'Dev tools in groups too. Game version: Check again, Update the server. Monsters: two new settings']]],
   [313, 'Water as it was', [['eye', 'Deep water looks as it used to: no darker the deeper you go, and no shadows on the ground under it'], ['plus', 'The words while you build are much smaller, and go sooner. Settings, Pop-ups, Building messages turns them off']]],
   [312, 'A message bell', [['bell', 'Messages can go under a bell on the screen instead of popping up: tap it to read them. Settings, Pop-ups'], ['eye', 'Pop-ups can be small, and can wait out of sight so they never cover your ball. Both in Settings, Pop-ups'], ['check', 'On a slow connection, a button you roll over stays pressed and its gate stays open while the server answers'], ['plus', 'Fences, signs, flowers, grass and mushrooms you put down are the same size as the ones in the world'], ['dev', 'Dev tools: each part shows how it is set. Edit changes it and Save keeps it. Each window says how it saves']]],
   [311, 'Twice as wide', [['map', 'Every world is twice as wide now, laid out anew from one edge to the other'], ['map', 'Caves wind through the land all across every world. Dig in or find a way in: there are coins inside'], ['map', 'Maps you saved before stay just as they were'], ['eye', 'The X closes just the window it is on: the one under it stays open']]],
