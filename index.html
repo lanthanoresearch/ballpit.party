@@ -1798,6 +1798,16 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   html body.popsm #achToast.instack b{font-size:14px!important;min-width:0}html body.popsm #achToast.instack .atab{display:none}
   html body.popsm .dmtoast.instack{font-size:13px!important;padding:3px 11px 3px 7px!important;gap:6px;max-width:min(88vw,520px);border-width:1.5px}
   html body.popsm .dmtoast.instack .ic{width:15px;height:15px}
+  /* (v313) Building messages: the bar you build with and the messages about it are small (Settings, Pop-ups: Building messages off hides them all) */
+  html body #placeBar{padding:3px 4px 3px 9px;gap:6px;border-width:1.5px;box-shadow:2px 3px 0 rgba(0,0,0,.35);max-width:min(92vw,440px)}
+  html body #placeBar .pi b{font-size:12.5px}
+  html body #placeBar .pi small{font-size:10.5px;opacity:.72;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html body #placeBar .btn{padding:3px 11px;min-height:28px;font-size:13px}
+  @media (max-height:520px){html body #placeBar .pi small{display:none}}
+  html body #notice.bld,html body #top>#stack>#notice.bld{font-size:12px!important;padding:3px 10px 3px 9px!important;line-height:1.25!important;max-width:min(86vw,420px)!important;border-left-width:3px!important}
+  @media (max-width:700px){html body #notice.bld,html body #top>#stack>#notice.bld{font-size:11.5px!important;padding:2px 9px 2px 8px!important}}
+  html body.nobmsg #placeBar .pi{display:none}html body.nobmsg #placeBar{padding:3px 4px}
+  html body.nobmsg #placeBar.tch{display:none!important}
 </style>
 </head>
 <body>
@@ -1811,7 +1821,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 312; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 313; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2374,6 +2384,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div class="dep sub" data-dep="popUp"><div><div class="row"><span class="lbl"><span data-ic="eye"></span> Pop-up size</span>
         <div class="wayseg" id="popSize" role="radiogroup" aria-label="Pop-up size"><button type="button" role="radio" data-v="n">Normal</button><button type="button" role="radio" data-v="s">Small</button></div></div>
         <label class="sw2 ic2"><span class="ti"><span data-ic="ball"></span><span><b>Keep them off my ball</b><small>A message that would cover your ball waits out of sight until there is room</small></span></span><input type="checkbox" id="setPopRoom"><i></i></label></div></div>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>Building messages</b><small>Small words while you build: where it can go, and why not. Off: none at all</small></span></span><input type="checkbox" id="setBuildMsgs"><i></i></label>
       <input type="checkbox" id="setPopMsgs" hidden>
       <label class="sw2 ic2"><span class="ti"><span data-ic="chat"></span><span><b>Chat and joins on screen</b><small>What people say, and who came and went, in the list on the screen. The chat still has it all</small></span></span><input type="checkbox" id="setFeedOn"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="map"></span><span><b>Ask to save when I leave a private game</b><small>When you built something that is not saved yet</small></span></span><input type="checkbox" id="setLeavePriv"><i></i></label>
@@ -3299,8 +3310,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=312"></script>
-<script src="physics.js?v=312"></script>
+<script src="maps.js?v=313"></script>
+<script src="physics.js?v=313"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3351,7 +3362,7 @@ function defPad() { return { dead: 0.25, rumble: true, hints: true, zoom: true, 
 function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['KeyX', 'ShiftLeft', 'ShiftRight'], power: ['KeyZ', 'KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], scprev: ['Comma', 'BracketLeft'], scnext: ['Period', 'BracketRight'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], info: ['KeyI'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'], bell: ['KeyN'] }; }
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
-    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
+    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, buildMsgs: true, feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
     minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', monP: null, dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
@@ -3444,7 +3455,7 @@ function normalize() {
   if (settings.boostBtn && settings.boostPull) settings.boostPull = false;   // (one way to boost by hand, not both)
   if (['off', 'hold', 'holdr', 'follow'].indexOf(settings.mouseMove) < 0) settings.mouseMove = 'off';
   if (settings.scKb !== 'ring' && settings.scKb !== 'np') settings.scKb = 'ring';
-  if (settings.popWay !== 'pop' && settings.popWay !== 'bell') settings.popWay = 'pop'; settings.popSm = settings.popSm === true;   /* (v312: messages in a game pop up or go under the bell; small pop-ups) */   /* (v305: the build key opens the shortcuts round your ball, or two keys go through them) */
+  if (settings.popWay !== 'pop' && settings.popWay !== 'bell') settings.popWay = 'pop'; settings.popSm = settings.popSm === true; settings.buildMsgs = settings.buildMsgs !== false;   /* (v313: what is said while you build: on at first, small) */   /* (v312: messages in a game pop up or go under the bell; small pop-ups) */   /* (v305: the build key opens the shortcuts round your ball, or two keys go through them) */
   /* (v287) the mouse beside the keyboard: null = never chosen (it counts as off, and "Auto-detect" asks once), true, false. Anybody who had picked a way to move with the mouse was using it */
   if (settings.kbMouse !== true && settings.kbMouse !== false) settings.kbMouse = settings.mouseMove !== 'off' ? true : null;
   settings.msAim = settings.msAim !== false; settings.msPlace = settings.msPlace !== false; settings.kbHints = settings.kbHints !== false;
@@ -3593,9 +3604,12 @@ function fmtN(n) {   // money that never gets too long: 9,999, then 10k, 12.5k, 
 }
 function notice(text, kind, nk) {
   if (settings.popMsgs === false) return;   // (v234: pop-up messages off: none at all)
-  if (bellWay()) { try { bellTake('n', '', text, { kind: kind || '' }); return; } catch (e) {} }   /* (v312: under the bell instead) */
+  if (bellWay()) { try { bellTake('n', '', text, { kind: (kind || '').replace(/ ?bld$/, '') }); return; } catch (e) {} }   /* (v312: under the bell instead) */
   const n = $('notice'); n.textContent = text; n.className = 'show' + (kind ? ' ' + kind : '');   // (v247: pop-ups are words only, no icons)
-  clearTimeout(noticeT); noticeT = setTimeout(() => { n.className = ''; }, 6500);
+  clearTimeout(noticeT); noticeT = setTimeout(() => { n.className = ''; }, / ?bld$/.test(kind || '') ? 3500 : 6500);   /* (v313: a building message goes sooner) */
+}
+function buildNote(text, urgent) {   /* (v313) a message about what you are building (where it can go, why not, what it did): a small one, and none at all with Building messages off (Settings, Display, Pop-ups) */
+  if (settings.buildMsgs === false) return; notice(text, (urgent ? 'urgent ' : '') + 'bld');
 }
 function okPop(title, sub) {   // (v234) a clear confirmation in the middle of the screen, above everything (the pause menu too): for something you just did yourself, so it shows even with pop-up messages off
   if (typeof okPopMute !== 'undefined' && okPopMute) return;   /* (v312: an edit pop-up's Save says Saved once for everything in it) */ const e = $('okPop'); if (!e) return; if (e.parentNode !== document.body) document.body.appendChild(e);   // (on top of everything: never inside the game's own layer, which the pause menu covers)
@@ -7142,7 +7156,7 @@ function buildLook() {
 }
 function syncUI() {
   nameUI();
-  [['setMsAim', 'msAim'], ['setMsPlace', 'msPlace'], ['setKbHints', 'kbHints'], ['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setJumpUp', 'jumpUp'], ['setRingTimers', 'ringTimers'], ['setLights', 'lights'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setOffOffer', 'offOffer'], ['setOffNote', 'offNote'], ['setOffHome', 'offHome'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setPopRoom', 'popRoom'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
+  [['setBuildMsgs', 'buildMsgs'], ['setMsAim', 'msAim'], ['setMsPlace', 'msPlace'], ['setKbHints', 'kbHints'], ['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setJumpUp', 'jumpUp'], ['setRingTimers', 'ringTimers'], ['setLights', 'lights'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setOffOffer', 'offOffer'], ['setOffNote', 'offNote'], ['setOffHome', 'offHome'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setPopRoom', 'popRoom'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
     ['setMinimap', 'minimap'], ['setMmPlayers', 'mmPlayers'], ['setMmBots', 'mmBots'], ['setDeathMark', 'deathMark'], ['setFs', 'fs'], ['setAnnounce', 'announce'], ['setJoinMsg', 'joinMsg'], ['setNotify', 'notify'], ['setNFriends', 'nFriends'], ['setNMsgs', 'nMsgs'], ['setNRequests', 'nRequests'], ['setNInvites', 'nInvites'], ['setNMaps', 'nMaps'], ['setNShares', 'nShares'], ['setNJoins', 'nJoins'], ['setNGifts', 'nGifts'], ['setNBugFix', 'nBugFix'], ['setNBugNew', 'nBugNew'],
     ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setWFall', 'wFall'], ['setWLava', 'wLava'], ['setWEdge', 'edge'], ['setWJet', 'wJet'], ['setTodMsg', 'todMsg'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
     .forEach(p => { $(p[0]).checked = settings[p[1]]; });
@@ -7163,7 +7177,7 @@ function popWayRender() {
   const v = settings.popMsgs === false ? 'off' : settings.popWay === 'bell' ? 'bell' : 'pop';
   document.querySelectorAll('#popWay button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
   document.querySelectorAll('#popSize button').forEach(b => { const on = (b.dataset.v === 's') === !!settings.popSm; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
-  $('popWayDesc').textContent = POPWAY[v]; document.body.classList.toggle('popsm', !!settings.popSm && v === 'pop');
+  $('popWayDesc').textContent = POPWAY[v]; document.body.classList.toggle('popsm', !!settings.popSm && v === 'pop'); buildMsgsApply();
   try { bellShow(); } catch (e) {}
 }
 document.querySelectorAll('#popWay button').forEach(b => b.onclick = () => { const v = b.dataset.v; settings.popMsgs = v !== 'off'; if (v !== 'off') settings.popWay = v; $('setPopMsgs').checked = settings.popMsgs;
@@ -7171,6 +7185,10 @@ document.querySelectorAll('#popWay button').forEach(b => b.onclick = () => { con
   if (v === 'bell') try { achAway(); } catch (e) {}
   save(); sfx('ui'); popWayRender(); applyDeps(); });
 bindToggle('setPopRoom', 'popRoom');   /* (v312: off at first: messages pop up just as they always did) */
+bindToggle('setBuildMsgs', 'buildMsgs', buildMsgsApply);   /* (v313) */
+function buildMsgsApply() {   /* (v313) Building messages off: no words while you build, only the buttons (on a phone the round ones) */
+  document.body.classList.toggle('nobmsg', settings.buildMsgs === false); try { placeUIKey = null; refreshPlaceUI(); } catch (e) {}
+}
 document.querySelectorAll('#popSize button').forEach(b => b.onclick = () => { settings.popSm = b.dataset.v === 's'; save(); sfx('ui'); popWayRender(); });
 function boostWayRender() {   // a boost button, or pull farther: one or the other (pulling needs a swipe style)
   const canPull = settings.scheme !== 'buttons'; if (!canPull && settings.boostPull) { settings.boostPull = false; settings.boostBtn = true; }
@@ -9337,14 +9355,14 @@ function cancelPlacing(quiet) {
   if (!quiet && placing.it.misc === 'elv' && placing.stage > 1) { placing.stage--; if (placing.eb) placing.eb.pop(); placing.dx = undefined; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui'); return; }   // (v255: back a step: nothing is bought until it is all placed)
   if (!quiet && placing.it.gate && placing.stage === 3) { placing.stage = 2; placing.b1 = null; placing.dx = undefined; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui'); return; }   /* (v266: back to the first button) */
   if (!quiet && (placing.it.gate || placing.it.portal) && placing.stage === 2) { placing.stage = 1; placing.gate = null; placing.pA = null; placing.dx = undefined; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui'); return; }   // back to the gate: nothing is bought until both are placed
-  placing = null; placeUIKey = null; refreshPlaceUI(); if (!quiet) notice('Nothing was bought', ''); }
+  placing = null; placeUIKey = null; refreshPlaceUI(); if (!quiet) buildNote('Nothing was bought'); }
 function finishPlacing() {
   if (netDown()) { notice('Reconnecting. Try again in a moment', 'urgent'); sfx('warn'); return; }   // (v255)
   const g = placing; if (!g || !canShop()) return;
   const it = g.it; computeGhost();
-  if (wallet.c < it.c || wallet.g < it.g) { notice('Not enough yet', 'urgent'); cancelPlacing(true); return; }
-  if (atLimit(it)) { notice(limitNote(it), 'urgent'); cancelPlacing(true); return; }
-  if (!g.ok) { notice(g.bz || (g.it.misc === 'elv' && g.bwhy) ? g.bwhy : g.sb ? 'You cannot build at the start or by the finish flag' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space', 'urgent'); sfx('warn'); return; }
+  if (wallet.c < it.c || wallet.g < it.g) { buildNote('Not enough yet', true); cancelPlacing(true); return; }
+  if (atLimit(it)) { buildNote(limitNote(it), true); cancelPlacing(true); return; }
+  if (!g.ok) { buildNote(g.bz || (g.it.misc === 'elv' && g.bwhy) ? g.bwhy : g.sb ? 'You cannot build at the start or by the finish flag' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here. Move somewhere with space', true); sfx('warn'); return; }
   if (it.portal && g.stage === 1) { g.pA = { tx: g.mtx, gr: g.mgr }; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return; }
   if (it.ter === 'dig' && g.del) delThing(g.del.q);
   else if (it.portal) {
@@ -9361,7 +9379,7 @@ function finishPlacing() {
   } else if (it.misc === 'rope') { const q = g.rq.slice(); addMisc(S.world, q); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');
   } else if (it.misc === 'elv' && g.stage === 1) { g.eS = g.eq.slice(); g.eeS = g.ee; g.eb = []; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;   // (v255: now its button, or its two)
   } else if (it.misc === 'elv' && g.stage <= (it.btnN || 1)) { g.eb.push(g.ebn.slice()); g.stage++; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return;
-  } else if (it.misc === 'elv') { g.eb.push(g.ebn.slice()); const q = g.eS.slice(0, 4).concat(...g.eb); S.elvPend = { t: Date.now(), c: it.c, g: it.g, id: it.id };   /* (v256: kept a moment: should the server turn it away, it is given back, with why) */ if (!P.elvOk(S.world, q, false, true)) { g.eb.pop(); S.elvPend = null; notice(P.elvOk(S.world, q, true, true) ? 'A button cannot go there any more. Move a little and place it again' : 'Something was built in its shaft. Take it away, or press Back to move the elevator', 'urgent'); sfx('warn'); placeUIKey = null; computeGhost(); refreshPlaceUI(); return; }   /* (v290: nothing you placed is thrown away. What can be moved (a crate, a ball, a spring) no longer counts at all here) */ addMisc(S.world, q, true); { const ne = S.world.elv[S.world.elv.length - 1]; if (ne && S.b && P.elvBtnAt(ne, S.b) >= 0) S.elvBtn = ne.uid + ':' + P.elvBtnAt(ne, S.b); }   // (the builder stands on its button: that is not a press)
+  } else if (it.misc === 'elv') { g.eb.push(g.ebn.slice()); const q = g.eS.slice(0, 4).concat(...g.eb); S.elvPend = { t: Date.now(), c: it.c, g: it.g, id: it.id };   /* (v256: kept a moment: should the server turn it away, it is given back, with why) */ if (!P.elvOk(S.world, q, false, true)) { g.eb.pop(); S.elvPend = null; buildNote(P.elvOk(S.world, q, true, true) ? 'A button cannot go there any more. Move a little and place it again' : 'Something was built in its shaft. Take it away, or press Back to move the elevator', true); sfx('warn'); placeUIKey = null; computeGhost(); refreshPlaceUI(); return; }   /* (v290: nothing you placed is thrown away. What can be moved (a crate, a ball, a spring) no longer counts at all here) */ addMisc(S.world, q, true); { const ne = S.world.elv[S.world.elv.length - 1]; if (ne && S.b && P.elvBtnAt(ne, S.b) >= 0) S.elvBtn = ne.uid + ':' + P.elvBtnAt(ne, S.b); }   // (the builder stands on its button: that is not a press)
     S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('big');   // (v255)
   } else if (it.misc) {
     const q = [it.misc === 'ter' ? 'tl' : it.sup && it.misc === 'spr' ? 'sspr' : it.misc, g.mtx, g.mgr, it.misc === 'ter' ? g.mto : it.misc === 'pad' ? ((g.mside || g.side) < 0 ? -1 : 1) * (it.sup ? 2 : 1) : it.misc === 'spr' ? g.mr0 : it.big ? 1 : 0];
@@ -9388,10 +9406,10 @@ function finishPlacing() {
     const q = ['dc', g.dtx, g.dty, g.dct || it.dc]; dcDropRec(q[1], q[2]);   /* (v306: the size that fits there) */ addBook('dc', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(q); partyBuild({ t: 'pobj', g: q }); wDirty = true;
   } else if (it.mgk) {   // (v238) a mini game: its marker, in the middle just above the floor
     const q = ['mg', g.mtx, g.mty, P.MGK.indexOf(it.mgk), myTag()]; mgLockLocal(); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready'); mgSync(); mgC.pend = { at: Date.now(), c: it.c || 0, g: it.g || 0, name: it.name };   // (v242: kept until the server says yes or no)
-    burst((g.mtx + 0.5) * TS, (g.mty + 0.5) * TS, [MGCOL[it.mgk], '#fff', '#ffd23d'], 30, 260, 80); notice(it.name + ' built. Delete the marker in its middle to take it away', '');
+    burst((g.mtx + 0.5) * TS, (g.mty + 0.5) * TS, [MGCOL[it.mgk], '#fff', '#ffd23d'], 30, 260, 80); buildNote(it.name + ' built. Delete the marker in its middle to take it away');
   } else if (it.base) {
     const q = ['base', g.btx, g.bty, myTag()]; addBook('base', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready');
-    notice('Base set. Only you can build inside it', '');
+    buildNote('Base set. Only you can build inside it');
   } else if (it.pwr !== undefined) {
     const q = ['pwr', g.ptx, g.pty, it.pwr]; addBook('pwr', q[1], q[2]); addMisc(S.world, q, true); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; sfx('ready');
   } else if (it.id === 'flag') placeFlagAt(g.ftx, g.frow);
@@ -9400,8 +9418,8 @@ function finishPlacing() {
   wallet.c -= it.c; wallet.g -= it.g; saveWallet(); sfx('big'); saveWorld(true);
   placing = null; placeUIKey = null; refreshPlaceUI();
   if ((settings.terrKeep || HOLD.on) && it.id !== 'flag') {   // (Keep placing works for everything)   // keep going with the same shape or terrain until you cancel or the money runs out
-    if (wallet.c < it.c || wallet.g < it.g) notice('Out of ' + (wallet.c < it.c ? 'coins' : 'diamonds') + '. You are done ' + (it.ter === 'dig' ? 'deleting' : 'placing'), 'urgent');
-    else if (atLimit(it)) notice(it.ter === 'dig' ? 'That is the most you can delete here. You are done deleting' : 'That is the most ' + it.name + ' you can build here. You are done placing', 'urgent');
+    if (wallet.c < it.c || wallet.g < it.g) buildNote('Out of ' + (wallet.c < it.c ? 'coins' : 'diamonds') + '. You are done ' + (it.ter === 'dig' ? 'deleting' : 'placing'), true);
+    else if (atLimit(it)) buildNote(it.ter === 'dig' ? 'That is the most you can delete here. You are done deleting' : 'That is the most ' + it.name + ' you can build here. You are done placing', true);
     else { startPlacing(it); placing.side = g.side; computeGhost(); }
   }
 }
@@ -9437,7 +9455,7 @@ function placeFlagAt(tx, found) {   // on the ground where the ghost stood: it i
   S.cpArmed = m.checkpoints.length - 1; S.cpUsed = -1; S.cpFlash = 1; wDirty = true;
   const fx0 = (tx + 0.5) * TS;
   burst(fx0, found * TS - 60, ['#46d17a', '#fff', '#b9ffd3'], 16, 220, 80); ring(fx0, found * TS - 6, '#46d17a', 5, 50, 0.5); sfx('ready');
-  notice('Checkpoint placed. Your next fall or reset brings you back here', '');
+  buildNote('Checkpoint placed. Your next fall or reset brings you back here');
   return true;
 }
 /* (v306) a reason said where you are looking: inside "which kind?" or the build menu while one is open (the pop-up messages sit under them), else as a pop-up */
@@ -9461,7 +9479,7 @@ function buyItem(it) {
     notice(it.name + '! ' + POW_INFO[it.use][1], ''); try { achGet('pow_buy'); } catch (e) {} return; }
   if (it.give) { wallet.g -= it.g; wallet.c += it.give; saveWallet(); sfx('gem'); try { achBuilt(it); } catch (e) {} shopRender(); return; }   // a trade, not a thing: the shop stays open
   if (it.giveG) { wallet.c -= it.c; wallet.g += it.giveG; saveWallet(); sfx('gem'); shopRender(); return; }   /* (v278: coins for a diamond) */
-  if (atLimit(it)) { notice(limitNote(it), 'urgent'); shopRender(); return; }
+  if (atLimit(it)) { buildNote(limitNote(it), true); shopRender(); return; }
   toggleShop(false);
   startPlacing(it);   // everything you build works the same way: the shop closes and a ghost follows you until you place it
 }
@@ -14119,11 +14137,11 @@ function onMsg(m) {
     case 'mgsnap': if (m.g !== undefined && Array.isArray(m.s) && mgSigOk(m.g)) { mgC.snap = m.s; mgC.snapAt = Date.now(); mgC.v = -3; } return;
     case 'mgdev': if (!m.ok && !m.q) notice('The server did not take the games code', 'warn'); return;
     case 'mgno': { const pd = mgC.pend; mgC.pend = null; if (pd && Date.now() - pd.at < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); wDirty = true; }   // (v242: the server said no: what it cost comes back, and why)
-      notice('Could not build ' + (pd ? pd.name : 'that') + ' there: ' + ({ dev: 'only with the games code', flat: 'the floor is not flat enough', room: 'something is in the way of the walls', game: 'too close to another game', zone: 'too close to the start, the finish or a base', thing: 'something is in the way', edge: 'too near the edge of the map', one: 'you already have one' }[m.why] || 'it does not fit') + '. You got your coins back', ''); return; }
+      buildNote('Could not build ' + (pd ? pd.name : 'that') + ' there: ' + ({ dev: 'only with the games code', flat: 'the floor is not flat enough', room: 'something is in the way of the walls', game: 'too close to another game', zone: 'too close to the start, the finish or a base', thing: 'something is in the way', edge: 'too near the edge of the map', one: 'you already have one' }[m.why] || 'it does not fit') + '. You got your coins back'); return; }
     case 'update': forceUpdate(); return;   // the server only lets people with the same version in
     case 'elvs': try { elvStIn(m.l); } catch (e) {} break;
     case 'elvno': { const pd = S.elvPend; S.elvPend = null; if (pd && Date.now() - pd.t < 20000) { wallet.c += pd.c; wallet.g += pd.g; saveWallet(); if (S.own && S.own[pd.id] > 0) S.own[pd.id]--; }   // (v256: the server could not take that elevator: you get it back, and why)
-      notice({ room: 'The elevator could not go there: something is in its way now. You got it back', zone: 'The elevator could not go there: part of it is in a no-build zone. You got it back', base: 'The elevator could not go there: its button is in somebody else\'s base. You got it back', game: 'The elevator could not go there: it is in a mini game. You got it back' }[m.why] || 'The elevator could not go there. You got it back', 'urgent'); sfx('warn'); break; }   // (v255: an elevator started, or got 5 minutes more)
+      buildNote({ room: 'The elevator could not go there: something is in its way now. You got it back', zone: 'The elevator could not go there: part of it is in a no-build zone. You got it back', base: 'The elevator could not go there: its button is in somebody else\'s base. You got it back', game: 'The elevator could not go there: it is in a mini game. You got it back' }[m.why] || 'The elevator could not go there. You got it back', true); sfx('warn'); break; }   // (v255: an elevator started, or got 5 minutes more)
     case 'achgot': try { achFromServer(m.ids); } catch (e) {} break;
     case 'admach': try { axTake(m); } catch (e) {} break;   /* (v281: the owner's own achievements, as the server has them) */
     case 'achc': try { achFromServer([], m.chat); } catch (e) {} break;   // (v250: the chat achievements list changed, or was asked for)   // (v249: the server gave you one: the only finisher of a map, or something said in the chat)
@@ -14244,7 +14262,7 @@ function onMsg(m) {
     case 'pno': {   // the world has no room for that one: it is taken back and paid back
       const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.local && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y);
       if (d) { const i = S.bought.indexOf(d.brec); if (i >= 0) S.bought.splice(i, 1); d.bought = false; d.gone = true; d.burn = 1e9; d.x = d.y = -99999; d.vx = d.vy = 0; const it = SHOP.find(q => q.kind === d.kind && !q.misc); if (it) { wallet.c += it.c; wallet.g += it.g; saveWallet(); } wDirty = true; }
-      if (performance.now() - (S.pnoAt || 0) > 4000) { S.pnoAt = performance.now(); notice(m.off ? 'That is switched off right now: it was taken back' : m.fast ? 'Building too fast: that one was taken back' : m.full ? 'This world is full of crates and balls. Delete some to build more' : 'You have used your share here. The rest is kept for the other players', 'urgent'); }
+      if (performance.now() - (S.pnoAt || 0) > 4000) { S.pnoAt = performance.now(); buildNote(m.off ? 'That is switched off right now: it was taken back' : m.fast ? 'Building too fast: that one was taken back' : m.full ? 'This world is full of crates and balls. Delete some to build more' : 'You have used your share here. The rest is kept for the other players', true); }
       if (placing) cancelPlacing(true);
       break; }
     case 'puid': { const w = S.world; if (!w) break; const d = w.dyn.find(o => !o.srvU && o.bought && o.kind === (m.k | 0) && Math.round(o.hx) === m.x && Math.round(o.hy) === m.y); if (d) { adoptUid(w, d, m.u); d.srvU = true; } break; }
@@ -14652,22 +14670,9 @@ function drawFog(sw, sh, camL, vw, k, dph, camT, vh) {   /* (v309) fog: none rou
   const fAt = wx => { if (!m.world) return 0; const u = wx < sx ? (sx - wx) / Math.max(1, sx) : (wx - sx) / Math.max(1, WW - sx); const t = clamp((u - 0.35) / 0.65, 0, 1); return t * t * (3 - 2 * t); };
   const N = 8, a = []; let mx = 0; for (let i = 0; i <= N; i++) { const v = Math.min(1, fAt(camL + vw * i / N) * k + mist * k * 1.6); a.push(v); mx = Math.max(mx, v); } if (mx < 0.005) return;
   const gr = ctx.createLinearGradient(0, 0, sw, 0); for (let i = 0; i <= N; i++) gr.addColorStop(i / N, 'rgba(211,217,223,' + a[i].toFixed(3) + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, sw, sh); }
-function deepAt(x, y) {   /* (v309) how deep in big water this spot is, 0 (not in it, or near the top) to 1 (as dark as it gets): the same measure drawDeepWater darkens by */
+function deepAt(x, y) {   /* (v309) how deep in big water this spot is, 0 (not in it, or near the top) to 1 (deep): deep down there is no fog (drawFog) */
   const w = S.world; if (!w || !w.grid) return 0; const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || tx >= w.W || ty < 0 || ty >= w.H || w.grid[ty * w.W + tx] !== 5) return 0;
   let d = 0; for (let k = ty; k >= 0 && d < 50 && w.grid[k * w.W + tx] === 5; k--) d++; return clamp((d - 4) / 40, 0, 1); }
-function drawDeepWater(camL, camT, vw, vh) {   /* (v309) the deeper in the water, the darker: by day it is dark down there, at night darker still (the light layer adds the night's). What is down there still shows, dark. Water and the ground round it, so the floor and walls go dark with it */
-  const w = S.world; if (!w || !w.grid) return; const W = w.W, H = w.H, g = w.grid, x0 = Math.max(0, Math.floor(camL / TS) - 1), x1 = Math.min(W - 1, Math.floor((camL + vw) / TS) + 1), y0 = Math.max(0, Math.floor(camT / TS) - 1), y1 = Math.min(H - 1, Math.floor((camT + vh) / TS) + 1);
-  const nx = x1 - x0 + 1, ny = y1 - y0 + 1; if (nx <= 0 || ny <= 0) return; const D = drawDeepWater.D && drawDeepWater.D.length >= nx * ny ? drawDeepWater.D : (drawDeepWater.D = new Uint8Array(nx * ny * 2));
-  for (let tx = x0; tx <= x1; tx++) { let d = 0; if (g[y0 * W + tx] === 5) { let k = y0 - 1; while (k >= 0 && d < 60 && g[k * W + tx] === 5) { d++; k--; } }   /* (how deep: water above it in its column) */
-    for (let ty = y0; ty <= y1; ty++) { const t = g[ty * W + tx]; if (t === 5) { d = Math.min(250, d + 1); D[(ty - y0) * nx + tx - x0] = d; } else { D[(ty - y0) * nx + tx - x0] = 0; d = 0; } } }
-  const al = d => d <= 4 ? 0 : 0.5 * Math.pow(Math.min(1, (d - 4) / 40), 1.1); let any = false;   /* (about half way to dark at the bottom, no more) */
-  let cv = drawDeepWater.cv; if (!cv) { cv = drawDeepWater.cv = document.createElement('canvas'); drawDeepWater.g = cv.getContext('2d'); } if (cv.width !== nx || cv.height !== ny) { cv.width = nx; cv.height = ny; drawDeepWater.img = null; }
-  const img = drawDeepWater.img || (drawDeepWater.img = drawDeepWater.g.createImageData(nx, ny)), px = img.data;
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const i = (ty - y0) * nx + tx - x0; let d = D[i];
-    if (!d) { const t = g[ty * W + tx]; if (t === 1 || t === 3 || t === 4) { let m = 0; if (ty > y0) m = Math.max(m, D[i - nx]); if (tx > x0) m = Math.max(m, D[i - 1] * 0.9); if (tx < x1) m = Math.max(m, D[i + 1] * 0.9); d = m; } }   /* (the floor and the walls: as dark as the water by them) */
-    const a = d ? al(d) : 0; if (a > 0.01) any = true; const o = i * 4; px[o] = 3; px[o + 1] = 10; px[o + 2] = 28; px[o + 3] = Math.round(a * 255); }
-  if (!any) return false; drawDeepWater.g.putImageData(img, 0, 0);
-  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(cv, x0 * TS, y0 * TS, nx * TS, ny * TS); ctx.restore(); return true; }   /* (one pixel a block, drawn smooth: no seams between blocks) */
 function skyFar(sw, sh, fade, night, hN) {   /* (v274) the sky is not the same everywhere: stars at night (more of them the higher you are), thin streaks of cloud racing by up high, and deep down it darkens, with slow lights drifting in the dark */
   if (fade < 0.05) return; const t = S.t, low = !!settings.low;
   if (night > 0.25) { const n = low ? 30 : 46 + Math.round(hN * 40); ctx.fillStyle = '#ffffff';
@@ -17026,7 +17031,7 @@ function renderInner(dt, nowT) {
   if (S.beaconOn && beaconOK()) safe('beacon', () => drawBeacon(camL, camT, vw, vh, sc, 'w'));   // (the beacon's light, behind everybody)
   safe('gamesFront', () => drawGamesFront(camL, camT, vw, vh, nowT));
   if (S.mode === 'play') safe('monsters', () => drawMonsters(camL, camT, vw, vh, nowT, dt));   /* (v308) */
-  safe('deepWater', () => drawDeepWater(camL, camT, vw, vh));   /* (v309: big water darker the deeper it is, by day too: over the ground, the things and what lives there, but under the players, who stay clear) */
+  /* (v313: big water is no longer darker the deeper it is, and the ground by it is not shaded: the owner wants the water as it was before v309. At night the night's dark is over it as everywhere) */
   S.view = { l: camL, t: camT, w: vw, h: vh };
 
   if (S.mode === 'play') {
@@ -17827,6 +17832,7 @@ if (window.__d) window.__d.v312 = {   /* (tests only) Dev tools' edit pop-up: wh
   raw: () => JSON.parse(JSON.stringify(pubRaw || {})), pub: () => JSON.parse(JSON.stringify(pubSet || {})), win: sec => devWinOpen(sec), sec: () => devWinSec, achToast: id => achToast(id), okPop: (a, b) => okPop(a, b),
   bell: () => ({ way: bellWay(), shown: !$('btnBell').classList.contains('hide'), open: isUp('bellPop'), n: bellL.filter(q => q.u).length, L: bellL.map(q => [q.k, q.t, q.s, q.n]), badge: ($('btnBell').querySelector('.gb') || {}).textContent || '' }), worldPop: (id, full) => showWorldPop(id, full) };
 if (window.__d) window.__d.deco = { DC_ART, decoExtra, decoMix, decoKind, hsh, withCtx, THEMES, LGT, ink: () => INK, box: decoBox };   /* (tests only) the world's own small scenery and the decorations, to draw side by side */
+if (window.__d) window.__d.v313 = { buildNote: (t, u) => buildNote(t, u), notice: (t, k) => notice(t, k) };   /* (tests only) */
 if (window.__d) window.__d.v308 = {   /* (tests only) the monsters as this device has them */
   mon: () => [...MONS.list.values()].map(m => ({ id: m.id, k: m.k, x: Math.round(m.dx), y: Math.round(m.dy), s: m.s, a: m.a, tr: m.tr.length })), cfg: () => monCfgNow(),
   fx: () => ({ drip: 0, slime: 0, smoke: MONS.smoke.length, murk: MONS.murk.length }), sea: () => P.monSea(S.map).length, seaNear: r => P.monSeaNear(S.map, S.b.x, S.b.y, r).sort((a, b) => Math.hypot(a[0] - S.b.x, a[1] - S.b.y) - Math.hypot(b[0] - S.b.x, b[1] - S.b.y)).slice(0, 40), seen: (x, y) => P.monSeen([{ x: S.b.x, y: S.b.y }], x, y), night: () => MONS.night, grab: () => !!MONS.grab, mineOn: () => monMineOn(), rule: () => monMineRule(), partyMo: () => (party ? party.mo : undefined),
@@ -17968,6 +17974,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [313, 'Water as it was', [['eye', 'Deep water looks as it used to: no darker the deeper you go, and no shadows on the ground under it'], ['plus', 'The words while you build are much smaller, and go sooner. Settings, Pop-ups, Building messages turns them off']]],
   [312, 'A message bell', [['bell', 'Messages can go under a bell on the screen instead of popping up: tap it to read them. Settings, Pop-ups'], ['eye', 'Pop-ups can be small, and can wait out of sight so they never cover your ball. Both in Settings, Pop-ups'], ['check', 'On a slow connection, a button you roll over stays pressed and its gate stays open while the server answers'], ['plus', 'Fences, signs, flowers, grass and mushrooms you put down are the same size as the ones in the world'], ['dev', 'Dev tools: each part shows how it is set. Edit changes it and Save keeps it. Each window says how it saves']]],
   [311, 'Twice as wide', [['map', 'Every world is twice as wide now, laid out anew from one edge to the other'], ['map', 'Caves wind through the land all across every world. Dig in or find a way in: there are coins inside'], ['map', 'Maps you saved before stay just as they were'], ['eye', 'The X closes just the window it is on: the one under it stays open']]],
   [310, 'Day and night messages', [['clock', 'Day and night messages say when dusk, night and morning come, and when monsters come out or go'], ['dev', 'Dev tools, Monsters: the same settings for ghosts and serpents, and every change in the game at once']]],
