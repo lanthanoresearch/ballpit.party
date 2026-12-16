@@ -71,7 +71,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 309;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 312;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1961,7 +1961,7 @@ function admMsg(p, m, ip) {
   }
   if (m.t === 'admpub') {   /* (v274) the public game's settings: the shroud, unlimited money, prices. (v278) and every other rule of the game. Whatever is not in the message stays as it is; reset: 1 puts every one of them back as the game came. Only an owner (the key holder) may */
     if (p.role !== 'owner') return no();
-    if (now - (p.pubAt || 0) < 60) return; p.pubAt = now;   /* (v280: a device sends its changes together, 200 ms apart at most) */
+    if (now - (p.pubAt || 0) < 60) { setTimeout(() => { try { admMsg(p, m, ip); } catch (e) {} }, 70); return; } p.pubAt = now;   /* (v280: a device sends its changes together, 200 ms apart at most. v310: one that comes sooner is taken a moment later, never dropped) */
     /* (v284) a change to how the game works while people are playing it: the owner is asked first (admpubask, with how many are in the public game), and sends it again
        with sure: 1; the players then see "The game's rules were updated" for a moment (ch: 1 in the pubset). Putting a map in line or giving a map more time is not such a change.
        RULE_ASK=0 turns the question off (tests) */
@@ -2257,6 +2257,10 @@ wss.on('connection', (ws, req) => {
       if (typeof m.bq !== 'string' || m.bq.length > 32 || !p.room) return; const r = p.room, seen = r.bqSeen || (r.bqSeen = new Map()), key = (p.pub || p.dev || p.id) + '|' + m.bq;
       send(p, { t: 'bk', n: m.bq }); if (seen.has(key)) return; seen.set(key, Date.now()); if (seen.size > 6000) { let k = 0; for (const x of seen.keys()) { seen.delete(x); if (++k >= 1500) break; } } }
     if (m.t === 'lobby') { if (p.room) leave(p, true); return; }
+    if (m.t === 'pregen') {   /* (v311) a device has started making a map it may open as its own private game: the server makes it on the side at the same moment, so the game opens as soon
+       as the device has it (a world twice as wide takes a second or two more to make, here too). At most one every 8 s from a device, and only while nothing else is being made, so a
+       game somebody really opens always finds a thread free to make its map */
+      const sd = Math.floor(+m.s), now = Date.now(); if (!Number.isFinite(sd) || sd < maps.CLASSIC || !maps.seedOk(sd) || now - (p.preAt || 0) < 8000 || genBusy.size > 0) return; p.preAt = now; genAhead(sd); return; }
     if (m.t === 'bye') { p.bye = true; return; }   // (the page is being closed for good, not just put away)   // back to the main menu: leave the world, stay connected
 
     if (m.t === 'rcset') {   /* (v274) the device that has the account sets (or renews) its recovery code */
@@ -2870,6 +2874,13 @@ wss.on('connection', (ws, req) => {
       if (!near(p.x, p.y, 3) && !(near(+m.x, +m.y, 1.5) && Math.abs(+m.x - p.x) < 10 * P.TS && Math.abs(+m.y - p.y) < 10 * P.TS)) { send(p, { t: 'elvs', l: [[e.uid, ...P.elvRun(e)]] }); return; }   // (too far from it: this device is told how it really is. v308: or where the device says it was when it pressed, if that is right by it and near where it was last told: on a bad connection the last word of where it is can be a moment old)
       const t = Number.isFinite(m.t0) ? Math.max(now - 700, Math.min(now, m.t0)) : now;   // (the moment their screen started it, if it is not long ago: so the platform is where they saw it)
       const run = P.elvPress(w, e, at, t); if (!run) { send(p, { t: 'elvs', l: [[e.uid, ...P.elvRun(e)]] }); return; }   /* (v257: already on its way: nothing changes, and this device is told how it really is) */ broadcast(r, { t: 'elvs', l: [[e.uid, ...run]] });
+    } else if (m.t === 'btnp') {   /* (v312) a gate's red button, pressed on a device: which one (i) and where the device was (x, y). Taken if that is right on it and near where this player was last heard of, as an elevator's press: on a bad connection the positions that went over it can come late and all at once, and the server never saw the player on it */
+      const r = p.room, w = r && r.world; if (!w || !Array.isArray(w.btns) || p.dead || !Number.isInteger(m.i) || !rateOk(p, 'btnp', 12, 3000)) return;
+      const q = w.btns[m.i]; if (!q || q.on || q.cool > 0) return;   /* (pressed already, or just popped back up: nothing changes) */
+      const TS = P.TS, x0 = q.x * TS - P.R, x1 = (q.x + 1) * TS + P.R, fy = q.y * TS;
+      const by = (x, y, k) => Number.isFinite(x) && Number.isFinite(y) && x > x0 - k && x < x1 + k && y + P.R >= fy - 12 - k && y + P.R <= fy + 10 + k;
+      if (!by(p.x, p.y, 2 * TS) && !(by(+m.x, +m.y, 0) && Math.abs(+m.x - p.x) < 10 * TS && Math.abs(+m.y - p.y) < 10 * TS)) return;
+      q.on = true; q.t = 1; q.pT = Date.now(); q.left = P.BTN_T; q.rf = ((q.rf || 0) + 1) % 1000;   /* (the same as a press seen by the server itself, in P.stepSwitches: its gates open at the next step and everybody is told) */
     } else if (m.t === 'gifted') {   /* (v283) their device has just given them a once-a-game gift in this public game */
       const r = p.room; if (!r || r.priv || !p.pub || typeof m.k !== 'string' || !GF_OK.test(m.k)) return; const g = r.gf || (r.gf = new Map()), a = g.get(p.pub) || []; if (!a.includes(m.k)) { a.push(m.k); if (a.length > 8) a.shift(); g.set(p.pub, a); }
     } else if (m.t === 'birth') {   /* (v283) when they were born: a year, or the whole date; kid: a parent is setting it up, with a password (kh: the device's hash of it, ks: its salt) */
