@@ -1,6 +1,6 @@
 /* ballpit.party service worker: lets the game install as an app and open without a network.
    Network first (so you always get the newest files), the saved copy is only the fallback. */
-const CACHE = 'ballpit-v320';
+const CACHE = 'ballpit-v321';
 const FILES = ['/', '/index.html', '/maps.js', '/physics.js', '/icon.svg', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).catch(() => {})).then(() => self.skipWaiting())); });
 const META = 'ballpit-meta';   // (small notes kept across updates: whether the game is installed as an app on this device)
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
 /* notifications: the server pushes them when the app is closed; tapping one opens (or returns to) the game */
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { title: e.data.text() }; } catch (y) {} }
-  const title = d.title || 'ballpit.party';
+  const title = d.title || 'Ballpit.Party';
   e.waitUntil(self.registration.showNotification(title, { body: d.body || '', tag: d.tag || 'bp', icon: '/icon-192.png', badge: '/icon-192.png', renotify: false, data: { url: d.url || '/' } }));
 });
 /* Tapping a notification opens the game as the app on your home screen when it is installed there, and in the browser only when it is not.

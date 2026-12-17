@@ -71,7 +71,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 320;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 321;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -333,7 +333,7 @@ function pushTo(pub, kind, n, tag, from) {   // kind: 'f' friends online, 'r' fr
   const sub = pushSubs.get(pub), here = byPub.get(pub); if (!sub || !(kind === 'd' ? sub.d !== 0 : sub[kind]) || (live(here) && !here.hidden) || (from && kind !== 'd' && sub.mu && sub.mu.indexOf(from) >= 0) || (from && kind === 'd' && sub.mm && sub.mm.indexOf(from) >= 0) || quietNow(sub.q)) return;
   const k = pub + tag, t = Date.now(), gap = kind === 'f' ? 20 * 60000 : kind === 'm' ? 60 * 60000 : kind === 'd' ? 60000 : kind === 'e' ? 0 : 30000;   /* ('e', nobody playing: its own rule decides, once each time everyone has left) */ if (t - (pushLast.get(k) || 0) < gap) return; pushLast.set(k, t);   // (v256: this rule had been hidden inside the comment before it since it was written, so the same notification could come again and again)
   if (pushLast.size > 4000) { for (const [kk, v] of pushLast) if (t - v > 3600000) pushLast.delete(kk); }
-  sendPush(pub, sub.u ? { title: 'ballpit.party', body: 'Something new is waiting for you', tag } : { title: String(n[0]).slice(0, 60), body: String(n[1]).slice(0, 100), tag });
+  sendPush(pub, sub.u ? { title: 'Ballpit.Party', body: 'Something new is waiting for you', tag } : { title: String(n[0]).slice(0, 60), body: String(n[1]).slice(0, 100), tag });
 }
 
 /* "Nobody is playing" (a notification the game's maker turns on in dev mode): when the last player leaves every world, they are told once. Not again until
@@ -2389,7 +2389,7 @@ wss.on('connection', (ws, req) => {
         const id = crypto.randomBytes(8).toString('hex'), v = { id, from: p.pub, fromName: p.name || '', to: t, idx, n: nThings, data: str, t: now };
         shares.set(id, v); total += str.length; sent++;
         const q = byPub.get(t); if (live(q) && (linkSet(t).has(p.pub) || (claimsOf.get(t) || new Set()).has(p.pub))) send(q, { t: 'shr', list: [shareMeta(v)] });
-        if (linkSet(t).has(p.pub) || (claimsOf.get(t) || new Set()).has(p.pub)) pushTo(t, 's', [(p.name || 'A friend') + ' shared a map with you', 'Open ballpit.party to save it'], 'shr-' + p.pub + '-' + idx);
+        if (linkSet(t).has(p.pub) || (claimsOf.get(t) || new Set()).has(p.pub)) pushTo(t, 's', [(p.name || 'A friend') + ' shared a map with you', 'Open Ballpit.Party to save it'], 'shr-' + p.pub + '-' + idx);
       }
       sharesDirty = true; saveShares();
       send(p, { t: 'shsent', n: sent, idx });
@@ -2439,9 +2439,9 @@ wss.on('connection', (ws, req) => {
       const q = byPub.get(m.to), hr = rooms.get(privKey(m.to));
       if ((hr && hr.priv && hr.hf) || (live(q) && q.room && q.room.priv && q.room.hf)) { send(p, { t: 'askno', pub: m.to }); return; }   /* (v306: a game hidden from friends: as if there were none. Invites still work) */
       if (live(q) && hr && hr.priv) {   // (v234: their own private game, even while they are still getting it ready in the menus: they are asked "let them in?")
-        (hr.priv.asks || (hr.priv.asks = new Map())).set(p.pub, now); send(q, { t: 'ask', pub: p.pub, name: p.name, own: 1 }); send(p, { t: 'asksent', pub: m.to }); pushTo(m.to, 'j', [(p.name || 'A friend') + ' wants to join your game', 'Open ballpit.party to let them in'], 'ask-' + p.pub, p.pub); return; }
+        (hr.priv.asks || (hr.priv.asks = new Map())).set(p.pub, now); send(q, { t: 'ask', pub: p.pub, name: p.name, own: 1 }); send(p, { t: 'asksent', pub: m.to }); pushTo(m.to, 'j', [(p.name || 'A friend') + ' wants to join your game', 'Open Ballpit.Party to let them in'], 'ask-' + p.pub, p.pub); return; }
       if (!live(q) || !q.room || !q.room.priv) { send(p, { t: 'askno', pub: m.to }); return; }
-      send(q, { t: 'ask', pub: p.pub, name: p.name, own: q.room.priv.owner === q.id ? 1 : 0 }); send(p, { t: 'asksent', pub: m.to }); pushTo(m.to, 'j', [(p.name || 'A friend') + ' wants to join your game', 'Open ballpit.party to let them in'], 'ask-' + p.pub, p.pub);
+      send(q, { t: 'ask', pub: p.pub, name: p.name, own: q.room.priv.owner === q.id ? 1 : 0 }); send(p, { t: 'asksent', pub: m.to }); pushTo(m.to, 'j', [(p.name || 'A friend') + ' wants to join your game', 'Open Ballpit.Party to let them in'], 'ask-' + p.pub, p.pub);
     } else if (m.t === 'askans') {   // (v234) the one who made the game answers a friend who asked to join: let them in, or not
       const hr = rooms.get(privKey(p.pub)); if (!p.pub || !hr || !hr.priv || typeof m.to !== 'string' || !PUB.test(m.to) || !hr.priv.asks || !hr.priv.asks.has(m.to)) return;
       hr.priv.asks.delete(m.to); const q = byPub.get(m.to); if (!live(q) || blocked(p.pub, m.to)) return;
@@ -2762,13 +2762,13 @@ wss.on('connection', (ws, req) => {
         pend.set(p.pub + '>' + m.to, { t: now }); linksDirty = true;
         if (live(q)) send(q, { t: 'treq', pub: p.pub, code: codeFor(p.pub), name: p.name, color: p.color, color2: p.color2, pat: p.pat | 0 });
         send(p, { t: 'tsent', pub: m.to, name: tn, off: live(q) ? 0 : 1 });
-        pushTo(m.to, 'r', [(p.name || 'Someone') + ' wants to be your friend', 'Open ballpit.party to answer'], 'req-' + p.pub);
+        pushTo(m.to, 'r', [(p.name || 'Someone') + ' wants to be your friend', 'Open Ballpit.Party to answer'], 'req-' + p.pub);
       } else {
         const k = m.to + '>' + p.pub, pr = pend.get(k);
         if (blocked(p.pub, m.to)) { pend.delete(k); return; }
         if (!pr || Date.now() - pr.t > REQ_TTL) { pend.delete(k); return send(p, { t: 'tno', pub: m.to, why: 'old' }); }
         pend.delete(k); linksDirty = true;
-        const tell = ok => { if (live(q)) send(q, { t: 'tres', list: [{ pub: p.pub, code: codeFor(p.pub), name: p.name, ok, t: Date.now() }] }); else { let l = news.get(m.to); if (!l) news.set(m.to, l = []); l.push({ p: p.pub, ok, t: Date.now() }); if (l.length > 30) l.shift(); linksDirty = true; } pushTo(m.to, 'r', [(p.name || 'Someone') + (ok ? ' accepted your friend request' : ' said not now to your friend request'), ok ? 'You are friends now' : 'Open ballpit.party to see'], 'ans-' + p.pub); };   // the one who asked sees the answer now, or the next time they are on
+        const tell = ok => { if (live(q)) send(q, { t: 'tres', list: [{ pub: p.pub, code: codeFor(p.pub), name: p.name, ok, t: Date.now() }] }); else { let l = news.get(m.to); if (!l) news.set(m.to, l = []); l.push({ p: p.pub, ok, t: Date.now() }); if (l.length > 30) l.shift(); linksDirty = true; } pushTo(m.to, 'r', [(p.name || 'Someone') + (ok ? ' accepted your friend request' : ' said not now to your friend request'), ok ? 'You are friends now' : 'Open Ballpit.Party to see'], 'ans-' + p.pub); };   // the one who asked sees the answer now, or the next time they are on
         if (m.t === 'tden') { tell(0); return; }
         if (linkSet(p.pub).size >= MAX_LINKS || linkSet(m.to).size >= MAX_LINKS) return send(p, { t: 'tno', pub: m.to, why: 'full' });
         addLink(p.pub, m.to);
