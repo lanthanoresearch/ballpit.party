@@ -1523,7 +1523,7 @@ body.home #homeMute:not(.hide){display:flex}#homeMute:hover{background:#ffe8b0}#
 .devmenu .devgrp{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;opacity:1;margin:12px 2px 0;padding-left:10px;border-left:4px solid var(--gc,#8a84a3);text-transform:none;letter-spacing:0}.devmenu .devgrp:first-child{margin-top:2px}
 .devmenu .devgrp b{font-size:15px;font-weight:800;color:var(--gc,#e8dcc0)}.devmenu .devgrp small{font-size:12.5px;opacity:.75;font-family:system-ui,sans-serif;font-weight:400}
 .devmenu .devrow{border-left:4px solid var(--gc,rgba(232,220,192,.35))}
-.g-all{--gc:#ffd23d}.g-pub{--gc:#5fd38a}.g-priv{--gc:#62a8ff}.g-open{--gc:#c08bff}.g-ppl{--gc:#ff9d6b}.g-me{--gc:#9aa3b8}
+.g-all{--gc:#ffd23d}.g-pub{--gc:#5fd38a}.g-priv{--gc:#62a8ff}.g-open{--gc:#c08bff}.g-ppl{--gc:#ff9d6b}.g-me{--gc:#9aa3b8}.g-file{--gc:#7fd6d0}
 .devscope{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--gc,#8a84a3);background:rgba(0,0,0,.22);font-size:13px;line-height:1.35;font-family:system-ui,sans-serif}.devscope b{color:var(--gc,#e8dcc0)}.devscope>span:first-child{color:var(--gc,#e8dcc0);flex:none;margin-top:1px}
 .dwsaved{flex:none;width:auto;letter-spacing:0;text-transform:none;margin-left:auto;margin-right:8px;font-size:12.5px;font-family:system-ui,sans-serif;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .15s}.dwsaved.ok,.dwsaved.wait,.dwsaved.bad{opacity:1}
 .dwsaved.ok{background:rgba(95,211,138,.2);color:#7fe3a4;border:1.5px solid #5fd38a}.dwsaved.wait{background:rgba(255,210,61,.16);color:#ffd23d;border:1.5px solid rgba(255,210,61,.7)}.dwsaved.bad{background:rgba(255,91,74,.2);color:#ff8a7a;border:1.5px solid #ff5b4a}
@@ -1892,7 +1892,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 316; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 317; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2629,6 +2629,10 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
         <button class="msrow devrow g-me" type="button" data-dev="ntf"><span class="msic" data-ic="bell"></span><span class="mst"><b>Notifications</b><small id="devSub_ntf">What you are told as a dev</small></span><span class="mschev" data-ic="right"></span></button>
         <button class="msrow devrow g-me" type="button" data-dev="srv"><span class="msic" data-ic="bolt"></span><span class="mst"><b>Server</b><small id="devSub_srv">How the server is doing</small></span><span class="mschev" data-ic="right"></span></button>
         <button class="msrow devrow g-me" type="button" data-dev="scr"><span class="msic" data-ic="search"></span><span class="mst"><b>On my screen</b><small id="devSub_scr">Stats and panels on this device</small></span><span class="mschev" data-ic="right"></span></button>
+        <div class="devgrp g-file kingonly"><b>The rules as a file</b><small>A copy of every rule under the first four headings. Only the rules: nothing from your profile</small></div>
+        <button class="msrow devrow kingonly g-file" type="button" id="rlExp"><span class="msic" data-ic="down"></span><span class="mst"><b>Save the rules as a file</b><small>A backup of every rule as it is now, kept on this device</small></span><span class="mschev" data-ic="right"></span></button>
+        <button class="msrow devrow kingonly g-file" type="button" id="rlImp"><span class="msic" data-ic="up"></span><span class="mst"><b>Load the rules from a file</b><small>Every rule is set as the file has it. It asks first</small></span><span class="mschev" data-ic="right"></span></button>
+        <input type="file" id="rlFile" accept=".json,application/json" class="hide">
         <button class="msrow devrow danger kingonly" id="rlReset" type="button"><span class="msic" data-ic="reset"></span><span class="mst"><b>Reset the game's rules</b><small>Everything under the first four headings back as it came. It asks twice</small></span><span class="mschev" data-ic="right"></span></button>
       </div>
       <div id="devSecs" class="hide">
@@ -2702,11 +2706,12 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="rlbtns"><button class="btn" id="znDef" type="button"><span data-ic="reset"></span>The usual sizes</button><button class="btn prim" id="znSave" type="button"><span data-ic="check"></span>Save</button></div>
         </div>
         <div class="devsec" data-sec="mon" id="devMonBox">
-          <div class="devscope g-all"><span data-ic="skull"></span><span><b>Every game.</b> The public game has them as set here. A private game too, but its maker can turn them off (or on) for their own game. They belong to nobody: how many come goes by the players, and they kill anybody. Nobody sees one come or go, except one that gets somebody: it vanishes.</span></div>
+          <div class="devscope g-all"><span data-ic="skull"></span><span><b>Every game.</b> The public game has them as set here. A private game too, but its maker can turn them off (or on) for their own game. They belong to nobody: how many goes by the size of the map (roaming off: by the players), and they kill anybody. Nobody sees one come or go, except one that gets somebody: it vanishes.</span></div>
           <h4><span data-ic="skull"></span> All monsters</h4>
           <div class="small dim">For ghosts and sea serpents alike.</div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="skull"></span><span><b>Monsters</b><small>Off: none anywhere, unless a private game's maker turns them on</small></span></span><input type="checkbox" id="monOn"><i></i></label>
           <div class="row"><span class="lbl"><span data-ic="clock"></span> When they are out</span><div id="monWhen"></div></div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="map"></span><span><b>They roam the whole map</b><small>On: scattered all over the map, each in a patch of its own that wanders about. Come into one and it comes for you, far, then gives up. Off: they come to wherever the players are</small></span></span><input type="checkbox" id="monRm"><i></i></label>
           <div class="row"><span class="lbl"><span data-ic="eye"></span> How often you meet them <span id="monEfV" class="dim"></span></span><input type="range" id="monEf" min="0" max="100" step="5" aria-label="How often you meet monsters, from rare to common"></div>
           <div class="row"><span class="lbl"><span data-ic="skull"></span> When you do <span id="monEdV" class="dim"></span></span><input type="range" id="monEd" min="0" max="100" step="5" aria-label="When you meet monsters, from measly to an instant kill"></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="flag"></span><span><b>Not by the start, finishes and bases</b><small>Somebody in one is left alone, and none waits by it. Off: they wait outside it, as by a light</small></span></span><input type="checkbox" id="monZs"><i></i></label>
@@ -2714,20 +2719,26 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <label class="sw2 ic2"><span class="ti"><span data-ic="eye"></span><span><b>Glowing eyes</b><small>Off: two dark hollows instead</small></span></span><input type="checkbox" id="monEy"><i></i></label>
           <div class="row"><span class="lbl">Smoke <span id="monSkV" class="dim"></span></span><input type="range" id="monSk" min="0" max="200" step="10" aria-label="How much smoke ghosts and sea serpents give off, in percent"></div>
           <h4><span data-ic="skull"></span> Ghosts only</h4>
-          <div class="small dim">Small apparitions of black smoke with glowing eyes. Only light stops them: they float through ground and anything built (slower, and they would rather not), never into a lamp's, a torch's, a fire's or a lit house's light, and never near the start's, a finish's or a base's circle. They warp right in front of you (never onto you), come at you from both sides, and glide round the light, waiting, or drift off as if they gave up. A touch kills.</div>
-          <div class="row"><span class="lbl">How many</span><div id="monGm"></div></div>
+          <div class="small dim">Small apparitions of black smoke with glowing eyes. Only light stops them: they float through ground and anything built (slower, and they would rather not), never into a lamp's, a torch's, a fire's or a lit house's light, and never near the start's, a finish's or a base's circle. They warp right in front of you (never onto you) and come at you from both sides. By the light they dart and warp about, waiting, or drift off as if they gave up. A touch kills.</div>
+          <div class="row mold" id="monGmRow"><span class="lbl">How many</span><div id="monGm"></div></div>
+          <div class="row mroam" id="monGdRow"><span class="lbl">How many <span id="monGdV" class="dim"></span></span><input type="range" id="monGd" min="0" max="60" step="1" aria-label="How many ghosts for every 100 by 100 blocks of the map, in tenths"></div>
           <div class="row" id="monGpRow"><span class="lbl">For each player <span id="monGV" class="dim"></span></span><input type="range" id="monG" min="0" max="8" step="1" aria-label="How many ghosts for each player"></div>
           <div class="row hide" id="monGnRow"><span class="lbl">In all <span id="monGnV" class="dim"></span></span><input type="range" id="monGn" min="0" max="40" step="1" aria-label="How many ghosts in all"></div>
           <div class="row hide" id="monGrRow"><span class="lbl">At least <span id="monG0V" class="dim"></span></span><input type="range" id="monG0" min="0" max="40" step="1" aria-label="The fewest ghosts on a night"></div>
           <div class="row hide" id="monGrRow2"><span class="lbl">At most <span id="monG1V" class="dim"></span></span><input type="range" id="monG1" min="0" max="40" step="1" aria-label="The most ghosts on a night"></div>
-          <div class="row"><span class="lbl">How many come at you at once <span id="monGxV" class="dim"></span></span><input type="range" id="monGx" min="1" max="3" step="1" aria-label="How many ghosts come at one player at once"></div>
+          <div class="row mroam"><span class="lbl">Each one's patch reaches <span id="monGhV" class="dim"></span></span><input type="range" id="monGh" min="10" max="150" step="5" aria-label="How far a ghost's patch reaches from its middle, in blocks"></div>
+          <div class="row mroam"><span class="lbl">It chases you past its patch for <span id="monGkV" class="dim"></span></span><input type="range" id="monGk" min="0" max="300" step="10" aria-label="How far past its patch a ghost chases you, in blocks"></div>
+          <div class="row mroam"><span class="lbl">It chases you for at most <span id="monGqV" class="dim"></span></span><input type="range" id="monGq" min="0" max="600" step="5" aria-label="For how long a ghost chases you at most, in seconds; 0: no limit"></div>
+          <div class="row mroam"><span class="lbl">Its patch wanders <span id="monGvV" class="dim"></span></span><input type="range" id="monGv" min="0" max="60" step="1" aria-label="How fast a ghost's patch wanders about, in blocks a minute"></div>
+        <div class="row"><span class="lbl">How many come at you at once <span id="monGxV" class="dim"></span></span><input type="range" id="monGx" min="1" max="3" step="1" aria-label="How many ghosts come at one player at once"></div>
           <div class="row"><span class="lbl">Speed <span id="monGsV" class="dim"></span></span><input type="range" id="monGs" min="40" max="200" step="5" aria-label="How fast ghosts float, in percent"></div>
           <div class="row"><span class="lbl">They smell you from <span id="monGrV" class="dim"></span></span><input type="range" id="monGr" min="8" max="120" step="1" aria-label="How far away a ghost smells a player, in blocks"></div>
           <div class="row"><span class="lbl">Size <span id="monGzV" class="dim"></span></span><input type="range" id="monGz" min="50" max="150" step="5" aria-label="How big ghosts are, in percent"></div>
           <div class="row"><span class="lbl">They rush at you from <span id="monGuV" class="dim"></span></span><input type="range" id="monGu" min="3" max="30" step="1" aria-label="How near a ghost rushes at you, in blocks"></div>
           <div class="row"><span class="lbl">How often they cut you off <span id="monGcV" class="dim"></span></span><input type="range" id="monGc" min="0" max="100" step="5" aria-label="How often ghosts try to cut you off or corner you, in percent"></div>
           <div class="row"><span class="lbl">How often they play at leaving <span id="monGfV" class="dim"></span></span><input type="range" id="monGf" min="0" max="100" step="5" aria-label="How often a ghost waiting by the light drifts off as if it gave up, in percent"></div>
-          <div class="row"><span class="lbl">They wait by the light for <span id="monGpV" class="dim"></span></span><input type="range" id="monGp" min="10" max="600" step="10" aria-label="How long ghosts wait outside the light for a player, in seconds"></div>
+          <div class="row"><span class="lbl">By the light they dart and warp <span id="monGyV" class="dim"></span></span><input type="range" id="monGy" min="0" max="100" step="5" aria-label="How much ghosts dart and warp about outside the light, in percent; 0: they glide round it"></div>
+        <div class="row"><span class="lbl">They wait by the light for <span id="monGpV" class="dim"></span></span><input type="range" id="monGp" min="10" max="600" step="10" aria-label="How long ghosts wait outside the light for a player, in seconds"></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Light keeps them out</b><small>Off: no light stops a ghost</small></span></span><input type="checkbox" id="monGl"><i></i></label>
           <div class="amsubh">Only ghosts: warps and walls</div>
           <div class="row"><span class="lbl">A warp goes up to <span id="monGwV" class="dim"></span></span><input type="range" id="monGw" min="0" max="40" step="1" aria-label="How far a ghost warps, in blocks; none: they never warp"></div>
@@ -2735,13 +2746,18 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="row"><span class="lbl">They warp in front of you at <span id="monGaV" class="dim"></span></span><input type="range" id="monGa" min="6" max="20" step="1" aria-label="How far in front of you a ghost warps, in blocks"></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="down"></span><span><b>Through the ground</b><small>Off: ground, gates and things stop ghosts, and a gap one block wide keeps you safe</small></span></span><input type="checkbox" id="monGt"><i></i></label>
           <h4><span data-ic="skull"></span> Sea serpents only</h4>
-          <div class="small dim">The same black smoke as a ghost, as a giant snake. Only in big water, never in pools. Light keeps them away and ground stops them: a wall, or a light under water, keeps you safe. They never warp and never stop moving. Far faster than anybody swims, they swim on past you as if they had not seen you, then dash and lunge; they leap out of the water at anybody a few blocks from it, and circle near somebody they cannot reach before they give up.</div>
-          <div class="row"><span class="lbl">How many</span><div id="monSm"></div></div>
+          <div class="small dim">The same black smoke as a ghost, as a giant snake. Only in big water, never in pools. Light keeps them away and ground stops them: a wall, or a light under water, keeps you safe. They never warp and never stop moving. Far faster than anybody swims, they swim on past you as if they had not seen you, then dash and lunge; they leap out of the water at anybody a few blocks from it, circle the light somebody is in, and now and then swim off to draw them out.</div>
+          <div class="row mold" id="monSmRow"><span class="lbl">How many</span><div id="monSm"></div></div>
+          <div class="row mroam" id="monSdRow"><span class="lbl">How many <span id="monSdV" class="dim"></span></span><input type="range" id="monSd" min="0" max="60" step="1" aria-label="How many sea serpents for every 1000 blocks of big water, in tenths"></div>
           <div class="row" id="monSpRow"><span class="lbl">For each player near big water <span id="monSV" class="dim"></span></span><input type="range" id="monS" min="0" max="6" step="1" aria-label="How many sea serpents for each player near big water"></div>
           <div class="row hide" id="monSnRow"><span class="lbl">In all <span id="monSnV" class="dim"></span></span><input type="range" id="monSn" min="0" max="30" step="1" aria-label="How many sea serpents in all, while somebody is near big water"></div>
           <div class="row hide" id="monSrRow"><span class="lbl">At least <span id="monS0V" class="dim"></span></span><input type="range" id="monS0" min="0" max="30" step="1" aria-label="The fewest sea serpents on a night"></div>
           <div class="row hide" id="monSrRow2"><span class="lbl">At most <span id="monS1V" class="dim"></span></span><input type="range" id="monS1" min="0" max="30" step="1" aria-label="The most sea serpents on a night"></div>
-          <div class="row"><span class="lbl">How many come at you at once <span id="monSxV" class="dim"></span></span><input type="range" id="monSx" min="1" max="2" step="1" aria-label="How many sea serpents come at one swimmer at once"></div>
+          <div class="row mroam"><span class="lbl">Each one's patch reaches <span id="monShV" class="dim"></span></span><input type="range" id="monSh" min="10" max="150" step="5" aria-label="How far a sea serpent's patch reaches from its middle, in blocks"></div>
+          <div class="row mroam"><span class="lbl">It chases you past its patch for <span id="monSoV" class="dim"></span></span><input type="range" id="monSo" min="0" max="300" step="10" aria-label="How far past its patch a sea serpent chases you, in blocks"></div>
+          <div class="row mroam"><span class="lbl">It chases you for at most <span id="monSqV" class="dim"></span></span><input type="range" id="monSq" min="0" max="600" step="5" aria-label="For how long a sea serpent chases you at most, in seconds; 0: no limit"></div>
+          <div class="row mroam"><span class="lbl">Its patch wanders <span id="monSvV" class="dim"></span></span><input type="range" id="monSv" min="0" max="60" step="1" aria-label="How fast a sea serpent's patch wanders about, in blocks a minute"></div>
+        <div class="row"><span class="lbl">How many come at you at once <span id="monSxV" class="dim"></span></span><input type="range" id="monSx" min="1" max="2" step="1" aria-label="How many sea serpents come at one swimmer at once"></div>
           <div class="row"><span class="lbl">Speed <span id="monSsV" class="dim"></span></span><input type="range" id="monSs" min="40" max="200" step="5" aria-label="How fast sea serpents swim, in percent"></div>
           <div class="row"><span class="lbl">They sense you from <span id="monSrV" class="dim"></span></span><input type="range" id="monSr" min="8" max="120" step="1" aria-label="How far away a sea serpent senses a swimmer, in blocks"></div>
           <div class="row"><span class="lbl">Size <span id="monSzV" class="dim"></span></span><input type="range" id="monSz" min="50" max="150" step="5" aria-label="How big sea serpents are, in percent"></div>
@@ -2750,6 +2766,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="row"><span class="lbl">How often they play at leaving <span id="monSfV" class="dim"></span></span><input type="range" id="monSf" min="0" max="100" step="5" aria-label="How often a sea serpent swims past or off as if it had not seen you, in percent"></div>
           <div class="row"><span class="lbl">They wait near you for <span id="monSpV" class="dim"></span></span><input type="range" id="monSp" min="10" max="600" step="10" aria-label="How long a sea serpent waits near somebody it cannot reach, in seconds"></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>Light keeps them out</b><small>Off: no light stops a sea serpent</small></span></span><input type="checkbox" id="monSl"><i></i></label>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>They circle the light</b><small>In the water just past a light, round and round, watching you. Off: they keep near you</small></span></span><input type="checkbox" id="monSy"><i></i></label>
           <div class="amsubh">Only sea serpents: out of the water</div>
           <div class="row"><span class="lbl">They leap out at you from <span id="monSjV" class="dim"></span></span><input type="range" id="monSj" min="0" max="12" step="1" aria-label="How near a sea serpent leaps out of the water at somebody, in blocks; none: never"></div>
           <div class="rlbtns"><button class="btn" id="monDef" type="button"><span data-ic="reset"></span>The usual</button><button class="btn prim hide" id="monSave" type="button"><span data-ic="check"></span>Save</button></div>
@@ -2877,11 +2894,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div class="bkbox"><b class="mgsub"><span data-ic="install"></span> Backup</b>
         <div class="small">Everything on this device in one file: your profile, friends, settings and maps. Load it here or on another device to get it all back.</div>
         <div class="bkrow"><button class="btn" id="btnExport" type="button"><span data-ic="down"></span>Save a backup</button><button class="btn" id="btnImport" type="button"><span data-ic="up"></span>Load a backup</button></div>
-        <input type="file" id="importFile" accept=".json,application/json" class="hide">
-        <div class="abk hide" id="abkBox"><label class="sw2 ic2"><span class="ti"><span data-ic="reset"></span><span><b>Automatic backup</b><small>Keeps one backup file up to date in a folder you choose, on this phone or computer. Always the same file, so the folder never fills up</small></span></span><input type="checkbox" id="setAutoBk"><i></i></label>
-          <div class="small dim" id="abkNote"></div>
-          <div class="bkrow"><button class="btn" id="abkPick" type="button"><span data-ic="map"></span><span>Choose the folder</span></button><button class="btn" id="abkLoad" type="button"><span data-ic="up"></span><span>Load it from a folder</span></button></div></div>
-        <div class="small dim hide" id="abkNo">This browser cannot keep a backup in a folder by itself. Use Save a backup now and then.</div></div>
+        <input type="file" id="importFile" accept=".json,application/json" class="hide"></div>
       <h4 data-sub="Your age, player chat and family friendly"><span data-ic="chat"></span> Age and chat</h4>
       <div class="row agrow"><span class="lbl"><span data-ic="users"></span>&nbsp;Age: <b id="ageNow"></b></span><button class="btn" id="btnAge" type="button">Change</button></div>
       <div class="small dim" id="ageNote"></div>
@@ -3122,7 +3135,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <div class="chead"><h3 id="devEdT"></h3><button id="devEdX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div class="small dim desec" id="devEdSec"></div>
   <div class="dwbody devsec" id="devEdB"></div>
-  <div class="defoot"><span id="devEdSt" class="desst" role="status" aria-live="polite"></span><button class="btn" id="devEdNo" type="button">Cancel</button><button class="btn prim" id="devEdOk" type="button"><span data-ic="check"></span>Save</button></div>
+  <div class="defoot"><span id="devEdSt" class="desst" role="status" aria-live="polite"></span><button class="btn" id="devEdDef" type="button" title="What this part sets, back as the game came"><span data-ic="reset"></span>Defaults</button><button class="btn" id="devEdNo" type="button">Cancel</button><button class="btn prim" id="devEdOk" type="button"><span data-ic="check"></span>Save</button></div>
 </div></div>
 <div id="picPick" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="picPickT"><div class="card nfcard picard"><div class="chead"><h3 id="picPickT">Choose a picture</h3><button class="xbtn" id="picPickX" type="button" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div><div class="picgrid" id="picGrid"></div></div></div>
 <div id="achEd" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="achEdT"><div class="card nfcard dwcard holcard">
@@ -3430,8 +3443,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=316"></script>
-<script src="physics.js?v=316"></script>
+<script src="maps.js?v=317"></script>
+<script src="physics.js?v=317"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3482,7 +3495,7 @@ function defPad() { return { dead: 0.25, rumble: true, hints: true, zoom: true, 
 function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['KeyX', 'ShiftLeft', 'ShiftRight'], power: ['KeyZ', 'KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], scprev: ['Comma', 'BracketLeft'], scnext: ['Period', 'BracketRight'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], info: ['KeyI'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'], bell: ['KeyN'] }; }
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
-    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, buildMsgs: true, autoBk: false, grpSet: !/[?&]test=1/.test(location.search), feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, padSongs: true, muteBtn: false, muteKeep: false, muted: false, todHud: true, tipShow: true, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
+    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, buildMsgs: true, grpSet: !/[?&]test=1/.test(location.search), feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, padSongs: true, muteBtn: false, muteKeep: false, muted: false, todHud: true, tipShow: true, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
     minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', hudNet: true, hudOnl: true, hudTime: true, hudCoins: true, monP: null, dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
@@ -7178,7 +7191,7 @@ function showTab(name) {
    the heading's picture, its name and the summary in its data-sub), then the heading as it was, then everything under it, up to the next heading. In Dev tools the
    same is made of each "devgrp" with its rows. A tap opens one and closes the one that was open in that tab. Settings in groups off (Display, System): the long list
    as it always was (the headings show again, the rows do not). Test pages start with it off, so the older tests see the long list; v314.js tests the groups */
-const GRP_PANES = ['controls', 'display', 'sound', 'notify', 'more'], GRP_DEV_IC = { 'g-all': 'map', 'g-pub': 'globe', 'g-priv': 'lock', 'g-open': 'chat', 'g-ppl': 'users', 'g-me': 'user' };
+const GRP_PANES = ['controls', 'display', 'sound', 'notify', 'more'], GRP_DEV_IC = { 'g-all': 'map', 'g-pub': 'globe', 'g-priv': 'lock', 'g-open': 'chat', 'g-ppl': 'users', 'g-me': 'user', 'g-file': 'down' };
 function grpMake(lab, t, sub, icName) {   // a group round the heading lab: returns the box its contents go in
   const g = document.createElement('div'); g.className = 'mg'; g.dataset.g = t;
   const h = document.createElement('button'); h.type = 'button'; h.className = 'mgh'; h.setAttribute('aria-expanded', 'false');
@@ -7543,8 +7556,13 @@ $('setUiMul').oninput = () => uiMulSet(+$('setUiMul').value); $('uiMulOut').oncl
 $('zOut').onclick = () => setZoom(settings.zoom - 0.1);
 $('zIn').onclick = () => setZoom(settings.zoom + 0.1);
 /* ----- a backup of everything on this device, as one file (and loading it back) ----- */
-function backupText(d) {   // everything on this device as one backup (the file Save a backup makes, and the automatic backup's file)
-  const data = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== null && k !== 'ballrun4_seat' && k !== 'ballrun4_rc_was' && k !== 'ballrun4_acct' && k !== 'ballrun4_abkAt') data[k] = localStorage.getItem(k); } } catch (e) {}   /* (v274: everything but which install this is: a backup loaded anywhere is a new install, and takes the account) */
+/* (v317) a profile backup and the game's rules are kept apart: a backup never holds what only the key holder and devs have on this device (the server key,
+   the copy of the bans and the dev team, the dev role, the live panel, the dev switches in the settings), and loading one keeps this device's own as they are.
+   The game's rules have their own file, in Dev tools */
+const BK_DEV = ['ballrun4_admkey', 'ballrun4_admsnap', 'ballrun4_devrole', 'ballrun4_hud'], BK_DEVSET = ['devShow', 'devK', 'devUpd', 'devHealth'];
+const bkDevSet = txt => { try { const o = JSON.parse(txt); if (!o || typeof o !== 'object') return txt; for (const k of BK_DEVSET) delete o[k]; return JSON.stringify(o); } catch (e) { return txt; } };
+function backupText(d) {   // everything on this device as one backup (the file Save a backup makes)
+  const data = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== null && k !== 'ballrun4_seat' && k !== 'ballrun4_rc_was' && k !== 'ballrun4_acct' && k !== 'ballrun4_abkAt' && !BK_DEV.includes(k)) data[k] = k === 'ballrun4' ? bkDevSet(localStorage.getItem(k)) : localStorage.getItem(k); } } catch (e) {}   /* (v274: everything but which install this is: a backup loaded anywhere is a new install, and takes the account) */
   return JSON.stringify({ app: 'ballpit.party', kind: 'backup', v: window.GAME_V || 0, at: (d || new Date()).toISOString(), name: settings.name || '', data });
 }
 $('btnExport').onclick = () => {
@@ -7567,51 +7585,15 @@ function backupAsk(txt) {   // a backup's text: asks, then loads it and starts a
     if (!o || o.app !== 'ballpit.party' || o.kind !== 'backup' || !o.data || typeof o.data !== 'object') { notice('That file is not a ballpit.party backup', 'urgent'); return; }
     const when = o.at ? new Date(o.at).toLocaleString() : 'an earlier day';
     askConfirm('Load this backup?', 'Everything on this device is replaced by the backup' + (o.name ? ' of ' + o.name : '') + ' from ' + when + ': profile, friends, settings, coins and your own worlds. The game then starts again.\n\nThat account is then on this device too, and stays on any other device that has it: only one can be online at a time.', 'Load backup', () => {
-      try { localStorage.clear(); for (const k in o.data) if (typeof o.data[k] === 'string' && k !== 'ballrun4_seat') localStorage.setItem(k, o.data[k]); } catch (e) { notice('There was no room to load all of it on this device', 'urgent'); }
+      const keep = {}, keepSet = {}; try { for (const k of BK_DEV) { const v = localStorage.getItem(k); if (v !== null) keep[k] = v; } for (const k of BK_DEVSET) if (settings[k] !== undefined) keepSet[k] = settings[k]; } catch (e) {}   /* (v317: this device's own dev keys stay, and none come from the file, even an older one that had them) */
+      try { localStorage.clear(); for (const k in o.data) if (typeof o.data[k] === 'string' && k !== 'ballrun4_seat' && !BK_DEV.includes(k)) localStorage.setItem(k, k === 'ballrun4' ? bkDevSet(o.data[k]) : o.data[k]); for (const k in keep) localStorage.setItem(k, keep[k]);
+        if (Object.keys(keepSet).length) { let st = {}; try { st = JSON.parse(localStorage.getItem('ballrun4') || '{}') || {}; } catch (e) {} localStorage.setItem('ballrun4', JSON.stringify(Object.assign(st, keepSet))); } } catch (e) { notice('There was no room to load all of it on this device', 'urgent'); }
       try { Storage.prototype.setItem = function () {}; } catch (e) {}   // (nothing from the game running now may write over it before it starts again)
       window.__toBase(() => location.reload());
     }, { yesClass: 'go' });
 }
-/* (v314) Automatic backup: where the browser can keep a folder (Chrome and Edge on a computer, and some phones), the player picks one once and the game keeps one
-   file in it, ballpit-backup.json, up to date: written again a few minutes after something changed and when the game goes to the background, always over the
-   same file. The folder is remembered in this browser (IndexedDB, never in a backup). Load it from a folder finds the file by itself: the remembered folder,
-   or one picked on another device. Where the browser cannot do this, the switch is not shown and Save a backup is the way */
-const ABK = { dir: null, last: '', at: 0, need: false, busy: false, f: 'ballpit-backup.json' };
-const abkCan = () => typeof window.showDirectoryPicker === 'function';
-function abkDb(mode, f) { return new Promise(res => { try { const rq = indexedDB.open('ballpit-abk', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('h'); rq.onerror = () => res(null);
-  rq.onsuccess = () => { try { const tx = rq.result.transaction('h', mode), st = tx.objectStore('h'), r = f(st); tx.oncomplete = () => res(r && 'result' in r ? r.result : true); tx.onerror = () => res(null); } catch (e) { res(null); } }; } catch (e) { res(null); } }); }
-async function abkPerm(ask) { const d = ABK.dir; if (!d) return false; try { const o = { mode: 'readwrite' }; if (!d.queryPermission || (await d.queryPermission(o)) === 'granted') return true; return ask && d.requestPermission ? (await d.requestPermission(o)) === 'granted' : false; } catch (e) { return false; } }
-async function abkWrite(force) {   // the file, written again if anything changed since (force: now, whatever)
-  if (!settings.autoBk || !ABK.dir || ABK.busy) return; const txt = backupText(); const body = txt.replace(/"at":"[^"]*",/, '');
-  if (!force && body === ABK.last) return;
-  if (!(await abkPerm(false))) { ABK.need = true; abkShow(); return; }
-  ABK.busy = true; try { const fh = await ABK.dir.getFileHandle(ABK.f, { create: true }), w = await fh.createWritable(); await w.write(txt); await w.close(); ABK.last = body; ABK.at = Date.now(); ABK.need = false; ABK.err = 0; try { localStorage.setItem('ballrun4_abkAt', String(ABK.at)); } catch (e) {} }
-  catch (e) { ABK.err = 1; } ABK.busy = false; abkShow();
-}
-async function abkPick() {   // choose the folder (a tap), and write the file there at once
-  if (!abkCan()) return; let d = null; try { d = await window.showDirectoryPicker({ id: 'ballpit-backup', mode: 'readwrite' }); } catch (e) { abkShow(); return; }
-  ABK.dir = d; await abkDb('readwrite', st => st.put(d, 'dir')); settings.autoBk = true; save(); $('setAutoBk').checked = true; await abkWrite(true); if (ABK.at) notice('Automatic backup: saved in ' + (d.name || 'that folder'), '');
-}
-async function abkLoad() {   // the backup in the remembered folder (or one picked now): load it
-  let d = ABK.dir; if (d && !(await abkPerm(true))) d = null;
-  if (!d) { if (!abkCan()) return; try { d = await window.showDirectoryPicker({ id: 'ballpit-backup', mode: 'read' }); } catch (e) { return; } }
-  let txt = ''; try { const fh = await d.getFileHandle(ABK.f); txt = await (await fh.getFile()).text(); } catch (e) {}
-  if (!txt) { notice('There is no ballpit.party backup in that folder', 'urgent'); return; }
-  backupAsk(txt);
-}
-function abkShow() {
-  const can = abkCan(); $('abkBox').classList.toggle('hide', !can); $('abkNo').classList.toggle('hide', can); if (!can) return;
-  $('setAutoBk').checked = !!settings.autoBk; const at = ABK.at || +(localStorage.getItem('ballrun4_abkAt') || 0);
-  $('abkPick').lastChild.textContent = ABK.need ? 'Allow it again' : ABK.dir ? 'Change the folder' : 'Choose the folder';
-  $('abkNote').textContent = !settings.autoBk ? '' : !ABK.dir ? 'Choose a folder to keep it in.' : ABK.need ? 'This browser needs your OK again to write in ' + (ABK.dir.name || 'the folder') + '.' : ABK.err ? 'The last backup could not be written. Choose the folder again.' : 'Kept in ' + (ABK.dir.name || 'your folder') + ' as ' + ABK.f + (at ? ', last saved ' + new Date(at).toLocaleString() : '') + '.';
-}
-$('setAutoBk').onchange = () => { settings.autoBk = $('setAutoBk').checked; save(); sfx(settings.autoBk ? 'on' : 'off'); if (settings.autoBk && !ABK.dir) abkPick(); else { abkShow(); abkWrite(true); } };
-$('abkPick').onclick = async () => { sfx('ui'); if (ABK.need && ABK.dir) { if (await abkPerm(true)) { ABK.need = false; await abkWrite(true); } abkShow(); return; } abkPick(); };
-$('abkLoad').onclick = () => { sfx('ui'); abkLoad(); };
-if (abkCan()) abkDb('readonly', st => st.get('dir')).then(d => { if (d && typeof d === 'object' && d.kind === 'directory') ABK.dir = d; abkShow(); if (settings.autoBk) setTimeout(() => abkWrite(false), 20000); });
-else abkShow();
-setInterval(() => { if (settings.autoBk && !document.hidden) abkWrite(false); }, 180000);   // (every 3 minutes, only when something changed)
-document.addEventListener('visibilitychange', () => { if (document.hidden && settings.autoBk) abkWrite(false); });
+/* (v317) the automatic backup (v314) is gone: Save a backup is the way. What it left in this browser is cleared once */
+try { if (settings.autoBk !== undefined || localStorage.getItem('ballrun4_abkAt') !== null) { localStorage.removeItem('ballrun4_abkAt'); delete settings.autoBk; save(); if (window.indexedDB) indexedDB.deleteDatabase('ballpit-abk'); } } catch (e) {}
 $('btnReset').onclick = () => askConfirm('Reset all settings?', 'This puts every setting back to its default: colours, controls, zoom, bots and the welcome popup. This cannot be undone.', 'Reset everything', () => {
   const wasMp = settings.mp, wasFs = settings.fs, keepName = settings.name;
   settings = defaults(); settings.name = keepName; settings.mp = wasMp; ctlApply('beg'); normalize(); save(); bots.length = 0; keysDown.clear(); syncKeys(); syncUI(); applyTouchUI(); auVol(); if (AU.ctx) musicStart();
@@ -11237,7 +11219,7 @@ const monWhenSel = makeSelect($('monWhen'), [{ v: 'dusk', label: 'From dusk to d
 /* (v309) how many: for each player (serpents: each player near big water), a set number, or a random number drawn each night */
 const MON_MODES_UI = [{ v: 'p', label: 'For each player' }, { v: 'n', label: 'A set number' }, { v: 'r', label: 'A random number each night' }];
 const monGmSel = makeSelect($('monGm'), MON_MODES_UI, v => { monGmV = v; monLabels(); monSendSoon(); }), monSmSel = makeSelect($('monSm'), MON_MODES_UI, v => { monSmV = v; monLabels(); monSendSoon(); });
-const MON_RANGES = ['monEf', 'monEd', 'monCv', 'monSk', 'monGa', 'monGc', 'monGx', 'monSx', 'monGu', 'monGf', 'monSc', 'monSf', 'monSj', 'monG', 'monGn', 'monG0', 'monG1', 'monGs', 'monGr', 'monGz', 'monGw', 'monGwc', 'monGp', 'monS', 'monSn', 'monS0', 'monS1', 'monSs', 'monSr', 'monSz', 'monSb', 'monSp'];
+const MON_RANGES = ['monEf', 'monEd', 'monCv', 'monSk', 'monGa', 'monGc', 'monGx', 'monSx', 'monGu', 'monGf', 'monSc', 'monSf', 'monSj', 'monG', 'monGn', 'monG0', 'monG1', 'monGs', 'monGr', 'monGz', 'monGw', 'monGwc', 'monGp', 'monS', 'monSn', 'monS0', 'monS1', 'monSs', 'monSr', 'monSz', 'monSb', 'monSp', 'monGd', 'monGh', 'monGk', 'monGq', 'monGv', 'monGy', 'monSd', 'monSh', 'monSo', 'monSq', 'monSv'];
 function monLabels() {
   const v = id => +$(id).value, pc = (id, u) => v(id) + '%' + (v(id) === u ? ' (the usual)' : ''), bl = (id, u) => v(id) + (v(id) === 1 ? ' block' : ' blocks') + (v(id) === u ? ' (the usual)' : ''), n = id => v(id) === 0 ? 'none' : String(v(id)), sec = (id, u) => { const x = v(id); return (x >= 60 ? Math.floor(x / 60) + ' min' + (x % 60 ? ' ' + (x % 60) + ' s' : '') : x + ' s') + (x === u ? ' (the usual)' : ''); }, U = MON_USUAL;
   { const e = v('monEf'), d = v('monEd'); $('monEfV').textContent = (e < 15 ? 'very rarely' : e < 35 ? 'rarely' : e < 50 ? 'now and then' : e < 70 ? 'fairly often' : e < 90 ? 'often' : 'all the time') + (e === MON_USUAL.ef ? ' (the usual)' : ''); $('monEdV').textContent = (d < 15 ? 'measly' : d < 35 ? 'a little scary' : d < 55 ? 'scary' : d < 75 ? 'deadly' : d < 95 ? 'very deadly' : 'an instant kill') + (d === MON_USUAL.ed ? ' (the usual)' : '');
@@ -11247,21 +11229,30 @@ function monLabels() {
   $('monSV').textContent = n('monS'); $('monSnV').textContent = n('monSn'); $('monS0V').textContent = n('monS0'); $('monS1V').textContent = n('monS1');
   $('monGuV').textContent = bl('monGu', U.gu); $('monGfV').textContent = v('monGf') === 0 ? 'never' : pc('monGf', U.gf); $('monScV').textContent = pc('monSc', U.sc); $('monSfV').textContent = v('monSf') === 0 ? 'never' : pc('monSf', U.sf); $('monSjV').textContent = v('monSj') === 0 ? 'never: they stay in the water' : bl('monSj', U.sj);   /* (v309, later) */
   $('monSsV').textContent = pc('monSs', U.ss); $('monSrV').textContent = bl('monSr', U.sr); $('monSzV').textContent = pc('monSz', 100); $('monSbV').textContent = bl('monSb', U.sb); $('monSpV').textContent = sec('monSp', U.sp);
-  $('monGpRow').classList.toggle('hide', monGmV !== 'p'); $('monGnRow').classList.toggle('hide', monGmV !== 'n'); $('monGrRow').classList.toggle('hide', monGmV !== 'r'); $('monGrRow2').classList.toggle('hide', monGmV !== 'r');
-  $('monSpRow').classList.toggle('hide', monSmV !== 'p'); $('monSnRow').classList.toggle('hide', monSmV !== 'n'); $('monSrRow').classList.toggle('hide', monSmV !== 'r'); $('monSrRow2').classList.toggle('hide', monSmV !== 'r');
+  { const tenth = (id, what) => v(id) === 0 ? 'none' : (v(id) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' for every ' + what + (v(id) === U[id === 'monGd' ? 'gd' : 'sd'] ? ' (the usual)' : '');   /* (v317: roaming) */
+    $('monGdV').textContent = tenth('monGd', '100 by 100 blocks'); $('monSdV').textContent = tenth('monSd', '1000 blocks of big water');
+    $('monGhV').textContent = bl('monGh', U.gh); $('monShV').textContent = bl('monSh', U.sh);
+    $('monGkV').textContent = v('monGk') === 0 ? 'not at all: only in it' : bl('monGk', U.gk); $('monSoV').textContent = v('monSo') === 0 ? 'not at all: only in it' : bl('monSo', U.so);
+    $('monGqV').textContent = v('monGq') === 0 ? 'as long as you stay near' : sec('monGq', U.gq); $('monSqV').textContent = v('monSq') === 0 ? 'as long as you stay near' : sec('monSq', U.sq);
+    const bpm = (id, u) => v(id) === 0 ? 'not at all: it stays' : v(id) + (v(id) === 1 ? ' block' : ' blocks') + ' a minute' + (v(id) === u ? ' (the usual)' : ''); $('monGvV').textContent = bpm('monGv', U.gv); $('monSvV').textContent = bpm('monSv', U.sv);
+    $('monGyV').textContent = v('monGy') === 0 ? 'never: they glide round it' : pc('monGy', U.gy); }
+  const roam = $('monRm').checked; document.querySelectorAll('#devMonBox .mroam, #devEdB .mroam').forEach(e => e.classList.toggle('hide', !roam)); document.querySelectorAll('#devMonBox .mold, #devEdB .mold').forEach(e => e.classList.toggle('hide', roam));   /* (a part in the edit pop-up too) */
+  $('monGpRow').classList.toggle('hide', roam || monGmV !== 'p'); $('monGnRow').classList.toggle('hide', roam || monGmV !== 'n'); $('monGrRow').classList.toggle('hide', roam || monGmV !== 'r'); $('monGrRow2').classList.toggle('hide', roam || monGmV !== 'r');
+  $('monSpRow').classList.toggle('hide', roam || monSmV !== 'p'); $('monSnRow').classList.toggle('hide', roam || monSmV !== 'n'); $('monSrRow').classList.toggle('hide', roam || monSmV !== 'r'); $('monSrRow2').classList.toggle('hide', roam || monSmV !== 'r');
   $('monGwc').disabled = v('monGw') === 0;
 }
 function monPut(c) { c = P.monCfg(c); $('monOn').checked = !!c.on; const map = { monG: 'g', monGn: 'gn', monG0: 'g0', monG1: 'g1', monGs: 'gs', monGr: 'gr', monGz: 'gz', monGw: 'gw', monGwc: 'gwc', monGp: 'gp', monS: 's', monSn: 'sn', monS0: 's0', monS1: 's1', monSs: 'ss', monSr: 'sr', monSz: 'sz', monSb: 'sb', monSp: 'sp', monGu: 'gu', monGf: 'gf', monSc: 'sc', monSf: 'sf', monSj: 'sj' };
-  for (const id in map) $(id).value = c[map[id]]; $('monEf').value = c.ef; $('monEd').value = c.ed; $('monSk').value = c.sk; $('monEy').checked = !!c.ey; $('monZs').checked = !!c.zs; $('monCv').value = c.cv; $('monGa').value = c.ga; $('monGc').value = c.gc; $('monGx').value = c.gx; $('monSx').value = c.sx; $('monSl').checked = !!c.sl; $('monGl').checked = !!c.gl; $('monGt').checked = !!c.gt; monWhenV = c.wh; monWhenSel.set(c.wh); monGmV = c.gm; monGmSel.set(c.gm); monSmV = c.sm; monSmSel.set(c.sm); monLabels(); }
+  for (const id in map) $(id).value = c[map[id]]; $('monEf').value = c.ef; $('monEd').value = c.ed; $('monSk').value = c.sk; $('monEy').checked = !!c.ey; $('monZs').checked = !!c.zs; $('monCv').value = c.cv; $('monGa').value = c.ga; $('monGc').value = c.gc; $('monGx').value = c.gx; $('monSx').value = c.sx; $('monSl').checked = !!c.sl; $('monGl').checked = !!c.gl; $('monGt').checked = !!c.gt; $('monRm').checked = !!c.rm; $('monSy').checked = !!c.sy; for (const k of ['gd', 'gh', 'gk', 'gq', 'gv', 'gy', 'sd', 'sh', 'so', 'sq', 'sv']) $('mon' + k[0].toUpperCase() + k.slice(1)).value = c[k]; monWhenV = c.wh; monWhenSel.set(c.wh); monGmV = c.gm; monGmSel.set(c.gm); monSmV = c.sm; monSmSel.set(c.sm); monLabels(); }
 function monDevRender() { if (monDirty) return; monPut(monPubCfg()); }
 function monFromUi() { const v = id => +$(id).value; return P.monCfg({ on: $('monOn').checked ? 1 : 0, wh: monWhenV, gm: monGmV, g: v('monG'), gn: v('monGn'), g0: Math.min(v('monG0'), v('monG1')), g1: Math.max(v('monG0'), v('monG1')), gs: v('monGs'), gr: v('monGr'), gz: v('monGz'), gw: v('monGw'), gwc: v('monGwc'), gl: $('monGl').checked ? 1 : 0, gt: $('monGt').checked ? 1 : 0, gp: v('monGp'),
-  sm: monSmV, s: v('monS'), sn: v('monSn'), s0: Math.min(v('monS0'), v('monS1')), s1: Math.max(v('monS0'), v('monS1')), ss: v('monSs'), sr: v('monSr'), sz: v('monSz'), sb: v('monSb'), sp: v('monSp'), sl: $('monSl').checked ? 1 : 0, ef: v('monEf'), ed: v('monEd'), ga: v('monGa'), gc: v('monGc'), gx: v('monGx'), sx: v('monSx'), ey: $('monEy').checked ? 1 : 0, zs: $('monZs').checked ? 1 : 0, cv: v('monCv'), sk: v('monSk'), gu: v('monGu'), gf: v('monGf'), sc: v('monSc'), sf: v('monSf'), sj: v('monSj') }); }
+  sm: monSmV, s: v('monS'), sn: v('monSn'), s0: Math.min(v('monS0'), v('monS1')), s1: Math.max(v('monS0'), v('monS1')), ss: v('monSs'), sr: v('monSr'), sz: v('monSz'), sb: v('monSb'), sp: v('monSp'), sl: $('monSl').checked ? 1 : 0, ef: v('monEf'), ed: v('monEd'), ga: v('monGa'), gc: v('monGc'), gx: v('monGx'), sx: v('monSx'), ey: $('monEy').checked ? 1 : 0, zs: $('monZs').checked ? 1 : 0, cv: v('monCv'), sk: v('monSk'), gu: v('monGu'), gf: v('monGf'), sc: v('monSc'), sf: v('monSf'), sj: v('monSj'), rm: $('monRm').checked ? 1 : 0, sy: $('monSy').checked ? 1 : 0, gd: v('monGd'), gh: v('monGh'), gk: v('monGk'), gq: v('monGq'), gv: v('monGv'), gy: v('monGy'), sd: v('monSd'), sh: v('monSh'), so: v('monSo'), sq: v('monSq'), sv: v('monSv') }); }
 for (const id of MON_RANGES) { $(id).oninput = () => { monLabels(); monSendSoon(); }; $(id).onchange = () => { monLabels(); monSendSoon(); }; }
-for (const id of ['monOn', 'monGl', 'monGt', 'monSl', 'monEy', 'monZs']) $(id).onchange = () => { sfx($(id).checked ? 'on' : 'off'); monSendSoon(); };
+for (const id of ['monOn', 'monGl', 'monGt', 'monSl', 'monEy', 'monZs', 'monRm', 'monSy']) $(id).onchange = () => { sfx($(id).checked ? 'on' : 'off'); monLabels(); monSendSoon(); };
 $('monDef').onclick = () => { sfx('ui'); monPut(MON_USUAL); monDirty = true; monSendNow(); };
 $('monSave').onclick = () => { if (!king()) return; sfx('on'); monDirty = true; const c = monFromUi(); monSendNow(); rlN = 0;
   const how = (m, per, nn, lo, hi, what) => m === 'n' ? (nn || 'no') + ' ' + what + ' in all' : m === 'r' ? lo + ' to ' + hi + ' ' + what + ', drawn each night' : (per || 'no') + ' ' + what + ' for each player';
-  okPop('Saved', c.on ? 'Ghosts: ' + how(c.gm, c.g, c.gn, c.g0, c.g1, 'ghosts') + '. Sea serpents: ' + how(c.sm, c.s, c.sn, c.s0, c.s1, 'serpents') + (c.sm === 'p' ? ' near big water' : '') : 'Monsters are off'); };
+  const t = x => (x / 10).toLocaleString(undefined, { maximumFractionDigits: 1 });
+  okPop('Saved', !c.on ? 'Monsters are off' : c.rm ? 'Roaming the whole map. Ghosts: ' + t(c.gd) + ' for every 100 by 100 blocks. Sea serpents: ' + t(c.sd) + ' for every 1000 blocks of big water' : 'Ghosts: ' + how(c.gm, c.g, c.gn, c.g0, c.g1, 'ghosts') + '. Sea serpents: ' + how(c.sm, c.s, c.sn, c.s0, c.s1, 'serpents') + (c.sm === 'p' ? ' near big water' : '')); };
 $('pgShroud').onchange = () => { const on = $('pgShroud').checked; $('pgShroud').checked = !pubSet.ns; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ ns: on ? 0 : 1 }); };
 $('pgCheat').onchange = () => { const on = $('pgCheat').checked; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ ncp: on ? 0 : 1 }); };   /* (v279: the public game's own options, like a private game's) */
 $('pgMg').onchange = () => { const on = $('pgMg').checked; if (!king()) return; sfx(on ? 'on' : 'off'); rlSend({ pmg: on ? 1 : 0 }); };
@@ -11330,7 +11321,7 @@ function deGroups() {
   for (const sec of DE_SECS) {
     const box = document.querySelector('.devsec[data-sec="' + sec + '"]'); if (!box || box.dataset.dg) continue; box.dataset.dg = '1';
     let par = box; while (par.children.length === 1 && par.firstElementChild.tagName === 'DIV' && !par.firstElementChild.matches('.dgrp')) par = par.firstElementChild;   /* (a window whose all is wrapped in one box: its groups are inside that box) */
-    for (const id of ['stPSave', 'stVSave', 'dnJkSave', 'znSave', 'monSave']) { const b = par.querySelector('#' + id); if (!b) continue; b.classList.add('deinner'); const rb = b.parentElement; if (rb && rb.matches('.rlbtns') && [...rb.children].every(x => x.matches('.deinner,.hide'))) rb.classList.add('deinner'); }   /* (each part's own Save is the pop-up's Save now) */
+    for (const id of ['stPSave', 'stVSave', 'dnJkSave', 'znSave', 'monSave', 'monDef', 'znDef', 'dnBack', 'dnBack2', 'pmMixBack']) { const b = par.querySelector('#' + id); if (!b) continue; b.classList.add('deinner');   /* (v317: and the buttons that put a whole window back: each pop-up has its own Defaults) */ const rb = b.parentElement; if (rb && rb.matches('.rlbtns') && [...rb.children].every(x => x.matches('.deinner,.hide'))) rb.classList.add('deinner'); }   /* (each part's own Save is the pop-up's Save now) */
     const kids = [...par.children].filter(e => !e.matches('.devscope,.amnote')), h4 = kids.filter(e => e.tagName === 'H4'), cutAt = h4.length > 1 ? h4 : kids.filter(e => (e.tagName === 'H4' || e.matches('.amsubh')) && !e.matches('.dgkeep'));   /* (the note on whom a window is for stays at its top, outside every group; a window with several headings is cut at those alone) */
     const mk = (title, els, act) => { const g = document.createElement('div'); g.className = 'dgrp' + (act ? ' dact' : ''); g.dataset.sec = sec;
       const hd = document.createElement('div'); hd.className = 'dghead'; const t = title && title.nodeType ? title : Object.assign(document.createElement('h4'), { textContent: title }); t.classList.add('dgt'); t.classList.remove('amsubh'); hd.appendChild(t);
@@ -11352,7 +11343,7 @@ function deNote(t, cls) { const e = $('devEdSt'); if (!e) return; e.className = 
 function deOpen(g) {
   if (deG || !g) return; const b = g.querySelector('.dgb'); if (!b) return; deG = g; rlEd = null; deDirty = false; deSaving = 0;
   const t = g.querySelector('.dgt'); const tt = t ? t.textContent.trim() : DEV_SECS[g.dataset.sec] || '', ws = DEV_SECS[g.dataset.sec] || ''; $('devEdT').textContent = 'Edit: ' + tt; $('devEdSec').textContent = ws === tt ? '' : ws; $('devEdSec').classList.toggle('hide', ws === tt);   /* (the window's name under the title, unless it is the same) */
-  b.inert = false; $('devEdB').appendChild(b); deNote(); $('devEd').classList.remove('hide'); try { $('devEdB').scrollTop = 0; } catch (e) {}
+  b.inert = false; $('devEdB').appendChild(b); $('devEdDef').classList.toggle('hide', !deDefKeys(b).length); deNote(); $('devEd').classList.remove('hide'); try { $('devEdB').scrollTop = 0; } catch (e) {}
 }
 function deClear() {   /* (what was set in the pop-up and not saved: let go of, and the window shows the server's word again) */
   rlEd = null; deDirty = false; try { clearTimeout(monT); monT = 0; monDirty = false; clearTimeout(znT); znT = 0; znDirty = false; for (const k in stDirty) delete stDirty[k]; dnJkDirty = false; dnDirty = false; pmDayMine = null; pmLenMine = null; dnFree(); } catch (e) {}
@@ -11380,6 +11371,31 @@ function deSave() {
     if (deRefused || Date.now() - Math.max(t0, asked) > 8000) { clearInterval(deWaitT); const why = deRefused ? 'Not saved: you said not now. Save again when you want it' : srvOld() ? 'Not saved: the game server is still on an older version' : 'Not saved: the server did not answer. Try again'; deRefused = false; deSaving = 0; rlEd = deLast; deDirty = true; try { pubApply(); } catch (e) {} sfx('warn'); deNote(why, 'bad'); }
   }, 150);
 }
+/* (v317, the owner: "each pop-up in dev controls has a local reset to default settings button") Defaults in an Edit pop-up puts what that part sets back as the
+   game came, and nothing else (the rest of the window stays as it is). It is kept back like any change: Save keeps it, Cancel puts it all back.
+   DE_DEF: a control found in the part, and the rules (or parts of one) it stands for; the Monsters parts go by their controls' names (monGs: mon.gs) */
+const DE_DEF = [['pgShroud', ['ns', 'ul', 'pmg']], ['stPC', ['st.pc', 'st.pg']], ['stVC', ['st.vc', 'st.vg']], ['rlUnl', ['nu', 'nmg']], ['rlCheat', ['nc', 'ncp', 'npc']],
+  ['znS', ['zn.s', 'zn.f', 'zn.b', 'zn.sm', 'zn.own']], ['znRope', ['zn.rf']], ['dnRows', ['den.fc', 'den.fg', 'den.fp', 'den.fj', 'den.dc', 'den.dg']],
+  ['dnHow', ['den.w', 'den.v5', 'den.gw', 'den.rc', 'den.rg', 'den.rp', 'den.rj', 'den.t']], ['dnPow', ['pm', 'powshop'].concat(Object.keys(P.DEN_DEF).filter(k => /^t\d+$/.test(k)).map(k => 'den.' + k))], ['dnJkM', ['jk']],
+  ['pmEq', ['mix.eq', 'mix.c', 'mix.w', 'mix.b', 'mix.d']], ['pmKinds', ['mix.off']], ['pmMapLen', ['len']], ['pmDay', ['day', 'tod']]];
+function deDefKeys(b) { const out = []; for (const [id, ks] of DE_DEF) if (b.querySelector('#' + id)) for (const k of ks) if (!out.includes(k)) out.push(k);
+  if (b.querySelector('#monOn, #monGm, #monSm')) for (const e of b.querySelectorAll('[id^="mon"]')) { let k = e.id.slice(3); if (!k) continue; k = k === 'When' ? 'wh' : k[0].toLowerCase() + k.slice(1); if (Object.prototype.hasOwnProperty.call(MON_USUAL, k) && !out.includes('mon.' + k)) out.push('mon.' + k); }
+  return out; }
+function deDefaults() {
+  if (!deG || deSaving || !king()) return; const b = $('devEdB'), ks = deDefKeys(b); if (!ks.length) return;
+  const D = pubSetOf(null), cur = pubSet, cp = v => v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v, o = {}, powIds = () => { const l = []; for (const id in dnPw) l.push(...dnPw[id].both); return l; };
+  const get = (S, p) => { if (p === 'powshop') return powIds().filter(q => S.off && S.off[q]).join(); const i = p.indexOf('.'); return i < 0 ? S[p] : S[p.slice(0, i)] && S[p.slice(0, i)][p.slice(i + 1)]; };
+  if (ks.every(p => JSON.stringify(get(cur, p)) === JSON.stringify(get(D, p)))) { sfx('ui'); deNote('Already as the game came', ''); return; }
+  for (const p of ks) {
+    if (p === 'powshop') { const off = Object.assign({}, o.off || cur.off); for (const q of powIds()) delete off[q]; o.off = off; o.on = Object.assign({}, o.on || cur.on); continue; }
+    const i = p.indexOf('.'); if (i < 0) { o[p] = cp(D[p]); continue; } const k = p.slice(0, i), sub = p.slice(i + 1); o[k] = Object.assign({}, o[k] || cp(cur[k]) || {}, { [sub]: cp(D[k] ? D[k][sub] : undefined) });
+  }
+  try { clearTimeout(monT); monT = 0; monDirty = false; clearTimeout(znT); znT = 0; znDirty = false; for (const k in stDirty) delete stDirty[k]; dnJkDirty = false; dnDirty = false; pmDayMine = null; pmLenMine = null; dnFree(); } catch (e) {}
+  rlEd = Object.assign(rlEd && !rlEd.reset ? rlEd : {}, o); deDirty = true; sfx('ui');
+  try { pubApply(); rulesRender(); pubDevRender(); if (devWinSec === 'maps') pmRender(); } catch (e) {}
+  deNote('Back as the game came: Save keeps it', 'ch');
+}
+$('devEdDef').onclick = () => deDefaults();
 let deRefused = false;
 function deNotNow() { if (deSaving) deRefused = true; }
 $('devEdOk').onclick = () => deSave(); $('devEdNo').onclick = () => { sfx('ui'); if (deSaving) return; deCancel(); }; $('devEdX').onclick = () => { sfx('ui'); deClose(); };
@@ -11725,6 +11741,28 @@ $('axSave').onclick = () => { if (!king()) return; if (!axLook()) { sfx('warn');
   const twin = d.same.length ? d.same.join(', ') + (d.same.length === 1 ? ' is' : ' are') + ' earned in exactly the same way.' : a.k === 'say' && d.part.length ? d.part[0] : '';   /* (asked once for a new one, and again only when a change makes it a twin of another) */
   if (twin && (!axId || d.same.join() !== axWas)) { sfx('warn'); askConfirm('There is already one for this', twin + ' Players would earn both at the same moment. Save this one anyway?', 'Save it anyway', go, { no: 'Go back', yesClass: 'go' }); return; } go(); };
 $('axDel').onclick = () => { if (!king() || !axId) return; const a = axAll.find(q => q.id === axId); if (!a) return; askConfirm('Delete "' + a.nm + '"?', 'Nobody can earn it or see it any more. Undo brings it back, and players who had it have it again.', 'Delete', () => wsSend({ t: 'admach', op: 'del', id: a.id }), { no: 'Keep it', yesClass: 'danger' }); };
+/* (v317) the game's rules as a file: the key holder keeps a copy of every rule (what the four headings at the top of Dev tools set: the same rules Reset puts back)
+   and loads one back. Only the rules: nothing from the profile on this device, no players, bans or dev team, never the server key. Loading sets every rule the
+   file has (the server checks each, as it does any change); players see "The game's rules were updated", and with people playing it asks first, as any change does */
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function rlFileText(d) { const r = {}; for (const k of RL_KEYS) if (pubRaw && pubRaw[k] !== undefined) r[k] = JSON.parse(JSON.stringify(pubRaw[k])); return JSON.stringify({ app: 'ballpit.party', kind: 'rules', v: GAME_V, at: d.toISOString(), rules: r }); }
+function rlExport() { if (!king()) return;
+  if (!pubRaw || !isAdmin()) { sfx('warn'); notice('Not connected to the server yet. Try again in a moment', 'urgent'); return; }
+  if (rlQ || rlSeq > rlAck) { sfx('warn'); notice('A change is still being saved. Try again in a moment', 'urgent'); return; }
+  const d = new Date(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rlFileText(d)], { type: 'application/json' })); a.download = 'ballpit-rules-' + ymd(d) + '.json'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); sfx('ui'); notice('Rules saved: ' + a.download, ''); }
+function rlFileAsk(txt) { if (!king()) return; let o = null; try { o = JSON.parse(txt); } catch (e) {}
+  if (o && o.app === 'ballpit.party' && o.kind === 'backup') { sfx('warn'); notice('That is a profile backup, not the rules. Load it in Settings, More', 'urgent'); return; }
+  const r = o && o.app === 'ballpit.party' && o.kind === 'rules' && o.rules && typeof o.rules === 'object' && !Array.isArray(o.rules) ? o.rules : null, m = {};
+  if (r) for (const k of RL_KEYS) if (r[k] !== undefined && r[k] !== null) m[k] = r[k];
+  if (!Object.keys(m).length) { sfx('warn'); notice('That file is not a copy of the rules', 'urgent'); return; }
+  const when = o.at && !isNaN(new Date(o.at)) ? new Date(o.at).toLocaleString() : 'an earlier day';
+  askConfirm('Load these rules?', 'Every rule is set as this file has it, saved ' + when + (o.v ? ' (version ' + (o.v | 0) + ')' : '') + ': what lies around the maps and how it works, the public game, prices, monsters, what private games may do, the welcome message and the holidays. Players, bans and the dev team are not touched.', 'Load the rules', () => {
+    if (!king()) return; m.imp = 1; rlSend(m); rlFlush(); const seq = rlSeq, t0 = Date.now(), iv = setInterval(() => { if (rlAck >= seq) { clearInterval(iv); rlN = 0; rlNote(); okPop('Loaded', 'Every rule is set as the file has it, and every player has it now'); } else if (Date.now() - t0 > 60000) clearInterval(iv); }, 100);
+  }, { no: 'Cancel', yesClass: 'go' }); }
+$('rlExp').onclick = rlExport;
+$('rlImp').onclick = () => { if (!king()) return; sfx('ui'); $('rlFile').value = ''; $('rlFile').click(); };
+$('rlFile').onchange = () => { const f = $('rlFile').files && $('rlFile').files[0]; if (!f) return; if (f.size > 2e6) { sfx('warn'); notice('That file is not a copy of the rules', 'urgent'); return; } const rd = new FileReader(); rd.onload = () => rlFileAsk(String(rd.result || '')); rd.readAsText(f); };
 $('rlReset').onclick = () => { if (!king()) return; sfx('warn');
   askConfirm('Reset the game\'s rules?', 'Every rule of the game goes back as it came: what lies around the maps and how it works, the public game\'s shroud and money, every price, everything you turned off or on, what private games may do, cheat codes, the welcome message and the holidays (the ones you made are deleted). Players, bans and the dev team are not touched.', 'Reset', () => setTimeout(() =>
     askConfirm('Are you sure?', 'This cannot be undone. Every rule you set is lost.', 'Yes, reset everything', () => { rlSend({ reset: 1 }); rlN = 0; rlDirty = false; okPop('Reset', 'The game\'s rules are back as they came'); }, { no: 'Keep my rules', yesClass: 'danger' }), 120), { no: 'Cancel', yesClass: 'danger' }); };
@@ -18379,6 +18417,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [317, 'Monsters that roam the night', [['skull', 'Ghosts and sea serpents roam the whole map at night, each one in a patch of its own that wanders about'], ['eye', 'Come into a patch and its monster chases you a long way, then gives up. Unless you run into another one'], ['spark', 'By a light, ghosts dart and warp about, and sea serpents circle it in the water'], ['install', 'The automatic backup is gone: Save a backup in Settings, More keeps everything'], ['dev', 'Monsters: roaming, patches, chases, the light. A Defaults button in each pop-up. The rules as a file']]],
   [316, 'Solid ground, the time of day and a daily tip', [['lock', 'Ground under a rope bridge, teeter-totter, floor booster, ground spring or elevator stays until it is deleted'], ['sun', 'See the time of day in the public world details and in a game. Maps now start at the start of midday'], ['eye', 'Settings, Display, Game panel: pick what the panel in the top left shows. Each piece keeps its own line'], ['spark', 'A tip each day on the main menu about something that is easy to miss. You can turn the tips off'], ['dev', 'Public maps and the day: when each map starts. Ground under things: a switch for the old way']]],
   [315, 'Sound in groups, and a mute button', [['sound', 'Sound is in groups: effects, sounds of the place, music and extra options. So are notifications'], ['mute', 'A mute button on the main menu: turn it on in Settings, Sound, Extra options. It can stay muted'], ['skip', 'Song buttons in the game and on a controller can be turned off, and then they do nothing'], ['ball', 'On a slow connection, a crate you jump over is no longer dragged along behind you']]],
   [314, 'Settings in groups', [['more', 'Settings are in groups: tap one to open it. Settings, Display, System can turn this off'], ['bell', 'Pop-ups stay on screen wherever you put them, are no wider than they need to be, and say less as you build'], ['lock', 'Privacy in Settings, More: nobody reads your messages. Automatic backup keeps one file in a folder you pick'], ['skull', 'Monsters no longer wait by the start, a finish or a base. After one gets you, they are gone for a while'], ['dev', 'Dev tools in groups too. Game version: Check again, Update the server. Monsters: two new settings']]],

@@ -71,7 +71,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 316;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 317;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -1348,11 +1348,12 @@ const monCfgOf = room => { const c = (mods.pub || cleanPub()).mon || P.monCfg(nu
 function monTick(room, w, act, now, dt) {
   const st = room.mon || (room.mon = P.monNew()); st.acc = (st.acc || 0) + dt; if (st.acc < 0.1) return; const d = Math.min(0.3, st.acc); st.acc = 0;   /* (ten steps a second, each told at once: smooth enough on the devices, which draw them between) */
   const cfg = monCfgOf(room), ph = roomPhase(room, now), night = TEST_HOOKS && room.monNight !== undefined ? room.monNight : !TEST_MON_OFF && P.monNight(cfg, ph); st.ph = ph; st.on = night;
-  if (!cfg.on && !st.m.length) { for (const p of act) if (p.monSent) { p.monSent = false; send(p, { t: 'mon', a: [] }); } return; }
+  if (!cfg.on && !st.m.length) { for (const p of act) if (p.monSent || p.monN) { p.monSent = false; p.monN = 0; send(p, { t: 'mon', a: [] }); } return; }
   const t0 = performance.now(), pls = st.pls || (st.pls = []); pls.length = 0; for (const p of room.players.values()) if (p.has && !p.hidden && !p.bot && p.ws.readyState === 1 && Number.isFinite(p.x)) pls.push({ id: p.id, x: p.x, y: p.y, dead: !!p.dead });   /* (somebody dead for a moment still has their monsters, and still sees; nobody goes for them) */
   P.monStep(w, st, pls, d, cfg, night); cost.phys += performance.now() - t0;
   st.sendAcc = (st.sendAcc || 0) + d; if (st.sendAcc < 0.1) return; st.sendAcc = 0;
-  for (const p of act) { const a = P.monSnap(st, p.x, p.y, 2800, 2000); if (!a.length && !p.monSent) continue; p.monSent = a.length > 0; send(p, { t: 'mon', a, n: night ? 1 : 0 }); }
+  for (const p of act) { const a = P.monSnap(st, p.x, p.y, 2800, 2000), nf = night ? 1 : 0; if (!a.length && !p.monSent && p.monN === nf && !(nf && now - (p.monNT || 0) > 5000)) continue;   /* (v317: whether they are out is told even with none near, as soon as it changes and every 5 s at night: roaming ones can all be far off) */
+    p.monSent = a.length > 0; p.monN = nf; p.monNT = now; send(p, { t: 'mon', a, n: nf }); }
 }
 function simTick() {
   const now = Date.now(), dtReal = Math.min(0.2, (now - simLast) / 1000); simLast = now;
@@ -2005,7 +2006,7 @@ function admMsg(p, m, ip) {
     if (!light && !m.sure && process.env.RULE_ASK !== '0') { let n = 0; for (const r of rooms.values()) if (!r.priv) for (const q of r.players.values()) if (q !== p && !q.bot) n++; if (n > 0) { send(p, { t: 'admpubask', n, seq: Math.floor(+m.n) || 0 }); send(p, pubSetMsg()); return; } }
     const cur = mods.pub || cleanPub(), nx = m.reset ? {} : Object.assign({}, cur); if (!m.reset) for (const k of ['ns', 'ul', 'pr', 'off', 'on', 'nu', 'nc', 'npc', 'nmg', 'ncp', 'pmg', 'tod', 'hol', 'den', 'pm', 'jk', 'st', 'day', 'mix', 'lim', 'bday', 'len', 'zn', 'mon']) if (m[k] !== undefined) nx[k] = m[k];
     if (m.reset) { nx.ext = cur.ext; nx.cs = cur.cs; nx.run = cur.run; }   /* (the map being played stays what it is) */
-    if (!m.reset && m.day !== undefined) nx.tod = 'live';
+    if (!m.reset && m.day !== undefined && !(m.imp && m.tod !== undefined)) nx.tod = 'live';   /* (v317: rules loaded from a file keep the time of day they had) */
     if (!m.reset && Number.isFinite(+m.extend)) { const x = Math.max(0, Math.min(1440, Math.floor(+m.extend))); if (!x) nx.ext = null; else { const base = nextAt(curSlot); nx.ext = [curSlot, Math.min(now + 86400000, base + x * 60000)]; } }   /* (more time for the map being played, at most a day from now; 0: back to its usual time) */
     if (!m.reset && m.qadd !== undefined) { const sd = Math.floor(+m.qadd); if (sd >= 0 && sd < maps.UEND && maps.uniqOf(sd) !== 3) nx.q = (cur.q || []).concat([sd]).slice(0, 20); }   /* (v283: not an all water map: there is none to play) */
     if (!m.reset && Number.isInteger(m.qdel)) nx.q = (cur.q || []).filter((x, i) => i !== m.qdel);
