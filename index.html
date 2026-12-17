@@ -512,6 +512,7 @@ try{if(sessionStorage.getItem("bp_h0")===null)sessionStorage.setItem("bp_h0",Str
   .lreqcard .lrow,#lpReqs .lrow{flex-wrap:wrap}.lreqcard .lname,#lpReqs .lname{flex-basis:calc(100% - 24px);white-space:normal}.lreqcard .lrow .btn,#lpReqs .lrow .btn{margin-left:auto}
   #lpRes .lrow,#mutedList .lrow,.fhead{flex-wrap:nowrap}#lpRes .lname,#mutedList .lname{white-space:normal}#lpRes .lname b,#mutedList .lname b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lpRes .lrow .btn,#mutedList .lrow .btn{flex:none}
   #tlab,.clab{font-size:11px;opacity:.65;margin-left:1px;white-space:nowrap}
+  #todRow{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;font-size:14px;line-height:1.2}#todRow.hide{display:none}#info #infoTop,#info #timer,#info #infoRow{flex-wrap:nowrap!important;white-space:nowrap;min-width:0;overflow:hidden}#info #infoRow #coinpill{flex:0 1 auto}#info #infoRow #linkpill{flex:none}#info.no-net #infoTop,#info.no-onl #onl,#info.no-time #timer,#info.no-coins #coinpill{display:none!important}#info.no-all{display:none!important}.todh{display:inline-flex;align-items:center;gap:4px;margin-left:0;font-size:.78em;opacity:.85;white-space:nowrap}.todh.hide{display:none}.todh svg{width:1.1em;height:1.1em}   /* (v316: the time of day by the clock) */
   #home{position:fixed;inset:0;z-index:7;display:flex;padding:14px;overflow:auto;background:radial-gradient(ellipse at 50% 35%,#2a2240 0%,#14111c 70%);font-family:var(--font);color:var(--ink)}
   #home.hide{display:none}
   #homeBalls{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -1458,6 +1459,19 @@ body.home #homeMute:not(.hide){display:flex}#homeMute:hover{background:#ffe8b0}#
 .gcore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}@media(max-width:560px){.gcore{grid-template-columns:1fr}}.gcore>div{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04)}.gcore .gci{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,204,61,.16);color:var(--accent,#ffcc3d)}.gcore .gci .ic{width:17px;height:17px}.gcore b{display:block;font-size:15px}.gcore span.gct{font-size:13px;line-height:1.35;opacity:.9}
 /* (v269) What's new: one OK and a Don't show again tick, like How to play; every line has its own little picture */
 .wnfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:8px;border-top:2px dashed rgba(232,220,192,.3)}.wnfoot .dont{margin:0}.wnfoot .ok{width:auto;min-width:130px;margin:0;padding:6px 22px;font-size:18px}
+  .tipcard{display:flex;flex-direction:column;width:min(460px,100%);max-height:min(88vh,560px)}
+  #tipModal{z-index:17!important}
+  .tipbody{display:flex;align-items:flex-start;gap:14px;margin:10px 0 12px;font-size:17px;height:calc(5.6em + 26px);overflow-y:auto;flex:none}
+  .tipi{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(255,224,138,.16);color:#ffe08a}
+  .tipi .ic{width:28px;height:28px}
+  .tipcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  #tipTxt{margin:0;font-size:1em;line-height:1.4}
+  #tipNum{font-size:13px}
+  .tipnav{flex:none;display:flex;gap:10px;margin-bottom:12px}
+  .tipnav .btn{flex:1;margin:0;justify-content:center}
+  .tipglow{animation:glowp 1.1s ease-in-out infinite;border-radius:14px}
+  /* (v316) every pop-up darkens what is behind it, so nothing there catches the eye (the owner). These had nothing behind them; the others keep their own shade */
+  #wnModal,#tipModal,#achModal,#shModal,#shIn,#mapGen,#mmbig{background:rgba(10,8,16,.66)}
 .wnv ul{list-style:none;padding-left:0!important;gap:6px!important}.wnv li{display:flex;gap:9px;align-items:flex-start}.wnv li .wni{flex:none;width:22px;height:22px;border-radius:7px;background:rgba(255,204,61,.14);color:var(--accent,#ffcc3d);display:grid;place-items:center;margin-top:1px}.wnv li .wni .ic{width:14px;height:14px}.wnv li .wnt{flex:1;min-width:0}.prs .finv:disabled{opacity:.6}
 .lvblankrow{margin-top:8px;align-items:center}.lvblankrow .lvdice{flex:0 1 150px}.lvblankrow small{flex:1 1 150px;min-width:0;opacity:.75;font-size:12px;line-height:1.3}
 .pcard{max-height:var(--uihc,calc(100dvh - 20px));overflow-y:auto}@media (min-width:700px){.pcard{gap:8px}.pcard .pbtn{padding:10px;font-size:19px}.pcard .pbtn.go{font-size:22px}}
@@ -1878,7 +1892,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <script>
 /* Loading screen + "always the newest version". This runs first, before the game's own code. */
 (function () {
-  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 315; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
+  var BUILD = '__BUILD__'; window.__BUILD = BUILD; var GAME_V = 316; window.GAME_V = GAME_V; var t0 = Date.now(), tips = ['At night ghosts and sea serpents come out. Only light keeps them away: stay by a lamp, a fire or the glowing circles.', 'Jump three times in a row, each right as you land, and the jump meter fills. Jump again for an extra tall jump.', 'Roll one way long enough and the boost ring fills: then boost!', 'Touch a checkpoint flag and your next fall brings you back to it.', 'Water is safe. Lava is not.', 'Dig with Delete: a block of the map\'s own dirt sometimes hides a coin, a five or a diamond.', 'Coins somebody took come back after 10 minutes.', 'Crates can be pushed around. Pile them up to reach high places.', 'Sushi gives you a minute of always-full boost. A flower bouquet, a minute of extra tall jumps.', 'The finish can be in a few different spots. Look around!', 'Add friends to see when they are online and join their games.', 'Messages to friends wait for them, even when they are offline.', 'In the public world only your friends see what you type. Chats with friends are kept.', 'Give a friend coins from the Give tab in the game\'s chat.', 'Each of your levels has map settings: carry on where you left off, or start from a saved moment every time.', 'Dig out of any side of a world and you fall into the dark. Nothing is ever a dead end.', 'Share one of your levels with a friend from its map settings.', 'Invite friends to your private game from the pause menu.', 'A blank map has only a start and a finish: you build everything in between.', 'Turn on notifications to hear when friends come online.'];
   var $ = function (i) { return document.getElementById(i); }, pMax = 0, fill = function (p) { pMax = Math.max(pMax, p); var f = $('boot'); if (f) f.style.setProperty('--p', Math.max(0, Math.min(1, pMax / 100))); },   /* (the bar only ever moves forward) */ msg = function (m) { var e = $('bootMsg'); if (e) e.textContent = m; };
   window.__tips = function (el, box) {   // tips that change by themselves every few seconds (shuffled, none twice until all have been shown); a tap shows the next one
     var o = [], k = 0, tm = 0, run = false; for (var i = 0; i < tips.length; i++) o.push(i); for (var j = o.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; }
@@ -2056,7 +2070,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
 <symbol id="i-gcoin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500" fill="#ffd23d" stroke="#16100c" stroke-width="2.200"/><circle cx="12" cy="12" r="4.600" fill="none" stroke="#a06400" stroke-width="1.800" opacity=".75"/></symbol>
 <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M9.500 10c0-1 1-1.600 2.500-1.600s2.500.6 2.500 1.600-1 1.400-2.500 1.700-2.500.7-2.500 1.700 1 1.600 2.500 1.600 2.500-.6 2.500-1.600"/></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
-<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><rect x="2.500" y="6" width="19" height="12" rx="3"/><path d="M6.500 10h.01M10 10h.01M13.500 10h.01M17 10h.01M7 14h10"/></symbol>
 <symbol id="i-beacon" viewBox="0 0 24 24"><path d="M12 12.500V21M8 21h8M12 12.500a2 2 0 1 0 0-.01M7.500 7.500a6.500 6.500 0 0 0 0 9M16.500 7.500a6.500 6.500 0 0 1 0 9M4.500 4.500a11 11 0 0 0 0 15M19.500 4.500a11 11 0 0 1 0 15"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7M12 16V4"/><path d="M5 20h14"/></symbol>
@@ -2082,11 +2096,13 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div id="infoTop"><div id="netstat"><i></i><span id="netText">Checking</span></div></div>
       <span id="onl"></span>
       <div id="timer"><span data-ic="clock"></span><span id="nexttimer">--:--</span><span id="tlab">next map</span></div>
+      <div id="todRow" class="hide"><span id="todH" class="todh"></span></div>
       <div id="infoRow"><span id="coinpill" class="pill"><span data-ic="gcoin"></span><span id="coinN">0</span><span class="gemw"><span data-ic="gem"></span><span id="gemN">0</span></span></span><button id="linkpill" class="pill hide"><span data-ic="users"></span><span id="linkN"></span></button></div>
     </div>
     <div id="tpop" class="paper hide">
       <h3><span data-ic="map"></span><span id="tpName"></span></h3>
       <div class="tl"><span data-ic="clock"></span><span id="tpChange"></span></div>
+      <div class="tl" id="tpTodL"><span id="tpTodI"></span><span id="tpTod"></span></div>
       <div class="tl"><span data-ic="crown"></span><span id="tpCoins"></span></div>
       <div class="tl"><span class="ndw"><i id="tpDot"></i></span><span id="tpNet"></span></div>
       <div class="tl"><span data-ic="globe"></span><span id="tpWorld"></span></div>
@@ -2448,6 +2464,13 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <label class="sw2 ic2"><span class="ti"><span data-ic="globe"></span><span><b>Ask to save when I leave the public game</b><small>Offers to keep a copy of the map as one of your own before you go</small></span></span><input type="checkbox" id="setLeavePub"><i></i></label>
             <label class="sw2 ic2"><span class="ti"><span data-ic="trophy"></span><span><b>Announce winners</b><small>"Someone won the level!" messages</small></span></span><input type="checkbox" id="setAnnounce"><i></i></label>
       <label class="sw2 ic2"><span class="ti"><span data-ic="chat"></span><span><b>Join / leave messages</b><small>When people come and go</small></span></span><input type="checkbox" id="setJoinMsg"><i></i></label>
+      <h4 data-sub="What the panel in the top left shows. Each has its own line"><span data-ic="clock"></span> Game panel</h4>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="globe"></span><span><b>Public, private or offline</b><small>And how your connection is</small></span></span><input type="checkbox" id="setHudNet"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="users"></span><span><b>Players here</b><small>How many are in this world with you</small></span></span><input type="checkbox" id="setHudOnl"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="clock"></span><span><b>Time left</b><small>Until the next map</small></span></span><input type="checkbox" id="setHudTime"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="sun"></span><span><b>Time of day</b><small>Morning, midday, afternoon, dusk or night</small></span></span><input type="checkbox" id="setTodHud"><i></i></label>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="gcoin"></span><span><b>Coins and diamonds</b><small>What you have to spend</small></span></span><input type="checkbox" id="setHudCoins"><i></i></label>
+      <div class="small dim">The mini-map under them has its own switch, under Mini-map.</div>
       <h4 data-t="Mini-map and bases" data-sub="How close it looks, who is on it, and bases" data-quiet="1"><span data-ic="map"></span> Mini-map</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="map"></span><span><b>Mini-map</b><small>A big area around you, and where you are</small></span></span><input type="checkbox" id="setMinimap"><i></i></label>
       <div class="row" id="mmZoomRow"><span class="lbl"><span data-ic="map"></span> How close it looks <span id="mmZVal" class="dim"></span></span>
@@ -2649,6 +2672,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="small dim" id="pmMapLenNote"></div>
           <div class="amsubh">The time of day</div>
           <label class="dnrow"><span><span data-ic="clock"></span>The day</span><select id="pmDay"><option value="map">Mostly day, a little night at the end</option><option value="real">One real day, squeezed into each map</option><option value="many">Several days and nights in each map</option><option value="cyc">A day and night every so many minutes</option><option value="fix">Always one time of day</option><option value="clk">The real time of day (Kansas)</option></select></label>
+          <label class="dnrow" id="pmStartRow"><span><span data-ic="sun"></span>Each map starts at</span><select id="pmStart"><option value="sunrise">Sunrise (as the game came)</option><option value="morning">Morning</option><option value="midday">The start of midday</option><option value="afternoon">Afternoon</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
           <div class="dep sub" id="pmDayDep"><div>
             <label class="dnrow" id="pmHourRow"><span id="pmHourL">What time</span><select id="pmHour"><option value="0">12 AM</option><option value="1">1 AM</option><option value="2">2 AM</option><option value="3">3 AM</option><option value="4">4 AM</option><option value="5">5 AM</option><option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option><option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option><option value="12">12 PM</option><option value="13">1 PM</option><option value="14">2 PM</option><option value="15">3 PM</option><option value="16">4 PM</option><option value="17">5 PM</option><option value="18">6 PM</option><option value="19">7 PM</option><option value="20">8 PM</option><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option></select></label>
             <label class="dnrow" id="pmCycRow"><span>Days and nights in a map</span><select id="pmCyc"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="12">12</option><option value="24">24</option></select></label>
@@ -2673,6 +2697,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
           <div class="row" id="znBRow"><span class="lbl"><span data-ic="lock"></span> Round a player's base <span id="znBV" class="dim"></span></span><input type="range" id="znB" min="3" max="25" step="0.5" aria-label="The circle of a player's base, in blocks"></div>
           <label class="sw2 ic2"><span class="ti"><span data-ic="plus"></span><span><b>A base's owner builds inside it</b><small>On: only its owner builds in a base. Off: nobody builds in a base, its owner neither</small></span></span><input type="checkbox" id="znOwn"><i></i></label>
           <div class="small dim" id="znNote">This is for every map: the public game and private games. Nothing is built in a circle. What already stands where a circle grows stays. In the public game anything left lying in the start's or the finish's circle burns up; in a private game that only ever happens inside the usual size, so nobody loses what they have in their own maps.</div>
+          <div class="amsubh">Ground under things</div>
+          <label class="sw2 ic2"><span class="ti"><span data-ic="lock"></span><span><b>Things keep their ground</b><small>The blocks a rope bridge hangs from, and under a teeter-totter, a floor booster, a ground spring or an elevator, stay until that thing is deleted. A bridge left hanging from nothing goes. Off: the old way</small></span></span><input type="checkbox" id="znRope"><i></i></label>
           <div class="rlbtns"><button class="btn" id="znDef" type="button"><span data-ic="reset"></span>The usual sizes</button><button class="btn prim" id="znSave" type="button"><span data-ic="check"></span>Save</button></div>
         </div>
         <div class="devsec" data-sec="mon" id="devMonBox">
@@ -2837,9 +2863,10 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
       <div id="achPaneList" class="achlist"></div>
     </section>
     <section class="pane" data-pane="more">
-      <h4 data-sub="How to play the game"><span data-ic="help"></span> Help</h4>
+      <h4 data-sub="How to play the game, and a tip each day"><span data-ic="help"></span> Help</h4>
       <label class="sw2 ic2"><span class="ti"><span data-ic="help"></span><span><b>Show How to play when I start</b><small>The guide: what the game is, friends and maps, your controls</small></span></span><input type="checkbox" id="setIntro"><i></i></label>
-      <button class="btn full" id="btnWelcome"><span data-ic="help"></span>How to play</button>
+      <label class="sw2 ic2"><span class="ti"><span data-ic="spark"></span><span><b>A tip each day</b><small>One a day on the main menu, about something that is easy to miss</small></span></span><input type="checkbox" id="setTip"><i></i></label>
+      <button class="btn full" id="btnWelcome"><span data-ic="help"></span>How to play</button><button class="btn full" id="btnTips" type="button"><span data-ic="spark"></span>Tips</button>
       <button class="btn full" id="btnCodeBox"><span data-ic="key"></span>Type a code</button>
       <button class="btn full hide" id="btnInstall"><span data-ic="install"></span>Install the app</button>
       <h4 data-sub="Your account number, and a backup of everything"><span data-ic="key"></span> Account and backup</h4>
@@ -2998,6 +3025,13 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <div class="chead"><h3 id="wnTitle">What's new</h3><button id="wnX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <div id="wnList"></div>
   <div class="ifoot wnfoot"><label class="dont"><input type="checkbox" id="wnDont"> Don't show again</label><button class="ok" id="wnOk" type="button">OK</button></div>
+</div></div>
+
+<div id="tipModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="tipTitle"><div class="card lvcard tipcard">
+  <div class="chead"><h3 id="tipTitle">Tip of the day</h3><button id="tipX" class="xbtn" type="button" aria-label="Close" title="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="tipbody"><span class="tipi" id="tipI"></span><div class="tipcol"><p id="tipTxt"></p><small id="tipNum" class="dim"></small></div></div>
+  <div class="tipnav"><button class="btn" id="tipGo" type="button"><span data-ic="eye"></span>Show me</button><button class="btn" id="tipNext" type="button"><span data-ic="right"></span>Next tip</button></div>
+  <div class="ifoot wnfoot"><label class="dont"><input type="checkbox" id="tipDont"> Don't show again</label><button class="ok" id="tipOk" type="button">OK</button></div>
 </div></div>
 
 <div id="achModal" class="overlay hide" role="dialog" aria-modal="true" aria-labelledby="achTitle"><div class="card lvcard achcard">
@@ -3243,6 +3277,7 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   <div class="wimap"><span data-ic="map"></span><span><b id="wiMap"></b><small id="wiNext"></small></span></div>
   <div class="wigrid">
     <div class="wirow"><span data-ic="clock"></span><span><small>New map</small><b id="wiChange"></b></span></div>
+    <div class="wirow"><span id="wiTodI"></span><span><small>Time of day</small><b id="wiTod"></b></span></div>
     <div class="wirow"><span data-ic="users"></span><span><small>Playing</small><b id="wiPlayers">Checking…</b></span></div>
     <div class="wirow"><span class="ndw"><i id="wiDot"></i></span><span><small>Your connection</small><b id="wiNet"></b></span></div>
     <div class="wirow"><span data-ic="beacon"></span><span><small>Finish beacon</small><b id="wiBeacon"></b></span></div>
@@ -3395,8 +3430,8 @@ img.dci{width:100%;height:100%;object-fit:contain;display:block;pointer-events:n
   window.__ballLate = function () { if (!slow || kind !== 'net') return; slow = false; var d = el('unsupported'); if (d) d.style.display = 'none'; var bo = el('boot'); if (bo) bo.style.display = ''; };   /* (v301: only slow, and it got there after all: the screen goes and the game carries on loading) */
 })();
 </script>
-<script src="maps.js?v=315"></script>
-<script src="physics.js?v=315"></script>
+<script src="maps.js?v=316"></script>
+<script src="physics.js?v=316"></script>
 <script>
 (function () {
   var m = window.BallMaps, p = window.BallPhysics, bad = [];
@@ -3447,8 +3482,8 @@ function defPad() { return { dead: 0.25, rumble: true, hints: true, zoom: true, 
 function defKeys() { return { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'KeyW', 'ArrowUp'], boost: ['KeyX', 'ShiftLeft', 'ShiftRight'], power: ['KeyZ', 'KeyF'], back: ['KeyR'], build: ['KeyB'], sc1: ['Digit1'], sc2: ['Digit2'], sc3: ['Digit3'], sc4: ['Digit4'], sc5: ['Digit5'], scprev: ['Comma', 'BracketLeft'], scnext: ['Period', 'BracketRight'], down: ['ArrowDown', 'KeyS'], chat: ['KeyC'], help: ['KeyH'], info: ['KeyI'], map: ['KeyM'], pause: ['KeyP'], place: ['KeyE', 'Enter'], pcancel: ['KeyQ', 'Backspace'], bell: ['KeyN'] }; }
 function defaults() {
   return { name: '', color: '#6c7bff', color2: '#ffffff', pat: 0, zoom: 1, uiMul: 1,
-    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, buildMsgs: true, autoBk: false, grpSet: !/[?&]test=1/.test(location.search), feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, padSongs: true, muteBtn: false, muteKeep: false, muted: false, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
-    minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', monP: null, dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
+    tags: true, ballTimers: true, btnTimers: true, barTimers: true, chuteShow: true, jumpUp: false, ringTimers: false, lights: true, leaveAskPriv: true, leaveAskPub: false, low: false, fx: true, intro: true, mp: true, offline: false, bots: false, botMax: 8, botsPriv: false, botFill: 12, popMsgs: true, popWay: 'pop', popSm: false, popRoom: false, buildMsgs: true, autoBk: false, grpSet: !/[?&]test=1/.test(location.search), feedOn: true, autoInv: false, pgHide: false, botsOff: true, botMaxOff: 6, mouseMove: 'off', kbMouse: null, msAim: true, msPlace: true, kbHints: true, uiL: {}, musicOn: true, songBar: false, padSongs: true, muteBtn: false, muteKeep: false, muted: false, todHud: true, tipShow: true, uiPush: true, nOff: [], share: null, lvSave: {}, nQuiet: { on: false, a: 1320, b: 420 }, nInGame: true, family: true, myName: true, noCheats: false, shopBtn: false, shopBoth: false, baseArrow: true, baseShow: true, baseOthers: true, scOn: false, scKb: 'ring', ntAsked: false, scN: 3, sc: [null, null, null, null, null], baseBigAll: false, mapNames: false, baseBig: false, lowAsked: false, chatQuick: null, botChat: true, botAnnounce: true, botCrowns: true, mmBigP: false, mmBigB: false, botMark: false, peopleMark: false, botMsg: false, peopleMsg: false, powerJump: true, botAsk: true,
+    minimap: true, mmZoom: 0, mmZ: 0, uiLk: {}, mmPlayers: true, mmBots: true, soloMap: '0', soloLen: 0, offOffer: false, offNote: true, offHome: true, tod: 'live', hudNet: true, hudOnl: true, hudTime: true, hudCoins: true, monP: null, dayLen: 20, daySp: [0.1333, 0.4917], dayReal: true, vs: 'classic', mgCam: false, altPow: false, mgBuild: false, shroud: true, crowns: true, finArrow: true, ownGlow: true, ownGlowK: 0.5, terrKeep: false, holdBuild: false, edge: true, deathMark: true, fs: false, announce: true, joinMsg: true,
     notify: false, nFriends: true, nMsgs: true, nRequests: true, nInvites: true, nMaps: true, nShares: true, nJoins: true, nBugFix: true, nGifts: true, nBugNew: false, nEmpty: false, devUpd: true, devHealth: false, devShow: false, devK: false,
     stats: false, stFps: true, stPing: false, stBuf: false, stData: false, stSrv: false, stConf: false,
     beacon: true, fallWarn: true, wFall: true, wLava: true, wJet: true, todMsg: true, sfx: true, amb: true, ambVol: 0.7, sfxVol: 0.7, music: 'random', musicVol: 0.5,
@@ -3593,7 +3628,7 @@ function normalize() {
   settings.ambVol = Number.isFinite(+settings.ambVol) ? Math.max(0, Math.min(1, +settings.ambVol)) : 0.7;
   settings.uiMul = Number.isFinite(+settings.uiMul) ? Math.max(0.7, Math.min(1.4, +settings.uiMul)) : 1;   /* (v267: on a computer, how big the menus and buttons are on top of growing with the window) */
   if (settings.scheme !== 'buttons') settings.scheme = 'swipebtn';   // (the full-swipe and tap-to-jump styles are gone: you swipe or press to move, the rest is buttons)
-  ['amb', 'ballTimers', 'btnTimers', 'barTimers', 'chuteShow', 'jumpUp', 'ringTimers', 'lights', 'leaveAskPriv', 'leaveAskPub', 'devK', 'mgCam', 'altPow', 'mgBuild', 'shroud', 'tags', 'songBar', 'padSongs', 'muteBtn', 'muteKeep', 'muted', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'wFall', 'wLava', 'wJet', 'todMsg', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
+  ['amb', 'ballTimers', 'btnTimers', 'barTimers', 'chuteShow', 'jumpUp', 'ringTimers', 'lights', 'leaveAskPriv', 'leaveAskPub', 'devK', 'mgCam', 'altPow', 'mgBuild', 'shroud', 'tags', 'songBar', 'padSongs', 'muteBtn', 'muteKeep', 'muted', 'todHud', 'tipShow', 'hudNet', 'hudOnl', 'hudTime', 'hudCoins', 'uiPush', 'low', 'fx', 'intro', 'mp', 'family', 'myName', 'noCheats', 'shopBtn', 'shopBoth', 'baseArrow', 'ntAsked', 'baseShow', 'baseOthers', 'scOn', 'baseBig', 'baseBigAll', 'mapNames', 'lowAsked', 'bots', 'botsPriv', 'botsOff', 'botChat', 'botAnnounce', 'botCrowns', 'mmBigP', 'mmBigB', 'botMark', 'botAsk', 'minimap', 'mmPlayers', 'mmBots', 'edge', 'deathMark', 'fs', 'announce', 'joinMsg', 'beacon', 'fallWarn', 'wFall', 'wLava', 'wJet', 'todMsg', 'sfx', 'boost', 'boostAuto', 'boostBtn', 'boostPull', 'joy', 'superBtn', 'peopleMark', 'botMsg', 'peopleMsg', 'powerJump', 'stats', 'crowns', 'stFps', 'stPing', 'stBuf', 'stData', 'stSrv', 'stConf'].forEach(k => { settings[k] = !!settings[k]; });
   ['btnMul', 'btnMulP'].forEach(n => { const bm = settings[n] && typeof settings[n] === 'object' ? settings[n] : {}, o = {}; ['l', 'r', 'j', 'b', 's', 'p', 'c'].forEach(k => { const v = +bm[k]; if (isFinite(v) && Math.abs(v - 1) > 0.001) o[k] = clamp(v, 0.5, 1.8); }); settings[n] = o; });
   ['btnPos', 'btnPosP'].forEach(n => {
     const bp = settings[n];
@@ -4612,6 +4647,7 @@ function netGate(dt) {   // the server decides everything in a shared world, so 
 function update(dt) {
   S.t += dt;
   try { if (S.world) P.znSet(S.world, offlineOn() ? null : pubSet.zn, !inPub()); } catch (e) {}   /* (v288, v289: the no-build circles as the game's owner set them, on every map. In a private game they only stop building: see znSet) */
+  try { if (S.world && !((S.world._rtk = (S.world._rtk | 0) + 1) & 15)) for (const r of P.ropeLoose(S.world)) P.applyDel(S.world, ['r', r.uid >>> 0]); } catch (e) {}   /* (v316: a rope bridge hanging from nothing goes, here as on the server: both go by the same world, so they agree with no message) */
   if (paused && edHome) return;   /* (v282) the pause menu stops nothing: you keep falling, the world goes on, in every kind of game (only your keys and buttons are off while a menu is open). Only moving the buttons about from the main menu, with no game on, stands still */
   if (inHome) return;   /* (v272) on the main menu you are in no world at all: the picture behind it stands still, nobody is in it, and nothing there can fall, die, finish or earn anything. (The world used to go on behind the menu with your ball still in it: it fell out of a map you had left and got the achievement for it) */
   if (S.mode !== 'play') return;
@@ -5831,7 +5867,7 @@ function menuTab(box, d) {   /* (v286: the tab before or after, in a window that
     document.querySelectorAll('.kbf').forEach(x => x.classList.remove('kbf')); bs[i].click(); try { bs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} return true; }
   return false;
 }
-const KB_BOXES = ['bellPop', 'ageGate', 'holGift', 'welMsg', 'wnModal', 'orgModal', 'picPick', 'achEd', 'holOne', 'devEd', 'devWin', 'admOne', 'histModal', 'achModal', 'codesModal', 'quickModal', 'giveModal', 'wiModal', 'pickPop', 'confirm', 'fgOptModal', 'gsAdvModal', 'admModal', 'descModal', 'shIn', 'profModal', 'shModal', 'msModal', 'nfModal', 'nameModal', 'codeModal', 'shareModal', 'addModal', 'invModal', 'lvlModal', 'emoPop', 'intro', 'settings', 'pause', 'tpModal'];   // (the window on top first)
+const KB_BOXES = ['bellPop', 'ageGate', 'holGift', 'welMsg', 'tipModal', 'wnModal', 'orgModal', 'picPick', 'achEd', 'holOne', 'devEd', 'devWin', 'admOne', 'histModal', 'achModal', 'codesModal', 'quickModal', 'giveModal', 'wiModal', 'pickPop', 'confirm', 'fgOptModal', 'gsAdvModal', 'admModal', 'descModal', 'shIn', 'profModal', 'shModal', 'msModal', 'nfModal', 'nameModal', 'codeModal', 'shareModal', 'addModal', 'invModal', 'lvlModal', 'emoPop', 'intro', 'settings', 'pause', 'tpModal'];   // (the window on top first)
 addEventListener('pointerdown', () => { if (kbBox) { document.querySelectorAll('.kbf').forEach(x => x.classList.remove('kbf')); kbBox = null; } }, true);
 addEventListener('keydown', e => {
   if (keyCapture || typing() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -7333,7 +7369,7 @@ function syncUI() {
   nameUI(); try { grpApply(); } catch (e) {}
   [['setBuildMsgs', 'buildMsgs'], ['setMsAim', 'msAim'], ['setMsPlace', 'msPlace'], ['setKbHints', 'kbHints'], ['setTags', 'tags'], ['setBallTimers', 'ballTimers'], ['setBtnTimers', 'btnTimers'], ['setBarTimers', 'barTimers'], ['setChuteShow', 'chuteShow'], ['setJumpUp', 'jumpUp'], ['setRingTimers', 'ringTimers'], ['setLights', 'lights'], ['setLeavePriv', 'leaveAskPriv'], ['setLeavePub', 'leaveAskPub'], ['setOffOffer', 'offOffer'], ['setOffNote', 'offNote'], ['setOffHome', 'offHome'], ['setHold', 'holdBuild'], ['setPopMsgs', 'popMsgs'], ['setPopRoom', 'popRoom'], ['setFeedOn', 'feedOn'], ['setSongBar', 'songBar'], ['setPadSongs', 'padSongs'], ['setMuteBtn', 'muteBtn'], ['setMuteKeep', 'muteKeep'], ['setLow', 'low'], ['setFx', 'fx'], ['setIntro', 'intro'], ['setMp', 'mp'], ['setBots', 'botsPriv'], ['setShopBtn', 'shopBtn'], ['setShopBoth', 'shopBoth'], ['setFamily', 'family'], ['setMyName', 'myName'], ['setBaseArrow', 'baseArrow'], ['setBaseBig', 'baseBig'], ['setBaseShow', 'baseShow'], ['setBaseOthers', 'baseOthers'], ['setScOn', 'scOn'], ['setBaseBigAll', 'baseBigAll'], ['setMapNames', 'mapNames'], ['setMusicOn', 'musicOn'], ['setBotsOff', 'botsOff'], ['setBotChat', 'botChat'], ['setBotAnn', 'botAnnounce'], ['setBotCrown', 'botCrowns'], ['setMmBigP', 'mmBigP'], ['setMmBigB', 'mmBigB'], ['setBotMark', 'botMark'],
     ['setMinimap', 'minimap'], ['setMmPlayers', 'mmPlayers'], ['setMmBots', 'mmBots'], ['setDeathMark', 'deathMark'], ['setFs', 'fs'], ['setAnnounce', 'announce'], ['setJoinMsg', 'joinMsg'], ['setNotify', 'notify'], ['setNFriends', 'nFriends'], ['setNMsgs', 'nMsgs'], ['setNRequests', 'nRequests'], ['setNInvites', 'nInvites'], ['setNMaps', 'nMaps'], ['setNShares', 'nShares'], ['setNJoins', 'nJoins'], ['setNGifts', 'nGifts'], ['setNBugFix', 'nBugFix'], ['setNBugNew', 'nBugNew'],
-    ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setWFall', 'wFall'], ['setWLava', 'wLava'], ['setWEdge', 'edge'], ['setWJet', 'wJet'], ['setTodMsg', 'todMsg'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
+    ['setBeacon', 'beacon'], ['setOwnGlow', 'ownGlow'], ['setMgCam', 'mgCam'], ['setAltPow', 'altPow'], ['setFinArrow', 'finArrow'], ['setFallWarn', 'fallWarn'], ['setWFall', 'wFall'], ['setWLava', 'wLava'], ['setWEdge', 'edge'], ['setWJet', 'wJet'], ['setTodMsg', 'todMsg'], ['setTodHud', 'todHud'], ['setTip', 'tipShow'], ['setHudNet', 'hudNet'], ['setHudOnl', 'hudOnl'], ['setHudTime', 'hudTime'], ['setHudCoins', 'hudCoins'], ['setSfx', 'sfx'], ['setAmb', 'amb'], ['setBoost', 'boost'], ['setBoostAuto', 'boostAuto'], ['setBoostBtn', 'boostBtn'], ['setBoostPull', 'boostPull'], ['setSuperBtn', 'superBtn'], ['setJoy', 'joy'], ['setPower', 'powerJump'], ['setPeopleMark', 'peopleMark'], ['setBotMsg', 'botMsg'], ['setPeopleMsg', 'peopleMsg'], ['setStats', 'stats'], ['setCrowns', 'crowns'], ['setStFps', 'stFps'], ['setStPing', 'stPing'], ['setStBuf', 'stBuf'], ['setStData', 'stData'], ['setStSrv', 'stSrv'], ['setStConf', 'stConf']]
     .forEach(p => { $(p[0]).checked = settings[p[1]]; });
   if (settings.ownGlow === undefined) settings.ownGlow = true; $('setOwnGlow').checked = settings.ownGlow !== false; ownGlowShow();
   layoutCorner(); try { mmZShow(); } catch (e) {} selMouse.set(settings.mouseMove); $('mouseDesc').textContent = MOUSE[settings.mouseMove][1]; applyUi();
@@ -7408,6 +7444,7 @@ $('sbNext').onclick = e => { e.stopPropagation(); if (!settings.songBar) return;
 bindToggle('setSongBar', 'songBar', () => songBarShow());
 /* (v315) Sound, Extra options: the song buttons on a controller, and the mute button on the main menu (muteSet in p2b.js) */
 bindToggle('setPadSongs', 'padSongs');
+bindToggle('setTodHud', 'todHud'); bindToggle('setTip', 'tipShow'); bindToggle('setHudNet', 'hudNet'); bindToggle('setHudOnl', 'hudOnl'); bindToggle('setHudTime', 'hudTime'); bindToggle('setHudCoins', 'hudCoins');   /* (v316: the game panel, a switch for each line) */
 bindToggle('setMuteBtn', 'muteBtn', () => { applyDeps(); if (!settings.muteBtn) muteSet(false); else muteUI(); });
 bindToggle('setMuteKeep', 'muteKeep', () => { settings.muted = settings.muteKeep ? muteNow : false; save(); });
 $('homeMute').onclick = () => { auWake(); const m = !muteNow; muteSet(m); if (!m) sfx('on'); };
@@ -7779,7 +7816,7 @@ function ntAskDue() {   // 0 not now, 1 you have a friend, 2 a week of playing
 }
 function ntFriendAsk() {
   const why = ntAskDue(); if (!why) return;
-  if (!$('confirm').classList.contains('hide') || !(inHome || paused) || !$('settings').classList.contains('hide')) return;   // (only on the main menu or paused, never over another question or in the middle of playing: asked next time)
+  if (!$('confirm').classList.contains('hide') || !(inHome || paused) || !$('settings').classList.contains('hide') || !$('tipModal').classList.contains('hide')) return;   // (only on the main menu or paused, never over another question or in the middle of playing: asked next time)
   ntPrevAt = settings.ntAskAt || 0; settings.ntAskN = (settings.ntAskN | 0) + 1; settings.ntAskAt = Date.now(); settings.ntAsked = true; save();
   askConfirm(why === 1 ? 'Play with your friends?' : 'Know when friends are on?', why === 1 ? 'Turn on notifications and you will know when a friend comes online, invites you to a game or sends you a message, so you can play together. You can change this any time in Settings, Notifications.' : 'Turn on notifications and, once you have friends here, you will know when they come online, invite you to a game or send you a message. You can change this any time in Settings, Notifications.', 'Yes, show me', openNotifyPage, { no: 'No thanks', yesClass: 'go', k: 'ntAsk' });
 }
@@ -9098,6 +9135,8 @@ function plateSpot(side, gate) {   // the trigger: 2 tiles wide. Over open air i
   }
   return null;
 }
+const ROPE_HELD = 'A rope bridge hangs from this. Delete the bridge first';   /* (v316) */
+const HELD_WHY = { rope: ROPE_HELD, see: 'A teeter-totter stands on this. Delete it first', pad: 'A floor booster is on this. Delete it first', spr: 'A ground spring is on this. Delete it first', elv: 'An elevator stands on this. Delete it first' };   /* (v316: P.thingHeld) */
 function terrainBlocked(tx, r, tight) {   // something in the way of changing this tile?
   const w = S.world, cx = (tx + 0.5) * TS, cy = (r + 0.5) * TS;
   if (tight ? w.dyn.some(o => o.burn <= 0 && Math.abs(o.x - cx) < (o.r || o.hw) + TS / 2 && Math.abs(o.y - cy) < (o.r || o.hh) + TS / 2) : w.dyn.some(o => o.burn <= 0 && Math.abs(o.x - cx) < (o.r || o.hw) + TS / 2 && o.y + (o.r || o.hh) > (r - 2) * TS && o.y - (o.r || o.hh) < (r + 1) * TS)) return true;
@@ -9137,12 +9176,16 @@ function terrainSpot(kind, side, pull) {
   if (pull.up && (kind === 'dig' || kind === 'lava' || kind === 'ice' || kind === 'water')) up.unshift([cx, cy - 1]);   /* (v266: pulling up: the tile right over you first, then the one over the tile in front) */
   if (pull.up && kind === 'dirt') up.push([tx, cy - 2]);
   const probes = pull.down ? down : pull.up ? up : [...ahead, ...down];   // you choose: straight ahead (or the ground in front of you), pull down for below, pull up for above. Nothing else is tried
-  for (const [x, r] of probes) {
-    const a = act(x, r); if (!a) continue;
+  let held = null;   /* (v316) a spot that something needs (a rope bridge hangs from it, or something stands on it): shown, in red, with why. The first spot tried (under you when you pull down, else in front of you) at once; a later one only when no other spot will do */
+  for (let i = 0; i < probes.length; i++) {
+    const [x, r] = probes[i], a = act(x, r); if (!a) continue;
+    const hk = P.thingHeld(w, x, a.row, a.to); if (hk) { const h = { tx: x, gr: a.row, row: a.row, to: a.to, side: s, ex: [], held: hk }; if (i === 0) return h; held = held || h; continue; }
     if (terrainBlocked(x, a.row, kind === 'dirt')) continue;
-    return { tx: x, gr: a.row, row: a.row, to: a.to, side: s, ex: a.to === 5 ? waterEx(x, a.row) : a.to === 7 ? lavaDown(x, a.row) : [] };
+    const ex = a.to === 5 ? waterEx(x, a.row) : a.to === 7 ? lavaDown(x, a.row) : [];
+    const hx = ex.map(e => P.thingHeld(w, e[0], e[1], e[2])).find(Boolean); if (hx) { held = held || { tx: x, gr: a.row, row: a.row, to: a.to, side: s, ex: [], held: hx }; continue; }
+    return { tx: x, gr: a.row, row: a.row, to: a.to, side: s, ex };
   }
-  return null;
+  return held;
 }
 /* The delete tool: walk up to something and it picks the whole thing (a crate, a ball, a spring, a booster, a teeter-totter, a gate, a portal, a flag).
    With nothing there it works on the tile in front of you, like digging. Lava and water cannot be deleted: turn them into dirt first. */
@@ -9376,7 +9419,7 @@ function computeGhost() {
     else if (g.it.portal) { sp = flatSpot(g.side, false, 2, false); if (sp && (!P.portalSpotOk(S.world, sp.tx, sp.gr) || playerIn(sp.tx * TS, sp.gr * TS - 76, (sp.tx + 2) * TS, sp.gr * TS))) sp = null;   /* (only on dirt or ice, with nothing there already: no other portal, no player, no button) */ if (sp && g.stage === 2 && g.pA && Math.abs(sp.tx - g.pA.tx) < 4 && Math.abs(sp.gr - g.pA.gr) < 3) sp = null; if (sp) { g.mtx = sp.tx; g.mgr = sp.gr; cx = (sp.tx + 1) * TS; cy = sp.gr * TS - 2; } }
     else if (g.it.misc === 'spr') { sp = bncSpot(g.side); if (sp) { g.mtx = sp.tx; g.mgr = sp.r; g.mr0 = sp.r0; cx = (sp.tx + 0.5) * TS; cy = (sp.r - 0.5) * TS; } }
     else if (g.it.misc === 'ter') {
-      g.del = null; g.keepRec = false; g.wl = false; g.tlName = '';
+      g.del = null; g.keepRec = false; g.wl = false; g.tlName = ''; g.rh = '';
       const dt = g.it.ter === 'dig' ? delTarget(g.side, pullNow()) : null;
       if (dt && dt.q) { g.del = dt; sp = { tx: Math.floor((dt.box[0] + dt.box[2]) / 2 / TS), gr: Math.floor(dt.box[3] / TS), row: Math.floor(dt.box[3] / TS) }; cx = (dt.box[0] + dt.box[2]) / 2; cy = (dt.box[1] + dt.box[3]) / 2; }
       else if (dt && dt.tl) { sp = { tx: dt.tl.tx, row: dt.tl.r, gr: dt.tl.r }; g.mtx = dt.tl.tx; g.mgr = dt.tl.r; g.mto = 1; g.mex = []; g.keepRec = true; g.tlName = dt.name; cx = (dt.tl.tx + 0.5) * TS; cy = (dt.tl.r + 0.5) * TS; }   // (a ground spring goes back to plain ground)
@@ -9388,6 +9431,7 @@ function computeGhost() {
     else if (g.it.misc) { sp = flatSpot(g.side, g.it.misc === 'see', g.it.misc === 'see' ? 2 : 1, false, g.it.big ? 4 : 2); if (sp) { g.mtx = sp.tx; g.mgr = sp.gr; g.mside = sp.side; cx = (sp.tx + 1) * TS; cy = sp.gr * TS - (g.it.misc === 'see' ? 46 : 4); } }
     else { sp = gateSpot(g.side, g.it.gate); if (sp) { g.gtx = sp.tx; g.ggr = sp.gr; g.gh = sp.h; cx = (sp.tx + 0.5) * TS; cy = (sp.gr - sp.h / 2) * TS; } }
     g.ok = !!sp; g.sb = false;
+    if (sp && sp.held) { g.ok = false; g.rh = sp.held; }   /* (v316: what needs that ground) */
     if (sp && !(g.del && g.del.q && (g.del.q[0] === 'base' || g.del.q[0] === 'mg')) && (startBlock(cx, cy) || (g.it.misc === 'spr' && startBlock(cx, g.mr0 * TS)) || (g.stage >= 2 && g.it.gate && startBlock((sp.tx + 1) * TS, sp.row * TS)))) { g.ok = false; g.sb = true; }
     if (sp && g.ok && !g.del && portalClash(g, sp, cx)) { g.ok = false; g.pc = true; } else g.pc = false;
     g.pb = false;
@@ -9572,7 +9616,7 @@ function refreshPlaceUI() {   // the little bar (and, on a phone, the round butt
   if (!on) return;
   $('placeName').textContent = g.it.misc === 'elv' ? 'Step ' + g.stage + ' of ' + (1 + (g.it.btnN || 1)) + ': ' + (g.stage === 1 ? 'the elevator' : g.it.btnN === 2 ? (g.stage === 2 ? 'the first button' : 'the second button') : 'its button') : g.it.gate ? (g.it.btn === 2 ? (g.stage === 1 ? 'Step 1 of 3: the gate' : g.stage === 2 ? 'Step 2 of 3: the first button' : 'Step 3 of 3: the second button') : g.stage === 2 ? (g.it.btn ? 'Step 2 of 2: the button' : 'Step 2 of 2: the trigger') : 'Step 1 of 2: the gate') : g.it.portal ? (g.stage === 2 ? 'Step 2 of 2: the blue portal' : 'Step 1 of 2: the yellow portal') : g.it.name; if (g.it.max && !capsOff()) $('placeName').textContent += ' · ' + ownCount(g.it) + ' of ' + g.it.max + ' placed'; $('placeBar').classList.toggle('bad', !g.ok); $('placeBar').classList.toggle('tch', touchActive());
   $('placeOk').disabled = !g.ok; $('tpl').classList.toggle('no', !g.ok); $('placeOk').textContent = ((g.it.gate || g.it.portal) && g.stage === 1) || (g.it.misc === 'elv' && g.stage <= (g.it.btnN || 1)) ? 'Next' : g.it.ter === 'dig' ? 'Delete' : 'Place'; $('tpl').setAttribute('aria-label', g.it.ter === 'dig' ? 'Delete' : 'Place');
-  $('placeHint').textContent = g.off ? g.bwhy : g.it.dc ? (g.ok ? (g.dct && g.dct !== g.it.dc ? 'Shrunk to fit: ' + dcLabel(g.dct, decoLook(S.world, g.dtx, g.dty, g.dct)) : P.dcHang(g.it.dc) ? 'Hangs above you. Turn to switch sides' : 'In front of you. Turn to switch sides') : g.bwhy) : g.it.misc === 'elv' ? (g.stage > 1 ? (g.ok ? 'The button goes where you stand' : g.bwhy) : g.ok ? 'Rides from the ground below up to here' : g.bwhy || 'Go to the edge of a ledge') : g.it.mgk ? (g.ok ? 'Right here, around you' : g.bwhy) : g.it.base ? (g.ok ? 'Right here, around you' : g.bwhy) : g.pb ? 'Something is in the way' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '' : 'Deletes the block in front of you') : 'In front of you. Turn to switch sides') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted' : 'Nothing to delete here') : 'Nothing to change here') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'In one, out of the other' : 'Move to slide it. Next: the blue one') : g.it.gate ? (g.stage === 2 ? 'Opens the gate while something is on it' : 'Move to slide it. Next: the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'Too close to the start or finish' : g.pc ? 'Something is already built here' : 'No room here');
+  $('placeHint').textContent = g.off ? g.bwhy : g.rh && g.it.misc === 'ter' ? HELD_WHY[g.rh] || ROPE_HELD : g.it.dc ? (g.ok ? (g.dct && g.dct !== g.it.dc ? 'Shrunk to fit: ' + dcLabel(g.dct, decoLook(S.world, g.dtx, g.dty, g.dct)) : P.dcHang(g.it.dc) ? 'Hangs above you. Turn to switch sides' : 'In front of you. Turn to switch sides') : g.bwhy) : g.it.misc === 'elv' ? (g.stage > 1 ? (g.ok ? 'The button goes where you stand' : g.bwhy) : g.ok ? 'Rides from the ground below up to here' : g.bwhy || 'Go to the edge of a ledge') : g.it.mgk ? (g.ok ? 'Right here, around you' : g.bwhy) : g.it.base ? (g.ok ? 'Right here, around you' : g.bwhy) : g.pb ? 'Something is in the way' : g.it.misc === 'ter' && !g.sb && !g.pc ? (g.ok ? (g.it.ter === 'dig' ? (g.del || g.tlName ? 'Deletes this ' + (g.del ? g.del.name : g.tlName) + '' : 'Deletes the block in front of you') : 'In front of you. Turn to switch sides') : g.it.ter === 'dig' ? (g.wl ? 'Lava and water cannot be deleted' : 'Nothing to delete here') : 'Nothing to change here') : g.ok ? (g.it.portal ? (g.stage === 2 ? 'In one, out of the other' : 'Move to slide it. Next: the blue one') : g.it.gate ? (g.stage === 2 ? 'Opens the gate while something is on it' : 'Move to slide it. Next: the trigger') : touchActive() ? 'Move to slide it left or right' : 'Move to slide it. E to place, Q to cancel') : (g.sb ? 'Too close to the start or finish' : g.pc ? 'Something is already built here' : 'No room here');
 }
 function startPlacing(it) {
   placing = { it, side: (S.b.hdir || 1) < 0 ? -1 : 1, ok: false, stage: 1 }; placeUIKey = null; computeGhost(); refreshPlaceUI(); sfx('ui');
@@ -9589,7 +9633,7 @@ function finishPlacing() {
   const it = g.it; computeGhost();
   if (wallet.c < it.c || wallet.g < it.g) { buildNote('Not enough yet', true); cancelPlacing(true); return; }
   if (atLimit(it)) { buildNote(limitNote(it), true); cancelPlacing(true); return; }
-  if (!g.ok) { buildNote(g.bz || (g.it.misc === 'elv' && g.bwhy) ? g.bwhy : g.sb ? 'Too close to the start or finish' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here', true); sfx('warn'); return; }
+  if (!g.ok) { buildNote(g.rh && it.misc === 'ter' ? HELD_WHY[g.rh] || ROPE_HELD : g.bz || (g.it.misc === 'elv' && g.bwhy) ? g.bwhy : g.sb ? 'Too close to the start or finish' : g.pb ? 'Something is in the way' : g.pc ? 'Something is already built here' : 'No room here', true); sfx('warn'); return; }
   if (it.portal && g.stage === 1) { g.pA = { tx: g.mtx, gr: g.mgr }; g.stage = 2; g.dx = undefined; placeUIKey = null; sfx('ui'); computeGhost(); refreshPlaceUI(); return; }
   if (it.ter === 'dig' && g.del) delThing(g.del.q);
   else if (it.portal) {
@@ -10899,7 +10943,7 @@ const BACK = {   // what Back does to each window: the same as its back arrow, o
   codeBox: () => $('codeBox').classList.add('hide'), srvStat: () => $('srvStat').classList.add('hide'), ubModal: () => ubBack(),
   admModal: () => admBackStep(), tpModal: () => tpClose(), codesModal: () => $('codesModal').classList.add('hide'), quickModal: () => $('quickModal').classList.add('hide'),
   giveModal: () => $('giveModal').classList.add('hide'), wiModal: () => $('wiModal').classList.add('hide'), descModal: () => dsClose(false),
-  orgPick: () => orgPickClose(), orgModal: () => orgClose(), devEd: () => deClose(), devWin: () => devWinClose(), holOne: () => holOneClose(), achEd: () => axEdClose(), picPick: () => picPickClose(), welMsg: () => welClose(), holGift: () => holGiftClose(), admOne: () => admBackStep(), histModal: () => histClose(), achModal: () => $('achModal').classList.add('hide'), wnModal: () => $('wnModal').classList.add('hide'), shIn: () => $('shInX').click(), profModal: () => closeProfile(), shModal: () => shClose(), msModal: () => msClose(), nfModal: () => nfClose(),
+  orgPick: () => orgPickClose(), orgModal: () => orgClose(), devEd: () => deClose(), devWin: () => devWinClose(), holOne: () => holOneClose(), achEd: () => axEdClose(), picPick: () => picPickClose(), welMsg: () => welClose(), holGift: () => holGiftClose(), admOne: () => admBackStep(), histModal: () => histClose(), achModal: () => $('achModal').classList.add('hide'), tipModal: () => tipClose(), wnModal: () => $('wnModal').classList.add('hide'), shIn: () => $('shInX').click(), profModal: () => closeProfile(), shModal: () => shClose(), msModal: () => msClose(), nfModal: () => nfClose(),
   varAsk: () => varAskClose(), scAsk: () => scAskClose(), priceModal: () => priceClose(), rcModal: () => rcShowClose(), rcInModal: () => rcInClose(), fgOptModal: () => $('fgOptClose').click(), gsAdvModal: () => gsAdvClose(),   /* (v266: which kind? and which shortcut?; v274: the public game's prices; v309: Advanced settings) */
   pickPop: () => closePick(), bellPop: () => bellClose(), mmbig: () => toggleMmBig(false), shopPop: () => toggleShop(false), intro: () => $('btnOk').click(),
   addModal: () => closeAdd(), invModal: () => closeInvites(), lvlModal: () => closeLevels(), codeModal: () => closeCode(), nameModal: () => closeNameModal(), shareModal: () => closeShareModal(),
@@ -10913,7 +10957,7 @@ const BACK = {   // what Back does to each window: the same as its back arrow, o
 const OUTSIDE = {
   confirm: () => { if ($('confirm').dataset.k === 'deask') { deKeep(); return; } if ($('cfNo').classList.contains('hide')) $('cfYes').click(); else $('cfNo').click(); },   /* (v312: beside Save what you changed?, a tap keeps you editing, never throws it away) */
   quickModal: () => $('qmNo').click(), shopPop: () => toggleShop(false), bugModal: () => $('bgClose').click(), priceModal: () => priceClose(), rcModal: () => rcShowClose(), rcInModal: () => rcInClose(), fgOptModal: () => $('fgOptClose').click(), gsAdvModal: () => gsAdvClose(), intro: () => $('btnOk').click(),
-  shIn: () => $('shInX').click(), descModal: () => dsClose(false), codeBox: () => $('cbClose').click(), giveModal: () => BACK.giveModal(), bellPop: () => bellClose()
+  shIn: () => $('shInX').click(), descModal: () => dsClose(false), codeBox: () => $('cbClose').click(), giveModal: () => BACK.giveModal(), bellPop: () => bellClose(), tipModal: () => tipClose()
 };
 document.addEventListener('pointerdown', e => { const t = e.target; if (!t || !t.id || !OUTSIDE[t.id] || !isUp(t.id)) return; e.preventDefault(); try { OUTSIDE[t.id](); } catch (er) { t.classList.add('hide'); } }, true);
 /* (v285) a tap beside a pop-up closes it and does nothing else. Pop-ups close the moment the finger goes down on the dimmed space around them; the click that follows
@@ -10922,6 +10966,76 @@ document.addEventListener('pointerdown', e => { const t = e.target; if (!t || !t
 { let bd = null, at = 0, px = 0, py = 0; const dim = t => !!t && !!t.classList && (t.classList.contains('overlay') || t.id === 'scBack' || t.id === 'tpopBack' || t.id === 'settings' || t.id === 'bellPop');
   window.addEventListener('pointerdown', e => { if (dim(e.target)) { bd = e.target; at = Date.now(); px = e.clientX; py = e.clientY; } else bd = null; }, true);
   window.addEventListener('click', e => { if (!bd || !e.isTrusted) return; const b0 = bd, t = e.target; bd = null; if (Date.now() - at > 1200 || t === b0 || (b0.contains && b0.contains(t) && !b0.classList.contains('hide'))) return; if (Math.abs(e.clientX - px) > 40 || Math.abs(e.clientY - py) > 40) return; e.preventDefault(); e.stopImmediatePropagation(); }, true); }
+/* (v316) A tip each day. Once a day, on the main menu with nothing else open, one tip about something that is easy to miss: what it is, where it is, and Show me
+   takes you there. Next tip shows the one after it (the next day carries on from there). Don't show again turns off the switch in Settings, More, Help
+   (settings.tipShow), where Tips opens it any time. Never the same time as What's new (then it waits for the next time the game opens), never on somebody's
+   first day, never on a test page unless it asks (&tip=1). settings.tipN: the next tip; settings.tipDay: the day the last one came up by itself.
+   Each tip: [picture, words, where Show me goes ({ t: tab, id } in Settings, or { b: a main menu button }), only on this kind of device] */
+const TIP_TOUCH = () => ctlNow() === 'touch', TIP_KB = () => ctlNow() === 'kb', TIP_INST = () => !isStandalone();
+const TIP_LIST = [
+  ['clock', 'Choose what the panel in the top left of a game shows: Settings, Display, Game panel. Each piece keeps its own line.', { t: 'display', id: 'setHudNet' }],
+  ['user', 'Make your ball your own: Customize on the main menu has its colour, its pattern and your profile.', { b: 'homeLook' }],
+  ['bell', 'Messages in your way? Settings, Display, Pop-ups can make them smaller, or put them under a bell.', { t: 'display', id: 'popWay' }],
+  ['map', 'Tap the mini-map in a game to see the whole map big. On a keyboard, M does the same.', null],
+  ['info', 'Tap the panel in the top left of a game for more about the round you are in. On a keyboard, press I.', null],
+  ['flag', 'Lost? Every 10 minutes an arrow points to the finish for 15 seconds. It is in Settings, Display, Finish and help.', { t: 'display', id: 'setBeacon' }],
+  ['key', 'Your account number puts your account on another phone or computer. It is in Settings, More, Account and backup. Never share it.', { t: 'more', q: '.rcbox' }],
+  ['pad', 'Move and resize your buttons: Settings, Controls, Touch screen, Move and resize buttons.', { t: 'controls', id: 'btnEditLayout' }, TIP_TOUCH],
+  ['spark', 'Settings, Controls, How you play: Beginner keeps it simple, Experienced gives boost and power jump their own buttons.', { t: 'controls', id: 'ctlLv' }],
+  ['bolt', 'Build shortcuts: in the build menu, tap the bolt on anything you use a lot and it stays one tap away.', { t: 'controls', id: 'setScOn' }],
+  ['eye', 'Game slow on an older phone? Low-power mode in Settings, Display, System makes it smoother.', { t: 'display', id: 'setLow' }],
+  ['mute', 'Want a mute button on the main menu? Turn it on in Settings, Sound, Extra options.', { t: 'sound', id: 'setMuteBtn' }],
+  ['clock', 'Quiet hours keep notifications quiet at night, or any time you choose. Settings, Notifications.', { t: 'notify', id: 'setNQuiet' }],
+  ['gcoin', 'In a game, open the chat and use Give to send coins or diamonds to another player.', null],
+  ['share', 'In a private game, Share this map in the pause menu sends your map to a friend.', null],
+  ['clock', 'Complete history in the map picker lists every map you played, with when and for how long. Tap one to play it again.', null],
+  ['dice', 'Every map in Play a new map has its own number. Type the number in the map picker to find that map again.', null],
+  ['bot', 'Add bots to your private game in its Advanced settings, and choose whether they chat.', null],
+  ['sun', 'In a private game, Advanced settings picks how long a day lasts, or keeps it morning, midday or night.', null],
+  ['exit', 'Like a public map? Ask to save when I leave the public game offers to keep a copy as your own. Settings, Display, Pop-ups.', { t: 'display', id: 'setLeavePub' }],
+  ['skull', 'A little X on the map shows where you last died. Settings, Display, Finish and help.', { t: 'display', id: 'setDeathMark' }],
+  ['warn', 'The warning sign over your ball can warn of lava, edges, long falls and an empty jetpack. Pick which in Settings, Display.', { t: 'display', id: 'setFallWarn' }],
+  ['tag', 'Names on the map puts a tiny name over every player on both maps. Settings, Display, Names.', { t: 'display', id: 'setMapNames' }],
+  ['chat', 'Too much on screen? Turn off Chat and joins on screen: the chat still keeps it all. Settings, Display, Pop-ups.', { t: 'display', id: 'setFeedOn' }],
+  ['gear', 'Rather see Settings as one long list? Turn off Settings in groups in Settings, Display, System.', { t: 'display', id: 'setGroups' }],
+  ['sound', 'Sounds of the place: wind, birds, crickets and water that belong where you are. Settings, Sound.', { t: 'sound', id: 'setAmb' }],
+  ['music', 'Song buttons in the game show the name of the song and skip to the next one. Settings, Sound, Extra options.', { t: 'sound', id: 'setSongBar' }],
+  ['globe', 'No connection? You can still play offline, and the game can tell you when you can go online again. Settings, More.', { t: 'more', id: 'setOffOffer' }],
+  ['lock', 'Family friendly stars out rude words in player names on your screen. Settings, More, Age and chat.', { t: 'more', id: 'setFamily' }],
+  ['trophy', 'Achievements on the main menu shows what you have done and what is still to unlock.', { b: 'homeAch' }],
+  ['help', 'What\'s new on the main menu lists every change to the game, newest first.', { b: 'homeWn' }],
+  ['install', 'Put the game on your home screen: Install the app opens it like any other app, full screen.', null, TIP_INST],
+  ['pad', 'A controller works too. Connect one and press a button: Settings, Controls then shows what each button does.', null],
+  ['key', 'With How you play set to Experienced, every key can be changed in Settings, Controls, Keyboard.', { t: 'controls', id: 'ctlLv' }, TIP_KB],
+  ['search', 'The mouse wheel zooms in and out, in the game and on the big map.', null, TIP_KB],
+  ['plus', 'Hold to keep building: hold Place or Delete and it keeps going as you roll. Settings, Controls, Building.', { t: 'controls', id: 'setHold' }],
+  ['moon', 'Night and caves too dark for you? Light and dark in Settings, Display turns the dark off on your screen.', { t: 'display', id: 'setLights' }]
+];
+const tipToday = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const tipFits = t => { try { return !t[3] || !!t[3](); } catch (e) { return true; } };
+let tipAt = -1;
+function tipFill(i) {   // the tip at i (or the next one that fits this device), and the one after it is next
+  const n = TIP_LIST.length; let k = ((i | 0) % n + n) % n; for (let j = 0; j < n && !tipFits(TIP_LIST[k]); j++) k = (k + 1) % n;
+  tipAt = k; const t = TIP_LIST[k]; $('tipI').innerHTML = ic(t[0]); $('tipTxt').textContent = t[1]; $('tipNum').textContent = 'Tip ' + (k + 1) + ' of ' + n;
+  $('tipGo').classList.toggle('hide', !t[2]); settings.tipN = (k + 1) % n; save();
+}
+function tipOpen(auto) {
+  if (auto) settings.tipDay = tipToday();
+  tipFill(settings.tipN); $('tipDont').checked = settings.tipShow === false; $('tipModal').classList.remove('hide'); sfx('ui');
+}
+function tipClose() {
+  if ($('tipModal').classList.contains('hide')) return; $('tipModal').classList.add('hide');
+  const off = $('tipDont').checked; if ((settings.tipShow === false) !== off) { settings.tipShow = !off; save(); try { syncUI(); } catch (e) {} }   /* (the tick is the switch in Settings, More, Help) */
+}
+function tipGo() {   // Show me: that main menu button, or that place in Settings, lit up for a few seconds
+  const t = TIP_LIST[tipAt], g = t && t[2]; if (!g) return; tipClose();
+  if (g.b) { const b = $(g.b); if (b) b.click(); return; }
+  sfx('ui'); if ($('settings').classList.contains('hide')) toggleSettings(); showTab(g.t);
+  setTimeout(() => { const e = g.id ? $(g.id) : document.querySelector('.pane[data-pane="' + g.t + '"] ' + g.q); if (!e) return; const r = e.closest('label') || e.closest('.row') || e;
+    try { grpReveal(r); } catch (x) {} setTimeout(() => { try { r.scrollIntoView({ block: 'center' }); } catch (x) {} }, 60); r.classList.add('tipglow'); setTimeout(() => r.classList.remove('tipglow'), 7000); }, 250);
+}
+$('tipX').onclick = tipClose; $('tipOk').onclick = tipClose; $('tipGo').onclick = tipGo; $('tipNext').onclick = () => { sfx('ui'); tipFill(settings.tipN); };
+$('btnTips').onclick = () => { closeSettingsNow(); tipOpen(false); };
 function topWin() {   // the window on top: the highest one on the screen (the later one in the page when two are level)
   let best = null, bz = -1e9;
   for (const id in BACK) { if (!isUp(id) || (id === 'pause' && inHome)) continue; const e = $(id), z = parseInt(getComputedStyle(e).zIndex, 10) || 0;
@@ -11101,17 +11215,18 @@ function pubDevRender() {
 }
 /* (v288; v289: every map, in a section of its own) the no-build circles: how big they are round the start, the finish and a player's base, and whether a base's owner builds inside it (P.znOf says what is allowed).
    Nothing is sent until Save, so the sliders can be tried; what is on screen is not written over while it waits to be saved */
-const ZN_USUAL = { s: 7.5, f: 9, b: 7.5, own: 1, sm: 0 }; let znDirty = false;
+const ZN_USUAL = { s: 7.5, f: 9, b: 7.5, own: 1, sm: 0, rf: 0 }; let znDirty = false;
 function znLabels() { const say = (v, u) => ' ' + v + ' blocks' + (v === u ? ' (the usual)' : ''), sm = $('znSm').checked; $('znSV').textContent = say(+$('znS').value, 7.5); $('znFV').textContent = say(+$('znF').value, 9); $('znBV').textContent = say(+$('znB').value, 7.5); $('znBRow').classList.toggle('hide', sm); }
-function znPut(z) { $('znS').value = z.s; $('znF').value = z.f; $('znB').value = z.sm ? Math.min(25, z.s) : z.b; $('znSm').checked = !!z.sm; $('znOwn').checked = z.own !== 0; znLabels(); }
+function znPut(z) { $('znS').value = z.s; $('znF').value = z.f; $('znB').value = z.sm ? Math.min(25, z.s) : z.b; $('znSm').checked = !!z.sm; $('znOwn').checked = z.own !== 0; $('znRope').checked = !z.rf; znLabels(); }
 function znRender() { if (znDirty) return; znPut(pubSet.zn || ZN_USUAL); }
 let znT = 0; const znSendSoon = () => { znDirty = true; clearTimeout(znT); znT = setTimeout(znSendNow, 450); };   /* (v309, later: the circles go to the game at once too, and closing sends what is not yet sent) */
-function znSendNow() { clearTimeout(znT); znT = 0; if (!znDirty || !king()) return; const sm = $('znSm').checked ? 1 : 0, z = { s: +$('znS').value, f: +$('znF').value, b: sm ? Math.min(25, +$('znS').value) : +$('znB').value, own: $('znOwn').checked ? 1 : 0, sm }; znDirty = false; rlSend({ zn: z }); }
+const znFromUi = () => { const sm = $('znSm').checked ? 1 : 0; return { s: +$('znS').value, f: +$('znF').value, b: sm ? Math.min(25, +$('znS').value) : +$('znB').value, own: $('znOwn').checked ? 1 : 0, sm, rf: $('znRope').checked ? 0 : 1 }; };   /* (v316: rf, the ground under things the old way: P.thingHeld) */
+function znSendNow() { clearTimeout(znT); znT = 0; if (!znDirty || !king()) return; const z = znFromUi(); znDirty = false; rlSend({ zn: z }); }
 for (const id of ['znS', 'znF', 'znB']) { $(id).oninput = () => { znLabels(); znSendSoon(); }; $(id).onchange = () => { znLabels(); znSendSoon(); }; }
-$('znSm').onchange = () => { sfx($('znSm').checked ? 'on' : 'off'); znLabels(); znSendSoon(); }; $('znOwn').onchange = () => { sfx($('znOwn').checked ? 'on' : 'off'); znSendSoon(); };
+$('znSm').onchange = () => { sfx($('znSm').checked ? 'on' : 'off'); znLabels(); znSendSoon(); }; $('znOwn').onchange = () => { sfx($('znOwn').checked ? 'on' : 'off'); znSendSoon(); }; $('znRope').onchange = () => { sfx($('znRope').checked ? 'on' : 'off'); znSendSoon(); };
 $('znDef').onclick = () => { sfx('ui'); znPut(ZN_USUAL); znDirty = true; znSendNow(); };
-$('znSave').onclick = () => { if (!king()) return; sfx('on'); const sm = $('znSm').checked ? 1 : 0, z = { s: +$('znS').value, f: +$('znF').value, b: sm ? Math.min(25, +$('znS').value) : +$('znB').value, own: $('znOwn').checked ? 1 : 0, sm }; znDirty = false; rlSend({ zn: z }); rlN = 0;
-  okPop('Saved', 'Start ' + z.s + ', finish ' + z.f + ', a base ' + z.b + ' blocks' + (z.own ? '' : '. Nobody builds in a base')); };
+$('znSave').onclick = () => { if (!king()) return; sfx('on'); const z = znFromUi(); znDirty = false; rlSend({ zn: z }); rlN = 0;
+  okPop('Saved', 'Start ' + z.s + ', finish ' + z.f + ', a base ' + z.b + ' blocks' + (z.own ? '' : '. Nobody builds in a base') + (z.rf ? '. Ground under things the old way' : '')); };
 /* (v308) Monsters: the owner's settings for every game (P.monCfg says what is allowed). Like the circles, nothing is sent until Save */
 const MON_USUAL = P.monCfg(null); let monDirty = false, monWhenV = 'dusk', monGmV = 'p', monSmV = 'p', monT = 0;
 /* (v309, later) every change in the Monsters window goes to the game at once (a moment after the last one), and closing the window sends anything not yet sent:
@@ -11298,6 +11413,10 @@ function makeSplit(host, onChange) {
 }
 function splitDur(sec) { return sec < 90 ? Math.round(sec) + ' s' : sec < 600 ? (Math.round(sec / 6) / 10) + ' min' : sec < 3600 ? Math.round(sec / 60) + ' min' : Math.floor(sec / 3600) + ' h ' + (Math.round(sec / 60) % 60 ? (Math.round(sec / 60) % 60) + ' min' : ''); }
 function splitTx(host, a, b, min) { host.textContent = ''; const part = (nm, f) => { const s = el('span'); s.appendChild(document.createTextNode(nm + ' ')); s.appendChild(el('b', '', splitDur(Math.max(0, f) * min * 60).trim())); host.appendChild(s); }; part('Morning', a); part('Day', b - a); part('Night', 1 - b); }
+/* (v316) where each map starts, in words, and the key of the nearest choice */
+const stKey = st => { st = P.stOf(st); let k = 'midday', d = 9; for (const q in P.DAY_STS) { const e = Math.abs(P.DAY_STS[q] - st); if (e < d) { d = e; k = q; } } return k; };
+const stWords = st => ({ sunrise: 'at sunrise', morning: 'in the morning', midday: 'at the start of midday', afternoon: 'in the afternoon', dusk: 'at dusk', night: 'at night' })[stKey(st)];
+const stNote = st => 'Each map starts ' + stWords(st) + (P.stOf(st) >= 0.84 ? ', and it is night for the rest of it.' : ', with daylight for most of it and night as it ends.');
 let pmDayMine = null, pmDayT = 0, pmLenMine = null, pmLenT = 0, pmSp = null;
 function pmMixSend(patch) { const mx = BallMaps.mixOf(Object.assign({}, pubSet.mix, patch)); pubSet.mix = mx; rlSend({ mix: mx }); }   /* (each change builds on the last one at once, also while that one is still on its way to the server: two sliders moved one after the other both count) */
 function pmSeedTyped() { const k = $('pmKind').value, n = Math.floor(+$('pmNum').value); if (k === 'w') return n >= 1 && n <= 1000000 ? worldSeed(n) : -1; if (k === 'c') return n >= 1 && n <= BallMaps.CLASSIC ? n - 1 : -1; const base = k === 'd' ? BallMaps.DIRT0 : BallMaps.BLANK0; return base + Math.floor(Math.random() * BallMaps.BLANKS); }
@@ -11319,9 +11438,10 @@ function pmRender() {
   { const L = pmLenMine !== null && Date.now() - pmLenT < 3000 ? pmLenMine : ps.len | 0; if (document.activeElement !== $('pmMapLenBtn')) $('pmMapLen').value = String([0, -1, 10, 15, 30, 60, 120, 240, 360, 480, 720, 1440].includes(L) ? L : 0); $('pmMapLenNote').textContent = (L === 0 ? 'A new map every three hours, on the hour, Kansas time.' : L === -1 ? 'A new map at midnight, Kansas time: one map a day.' : 'A new map ' + pmDur(L * 60000) + ' after the last one began.') + (c && now < c[1] ? ' The one that is on ends ' + pmTime(c[1]) + '.' : ''); }
   if (document.activeElement !== $('pmDayBtn')) { if (day.n > 1) $('pmCyc').value = String([2, 3, 4, 6, 8, 12, 24].reduce((a, q) => Math.abs(q - day.n) < Math.abs(a - day.n) ? q : a, 2)); $('pmDay').value = dk; $('pmHour').value = String(Math.floor(day.h) % 24); if (document.activeElement !== $('pmLen')) $('pmLen').value = String(day.len); }
   { const cyc = day.m === 'cyc', mapMin = (ps.len | 0) === 0 ? 180 : (ps.len | 0) === -1 ? 1440 : ps.len | 0, min = dk === 'cyc' ? day.len : mapMin / Math.max(1, day.n || 1), sp = day.sp || P.SPLIT_REAL; $('pmSplitRow').classList.toggle('hide', !cyc); if (cyc) { if (!pmSp) pmSp = makeSplit($('pmSplit'), (a, b, done) => { $('pmReal').checked = false; splitTx($('pmSplitTx'), a, b, pmSp.min || 60); if (done) pmDaySend(); }); pmSp.min = min; if (!$('pmSplit').querySelector('.dsh:active')) pmSp.set(sp[0], sp[1]); $('pmReal').checked = !day.sp; splitTx($('pmSplitTx'), sp[0], sp[1], min); } }   /* (v284: the day's own shape) */
-  $('pmDayDep').classList.toggle('off', day.m === 'map' || day.m === 'clk'); $('pmLenRow').classList.toggle('hide', dk !== 'cyc'); $('pmCycRow').classList.toggle('hide', dk !== 'many'); $('pmHourL').textContent = day.m === 'cyc' ? 'When a map starts it is' : 'What time'; $('pmHourRow').classList.toggle('hide', day.m === 'cyc' && !!day.sp);   /* (a day with its own shape starts at sunrise) */
-  $('pmDayNote').textContent = day.m === 'cyc' && day.sp ? (dk === 'real' ? 'One day and night over each map' : dk === 'many' ? day.n + ' days and nights in each map' : 'A whole day and night every ' + pmDur(day.len * 60000)) + ', in the shape set above. Each one starts at sunrise.' : day.m === 'map' ? 'As the game came: a golden morning when a map starts, daylight for most of it, night as it ends.' : day.m === 'fix' ? 'Always ' + pmHourTx(day.h) + ' in the public game.' : dk === 'real' ? 'One whole day and night over each map, however long the map is: as a real day goes, squeezed into it. It is ' + pmHourTx(day.h) + ' when a map starts.' : dk === 'many' ? day.n + ' whole days and nights in each map, however long the map is, starting at ' + pmHourTx(day.h) + '.' : day.m === 'cyc' ? 'A whole day and night every ' + pmDur(day.len * 60000) + ', starting at ' + pmHourTx(day.h) + ' with each map.' : 'The time of day in Kansas, on every device wherever it is: there it is ' + pmHourTx(Math.floor(P.dayHour(day, nowMs(), 0, BallMaps.centralOff(nowMs())) * 4) / 4) + ' now. With one real day a map, each map is a whole real day there.';
-  $('devSub_maps').textContent = (ps.q.length ? ps.q.length + ' in line · ' : '') + (BallMaps.mixPlain(mix) ? 'Maps as the game came' : mix.eq ? 'Every map the same chance' : 'Your own mix of maps') + ' · ' + (day.m === 'map' ? 'morning to night' : day.m === 'fix' ? 'always ' + pmHourTx(day.h) : day.m === 'cyc' ? 'a day every ' + pmDur(day.len * 60000) : 'the real time of day');
+  $('pmDayDep').classList.toggle('off', day.m === 'map' || day.m === 'clk'); $('pmLenRow').classList.toggle('hide', dk !== 'cyc'); $('pmCycRow').classList.toggle('hide', dk !== 'many'); $('pmHourL').textContent = day.m === 'cyc' ? 'When a map starts it is' : 'What time'; $('pmHourRow').classList.toggle('hide', day.m === 'cyc' && !!day.sp);   /* (a day with its own shape starts where pmStart says) */
+  { const st = P.stOf(day.st); $('pmStartRow').classList.toggle('hide', !(day.m === 'map' || (day.m === 'cyc' && day.sp))); if (document.activeElement !== $('pmStartBtn')) $('pmStart').value = stKey(st); }   /* (v316) where each map starts: the start of midday unless the owner chose otherwise */
+  $('pmDayNote').textContent = day.m === 'cyc' && day.sp ? (dk === 'real' ? 'One day and night over each map' : dk === 'many' ? day.n + ' days and nights in each map' : 'A whole day and night every ' + pmDur(day.len * 60000)) + ', in the shape set above. ' + (P.stOf(day.st) > 0 ? 'Each map starts ' + stWords(day.st) + '.' : 'Each one starts at sunrise.') : day.m === 'map' ? (P.stOf(day.st) > 0 ? stNote(day.st) : 'As the game came: a golden morning when a map starts, daylight for most of it, night as it ends.') : day.m === 'fix' ? 'Always ' + pmHourTx(day.h) + ' in the public game.' : dk === 'real' ? 'One whole day and night over each map, however long the map is: as a real day goes, squeezed into it. It is ' + pmHourTx(day.h) + ' when a map starts.' : dk === 'many' ? day.n + ' whole days and nights in each map, however long the map is, starting at ' + pmHourTx(day.h) + '.' : day.m === 'cyc' ? 'A whole day and night every ' + pmDur(day.len * 60000) + ', starting at ' + pmHourTx(day.h) + ' with each map.' : 'The time of day in Kansas, on every device wherever it is: there it is ' + pmHourTx(Math.floor(P.dayHour(day, nowMs(), 0, BallMaps.centralOff(nowMs())) * 4) / 4) + ' now. With one real day a map, each map is a whole real day there.';
+  $('devSub_maps').textContent = (ps.q.length ? ps.q.length + ' in line · ' : '') + (BallMaps.mixPlain(mix) ? 'Maps as the game came' : mix.eq ? 'Every map the same chance' : 'Your own mix of maps') + ' · ' + (day.m === 'map' ? (P.stOf(day.st) >= 0.84 ? 'night all through' : stKey(day.st) + ' to night') : day.m === 'fix' ? 'always ' + pmHourTx(day.h) : day.m === 'cyc' ? 'a day every ' + pmDur(day.len * 60000) : 'the real time of day');
 }
 $('pmExtGo').onclick = () => { if (!king()) return; sfx('on'); rlSend({ extend: +$('pmExt').value || 30 }); };
 $('pmExtOff').onclick = () => { if (!king()) return; sfx('ui'); rlSend({ extend: 0 }); };
@@ -11331,7 +11451,7 @@ $('pmClr').onclick = () => { if (!king()) return; sfx('ui'); rlSend({ qclr: 1 })
 $('pmEq').onchange = () => { const on = $('pmEq').checked; if (!king()) return; sfx(on ? 'on' : 'off'); pmMixSend({ eq: on ? 1 : 0 }); };
 $('pmMixBack').onclick = () => { if (!king()) return; sfx('ui'); for (const k in pmSl) dnHold['pmW_' + k] = 0; pmMixSend(Object.assign({}, BallMaps.MIX_DEF, { off: {} })); };
 var pmDaySend = () => {};
-{ const send = () => { if (!king()) return; sfx('ui'); { const k = $('pmDay').value, cy = k === 'real' || k === 'many' || k === 'cyc'; pmDayMine = { m: cy ? 'cyc' : k, h: +$('pmHour').value || 0, len: clamp(Math.round(+$('pmLen').value) || 60, 1, 1440), n: k === 'real' ? 1 : k === 'many' ? (+$('pmCyc').value || 2) : 0, sp: cy && pmSp && !$('pmReal').checked ? pmSp.get() : null }; } pmDayT = Date.now(); try { pubSet.day = P.dayOf(pmDayMine); } catch (e) {} rlSend({ day: pmDayMine }); try { pmRender(); } catch (e) {} }; for (const id of ['pmDay', 'pmHour', 'pmLen', 'pmCyc', 'pmReal']) $(id).addEventListener('change', send); pmDaySend = send;
+{ const send = () => { if (!king()) return; sfx('ui'); { const k = $('pmDay').value, cy = k === 'real' || k === 'many' || k === 'cyc'; pmDayMine = { m: cy ? 'cyc' : k, h: +$('pmHour').value || 0, len: clamp(Math.round(+$('pmLen').value) || 60, 1, 1440), n: k === 'real' ? 1 : k === 'many' ? (+$('pmCyc').value || 2) : 0, sp: cy && pmSp && !$('pmReal').checked ? pmSp.get() : null, st: P.DAY_STS[$('pmStart').value] !== undefined ? P.DAY_STS[$('pmStart').value] : P.DAY_ST }; } pmDayT = Date.now(); try { pubSet.day = P.dayOf(pmDayMine); } catch (e) {} rlSend({ day: pmDayMine }); try { pmRender(); } catch (e) {} }; for (const id of ['pmDay', 'pmHour', 'pmLen', 'pmCyc', 'pmReal', 'pmStart']) $(id).addEventListener('change', send); pmDaySend = send;
   $('pmMapLen').addEventListener('change', () => { if (!king()) return; sfx('ui'); pmLenMine = +$('pmMapLen').value || 0; pmLenT = Date.now(); rlSend({ len: pmLenMine }); try { pmRender(); } catch (e) {} }); }   /* (v283: how long a map lasts) */
 setInterval(() => { try { if (devWinSec === 'maps') pmRender(); else if (devWinSec === 'lock') mtRender(); } catch (e) {} }, 5000);
 /* (v282) Opening and closing: closed for maintenance, now or at a set time, for a length of time (the server opens it again by itself) */
@@ -12962,7 +13082,8 @@ $('homeLvl').onclick = () => { sfx('ui'); if ($('homeMp').checked) openWorldInfo
 /* Public, on the main menu: tap the map and see everything about the public world right now */
 let wiTimer = 0;
 function wiFill() {
-  const p = pubIdx(), now = nowMs(); $('wiMap').textContent = BallMaps.nameOf(p.i); $('wiNext').textContent = 'Up next: ' + BallMaps.nameOf(seedOfSlot(pubSlotAfter(pubSlotNow())));
+  const p = pubIdx(), now = nowMs(); $('wiMap').textContent = BallMaps.nameOf(p.i);
+  { const n = todName(pubPhaseNow()), e = $('wiTodI'); $('wiTod').textContent = n; if (e.dataset.n !== n) { e.dataset.n = n; e.innerHTML = ico(todIcon(n)); } }   /* (v316) the time of day there right now */ $('wiNext').textContent = 'Up next: ' + BallMaps.nameOf(seedOfSlot(pubSlotAfter(pubSlotNow())));
   $('wiChange').textContent = clockStr(p.next) + ' (in ' + fmtClock(p.next - now) + ')';
   const nv = netView(); $('wiDot').className = 's-' + nv.st; $('wiNet').textContent = netDetail();
   const bi = beaconInfo(now); $('wiBeacon').textContent = bi.on ? 'On right now' : 'In ' + fmtClock(bi.next);
@@ -14048,6 +14169,7 @@ function acMsg(m) {
   return false;
 }
 setTimeout(() => { let n = 0; try { n = +sessionStorage.getItem('bp_acgot') || 0; sessionStorage.removeItem('bp_acgot'); } catch (e) {} if (n) okPop('Up to date', 'Everything from your other device is here'); }, 1500);
+if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) window.__d.v316 = { spot: (side, down) => terrainSpot('dig', side, { down: !!down }), send: q => partyBuild({ t: 'pobj', g: q }), delRope: uid => delThing(['r', uid >>> 0]), hint: () => $('placeHint').textContent, held: ROPE_HELD, tod: () => [pubPhaseNow(), dayPhase(), todName(pubPhaseNow()), todName(dayPhase())], why: HELD_WHY, tip: { open: a => tipOpen(!!a), list: () => TIP_LIST.map(t => [t[0], t[1], t[2] ? (t[2].b || t[2].t + ':' + (t[2].id || t[2].q)) : '', tipFits(t)]), at: () => tipAt, st: () => ({ n: settings.tipN, day: settings.tipDay, show: settings.tipShow, today: tipToday() }) }, at: (x, y, to) => [P.tile(S.world, x, y), P.thingHeld(S.world, x, y, to | 0)], del: q => delThing(q), sky: () => { const t = Date.now(); return { ph: dayPhase(), pub: pubPhaseNow(), f: 1 - (S.nextAt - nowMs()) / SLOT_MS, fc: (t - BallMaps.slotStart(BallMaps.slotOf(t))) / SLOT_MS, dy: dyMine(), st: pubDaySt(), priv: privWorld() }; } }; }, 0);   /* (tests only, v316: the Delete tool's spot, a build sent as it is, deleting a rope bridge) */
 if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { window.__d.v306x = { levels: () => openLevels(), closeLv: () => closeLevels(), dig: (tx, ty) => { const q = ['tl', tx, ty, 0]; addMisc(S.world, q, true); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; return true; }, put: (tx, ty, v) => { const q = ['tl', tx, ty, v === 3 ? 3 : 1]; addMisc(S.world, q, true); S.boughtMisc.push(ownMe(q)); partyBuild({ t: 'pobj', g: q }); wDirty = true; return P.tile(S.world, tx, ty); }, fill: (tx, ty) => { const q = ['tl', tx, ty, -1]; addMisc(S.world, q, true); partyBuild({ t: 'pobj', g: q }); wDirty = true; return true; }, wp: () => S.wp ? S.wp.slice() : null, wpMid: (cx, cy) => { mb.cx = cx; mb.cy = cy; S.wp = null; mbWpMid(); return S.wp ? S.wp.slice() : null; }, ft: (dx, dy) => ft(dx, dy), links: () => JSON.parse(JSON.stringify(lks)), prof: l => openProfile(l), pub: () => sha256hex('ballpit:' + devId).slice(0, 16), hist: () => { try { if ($('lvlModal').classList.contains('hide')) openLevels(); } catch (e) {} histOpen(); }, lvSel: () => lvSel,
   invite: nm => { const l = lks.find(f => f.name === nm); if (!l || !party) return false; ws.send(JSON.stringify({ t: 'inv', to: l.pub, keep: true })); return true; }, fgFlip: d => fgFlip(d) }; } catch (e) {} }, 0);
 if (/[?&]test=1/.test(location.search)) setTimeout(() => { if (window.__d) try { window.__d.v306ac = { st: () => JSON.parse(JSON.stringify(acSt)), parts: () => acParts(), ready: () => acReady, push: () => acPush(true), seat: () => seatId, n: () => acN, fly: () => acFly.size,
@@ -14781,23 +14903,41 @@ function skyAt(p) {
 }
 const TOD_PH = { morning: 0.1, midday: 0.55, night: 0.985 };
 /* (v284) this device's own choice for a private game's day, as a rule: [0 the clock's, 1 morning, 2 midday, 3 night, 4 its own day and night, minutes, morning's end, day's end (parts of 1000)] */
-const dyMine = () => { const sp = pubDaySp(); return [Math.max(0, ['live', 'morning', 'midday', 'night', 'cycle'].indexOf(settings.tod)), settings.dayLen | 0 || 20, Math.round(sp[0] * 1000), Math.round(sp[1] * 1000)]; };
+/* (v316) and where its day is when each day starts (parts of 1000, the sky's own measure): where the owner has the public world's maps start (the owner: "the private games start the same time the dev sets the public one to"; its maker picks only how long its days last) */
+const pubDaySt = () => { try { return P.stOf(pubSet.day && pubSet.day.st); } catch (e) { return P.DAY_ST; } };
+const dayStMine = () => pubDaySt();
+const dyMine = () => { const sp = pubDaySp(); return [Math.max(0, ['live', 'morning', 'midday', 'night', 'cycle'].indexOf(settings.tod)), settings.dayLen | 0 || 20, Math.round(sp[0] * 1000), Math.round(sp[1] * 1000), Math.round(dayStMine() * 1000)]; };
+const dySt = dy => dy && dy.length > 4 && Number.isFinite(+dy[4]) ? P.stOf(dy[4] / 1000) : P.DAY_ST;
 function dayPhase() {
   if (S.dphForce !== undefined) return S.dphForce;   /* (tests only: __d.v302.dph) */
   if (privWorld()) {   /* your private world can stay at one time of day, or have a day and night of its own (v284); a guest sees the sky its maker set (party.dy) */
     const dy = party && party.role === 'guest' && Array.isArray(party.dy) ? party.dy : dyMine(), k = dy[0];
     if (k >= 1 && k <= 3) return [0, TOD_PH.morning, TOD_PH.midday, TOD_PH.night][k];
-    if (k === 4) { const L = Math.max(1, dy[1]) * 60000; return P.splitPhase((((nowMs() % L) + L) % L) / L, [dy[2] / 1000, dy[3] / 1000]); }
+    if (k === 4) { const L = Math.max(1, dy[1]) * 60000, sp = [dy[2] / 1000, dy[3] / 1000]; return P.splitPhase((((nowMs() % L) + L) % L) / L + P.splitAt(dySt(dy), sp), sp); }   /* (v316: each day starts where its maker chose) */
   }
   if (!privWorld() && settings.mp) {   /* (v282) the public game's day is its owner's to set: always one hour of the day, a whole day and night every so many minutes, or the real time of day in Kansas (Central time) on every device, wherever it is. As the game came: morning when a map starts, night as it ends */
     const d = pubSet.day, c = pubCkRaw(), on = c && c[5] && S.slot === c[0], start = on ? c[5] : (S.nextAt || nowMs()) - SLOT_MS;
     if (d && d.m !== 'map') return P.dayPhaseOf(d, nowMs(), start, BallMaps.centralOff(nowMs()), on && c[1] > c[5] ? c[1] : start + SLOT_MS);   /* (v284: with its own shape too) */   /* (v283: and when the map ends, for so many days and nights in a map) */
-    if (on && c[1] > c[5]) return clamp((nowMs() - c[5]) / (c[1] - c[5]), 0, 1);   /* (a map given more time: its day stretches over all of it) */
+    if (on && c[1] > c[5]) return P.mapPhase(pubDaySt(), (nowMs() - c[5]) / (c[1] - c[5]));   /* (a map given more time: its day stretches over all of it) */
   }
+  const st = privWorld() ? dySt(party && party.role === 'guest' && Array.isArray(party.dy) ? party.dy : dyMine()) : pubDaySt();   /* (v316) from where each map's day starts: the start of midday unless somebody chose otherwise (0: sunrise, as the game came) */
   const len = inSolo() ? settings.soloLen * 60000 : party ? 0 : SLOT_MS;
-  if (len > 0) return clamp(1 - (S.nextAt - nowMs()) / len, 0, 1);
-  const t = Date.now(); return clamp((t - BallMaps.slotStart(BallMaps.slotOf(t))) / SLOT_MS, 0, 1);
+  if (len > 0) return P.mapPhase(st, 1 - (S.nextAt - nowMs()) / len);
+  const t = Date.now(); return P.mapPhase(st, (t - BallMaps.slotStart(BallMaps.slotOf(t))) / SLOT_MS);
 }
+/* (v316) the time of day in words, as the sky shows it, with the words the day and night messages use: Morning, Midday, Afternoon, Dusk (from "Dusk is coming"), Night (from "Night is falling").
+   For the public world's details on the main menu, the clock in a game (Display: "Time of day by the clock") and the map info */
+const TOD_NAMES = [[0.28, 'Morning'], [0.62, 'Midday'], [0.84, 'Afternoon'], [0.92, 'Dusk']];
+const todName = ph => { if (!Number.isFinite(ph)) return ''; for (const [t, n] of TOD_NAMES) if (ph < t) return n; return 'Night'; };
+const todIcon = n => n === 'Night' || n === 'Dusk' ? 'moon' : 'sun';
+function pubPhaseNow() {   /* (v316) the public world's sky right now, from anywhere (the main menu too), as dayPhase() has it in the public game */
+  if (S.dphForce !== undefined) return S.dphForce;
+  const s = pubSlotNow(), nx = pubNextAt(s), d = pubSet.day, c = pubCkRaw(), on = c && c[5] && s === c[0], start = on ? c[5] : nx - SLOT_MS;
+  if (d && d.m !== 'map') return P.dayPhaseOf(d, nowMs(), start, BallMaps.centralOff(nowMs()), on && c[1] > c[5] ? c[1] : start + SLOT_MS);
+  if (on && c[1] > c[5]) return P.mapPhase(pubDaySt(), (nowMs() - c[5]) / (c[1] - c[5]));
+  return P.mapPhase(pubDaySt(), 1 - (nx - nowMs()) / SLOT_MS);
+}
+const todPut = (e, n) => { if (!e || e.dataset.n === n) return; e.dataset.n = n; e.innerHTML = n ? ic(todIcon(n)) + '<span>' + n + '</span>' : ''; };
 /* ----- the sky: sun, moon, stars, clouds, birds and fireflies. All of it is drawn on your own device and is never shared. ----- */
 function cloudsFor(m) {   // the clouds of this map: more of them the higher up you go
   if (m.cloudsMade) return m.cloudsMade;
@@ -17431,7 +17571,7 @@ function todMsgTick() {
   const p0 = TODM.ph; TODM.ph = ph; if (now - TODM.t0 < 3000) { TODM.mon = out; return; }
   if (!TODM.said0) { TODM.said0 = true; TODM.mon = out; if (out) { say('It is night, and monsters are out. Stay in the light: a lamp, a fire or a glowing circle', true); return; } }
   const crossed = a => p0 < a && ph >= a;
-  if (p0 > 0.8 && ph < 0.3) { say('Morning is here: the sun is coming up'); TODM.warned = false; }
+  if (p0 > 0.8 && ph < 0.3) { say(ph < 0.27 ? 'Morning is here: the sun is coming up' : 'A new day is here'); TODM.warned = false; }   /* (v316: a day that starts at the start of midday has no sunrise) */
   else if (crossed(0.84)) say('Dusk is coming'); else if (crossed(0.92)) say('Night is falling'); else if (crossed(0.985)) say('It is the dead of night');
   if (mt > 0 && !out && !TODM.warned && ph >= mt - 0.03 && ph < mt) { TODM.warned = true; say('Monsters come out soon. Get near a light: a lamp, a fire or a glowing circle', true); }
   if (out !== TODM.mon) { TODM.mon = out; say(out ? 'Monsters are out. Hide in the light' : 'The monsters have gone', out); }
@@ -17995,6 +18135,9 @@ function hudTick() {
   const tmUnk = !endless && !(rem < 12 * 3600000);   /* (v272: the server has not said yet when this public map ends: until it has, the clock shows --:-- and never a private game's left-over time, which read as tens of thousands of hours) */
   setTxt($('nexttimer'), endless ? '∞' : tmUnk ? '--:--' : fmtClock(rem));
   setTxt($('tlab'), endless ? 'no limit' : 'next map');
+  { const n = settings.todHud !== false && S.world && !inHome ? todName(dayPhase()) : '', e = $('todH'), r = $('todRow'); if (e) { todPut(e, n); if (r.classList.contains('hide') !== !n) r.classList.toggle('hide', !n); } }   /* (v316) the time of day, on its own line under the time left */
+  { const f = $('info'), k = ['net', 'onl', 'time', 'coins'].filter(q => settings['hud' + q[0].toUpperCase() + q.slice(1)] === false), all = k.length === 4 && settings.todHud === false, c = k.map(q => 'no-' + q).concat(all ? ['no-all'] : []).join(' ');   /* (v316) the game panel: each piece on its own line, in its own place, as the player picks in Settings, Display, Game panel */
+    if (f._hk !== c) { f._hk = c; for (const q of ['net', 'onl', 'time', 'coins', 'all']) f.classList.toggle('no-' + q, c.split(' ').includes('no-' + q)); } }
   { const cn = endless ? '' : rem <= 30000 && rem > 0 ? 'final' : rem <= 60000 ? 'low' : ''; if (tm.className !== cn) tm.className = cn;
     const fc = $('finalCd'), on = cn === 'final' && !tmUnk && !inHome;   /* (v289: the last 30 seconds, counted in the column of messages) */
     if (fc.classList.contains('hide') === on) fc.classList.toggle('hide', !on);
@@ -18020,7 +18163,7 @@ function hudTick() {
     const hz = Math.abs(dx) > 4 * TS ? (dx > 0 ? 'right' : 'left') : '', vt = Math.abs(dy) > 4 * TS ? (dy > 0 ? 'down' : 'up') : '';
     setTxt($('beaconText'), 'Beacon! The finish is ' + d + 'b away' + (hz || vt ? ': ' + [vt, hz].filter(Boolean).join(' and ') : '') + ' · ' + Math.ceil((BEACON_LEN - ph) / 1000) + 's');
   }
-  setTxt($('onl'), worldText());
+  setTxt($('onl'), worldText() || (inSolo() ? '' : '\u00a0'));   /* (v316: in a game with others the line keeps its place while the connection is away, so nothing under it moves up and down) */
   if (wallet.c !== lastCoinShown) { lastCoinShown = wallet.c; $('coinN').textContent = fmtW(wallet.c); }
   if (wallet.g !== lastGemShown) { lastGemShown = wallet.g; $('gemN').textContent = fmtW(wallet.g); }
   { const pl = $('coinpill'), k = $('coinN').textContent + '|' + $('gemN').textContent + '|' + innerWidth + '|' + (pl.offsetParent ? 1 : 0); if (pl._fk !== k) { pl._fk = k; pl.style.fontSize = ''; pl._fit = false; }
@@ -18036,6 +18179,7 @@ function fillTimerPop(rem) {
   const sl = inSolo(), endless = S.slot >= SOLO_BASE || (sl && settings.soloLen === 0) || !!party;
   $('tpName').textContent = S.map.name + ' · ' + seedLabel(S.seed | 0);   /* (v266: and its number, Map #… or Classic #…) */
   $('tpChange').textContent = endless ? 'This level stays until you pick another' : !(rem < 12 * 3600000) ? 'New map in --:--' : 'New map at ' + clockStr(S.nextAt) + ' (in ' + fmtClock(rem) + ')';
+  { const n = todName(dayPhase()), e = $('tpTodI'); $('tpTod').textContent = n ? 'Time of day: ' + n : ''; $('tpTodL').classList.toggle('hide', !n); if (e && e.dataset.n !== n) { e.dataset.n = n; e.innerHTML = n ? ic(todIcon(n)) : ''; } }   /* (v316) */
   $('tpCoins').textContent = isBeaten(S.idx) ? 'You have beaten this map' : 'Not beaten yet';
   $('tpNet').textContent = netDetail(); $('tpDot').className = 's-' + netView().st;
   $('tpWorld').textContent = party ? worldText() : sl ? 'Private world' + (bots.length ? ' · ' + bots.length + ' bots with you' : '') : online ? WName(room.id) + ': ' + room.n + ' player' + (room.n === 1 ? '' : 's') + (bots.length ? ' (+' + bots.length + ' bots on your screen only)' : '') : (bots.length ? 'Offline · ' + bots.length + ' bots with you' : 'Offline');
@@ -18235,6 +18379,7 @@ try { ageUI(); } catch (e) {}
 const WHATS_NEW = [
   /* (v277: the owner asked for these to be short. A version gets a title and at most four lines, each one short sentence about something a player will
      notice. Not every change is listed. One short ['dev', …] line at most.) */
+  [316, 'Solid ground, the time of day and a daily tip', [['lock', 'Ground under a rope bridge, teeter-totter, floor booster, ground spring or elevator stays until it is deleted'], ['sun', 'See the time of day in the public world details and in a game. Maps now start at the start of midday'], ['eye', 'Settings, Display, Game panel: pick what the panel in the top left shows. Each piece keeps its own line'], ['spark', 'A tip each day on the main menu about something that is easy to miss. You can turn the tips off'], ['dev', 'Public maps and the day: when each map starts. Ground under things: a switch for the old way']]],
   [315, 'Sound in groups, and a mute button', [['sound', 'Sound is in groups: effects, sounds of the place, music and extra options. So are notifications'], ['mute', 'A mute button on the main menu: turn it on in Settings, Sound, Extra options. It can stay muted'], ['skip', 'Song buttons in the game and on a controller can be turned off, and then they do nothing'], ['ball', 'On a slow connection, a crate you jump over is no longer dragged along behind you']]],
   [314, 'Settings in groups', [['more', 'Settings are in groups: tap one to open it. Settings, Display, System can turn this off'], ['bell', 'Pop-ups stay on screen wherever you put them, are no wider than they need to be, and say less as you build'], ['lock', 'Privacy in Settings, More: nobody reads your messages. Automatic backup keeps one file in a folder you pick'], ['skull', 'Monsters no longer wait by the start, a finish or a base. After one gets you, they are gone for a while'], ['dev', 'Dev tools in groups too. Game version: Check again, Update the server. Monsters: two new settings']]],
   [313, 'Water as it was', [['eye', 'Deep water looks as it used to: no darker the deeper you go, and no shadows on the ground under it'], ['plus', 'The words while you build are much smaller, and go sooner. Settings, Pop-ups, Building messages turns them off']]],
@@ -18403,6 +18548,17 @@ $('homeWn').onclick = () => { sfx('ui'); wnOpen(false); };   /* (v270: What's ne
       const free = inHome && !booting && ['ageGate', 'intro', 'settings', 'confirm', 'profModal', 'achModal', 'lvlModal', 'addModal', 'nameModal', 'shIn', 'codeBox'].every(id => { const e = $(id); return !e || e.classList.contains('hide'); });
       if (free) { clearInterval(iv); if (wnHasNew()) wnOpen(true); else { settings.wnSeen = GAME_V; save(); } }   // (nothing new to show this player: just remember the version)
     }, 700);
+  }
+}
+{ if (typeof settings.tipDay !== 'string') { settings.tipDay = ageOk() ? '' : tipToday(); save(); }   /* (v316) a tip each day (tipOpen in src/p6b.js). Somebody new: from tomorrow. They have the guide today */
+  const wnDue = settings.wnSeen < GAME_V && settings.wnShow !== false && !(params && params.get('test') && !params.get('wn')) && wnHasNew();
+  if (!wnDue && !(params && params.get('test') && !params.get('tip'))) {
+    let calm = 0; setInterval(() => {   // (the main menu up, and nothing else open on it, for three seconds in a row)
+      if (settings.tipShow === false || settings.tipDay === tipToday() || !inHome) { calm = 0; return; }
+      const bt = $('boot'), booting = !!bt && !bt.classList.contains('gone') && bt.style.display !== 'none';
+      const free = !booting && !topWin() && ['ageGate', 'intro', 'settings', 'confirm', 'profModal', 'achModal', 'lvlModal', 'addModal', 'nameModal', 'shIn', 'codeBox', 'wnModal', 'tipModal'].every(id => { const e = $(id); return !e || e.classList.contains('hide'); });
+      calm = free ? calm + 1 : 0; if (calm >= 3) { calm = 0; tipOpen(true); }
+    }, 1000);
   }
 }
 newBotTarget();

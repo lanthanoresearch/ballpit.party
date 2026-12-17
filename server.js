@@ -71,7 +71,7 @@ for (const [url, name, type] of [
   ['/sw.js', 'sw.js', 'application/javascript; charset=utf-8']
 ]) FILES[url] = { data: fs.readFileSync(path.join(__dirname, name)), type };
 // A fingerprint of the game files. The page asks for it on every visit and refreshes itself if it is holding an old copy.
-const GAME_V = 315;   // (the version of the game this server runs: the game's version panel shows it)
+const GAME_V = 316;   // (the version of the game this server runs: the game's version panel shows it)
 const BUILD_CHECK = process.env.BUILD_CHECK !== '0';   // (tests that talk to the server directly switch it off)
 const BUILD = crypto.createHash('sha1').update(FILES['/index.html'].data).update(FILES['/maps.js'].data).update(FILES['/physics.js'].data).update(FILES['/sw.js'].data).digest('hex').slice(0, 12);
 const HOME_URL = (process.env.HOME_URL || '').replace(/\/+$/, '');   // optional: send visitors of any other address here, e.g. https://ballpit.party
@@ -247,7 +247,7 @@ const shareOf = pub => { const k = known.get(pub); return Object.assign({}, SHAR
    kid: { s: the salt their device hashes the password with, ss: ours, h: scrypt of what the device sends }: the password itself is never here, nor on the device */
 /* (v284) a private game's time of day, as its maker set it, for the guests' skies: [0 the clock's, 1 morning, 2 midday, 3 night, 4 a day and night of its own, minutes a day lasts, where the morning ends, where the day ends (parts of 1000)] */
 const moOf = v => v === 0 || v === 1 ? v : null;   /* (v308: a private game's Monsters switch: 1 on, 0 off, null as the public game has them) */
-const dyOf = v => Array.isArray(v) && v.length >= 4 && v.every(x => Number.isFinite(+x)) ? [Math.max(0, Math.min(4, v[0] | 0)), Math.max(1, Math.min(1440, v[1] | 0)), Math.max(20, Math.min(940, v[2] | 0)), Math.max(40, Math.min(980, v[3] | 0))] : null;
+const dyOf = v => Array.isArray(v) && v.length >= 4 && v.length <= 8 && v.every(x => Number.isFinite(+x)) ? [Math.max(0, Math.min(4, v[0] | 0)), Math.max(1, Math.min(1440, v[1] | 0)), Math.max(20, Math.min(940, v[2] | 0)), Math.max(40, Math.min(980, v[3] | 0)), v.length > 4 ? Math.max(0, Math.min(1000, v[4] | 0)) : Math.round(P.DAY_ST * 1000)] : null;   /* (v316: [4] where each day starts, parts of 1000) */
 const cleanBd = v => Array.isArray(v) && v.length >= 3 && v[0] >= 1900 && v[0] <= 2200 && v[1] >= 0 && v[1] <= 12 && v[2] >= 0 && v[2] <= 31 ? [v[0] | 0, v[1] | 0, v[2] | 0, Math.max(0, +v[3] || 0), v[4] ? 1 : 0] : undefined;
 const cleanKid = v => v && typeof v === 'object' && /^[0-9a-f]{16,64}$/.test(v.s || '') && /^[0-9a-f]{16,64}$/.test(v.ss || '') && /^[0-9a-f]{64}$/.test(v.h || '') ? { s: v.s, ss: v.ss, h: v.h } : undefined;
 const known = new Map();      // pub -> { name, color, last, nameAt }: everyone who has ever been here, so they can be searched for later
@@ -943,6 +943,22 @@ const server = http.createServer(ubWeb((req, res) => {
     const out = []; for (const r of rooms.values()) { const B = bstate(r); if (!B) continue; const bk = owBook(B) || {}; out.push({ id: r.id, priv: r.priv ? 1 : 0, recs: B.misc.filter(x => x[0] === 'dc'), w: r.world && r.world.dcs ? [...r.world.dcs.values()] : [], book: Object.keys(bk).filter(k => k.indexOf('m:dc,') === 0).length, bases: B.misc.filter(x => x[0] === 'base') }); }
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
   }
+  if (TEST_HOOKS && url === '/__t/rope') {   /* (tests only, v316: every world's rope bridges as the server has them: id, its two ends, gone, the tile at each end; and the rule) */
+    const out = []; for (const r of rooms.values()) { const w = r.world, B = bstate(r); if (!w) continue; out.push({ id: r.id, priv: r.priv ? 1 : 0, rule: w.zn && w.zn.rf ? 0 : 1, dels: B ? B.dels.filter(q => q[0] === 'r').length : 0, ropes: (w.ropes || []).filter(q => q.q).map(q => [q.uid >>> 0, q.q[0], q.q[1], q.q[2], q.q[3], q.gone ? 1 : 0, P.tile(w, q.q[0], q.q[1]), P.tile(w, q.q[2], q.q[3])]) }); }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
+  }
+  if (TEST_HOOKS && url === '/__t/held') {   /* (tests only, v316: in the public world, a few blocks of dirt or ice that something needs (P.thingHeld) for each kind, the sky now (roomPhase) and where maps start; ?x=&y= that one block) */
+    const room = [...rooms.values()].find(r => !r.priv && r.world), out = { ph: room ? roomPhase(room, Date.now()) : -1, st: ((mods.pub || cleanPub()).day || {}).st };
+    if (room) { const w = room.world, G = (x, y) => { const t = P.tile(w, x, y); return t === 1 || t === 3; }, add = (k, x, y) => { if (G(x, y) && P.thingHeld(w, x, y, 0) === k && (out[k] = out[k] || []).length < 6 && !out[k].some(q => q[0] === x && q[1] === y)) out[k].push([x, y]); };
+      out.rule = w.zn && w.zn.rf ? 0 : 1; const qs = new URLSearchParams(req.url.split('?')[1] || ''); if (qs.has('x')) { const x = +qs.get('x'), y = +qs.get('y'); out.at = [P.tile(w, x, y), P.thingHeld(w, x, y, 0)]; }
+      for (const o of w.see) if (!o.gone) for (let y = Math.ceil((o.cy - 10) / P.TS); y * P.TS <= o.cy + 70; y++) { add('see', Math.floor((o.cx - 1) / P.TS), y); add('see', Math.floor(o.cx / P.TS), y); }
+      for (const o of w.pads) if (!o.gone) for (let i = 0; i < (o.w || 2); i++) add('pad', o.x + i, o.y);
+      for (let i = 0; i < w.grid.length && !(out.spr && out.spr.length >= 6); i++) if (w.grid[i] === 6) add('spr', i % w.W, Math.floor(i / w.W) + 1);
+      for (const e of w.elv || []) if (!e.gone) for (let x = e.q[0] - 1; x <= e.q[0] + P.ELV_W; x++) add('elv', x, e.q[2]);
+      out.flat = []; for (let y = 8; y < w.H - 2 && out.flat.length < 3; y++) for (let x = 8; x < w.W - 8 && out.flat.length < 3; x += 3) { let fine = G(x, y) && G(x + 1, y) && G(x, y + 1) && G(x + 1, y + 1) && !P.thingHeld(w, x, y, 0) && !P.thingHeld(w, x + 1, y, 0); for (let yy = y - 4; yy < y && fine; yy++) for (let xx = x - 2; xx <= x + 3; xx++) if (P.tile(w, xx, yy) !== 0 || P.gadgetTile(w, xx, yy)) { fine = false; break; }
+        if (fine && miscOkZ(w, ['pad', x, y, 1]) && !P.miscClash(w, ['pad', x, y, 1]) && !inZoneT(w, x, y - 1) && !(w.dyn || []).some(d => Math.abs(d.x - (x + 1) * P.TS) < 200 && Math.abs(d.y - y * P.TS) < 200)) out.flat.push([x, y]); } }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(out));
+  }
   if (TEST_HOOKS && url === '/__t/acsave') { acctSaveAll(); res.writeHead(200); return res.end('{}'); }   /* (tests only, v306: every account written to its file now) */
   if (TEST_HOOKS && url === '/__t/bud') { testBud = +(req.url.split('n=')[1] || 0) || 0; res.writeHead(200); return res.end('{}'); }
   if (TEST_HOOKS && url === '/__t/sw') {   // (tests only: every gate, button, plate, coin taken and ground spring, as the server has them)
@@ -1037,6 +1053,10 @@ function srvTerrain(w, tx, r, to) {
   if (w.grid[i] === 1 || w.grid[i] === 3) P.liftOut(w, tx, r); else P.wakeAround(w, tx * P.TS - 4, r * P.TS - 4, (tx + 1) * P.TS + 4, (r + 1) * P.TS + 4);   // (ground taken away: whatever rested on it falls, whether anybody is near or not)
 }
 function srvBounce(w, tx, r, n, sup) { P.setPad(w, tx, r, n, sup); }
+function ropeTidy(r, w, live) {   /* (v316) rope bridges that hang from nothing at one end (their ground went before v316, or while the owner had it the old way) go, as if deleted. live: tell everybody here */
+  const L = P.ropeLoose(w); if (!L.length) return; const B = bstate(r); if (!B) return;
+  for (const rp of L) { if (B.dels.length >= ROOM_DELS) break; const q = ['r', rp.uid >>> 0]; if (!B.dels.some(e => e[0] === 'r' && e[1] === q[1])) B.dels.push(q); P.applyDel(w, q); worldsDirty = true; if (live) broadcast(r, { t: 'pdel', g: q, o: 0 }); }
+}
 function dcGoneSync(r, w0) {   /* (v306) decorations whose ground went: off the room's list of what is built, so they never come back */
   const w = w0 || (r && r.world); if (!w || !w._dcGone || !w._dcGone.length) return; const g = w._dcGone; w._dcGone = null; const B = bstate(r); if (!B) return;
   for (const [x, y] of g) for (let i = B.misc.length - 1; i >= 0; i--) { const q = B.misc[i]; if (q[0] === 'dc' && q[1] === x && q[2] === y) { B.misc.splice(i, 1); worldsDirty = true; } }
@@ -1157,6 +1177,7 @@ function roomWorld0(room) {
   room.world = w; room.verN = 1; room.acc = 0; room.dsig = ''; room.tk = 0;
   w.dyn.forEach(d => { d.ver = 1; d.lx = d.x; d.ly = d.y; d.lr = d.rot; d.lb = false; });
   w.see.forEach(s => { s.lang = s.ang; });
+  try { P.znSet(w, (mods.pub || {}).zn, !!room.priv); ropeTidy(room, w, false); } catch (e) { errLog('rope tidy', e); }   /* (v316) */
   P.setGames(w, P.liveGames(m, B)); room.gSig = gSigOf(B);   // (v238: the map's mini games, except where something was built in one, and the ones players built)
   room.mg = P.mgNew(w); for (const d of w.dyn) if ((d.sb >= 0 || d.mgo) && !d.gone) P.mgHome(w, d);   // (v238: the mini games start over with the world: nothing about them is ever kept)
   return w;
@@ -1314,13 +1335,14 @@ function roomPhase(room, now) {
   if (room.priv) {
     const dy = room.dy, k = dy ? dy[0] : 0;
     if (k >= 1 && k <= 3) return [0, 0.1, 0.55, 0.985][k];
-    if (k === 4) { const L = Math.max(1, dy[1]) * 60000; return P.splitPhase((((now % L) + L) % L) / L, [dy[2] / 1000, dy[3] / 1000]); }
-    return Math.max(0, Math.min(1, (now - maps.slotStart(maps.slotOf(now))) / SLOT_MS));
+    const st = dy && dy.length > 4 ? P.stOf(dy[4] / 1000) : P.DAY_ST;   /* (v316) where each day starts, as its maker chose (the start of midday unless they chose otherwise) */
+    if (k === 4) { const L = Math.max(1, dy[1]) * 60000, sp = [dy[2] / 1000, dy[3] / 1000]; return P.splitPhase((((now % L) + L) % L) / L + P.splitAt(st, sp), sp); }
+    return P.mapPhase(st, (now - maps.slotStart(maps.slotOf(now))) / SLOT_MS);
   }
   const d = (mods.pub || cleanPub()).day, c = pubCk(), on = !!(c && c[5]), start = on ? c[5] : nextAt(curSlot) - SLOT_MS, end = on && c[1] > c[5] ? c[1] : start + SLOT_MS;
   if (d && d.m !== 'map') return P.dayPhaseOf(d, now, start, maps.centralOff(now), end);
-  if (on && c[1] > c[5]) return Math.max(0, Math.min(1, (now - c[5]) / (c[1] - c[5])));
-  return Math.max(0, Math.min(1, 1 - (nextAt(curSlot) - now) / SLOT_MS));
+  if (on && c[1] > c[5]) return P.mapPhase(d && d.st, (now - c[5]) / (c[1] - c[5]));   /* (v316: from where the owner has each map start) */
+  return P.mapPhase(d && d.st, 1 - (nextAt(curSlot) - now) / SLOT_MS);
 }
 const monCfgOf = room => { const c = (mods.pub || cleanPub()).mon || P.monCfg(null); if (room.priv && (room.mo === 0 || room.mo === 1)) return Object.assign({}, c, { on: room.mo }); return c; };
 function monTick(room, w, act, now, dt) {
@@ -1338,6 +1360,7 @@ function simTick() {
   for (const room of rooms.values()) {
     try {
     if (room.world) P.znSet(room.world, (mods.pub || {}).zn, !!room.priv);   /* (v288, v289: the no-build circles as the owner set them, on every map; in a private game they only stop building) */
+    if (room.world && !((room.rtk = (room.rtk | 0) + 1) & 15)) try { ropeTidy(room, room.world, true); } catch (e) { errLog('rope tidy', e); }   /* (v316: a rope bridge left hanging from nothing goes; every device does the same by itself) */
     const act = room.actL || (room.actL = []); act.length = 0; for (const p of room.players.values()) { if (p.has && !p.dead && !p.hidden && p.ws.readyState === 1) { act.push(p); p._act = room.tk + 1; } }   // (who is really playing here right now; reused, nothing new made each update)
     if (act.length) room.aloneT = 0; else room.aloneT = (room.aloneT || 0) + dtReal;
     if (!act.length && room.mon && room.mon.m.length && ![...room.players.values()].some(p => p.has && !p.hidden && !p.bot && p.ws.readyState === 1)) { room.mon.m.length = 0; room.mon.chase.clear(); }   /* (v308: nobody playing here: no monsters; new ones come, out of sight, when somebody does) */
@@ -2459,7 +2482,7 @@ wss.on('connection', (ws, req) => {
       const B = bstate(r), e = {};
       const host = !!(r.priv && r.priv.owner === p.id), ow = {};   // (whose each one is: the builder's own, or, from the host of a private world, whoever the host's world says built it)
       const take = (key, arr, ok, cap) => { if (!Array.isArray(m[key])) return; const out = [], os = [], given = host && m.ow && Array.isArray(m.ow[key]) ? m.ow[key] : null; m[key].slice(0, 25).forEach((q, i) => { const c0 = ok(q), c = c0 && c0[0] === 'base' && !host && c0[3] !== (p.otag >>> 0) ? null : c0;   /* (only the host's own world can bring somebody else's base) */ if (c && arr.length < cap) { const t = given && Number.isFinite(given[i]) ? given[i] >>> 0 : p.otag >>> 0; arr.push(c); owAdd(B, P.BOOK_K[key], c, t); out.push(c); os.push(t); } }); if (out.length) { e[key] = out; ow[key] = os; } };
-      take('props', B.props, okProp, ROOM_PROPS); take('gates', B.gates, okGate, ROOM_GATES); take('misc', B.misc, okMisc, ROOM_MISC); take('cps', B.cps, okCp, ROOM_CPS); take('dels', B.dels, okDel, ROOM_DELS);
+      take('props', B.props, okProp, ROOM_PROPS); take('gates', B.gates, okGate, ROOM_GATES); take('misc', B.misc, q => { const c = okMisc(q); return c && r.world && (c[0] === 'tl' || c[0] === 'lav') && P.thingHeld(r.world, c[1], c[2], c[0] === 'lav' ? 2 : c[3]) ? null : c; }, ROOM_MISC);   /* (v316: never the ground a rope bridge hangs from) */ take('cps', B.cps, okCp, ROOM_CPS); take('dels', B.dels, okDel, ROOM_DELS);
       (e.props || []).forEach(q => worldAdd.prop(r, q, true)); (e.gates || []).forEach(q => worldAdd.gate(r, q)); (e.misc || []).forEach(q => worldAdd.misc(r, q)); (e.dels || []).forEach(q => worldAdd.del(r, q));
       if (Object.keys(e).length) { e.ow = ow; e.t = 'pb'; broadcast(r, e, p); }
     } else if (m.t === 'pobj') {   // a teeter-totter or a floor booster, built in a friend's world
@@ -2474,9 +2497,11 @@ wss.on('connection', (ws, req) => {
         mgLockAdd(r, B); B.misc.push(e); owAdd(B, 'm', e, p.otag >>> 0); broadcast(r, { t: 'pobj', g: e, o: p.otag >>> 0 }, p); (r.mown || (r.mown = new Map())).set(mkey(e), p.otag >>> 0); worldsDirty = true; return;
       }
       if (m.g[0] === 'tl') {   // one record per tile: a newer change replaces the older one, and -1 means the tile is back the way the map made it, so there is nothing to keep
+        let held = false;   /* (v316: one was turned away because a rope bridge hangs from it: an older device that tried is put right) */
         const put = (tx, ty, to) => {
           if (r.world && bLock(r.world, (tx + 0.5) * P.TS, (ty + 0.5) * P.TS, p.otag)) return null;   // (somebody else's base)
           if (r.world && P.recInGames(r.world, 'm', ['tl', tx, ty, to])) return null;   // (v238: nothing changes inside a mini game)
+          if (r.world && P.thingHeld(r.world, tx, ty, to === -1 ? (r.world.orig && tx >= 0 && tx < r.world.W && ty >= 0 && ty < r.world.H ? r.world.orig[ty * r.world.W + tx] : 0) : to)) { held = true; return null; }   /* (v316: a rope bridge hangs from it, or a teeter-totter, a floor booster, a ground spring or an elevator stands on it. Delete that first) */
           const mb = bstate(r).misc; let had = false; const w0 = r.world, i0 = w0 && tx >= 0 && tx < w0.W && ty >= 0 && ty < w0.H ? ty * w0.W + tx : -1, fresh = i0 >= 0 && (w0.grid[i0] === 1 || w0.grid[i0] === 3) && w0.orig && w0.orig[i0] === w0.grid[i0];   /* (fresh: the map's own dirt, never changed; v306: or its own ice, which counts as dirt) */
           for (let k = mb.length - 1; k >= 0; k--) if (mb[k][0] === 'tl' && mb[k][1] === tx && mb[k][2] === ty) { owDel(bstate(r), 'm', mb[k]); mb.splice(k, 1); had = true; }
           if (to === -1) { worldAdd.misc(r, ['tl', tx, ty, -1]); return [tx, ty, -1]; }
@@ -2489,6 +2514,7 @@ wss.on('connection', (ws, req) => {
         const g0 = put(Math.round(m.g[1]), Math.round(m.g[2]), Math.round(m.g[3])), ex = [];
         if (Array.isArray(m.ex)) for (const q of m.ex.slice(0, 48)) if (Array.isArray(q) && q.length === 3 && q.every(Number.isFinite)) { const c = put(Math.round(q[0]), Math.round(q[1]), Math.round(q[2])); if (c) ex.push(c); }
         if (g0) broadcast(r, { t: 'pobj', g: ['tl', g0[0], g0[1], g0[2]], ex, o: p.otag >>> 0 }, p);
+        if (held) resyncSoon(p);
         if (g0 && r.bots && r.bots.length && (g0[2] === 1 || g0[2] === 3)) roomCtx(r).builds.push({ x: g0[0], y: g0[1] });
         return;
       }
@@ -2519,6 +2545,7 @@ wss.on('connection', (ws, req) => {
         const why = !P.baseGround(w, e[1], e[2]) ? 'ground' : P.baseClear(w, e[1], e[2], mine, B.cps, B.misc);
         if (why) { send(p, { t: 'baseno', why }); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }
       }
+      if (e[0] === 'lav' && roomWorld(r) && P.thingHeld(r.world, e[1], e[2], 2)) { resyncSoon(p); return; }   /* (v316: an older device's lava, on the ground a rope bridge hangs from or something stands on) */
       if (e[0] === 'pwr' && roomWorld(r) && (P.zoneP(r.world, (e[1] + 0.5) * P.TS, (e[2] + 0.5) * P.TS, 0) || (r.world.pwrs || []).some(q => !q.gone && Math.abs(q.tx - e[1]) < 2 && Math.abs(q.ty - e[2]) < 2))) return;   // (a power-up: not in the circles at the start or the finish, not on top of another)
       if (e[0] !== 'base' && e[0] !== 'tl' && roomWorld(r) && (bLock(r.world, (e[1] + (e[0] === 'pwr' ? 0.5 : 1)) * P.TS, (e[2] + (e[0] === 'pwr' ? 0.5 : 0)) * P.TS, p.otag) || ((e[0] === 'por' || e[0] === 'rope') && bLock(r.world, (e[3] + (e[0] === 'por' ? 1 : 0)) * P.TS, e[4] * P.TS, p.otag)))) { const B = bstate(r); p.rsAt = Date.now(); p.dver = null; p.sbh = p.sdh = null; send(p, { t: 'rebuild', rs: 1, priv: r.priv ? 1 : 0, b: bOut(B) }); return; }   // (somebody else's base: only they build there)
       if (roomWorld(r) && (((e[0] === 'see' || e[0] === 'pad') && P.miscClash(r.world, e)) || (e[0] === 'base' && !P.baseOk(r.world, e[1], e[2], e[3])))) {   // (somebody else's is already there: this device gets the world as it really is, so nobody is ever left with a different one)
